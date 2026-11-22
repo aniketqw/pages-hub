@@ -469,6 +469,23 @@
       "visibility": "public",
       "status": "live",
       "managed": true
+    },
+    {
+      "id": "philips-project-atlas",
+      "title": "Philips · Project Architecture Atlas",
+      "url": "/pages-hub/pages/philips-project-atlas/",
+      "repo": "pages-hub",
+      "group": "Interview prep",
+      "description": "Architecture-first interview guide for Resume Builder Agent, Sandbox Agent, Vision Dev Copilot, Multi-University Bounty System, and Marvell.",
+      "tags": [
+        "philips",
+        "interview",
+        "architecture",
+        "projects"
+      ],
+      "visibility": "public",
+      "status": "live",
+      "managed": true
     }
   ]
 }
