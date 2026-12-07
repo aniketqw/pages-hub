@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSTN visual guide</title><style>:root{color-scheme:light dark;--bg:light-dark(#f7f7f2,#161d20);--ink:light-dark(#152e30,#e5f4ed);--muted:light-dark(#435b5b,#b5c7c0);--line:light-dark(#c7d3c8,#405558);--surface:light-dark(#fffef8,#202c30);--accent:light-dark(#146654,#9de9c2);--active:light-dark(#dff2e5,#244941);--warn:light-dark(#8b4235,#f4ac92);--inactive:light-dark(#f4e9df,#482e29)}
+*{box-sizing:border-box}html{scroll-padding-top:1rem}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif;font-size:1rem;line-height:1.55}
+a{color:var(--accent);text-underline-offset:.18em}a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+header{padding:3.4rem max(1.15rem,calc((100vw - 75rem)/2));background:var(--active);border-bottom:1px solid var(--line)}header h1{font-size:clamp(2.55rem,7vw,5rem);max-width:19ch;letter-spacing:-.065em;line-height:1;margin:.4rem 0 1rem}header p{max-width:55ch;margin:.65rem 0}
+.kicker{font:700 .79rem/1.4 ui-monospace,monospace;letter-spacing:.095em;text-transform:uppercase;color:var(--accent)}
+.wrap{max-width:77rem;padding:0 1rem;margin:auto;display:grid;grid-template-columns:16rem minmax(0,1fr);gap:2.6rem}
+nav{position:sticky;top:1rem;align-self:start;max-height:calc(100vh - 2rem);overflow:auto;margin-top:1.6rem;padding:0 .8rem .7rem 0}
+nav h2{font-size:1rem;margin:.35rem 0}nav ol{padding-inline-start:1.5rem;margin:.3rem 0 1rem}nav li{padding:.18rem 0}nav a{font-size:.91rem}
+main{min-width:0;padding:0 0 4rem}article{border-bottom:1px solid var(--line);padding:2.3rem 0 2.8rem}h2{font-size:clamp(1.65rem,3.6vw,2.7rem);letter-spacing:-.035em;line-height:1.12;margin:.4rem 0 1rem}p{margin:.75rem 0}article p,article li{max-width:76ch}.steps{padding-inline-start:1.6rem}.steps li{padding:.35rem 0 .35rem .35rem}.steps li::marker{color:var(--accent);font-weight:700}.steps h3{font-size:1.06rem;margin:.2rem 0}.steps p{margin:.3rem 0}.notes{border-inline-start:3px solid var(--line);padding-inline-start:1rem}
+.lab{margin:1.35rem 0 1.65rem;border:1px solid var(--line);border-radius:.75rem;background:var(--surface);padding:1rem;min-width:0}.lab legend{font-weight:720;padding:0 .35rem}
+.prompt{margin:0 0 .7rem;color:var(--muted)}.controls{display:flex;gap:.6rem 1rem;flex-wrap:wrap;align-items:center}.controls label{display:flex;gap:.4rem;align-items:center;min-height:2.75rem;flex-wrap:wrap}
+button,input,select{font:inherit;color:inherit;accent-color:var(--accent)}input:not([type=radio]),select,button{padding:.35rem .6rem;background:var(--bg);border:1px solid var(--line);border-radius:.35rem;min-height:2.75rem;max-width:100%}input:not([type=radio]){width:8rem}button{cursor:pointer}
+.result{margin-top:.8rem}.result p{margin:.5rem 0 0}.flow{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;margin:.45rem 0}.flow span{background:var(--active);border-radius:.35rem;padding:.45rem .68rem;overflow-wrap:anywhere}.flow b{color:var(--accent)}
+.diagram{display:grid;gap:.35rem;margin:.45rem 0}.diagram div{display:grid;grid-template-columns:minmax(6.5rem,1fr) minmax(0,2fr);gap:.65rem;padding:.52rem .65rem;border-radius:.35rem;background:var(--bg)}.diagram dd{margin:0}.diagram .active{background:var(--active)}.diagram .inactive{background:var(--inactive)}
+.wave{display:block;width:100%;height:5rem;margin-top:1.25rem;overflow:visible}.wave path{fill:none;vector-effect:non-scaling-stroke}.wave .axis{stroke:var(--line);stroke-dasharray:3 3}.wave .signal{stroke:var(--accent);stroke-width:3}
+.symbols{display:grid;grid-template-columns:repeat(var(--cells),1fr);text-align:center;font-family:ui-monospace,monospace}.symbols div{border-inline-start:1px solid var(--line)}.symbols small{display:block;color:var(--muted)}
+.table{overflow:auto;margin:1rem 0}table{width:100%;border-collapse:collapse;background:var(--surface)}th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:.55rem .75rem}
+details{border-bottom:1px solid var(--line);padding:.65rem 0}summary{cursor:pointer;font-weight:650;color:var(--accent);padding:.3rem 0}.sources{font-size:.91rem;color:var(--muted)}figure{margin:.75rem 0}figure img{display:block;width:100%;height:auto;border-radius:.4rem}figcaption{font-size:.91rem;margin-top:.35rem}
+.slide-controls{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.5rem 0}
+.slide-controls button[aria-disabled="true"]{color:var(--muted);cursor:default;opacity:.65}
+.slide-position,.slide-help{color:var(--muted);font-size:.9rem}
+.slide-help{margin:.35rem 0 .65rem}
+.course-slides [aria-current="true"]{background:var(--active);font-weight:700}
+.course-slides figure:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.footer-links{display:flex;gap:.5rem 1rem;flex-wrap:wrap;font-size:.92rem}.triangle{display:block;width:100%;max-width:340px;height:auto;margin:.5rem auto}.triangle line{stroke:var(--accent);stroke-width:3}.triangle .off{stroke:var(--warn);stroke-dasharray:5 6}.triangle circle{fill:var(--active);stroke:var(--accent);stroke-width:1.5}.triangle text{fill:var(--ink);font:600 15px system-ui,sans-serif;text-anchor:middle}
+@media(max-width:840px){.wrap{grid-template-columns:minmax(0,1fr);gap:0}nav{position:static;max-height:none;border-bottom:1px solid var(--line);padding-bottom:1rem}nav ol{columns:2;column-gap:1.8rem}nav li{break-inside:avoid}}@media(max-width:490px){nav ol{columns:1}.lab{padding:.65rem}.diagram div{grid-template-columns:minmax(5.7rem,1fr) minmax(0,1.4fr);gap:.45rem}th,td{padding:.4rem .55rem}}@media print{header{padding:1rem 0}.wrap{display:block}nav,.lab-slot{display:none}article{break-inside:avoid}}
+</style></head><body>
+<header><p class="kicker">Data Storage and Network</p><h1>From Ethernet to storage recovery</h1>
+<p>Follow a frame through a network. Follow a write through a storage array. Then test what happens when a link, disk, or backup copy fails.</p>
+<p class="footer-links"><a href="#domains">Start with Ethernet</a><a href="#design">Open the design check</a><a href="#sources">Open the course indexes</a></p></header>
+<div class="wrap"><nav aria-label="Lesson order"><h2>Ethernet and IP</h2><ol start="1">
+<li><a href="#domains">Ethernet forwarding and segmentation</a></li>
+<li><a href="#stp">High availability and Spanning Tree Protocol</a></li>
+<li><a href="#encoding">Signal encoding and clock recovery</a></li>
+<li><a href="#ip">IPv4 addressing, subnetting, and supernetting</a></li>
+</ol>
+<h2>Disks and storage controllers</h2><ol start="5">
+<li><a href="#drives">Storage paths, HDDs, and disk scheduling</a></li>
+<li><a href="#ssd">SSD read, program, and erase operations</a></li>
+<li><a href="#raid">RAID levels and a sample controller</a></li>
+<li><a href="#arrays">Intelligent arrays, copies, and LUN access</a></li>
+</ol>
+<h2>SCSI and Fibre Channel</h2><ol start="9">
+<li><a href="#scsi">SCSI commands, queues, and parallel bus phases</a></li>
+<li><a href="#fc-link">Fibre Channel layers, encoding, and ports</a></li>
+<li><a href="#fc-session">FC addresses, login, frames, services, and flow control</a></li>
+<li><a href="#san">Zoning, FSPF, and resilient SAN design</a></li>
+</ol>
+<h2>Backup and storage capacity</h2><ol start="13">
+<li><a href="#backup">Backup methods and restore order</a></li>
+<li><a href="#capacity">Capacity, provisioning, compression, and deduplication</a></li>
+</ol><h2>Design check</h2><p><a href="#design">Trace one database write</a></p></nav>
+<main><article id="domains"><p class="kicker">Ethernet and IP / 1</p><h2>Ethernet forwarding and segmentation</h2>
+<p>A collision domain is a shared segment where simultaneous half-duplex transmissions can interfere. A broadcast domain is the set of ports that can receive the same Layer 2 broadcast.</p>
+<ol class="steps">
+<li><h3>Follow the signal through a hub.</h3>
+<p>A repeater regenerates a signal. A hub repeats the signal to its other ports. All devices on one shared half-duplex hub can collide.</p>
+</li>
+<li><h3>Follow the frame through a bridge or switch.</h3>
+<p>A bridge learns the source Media Access Control (MAC) address on the incoming port. It uses the destination MAC address to select an outgoing port. A switch is a multiport bridge. It floods broadcasts and unknown unicast frames through the other forwarding ports in that Virtual LAN (VLAN).</p>
+</li>
+<li><h3>Follow a packet through the router.</h3>
+<p>An access port carries one VLAN in this example. A trunk carries multiple VLANs, usually with IEEE 802.1Q tags. Each VLAN has its own broadcast domain. A router uses the destination Internet Protocol (IP) address to select a route. It makes a new Layer 2 frame for the next link.</p>
+</li>
+</ol>
+<div class="notes">
+<p>Store-and-forward switching checks the complete frame before it sends it. Cut-through switching can start earlier and can forward a damaged frame.</p>
+<p>Each full-duplex switched link operates without collisions. In topology exercises, count each connected segment once. A hub segment still counts as one shared segment.</p>
+<p>Address Resolution Protocol (ARP) finds an IPv4 next-hop MAC address. For a remote subnet, the sender resolves the gateway MAC address. Different VLANs require routing. A wrong access VLAN or missing trunk VLAN can stop communication.</p>
+</div>
+<div class="lab-slot"></div><details><summary>A bridge joins two hubs in one VLAN. How many shared collision domains and broadcast domains exist?</summary><p>There are two shared collision domains and one broadcast domain.</p></details>
+<details class="course-slides"><summary>Course slide and source references</summary>
+<figure><a href="media/vlan-slide-003.webp">Open the slide image</a><img src="media/vlan-slide-003.webp" loading="lazy" alt="Virtual LANs s. 3 · Broadcast domain in switched network"><figcaption><a href="index.html#source-vlan-slide-003">Virtual LANs · s. 3 · Broadcast domain in switched network</a></figcaption></figure>
+<p class="sources"><a href="index.html#source-networks-slide-001">Network basics slides</a> · <a href="index.html#source-networks-slide-007" data-slide-image="media/networks-slide-007.webp" data-slide-title="Network basics · Slide 7 · Transparent bridging">Slide 7</a> · <a href="index.html#source-networks-slide-019" data-slide-image="media/networks-slide-019.webp" data-slide-title="Network basics · Slide 19 · Switching mode">Slide 19</a> · <a href="index.html#source-networks-slide-020" data-slide-image="media/networks-slide-020.webp" data-slide-title="Network basics · Slide 20 · Store &amp; forward mode">Slide 20</a> · <a href="index.html#source-networks-slide-021" data-slide-image="media/networks-slide-021.webp" data-slide-title="Network basics · Slide 21 · Cut through">Slide 21</a></p>
+<p class="sources"><a href="index.html#source-vlan-slide-001">Virtual LANs slides</a> · <a href="index.html#source-vlan-slide-003" data-slide-image="media/vlan-slide-003.webp" data-slide-title="Virtual LANs · Slide 3 · Broadcast domain in switched network">Slide 3</a> · <a href="index.html#source-vlan-slide-010" data-slide-image="media/vlan-slide-010.webp" data-slide-title="Virtual LANs · Slide 10 · Inter VLAN routing and Trunk">Slide 10</a></p>
+<p class="sources"><a href="index.html#domains">Visual study guide · Domains</a> · <a href="index.html#bridging">Visual study guide · Bridging</a></p>
+</details></article>
+<article id="stp"><p class="kicker">Ethernet and IP / 2</p><h2>High availability and Spanning Tree Protocol</h2>
+<p>A high-availability design keeps a service available after a specified failure. Redundant Layer 2 links can form a loop. A loop can cause broadcast storms, duplicate frames, and unstable MAC address tables.</p>
+<ol class="steps">
+<li><h3>Compare bridge identifiers.</h3>
+<p>Spanning Tree Protocol (STP) uses bridge protocol data units (BPDUs). The switch with the lowest bridge identifier becomes the root. A bridge identifier includes a priority and a MAC address. VLAN-aware implementations can include an extended system identifier.</p>
+</li>
+<li><h3>Select the forwarding ports.</h3>
+<p>Each nonroot switch selects one root port with the best path to the root. Each segment has one designated port. Compare root identifier, root path cost, sender bridge identifier, and sender port identifier in order. A local port identifier can break a remaining tie.</p>
+</li>
+<li><h3>Test a link failure.</h3>
+<p>Classic STP uses blocking, listening, learning, and forwarding states on an enabled link. Rapid STP uses discarding, learning, and forwarding states. It can use an alternate port for a faster change of path.</p>
+</li>
+</ol>
+<div class="notes">
+<p>Plan separate switches, uplinks, power supplies, and gateway paths where the failure model requires them. Check whether the remaining links can carry the load. Test convergence and application recovery time.</p>
+</div>
+<div class="lab-slot"></div><details><summary>All three triangle links have the same cost. A is the root and B has a lower bridge identifier than C. Which B–C end does STP block?</summary><p>C blocks its B–C port. B wins the designated port on that segment.</p></details>
+<details class="course-slides"><summary>Course slide and source references</summary>
+<figure><a href="media/stp-slide-017.webp">Open the slide image</a><img src="media/stp-slide-017.webp" loading="lazy" alt="Spanning Tree Protocol s. 17 · Once the bridges have classified their ports as Root, Designated, or non-Designated, creating a loop-free topology is straightforward"><figcaption><a href="index.html#source-stp-slide-017">Spanning Tree Protocol · s. 17 · Once the bridges have classified their ports as Root, Designated, or non-Designated, creating a loop-free topology is straightforward</a></figcaption></figure>
+<p class="sources"><a href="index.html#source-networks-slide-001">Network basics slides</a> · <a href="index.html#source-networks-slide-053" data-slide-image="media/networks-slide-053.webp" data-slide-title="Network basics · Slide 53 · High availability network">Slide 53</a> · <a href="index.html#source-networks-slide-055" data-slide-image="media/networks-slide-055.webp" data-slide-title="Network basics · Slide 55 · Broadcast creates a feed back loop">Slide 55</a> · <a href="index.html#source-networks-slide-057" data-slide-image="media/networks-slide-057.webp" data-slide-title="Network basics · Slide 57 · Spanning Tree Protocol">Slide 57</a></p>
+<p class="sources"><a href="index.html#source-stp-slide-001">Spanning Tree Protocol slides</a> · <a href="index.html#source-stp-slide-006" data-slide-image="media/stp-slide-006.webp" data-slide-title="Spanning Tree Protocol · Slide 6 · Spanning-Tree Protocol">Slide 6</a> · <a href="index.html#source-stp-slide-011" data-slide-image="media/stp-slide-011.webp" data-slide-title="Spanning Tree Protocol · Slide 11 · Three Step process of Initial STP Convergence">Slide 11</a> · <a href="index.html#source-stp-slide-014" data-slide-image="media/stp-slide-014.webp" data-slide-title="Spanning Tree Protocol · Slide 14 · Step 2 : elect root port">Slide 14</a> · <a href="index.html#source-stp-slide-017" data-slide-image="media/stp-slide-017.webp" data-slide-title="Spanning Tree Protocol · Slide 17 · Once the bridges have classified their ports as Root, Designated, or non-Designated, creating a loop-free topology is straightforward">Slide 17</a></p>
+<p class="sources"><a href="index.html#stp">Visual study guide · High availability and Spanning Tree Protocol</a></p>
+</details></article>
+<article id="encoding"><p class="kicker">Ethernet and IP / 3</p><h2>Signal encoding and clock recovery</h2>
+<p>Line coding changes bits into signal levels or transitions. Block coding changes a group of bits into a longer code group. Bit rate counts data bits per second. Baud counts signal symbols per second. The receiver uses signal transitions to recover clock timing.</p>
+<ol class="steps">
+<li><h3>Compare the waveforms for the same bits.</h3>
+<p>In unipolar non-return-to-zero (NRZ), one bit value has a zero level. In polar NRZ-L, each bit value has its own level. In the NRZ-I convention here, a 1 causes a transition at the start of the bit.</p>
+</li>
+<li><h3>Compare how the receiver gets timing.</h3>
+<p>Return-to-zero (RZ) returns to the zero level during the bit. Manchester has a transition in the middle of each bit. Differential Manchester also uses a start-of-bit transition to encode the bit value. Alternate mark inversion (AMI) alternates the polarity of successive 1s. A 0 has zero level.</p>
+</li>
+<li><h3>Compare the data rate and the code rate.</h3>
+<p>The 4B/5B code maps four data bits to five code bits. Its selected code groups limit long runs of zeros before NRZ-I line coding. At 100 Mb/s of data, the code rate is 125 Mb/s before line signaling.</p>
+</li>
+</ol>
+<div class="lab-slot"></div><details><summary>Why is a long run of unchanged levels a problem?</summary><p>It gives the receiver fewer transitions to correct its clock timing.</p></details>
+<details class="course-slides"><summary>Course slide and source references</summary>
+<figure><a href="media/encoding-slide-013.webp">Open the slide image</a><img src="media/encoding-slide-013.webp" loading="lazy" alt="Digital encoding s. 13 · NRZ L &amp; NRZ I"><figcaption><a href="index.html#source-encoding-slide-013">Digital encoding · s. 13 · NRZ L &amp; NRZ I</a></figcaption></figure>
+<p class="sources"><a href="index.html#source-encoding-slide-001">Digital encoding slides</a> · <a href="index.html#source-encoding-slide-002" data-slide-image="media/encoding-slide-002.webp" data-slide-title="Digital encoding · Slide 2 · Line coding">Slide 2</a> · <a href="index.html#source-encoding-slide-007" data-slide-image="media/encoding-slide-007.webp" data-slide-title="Digital encoding · Slide 7 · Line coding schemes">Slide 7</a> · <a href="index.html#source-encoding-slide-013" data-slide-image="media/encoding-slide-013.webp" data-slide-title="Digital encoding · Slide 13 · NRZ L &amp; NRZ I">Slide 13</a> · <a href="index.html#source-encoding-slide-015" data-slide-image="media/encoding-slide-015.webp" data-slide-title="Digital encoding · Slide 15 · Biphase">Slide 15</a> · <a href="index.html#source-encoding-slide-017" data-slide-image="media/encoding-slide-017.webp" data-slide-title="Digital encoding · Slide 17 · Bipolar AMI">Slide 17</a> · <a href="index.html#source-encoding-slide-019" data-slide-image="media/encoding-slide-019.webp" data-slide-title="Digital encoding · Slide 19 · Substitution in block coding">Slide 19</a></p>
+<p class="sources"><a href="index.html#source-networks-slide-001">Network basics slides</a> · <a href="index.html#source-networks-slide-004" data-slide-image="media/networks-slide-004.webp" data-slide-title="Network basics · Slide 4 · OSI Layer">Slide 4</a></p>
+<p class="sources"><a href="index.html#encoding">Visual study guide · Signal encoding and clock recovery</a></p>
+</details></article>
+<article id="ip"><p class="kicker">Ethernet and IP / 4</p><h2>IPv4 addressing, subnetting, and supernetting</h2>
+<p>An IPv4 address has 32 bits. A prefix length gives the number of network bits. A subnet mask has a 1 in each network bit position.</p>
+<ol class="steps">
+<li><h3>Find the subnet of an address.</h3>
+<p>Apply a bitwise AND to the address and mask. For 192.168.10.77/26, the mask is 255.255.255.192. The block starts at .64 and ends at .127. The usual host range is .65 through .126.</p>
+</li>
+<li><h3>Divide a block for different host counts.</h3>
+<p>Variable-length subnet masks (VLSM) use different prefix lengths. Allocate the largest block first. A /24 can allocate .0/26 for 50 hosts, .64/27 for 25, and .96/28 for 12. These blocks have 62, 30, and 14 usual host addresses.</p>
+</li>
+<li><h3>Combine routes with the same leading bits.</h3>
+<p>Classless Inter-Domain Routing (CIDR) uses prefix lengths. 192.168.8.0/24 through 192.168.11.0/24 form one aligned /22. The router selects the longest matching prefix if several routes match.</p>
+</li>
+</ol>
+<div class="notes">
+<p>IPv4 can use manually assigned addresses or Dynamic Host Configuration Protocol (DHCP). An address scheme assigns prefixes to subnets and sets the local gateway.</p>
+<p>Historical classes A, B, and C use default masks /8, /16, and /24. Class D is multicast. Private IPv4 blocks are 10/8, 172.16/12, and 192.168/16. A /31 on a point-to-point link and a /32 host route have special uses.</p>
+<p>A summary that covers extra networks can send traffic to the wrong place. The supernetting example extends the indexed subnet lessons.</p>
+</div>
+<div class="lab-slot"></div><details><summary>Can 192.168.9.0/24 through 192.168.12.0/24 form one exact /22?</summary><p>No. A /22 must start on a multiple of four in the third octet.</p></details>
+<details class="course-slides"><summary>Course slide and source references</summary>
+<figure><a href="media/networks-slide-044.webp">Open the slide image</a><img src="media/networks-slide-044.webp" loading="lazy" alt="Network basics s. 44 · Subnet Design Considerations"><figcaption><a href="index.html#source-networks-slide-044">Network basics · s. 44 · Subnet Design Considerations</a></figcaption></figure>
+<p class="sources"><a href="index.html#source-networks-slide-001">Network basics slides</a> · <a href="index.html#source-networks-slide-022" data-slide-image="media/networks-slide-022.webp" data-slide-title="Network basics · Slide 22 · Understanding IP addressing">Slide 22</a> · <a href="index.html#source-networks-slide-028" data-slide-image="media/networks-slide-028.webp" data-slide-title="Network basics · Slide 28 · Dotted Decimal Notation">Slide 28</a> · <a href="index.html#source-networks-slide-034" data-slide-image="media/networks-slide-034.webp" data-slide-title="Network basics · Slide 34 · Sub netting">Slide 34</a> · <a href="index.html#source-networks-slide-044" data-slide-image="media/networks-slide-044.webp" data-slide-title="Network basics · Slide 44 · Subnet Design Considerations">Slide 44</a> · <a href="index.html#source-networks-slide-048" data-slide-image="media/networks-slide-048.webp" data-slide-title="Network basics · Slide 48 · All 0 subnet">Slide 48</a> · <a href="index.html#source-networks-slide-052" data-slide-image="media/networks-slide-052.webp" data-slide-title="Network basics · Slide 52 · Slide 52">Slide 52</a></p>
+<p class="sources"><a href="index.html#ip">Visual study guide · IPv4 addressing, subnetting, and supernetting</a></p>
+</details></article>
+<article id="drives"><p class="kicker">Disks and storage controllers / 5</p><h2>Storage paths, HDDs, and disk scheduling</h2>
+<p>In a server-centric design, a server usually controls its directly attached storage. Other clients can depend on that server for access. In a storage-centric design, several servers can use a shared storage system through a storage network. The array controls block presentation and protection.</p>
+<ol class="steps">
+<li><h3>Trace the path from an application to storage.</h3>
+<p>The operating system sends input/output (I/O) through a host adapter. Direct-attached storage (DAS) uses a local connection. A storage area network (SAN) gives hosts block access to a storage system. Network-attached storage (NAS) gives clients file access.</p>
+</li>
+<li><h3>Find a block on a hard disk drive (HDD).</h3>
+<p>An HDD has rotating platters and moveable heads. Tracks are circles on a surface. Sectors hold data. A logical block address (LBA) identifies a block at the host interface.</p>
+</li>
+<li><h3>Compare the order of requests.</h3>
+<p>HDD access time includes seek time, rotational delay, and transfer time. Average rotational delay is 30,000 divided by revolutions per minute, in milliseconds. At 7,200 RPM it is about 4.17 ms.</p>
+</li>
+</ol>
+<div class="notes">
+<p>First-come, first-served (FCFS) uses arrival order. Shortest seek time first (SSTF) can delay distant requests. SCAN moves to the end in its current direction before it reverses. LOOK reverses at the last pending request. Circular SCAN (C-SCAN) returns to the opposite end before service resumes.</p>
+<p>The lab counts head travel. Shortest positioning time first (SPTF) can also use rotational position. Equal cylinder travel does not prove equal I/O time.</p>
+</div>
+<div class="lab-slot"></div><details><summary>Why can shared block storage cause corruption if two hosts mount the same ordinary file system?</summary><p>The hosts can change shared data independently. Shared access requires coordination, such as a cluster file system.</p></details>
+<details class="course-slides"><summary>Course slide and source references</summary>
+<figure><a href="media/storage-slide-136.webp">Open the slide image</a><img src="media/storage-slide-136.webp" loading="lazy" alt="Mass storage s. 136 · I/O path from CPU to storage"><figcaption><a href="index.html#source-storage-slide-136">Mass storage · s. 136 · I/O path from CPU to storage</a></figcaption></figure>
+<p class="sources"><a href="index.html#source-bus-slide-001">I/O and buses slides</a> · <a href="index.html#source-bus-slide-003" data-slide-image="media/bus-slide-003.webp" data-slide-title="I/O and buses · Slide 3 · I/O Techniques">Slide 3</a> · <a href="index.html#source-bus-slide-008" data-slide-image="media/bus-slide-008.webp" data-slide-title="I/O and buses · Slide 8 · What is a Bus ?">Slide 8</a> · <a href="index.html#source-bus-slide-017" data-slide-image="media/bus-slide-017.webp" data-slide-title="I/O and buses · Slide 17 · Bus Standards">Slide 17</a></p>
+<p class="sources"><a href="index.html#source-storage-slide-001">Mass storage slides</a> · <a href="index.html#source-storage-slide-002" data-slide-image="media/storage-slide-002.webp" data-slide-title="Mass storage · Slide 2 · Supporting technologies">Slide 2</a> · <a href="index.html#source-storage-slide-008" data-slide-image="media/storage-slide-008.webp" data-slide-title="Mass storage · Slide 8 · Disk Attachment">Slide 8</a> · <a href="index.html#source-storage-slide-010" data-slide-image="media/storage-slide-010.webp" data-slide-title="Mass storage · Slide 10 · Storage Area Network (SAN)">Slide 10</a> · <a href="index.html#source-storage-slide-011" data-slide-image="media/storage-slide-011.webp" data-slide-title="Mass storage · Slide 11 · Network-Attached Storage">Slide 11</a> · <a href="index.html#source-storage-slide-031" data-slide-image="media/storage-slide-031.webp" data-slide-title="Mass storage · Slide 31 · Drive speed">Slide 31</a> · <a href="index.html#source-storage-slide-036" data-slide-image="media/storage-slide-036.webp" data-slide-title="Mass storage · Slide 36 · Disk Scheduling: Objective">Slide 36</a> · <a href="index.html#source-storage-slide-039" data-slide-image="media/storage-slide-039.webp" data-slide-title="Mass storage · Slide 39 · SCAN: Elevator algorithm">Slide 39</a> · <a href="index.html#source-storage-slide-043" data-slide-image="media/storage-slide-043.webp" data-slide-title="Mass storage · Slide 43 · SSTF VS SPTF example">Slide 43</a> · <a href="index.html#source-storage-slide-134" data-slide-image="media/storage-slide-134.webp" data-slide-title="Mass storage · Slide 134 · ARCHITECTURE OF INTELLIGENT DISK SUBSYSTEMS">Slide 134</a> · <a href="index.html#source-storage-slide-136" data-slide-image="media/storage-slide-136.webp" data-slide-title="Mass storage · Slide 136 · I/O path from CPU to storage">Slide 136</a></p>
+<p class="sources"><a href="index.html#architecture">Visual study guide · Architecture</a> · <a href="index.html#hdd">Visual study guide · HDD</a> · <a href="index.html#scheduling">Visual study guide · Scheduling</a></p>
+</details></article>
+<article id="ssd"><p class="kicker">Disks and storage controllers / 6</p><h2>SSD read, program, and erase operations</h2>
+<p>A solid-state drive (SSD) has flash memory and a controller. NAND flash has pages for data and larger blocks for erase operations. An SSD has no mechanical seek or rotational delay.</p>
+<ol class="steps">
+<li><h3>Read a logical block.</h3>
+<p>The flash translation layer (FTL) maps each logical address to a physical flash location. The controller uses the map to read the current page.</p>
+</li>
+<li><h3>Program a new page for an update.</h3>
+<p>The controller usually writes the changed data to a free page. It changes the map and marks the old page invalid.</p>
+</li>
+<li><h3>Reclaim space in an erase block.</h3>
+<p>Garbage collection copies valid pages to free space. The controller then erases the old block. Wear leveling distributes erase cycles. TRIM tells the SSD which logical blocks the host no longer needs.</p>
+</li>
+</ol>
+<div class="notes">
+<p>Write amplification is physical bytes programmed divided by host bytes written. If the host writes one page and garbage collection copies two pages, the example has 3× write amplification. Spare capacity can reduce the need for copies.</p>
+</div>
+<div class="lab-slot"></div><details><summary>One page in a flash block is invalid. Can the controller erase only that page?</summary><p>No. NAND flash erase applies to the whole erase block.</p></details>
+<details class="course-slides"><summary>Course slide and source references</summary>
+<figure><a href="media/storage-slide-055.webp">Open the slide image</a><img src="media/storage-slide-055.webp" loading="lazy" alt="Mass storage s. 55 · Writing to flash memory"><figcaption><a href="index.html#source-storage-slide-055">Mass storage · s. 55 · Writing to flash memory</a></figcaption></figure>
+<p class="sources"><a href="index.html#source-storage-slide-001">Mass storage slides</a> · <a href="index.html#source-storage-slide-045" data-slide-image="media/storage-slide-045.webp" data-slide-title="Mass storage · Slide 45 · Swap-Space Management">Slide 45</a> · <a href="index.html#source-storage-slide-049" data-slide-image="media/storage-slide-049.webp" data-slide-title="Mass storage · Slide 49 · Drive read performance">Slide 49</a> · <a href="index.html#source-storage-slide-052" data-slide-image="media/storage-slide-052.webp" data-slide-title="Mass storage · Slide 52 · Comparison of NOR &amp; NAND flash">Slide 52</a> · <a href="index.html#source-storage-slide-055" data-slide-image="media/storage-slide-055.webp" data-slide-title="Mass storage · Slide 55 · Writing to flash memory">Slide 55</a> · <a href="index.html#source-storage-slide-060" data-slide-image="media/storage-slide-060.webp" data-slide-title="Mass storage · Slide 60 · Write Amplification Factor (WAF)">Slide 60</a> · <a href="index.html#source-storage-slide-063" data-slide-image="media/storage-slide-063.webp" data-slide-title="Mass storage · Slide 63 · Over-Provisioning: The FTL&#x27;s Secret Workspace">Slide 63</a></p>
+<p class="sources"><a href="index.html#ssd">Visual study guide · SSD read, program, and erase operations</a></p>
+</details></article>
+<article id="raid"><p class="kicker">Disks and storage controllers / 7</p><h2>RAID levels and a sample controller</h2>
+<p>A Redundant Array of Independent Disks (RAID) maps logical blocks to physical disks. Striping distributes blocks. Mirroring keeps copies. Parity permits reconstruction from the remaining disks.</p>
+<div class="table"><table><thead><tr><th scope="col">Level</th><th scope="col">Data layout</th><th scope="col">Usable capacity</th><th scope="col">Failure behavior</th></tr></thead><tbody>
+<tr><th scope="row">0</th><td>Block stripes</td><td>N × S</td><td>Any member failure loses the array</td></tr>
+<tr><th scope="row">1</th><td>One mirror set</td><td>S</td><td>One surviving copy keeps the set available</td></tr>
+<tr><th scope="row">2</th><td>Bit stripes with Hamming code</td><td>Depends on code</td><td>Historical error-correction layout</td></tr>
+<tr><th scope="row">3</th><td>Fine-grain stripes with dedicated parity</td><td>(N − 1) × S</td><td>One member failure</td></tr>
+<tr><th scope="row">4</th><td>Block stripes with dedicated parity</td><td>(N − 1) × S</td><td>One member failure. Parity disk can limit writes</td></tr>
+<tr><th scope="row">5</th><td>Block stripes with distributed parity</td><td>(N − 1) × S</td><td>One member failure</td></tr>
+<tr><th scope="row">6</th><td>Block stripes with two parity values</td><td>(N − 2) × S</td><td>Two member failures</td></tr>
+<tr><th scope="row">10</th><td>Stripes across mirror pairs</td><td>(N ÷ 2) × S</td><td>One disk per pair can fail</td></tr>
+<tr><th scope="row">0+1</th><td>Mirror of stripe sets</td><td>(N ÷ 2) × S</td><td>A failure disables its stripe set. The other set must survive</td></tr>
+</tbody></table></div>
+<ol class="steps">
+<li><h3>Map the host request.</h3>
+<p>In the sample design, a front-end port accepts a command for a logical volume. A mapping table selects the RAID group, stripe, and member disks.</p>
+</li>
+<li><h3>Protect the write.</h3>
+<p>The controller puts the write in protected cache and records the update. A RAID 5 partial-stripe write can use old data and old parity to calculate new parity. A full-stripe write can calculate parity from the new stripe.</p>
+</li>
+<li><h3>Complete the write and rebuild after a failure.</h3>
+<p>The back-end scheduler issues data and parity writes. A protected and recoverable cache can acknowledge a write before disk completion. The controller must recover incomplete updates after a reset. After a member fails, it reconstructs the missing blocks and writes them to a replacement.</p>
+</li>
+</ol>
+<div class="notes">
+<p>N is the number of equal active disks. S is the capacity of one disk. The formulas omit spare disks and metadata. With six 4 TB disks, RAID 5 gives 20 TB and RAID 6 gives 16 TB.</p>
+<p>RAID-DP uses two dedicated parity disks with row and diagonal protection. The sample controller is a teaching design from the layout, cache, and subsystem slides.</p>
+</div>
+<div class="lab-slot"></div><details><summary>RAID 5 data blocks are 5 and 3. The parity is 5 XOR 3 = 6. How does the controller recover the missing 3?</summary><p>It calculates 6 XOR 5 = 3.</p></details>
+<details class="course-slides"><summary>Course slide and source references</summary>
+<figure><a href="media/storage-slide-098.webp">Open the slide image</a><img src="media/storage-slide-098.webp" loading="lazy" alt="Mass storage s. 98 · RAID 5"><figcaption><a href="index.html#source-storage-slide-098">Mass storage · s. 98 · RAID 5</a></figcaption></figure>
+<p class="sources"><a href="index.html#source-storage-slide-001">Mass storage slides</a> · <a href="index.html#source-storage-slide-069" data-slide-image="media/storage-slide-069.webp" data-slide-title="Mass storage · Slide 69 · RAID (Redundant Array of Inexpensive Disks)">Slide 69</a> · <a href="index.html#source-storage-slide-080" data-slide-image="media/storage-slide-080.webp" data-slide-title="Mass storage · Slide 80 · RAID 0+1(Stripping &amp; mirroring) &amp; RAID 1+0 (Mirror &amp; striping )">Slide 80</a> · <a href="index.html#source-storage-slide-087" data-slide-image="media/storage-slide-087.webp" data-slide-title="Mass storage · Slide 87 · RAID 2">Slide 87</a> · <a href="index.html#source-storage-slide-092" data-slide-image="media/storage-slide-092.webp" data-slide-title="Mass storage · Slide 92 · RAID 3">Slide 92</a> · <a href="index.html#source-storage-slide-095" data-slide-image="media/storage-slide-095.webp" data-slide-title="Mass storage · Slide 95 · RAID 4">Slide 95</a> · <a href="index.html#source-storage-slide-098" data-slide-image="media/storage-slide-098.webp" data-slide-title="Mass storage · Slide 98 · RAID 5">Slide 98</a> · <a href="index.html#source-storage-slide-101" data-slide-image="media/storage-slide-101.webp" data-slide-title="Mass storage · Slide 101 · RAID 6">Slide 101</a> · <a href="index.html#source-storage-slide-104" data-slide-image="media/storage-slide-104.webp" data-slide-title="Mass storage · Slide 104 · RAID DP">Slide 104</a> · <a href="index.html#source-storage-slide-105" data-slide-image="media/storage-slide-105.webp" data-slide-title="Mass storage · Slide 105 · Recovery from failure">Slide 105</a> · <a href="index.html#source-storage-slide-114" data-slide-image="media/storage-slide-114.webp" data-slide-title="Mass storage · Slide 114 · Caching">Slide 114</a> · <a href="index.html#source-storage-slide-116" data-slide-image="media/storage-slide-116.webp" data-slide-title="Mass storage · Slide 116 · Write Cache In controller">Slide 116</a> · <a href="index.html#source-storage-slide-134" data-slide-image="media/storage-slide-134.webp" data-slide-title="Mass storage · Slide 134 · ARCHITECTURE OF INTELLIGENT DISK SUBSYSTEMS">Slide 134</a></p>
+<p class="sources"><a href="index.html#raid">Visual study guide · Raid</a> · <a href="index.html#controller">Visual study guide · Controller</a></p>
+</details></article>
+<article id="arrays"><p class="kicker">Disks and storage controllers / 8</p><h2>Intelligent arrays, copies, and LUN access</h2>
+<p>An intelligent disk subsystem has host ports, controllers, cache, and disk channels. The array can provide RAID, logical volumes, copies, and access control. Dual controllers and multipath software can provide an alternate I/O path.</p>
+<ol class="steps">
+<li><h3>Present a logical unit to a host.</h3>
+<p>A logical unit is the device that the target presents. A logical unit number (LUN) identifies it in the target&#x27;s addressing context. The array maps a volume to a presented LUN and applies a mask to limit which initiators can access it.</p>
+</li>
+<li><h3>Make a point-in-time copy.</h3>
+<p>A split mirror starts with a complete synchronized copy. A snapshot can start with metadata that refers to existing blocks. Copy-on-write saves the old block before a change. Redirect-on-write sends the new data to a different location.</p>
+</li>
+<li><h3>Keep a copy at a remote site.</h3>
+<p>Synchronous mirroring acknowledges the write after the remote system confirms it according to the durability policy. The extra round trip increases latency. Asynchronous mirroring acknowledges locally first. The remote copy can lag.</p>
+</li>
+</ol>
+<div class="notes">
+<p>A lag of five minutes can put five minutes of recent writes at risk when the primary site fails. Application-consistent copies can require application coordination. Deletion can propagate to a mirror.</p>
+</div>
+<div class="lab-slot"></div><details><summary>Can a host see a target in the fabric but have no access to its volume?</summary><p>Yes. The array can permit discovery of the target and mask the logical unit from that initiator.</p></details>
+<details class="course-slides"><summary>Course slide and source references</summary>
+<figure><a href="media/storage-slide-134.webp">Open the slide image</a><img src="media/storage-slide-134.webp" loading="lazy" alt="Mass storage s. 134 · ARCHITECTURE OF INTELLIGENT DISK SUBSYSTEMS"><figcaption><a href="index.html#source-storage-slide-134">Mass storage · s. 134 · ARCHITECTURE OF INTELLIGENT DISK SUBSYSTEMS</a></figcaption></figure>
+<p class="sources"><a href="index.html#source-storage-slide-001">Mass storage slides</a> · <a href="index.html#source-storage-slide-117" data-slide-image="media/storage-slide-117.webp" data-slide-title="Mass storage · Slide 117 · Intelligent disk sub system">Slide 117</a> · <a href="index.html#source-storage-slide-118" data-slide-image="media/storage-slide-118.webp" data-slide-title="Mass storage · Slide 118 · Instant copy">Slide 118</a> · <a href="index.html#source-storage-slide-122" data-slide-image="media/storage-slide-122.webp" data-slide-title="Mass storage · Slide 122 · Implementation Alternative">Slide 122</a> · <a href="index.html#source-storage-slide-127" data-slide-image="media/storage-slide-127.webp" data-slide-title="Mass storage · Slide 127 · Synchronous remote mirroring">Slide 127</a> · <a href="index.html#source-storage-slide-129" data-slide-image="media/storage-slide-129.webp" data-slide-title="Mass storage · Slide 129 · Asynchronous remote mirroring">Slide 129</a> · <a href="index.html#source-storage-slide-131" data-slide-image="media/storage-slide-131.webp" data-slide-title="Mass storage · Slide 131 · LUN Logical unit number">Slide 131</a> · <a href="index.html#source-storage-slide-132" data-slide-image="media/storage-slide-132.webp" data-slide-title="Mass storage · Slide 132 · LUN masking">Slide 132</a> · <a href="index.html#source-storage-slide-134" data-slide-image="media/storage-slide-134.webp" data-slide-title="Mass storage · Slide 134 · ARCHITECTURE OF INTELLIGENT DISK SUBSYSTEMS">Slide 134</a></p>
+<p class="sources"><a href="index.html#arrays">Visual study guide · Intelligent arrays, copies, and LUN access</a></p>
+</details></article>
+<article id="scsi"><p class="kicker">SCSI and Fibre Channel / 9</p><h2>SCSI commands, queues, and parallel bus phases</h2>
+<p>Small Computer System Interface (SCSI) defines commands and a device model. An initiator sends a command to a target logical unit. A command descriptor block (CDB) carries an operation code and command fields.</p>
+<ol class="steps">
+<li><h3>Select the logical unit and send a command.</h3>
+<p>For a block READ or WRITE, the CDB can include the starting LBA and transfer length. The command can have data and status. A CHECK CONDITION status signals a condition that sense data can describe.</p>
+</li>
+<li><h3>Follow a legacy parallel SCSI WRITE.</h3>
+<p>From BUS FREE, the initiator arbitrates and selects the target. A Message Out phase can identify the logical unit and task. The initiator then sends the CDB and the Data Out payload. The target returns Status and a Message In. The bus returns to BUS FREE.</p>
+</li>
+<li><h3>Follow a disconnected command.</h3>
+<p>The target can disconnect to release the shared bus. It then arbitrates and reselects the initiator when it can continue. The two devices use the task identity to resume the correct command.</p>
+</li>
+</ol>
+<div class="notes">
+<p>Tagged Command Queuing (TCQ) gives SCSI tasks tags. Simple, Ordered, and Head of Queue task attributes control ordering. Native Command Queuing (NCQ) lets a SATA device keep multiple tagged commands outstanding and select an efficient order.</p>
+<p>A legacy shared parallel SCSI configuration needs unique bus IDs and termination at both ends. Shared access also needs coordination. Fibre Channel Protocol (FCP) carries SCSI commands through a switched FC SAN. iSCSI carries SCSI over TCP/IP. Their transports have no parallel SCSI bus phases.</p>
+</div>
+<div class="lab-slot"></div><details><summary>Which direction does the data travel for a parallel SCSI WRITE?</summary><p>Data Out goes from initiator to target. Status goes from target to initiator.</p></details>
+<details class="course-slides"><summary>Course slide and source references</summary>
+<figure><a href="media/storage-slide-166.webp">Open the slide image</a><img src="media/storage-slide-166.webp" loading="lazy" alt="Mass storage s. 166 · SCSI – State Transition – Bus Phases"><figcaption><a href="index.html#source-storage-slide-166">Mass storage · s. 166 · SCSI – State Transition – Bus Phases</a></figcaption></figure>
+<p class="sources"><a href="index.html#source-bus-slide-001">I/O and buses slides</a> · <a href="index.html#source-bus-slide-017" data-slide-image="media/bus-slide-017.webp" data-slide-title="I/O and buses · Slide 17 · Bus Standards">Slide 17</a></p>
+<p class="sources"><a href="index.html#source-storage-slide-001">Mass storage slides</a> · <a href="index.html#source-storage-slide-026" data-slide-image="media/storage-slide-026.webp" data-slide-title="Mass storage · Slide 26 · Queing">Slide 26</a> · <a href="index.html#source-storage-slide-029" data-slide-image="media/storage-slide-029.webp" data-slide-title="Mass storage · Slide 29 · The Three Queue Tag Types">Slide 29</a> · <a href="index.html#source-storage-slide-147" data-slide-image="media/storage-slide-147.webp" data-slide-title="Mass storage · Slide 147 · SCSI : introduction">Slide 147</a> · <a href="index.html#source-storage-slide-156" data-slide-image="media/storage-slide-156.webp" data-slide-title="Mass storage · Slide 156 · Slide 156">Slide 156</a> · <a href="index.html#source-storage-slide-159" data-slide-image="media/storage-slide-159.webp" data-slide-title="Mass storage · Slide 159 · CDB Structure">Slide 159</a> · <a href="index.html#source-storage-slide-166" data-slide-image="media/storage-slide-166.webp" data-slide-title="Mass storage · Slide 166 · SCSI – State Transition – Bus Phases">Slide 166</a> · <a href="index.html#source-storage-slide-170" data-slide-image="media/storage-slide-170.webp" data-slide-title="Mass storage · Slide 170 · SCSI – Command Queuing">Slide 170</a> · <a href="index.html#source-storage-slide-177" data-slide-image="media/storage-slide-177.webp" data-slide-title="Mass storage · Slide 177 · In the beginning, both BSY and SEL should be inactive for a minimum period of 800ns in order to be qualified as the bus-free phase">Slide 177</a> · <a href="index.html#source-storage-slide-180" data-slide-image="media/storage-slide-180.webp" data-slide-title="Mass storage · Slide 180 · SCSI SAN">Slide 180</a></p>
+<p class="sources"><a href="index.html#scsi">Visual study guide · SCSI commands, queues, and parallel bus phases</a></p>
+</details></article>
+<article id="fc-link"><p class="kicker">SCSI and Fibre Channel / 10</p><h2>Fibre Channel layers, encoding, and ports</h2>
+<p>Fibre Channel (FC) carries frames between ports. Fibre Channel Protocol (FCP) maps SCSI to FC. FC can use optical or electrical links.</p>
+<div class="table"><table><thead><tr><th scope="col">Layer</th><th scope="col">Function</th></tr></thead><tbody>
+<tr><th scope="row">FC-4</th><td>Maps upper-layer protocols such as SCSI through FCP</td></tr>
+<tr><th scope="row">FC-3</th><td>Provides common services across ports where implemented</td></tr>
+<tr><th scope="row">FC-2</th><td>Defines frames, sequences, exchanges, and link control</td></tr>
+<tr><th scope="row">FC-1</th><td>Defines transmission encoding and decoding</td></tr>
+<tr><th scope="row">FC-0</th><td>Defines physical signaling, media, and connectors</td></tr>
+</tbody></table></div>
+<ol class="steps">
+<li><h3>Trace the three course topologies.</h3>
+<p>Point-to-point joins two N_Ports. A switched fabric joins an endpoint N_Port to a switch F_Port. Switch E_Ports connect across an inter-switch link (ISL).</p>
+</li>
+<li><h3>Follow a legacy arbitrated loop.</h3>
+<p>An NL_Port operates on a loop. An FL_Port joins a public loop to a fabric. Ports arbitrate for access to the shared loop. Each active loop port uses an Arbitrated Loop Physical Address (AL_PA).</p>
+</li>
+<li><h3>Follow one 8B/10B character through the encoder.</h3>
+<p>The encoder maps an 8-bit value to a 10-bit transmission character. It uses 5B/6B and 3B/4B mappings. It tracks running disparity to control the balance of 1s and 0s. Special control characters form ordered sets for link control and frame delimiters.</p>
+</li>
+</ol>
+<div class="notes">
+<p>The 8B/10B code has 80% coding efficiency. A line rate of 1.0625 Gb/s gives 0.85 Gb/s after this code overhead. Frame overhead reduces the payload rate further. Some later FC speeds use a different line code.</p>
+</div>
+<div class="lab-slot"></div><details><summary>Which switch port type connects directly to a host N_Port in a switched fabric?</summary><p>An F_Port.</p></details>
+<details class="course-slides"><summary>Course slide and source references</summary>
+<figure><a href="media/storage-slide-225.webp">Open the slide image</a><img src="media/storage-slide-225.webp" loading="lazy" alt="Mass storage s. 225 · 10 Bit encoded value"><figcaption><a href="index.html#source-storage-slide-225">Mass storage · s. 225 · 10 Bit encoded value</a></figcaption></figure>
+<p class="sources"><a href="index.html#source-storage-slide-001">Mass storage slides</a> · <a href="index.html#source-storage-slide-189" data-slide-image="media/storage-slide-189.webp" data-slide-title="Mass storage · Slide 189 · Fibre Channel : FC 0">Slide 189</a> · <a href="index.html#source-storage-slide-190" data-slide-image="media/storage-slide-190.webp" data-slide-title="Mass storage · Slide 190 · Fibre Channel : FC 1">Slide 190</a> · <a href="index.html#source-storage-slide-191" data-slide-image="media/storage-slide-191.webp" data-slide-title="Mass storage · Slide 191 · Fibre Channel : FC 2">Slide 191</a> · <a href="index.html#source-storage-slide-192" data-slide-image="media/storage-slide-192.webp" data-slide-title="Mass storage · Slide 192 · Fibre Channel : FC 3">Slide 192</a> · <a href="index.html#source-storage-slide-193" data-slide-image="media/storage-slide-193.webp" data-slide-title="Mass storage · Slide 193 · Fibre Channel : FC 4">Slide 193</a> · <a href="index.html#source-storage-slide-201" data-slide-image="media/storage-slide-201.webp" data-slide-title="Mass storage · Slide 201 · Fibre channel : topology">Slide 201</a> · <a href="index.html#source-storage-slide-213" data-slide-image="media/storage-slide-213.webp" data-slide-title="Mass storage · Slide 213 · Fibre Channel Switched Fabric">Slide 213</a> · <a href="index.html#source-storage-slide-217" data-slide-image="media/storage-slide-217.webp" data-slide-title="Mass storage · Slide 217 · Port Summary">Slide 217</a> · <a href="index.html#source-storage-slide-222" data-slide-image="media/storage-slide-222.webp" data-slide-title="Mass storage · Slide 222 · Transmission character">Slide 222</a> · <a href="index.html#source-storage-slide-225" data-slide-image="media/storage-slide-225.webp" data-slide-title="Mass storage · Slide 225 · 10 Bit encoded value">Slide 225</a> · <a href="index.html#source-storage-slide-229" data-slide-image="media/storage-slide-229.webp" data-slide-title="Mass storage · Slide 229 · The Ordered Sets are four byte transmission words (TW) containing data and special characters which have a special meaning">Slide 229</a></p>
+<p class="sources"><a href="index.html#fc-layers">Visual study guide · FC LAYERS</a> · <a href="index.html#fc-topology">Visual study guide · FC TOPOLOGY</a> · <a href="index.html#8b10b">Visual study guide · 8B10B</a></p>
+</details></article>
+<article id="fc-session"><p class="kicker">SCSI and Fibre Channel / 11</p><h2>FC addresses, login, frames, services, and flow control</h2>
+<p>A World Wide Name (WWN) is a 64-bit name for an FC object. A World Wide Node Name (WWNN) identifies a node. A World Wide Port Name (WWPN) identifies a port. A fabric port address (FC_ID) is 24 bits. In this course model, its bytes are Domain, Area, and Port.</p>
+<ol class="steps">
+<li><h3>Log in and find a target.</h3>
+<p>Fabric Login (FLOGI) establishes fabric parameters and permits the fabric to assign an FC_ID. The Name Server registers and returns device information. Port Login (PLOGI) establishes parameters with a remote port. Process Login (PRLI) establishes upper-layer parameters and roles, such as FCP initiator and target.</p>
+</li>
+<li><h3>Follow a SCSI operation inside an FC exchange.</h3>
+<p>An exchange groups related sequences. A sequence is one or more related frames in one direction. An FCP operation can have command, data, and response sequences. The frame has a start delimiter, a 24-byte header, a data field, a cyclic redundancy check (CRC), and an end delimiter. The header includes source and destination FC_IDs and identifiers for sequence and exchange tracking.</p>
+</li>
+<li><h3>Compare classes and credit scopes.</h3>
+<p>Class 1 uses a dedicated connection. Class 2 uses connectionless delivery with end-to-end acknowledgment. Class 3 uses connectionless delivery without an FC class acknowledgment. Class F carries inter-switch fabric control traffic.</p>
+</li>
+</ol>
+<div class="notes">
+<p>Buffer-to-buffer credits apply per link between neighbors. A sender uses a credit for each frame. A receiver normally returns credit with R_RDY when a buffer is available. A sender with zero credits must wait. Distance and frame rate affect the required credits.</p>
+<p>End-to-end flow control applies between endpoints in applicable acknowledged classes, such as Class 2. Class 3 still uses link credits. A Registered State Change Notification (RSCN) informs registered ports of fabric changes.</p>
+</div>
+<div class="lab-slot"></div><details><summary>What happens to the WWPN and FC_ID if a host changes fabric attachment?</summary><p>Its port identity normally stays the same. The fabric can assign a different FC_ID.</p></details>
+<details class="course-slides"><summary>Course slide and source references</summary>
+<figure><a href="media/storage-slide-237.webp">Open the slide image</a><img src="media/storage-slide-237.webp" loading="lazy" alt="Mass storage s. 237 · Slide 237"><figcaption><a href="index.html#source-storage-slide-237">Mass storage · s. 237 · Slide 237</a></figcaption></figure>
+<p class="sources"><a href="index.html#source-storage-slide-001">Mass storage slides</a> · <a href="index.html#source-storage-slide-235" data-slide-image="media/storage-slide-235.webp" data-slide-title="Mass storage · Slide 235 · FC 2 Layer">Slide 235</a> · <a href="index.html#source-storage-slide-237" data-slide-image="media/storage-slide-237.webp" data-slide-title="Mass storage · Slide 237 · Slide 237">Slide 237</a> · <a href="index.html#source-storage-slide-243" data-slide-image="media/storage-slide-243.webp" data-slide-title="Mass storage · Slide 243 · Sequence">Slide 243</a> · <a href="index.html#source-storage-slide-247" data-slide-image="media/storage-slide-247.webp" data-slide-title="Mass storage · Slide 247 · Class 1 service">Slide 247</a> · <a href="index.html#source-storage-slide-248" data-slide-image="media/storage-slide-248.webp" data-slide-title="Mass storage · Slide 248 · Class 2 service">Slide 248</a> · <a href="index.html#source-storage-slide-249" data-slide-image="media/storage-slide-249.webp" data-slide-title="Mass storage · Slide 249 · Class 3 service">Slide 249</a> · <a href="index.html#source-storage-slide-250" data-slide-image="media/storage-slide-250.webp" data-slide-title="Mass storage · Slide 250 · Flow Control">Slide 250</a> · <a href="index.html#source-storage-slide-254" data-slide-image="media/storage-slide-254.webp" data-slide-title="Mass storage · Slide 254 · End-to-End">Slide 254</a> · <a href="index.html#source-storage-slide-265" data-slide-image="media/storage-slide-265.webp" data-slide-title="Mass storage · Slide 265 · Fabric services">Slide 265</a> · <a href="index.html#source-storage-slide-270" data-slide-image="media/storage-slide-270.webp" data-slide-title="Mass storage · Slide 270 · Login service">Slide 270</a> · <a href="index.html#source-storage-slide-273" data-slide-image="media/storage-slide-273.webp" data-slide-title="Mass storage · Slide 273 · Port login">Slide 273</a> · <a href="index.html#source-storage-slide-274" data-slide-image="media/storage-slide-274.webp" data-slide-title="Mass storage · Slide 274 · Once the host has logged in to the Fabric it communicates to FFFFFD Fabric Controller sending SCR (Satate Change Registration) in order to r">Slide 274</a> · <a href="index.html#source-storage-slide-299" data-slide-image="media/storage-slide-299.webp" data-slide-title="Mass storage · Slide 299 · Addressing">Slide 299</a> · <a href="index.html#source-storage-slide-303" data-slide-image="media/storage-slide-303.webp" data-slide-title="Mass storage · Slide 303 · 24 Bit addressing">Slide 303</a></p>
+<p class="sources"><a href="index.html#fc-login">Visual study guide · FC LOGIN</a> · <a href="index.html#fc-frames">Visual study guide · FC FRAMES</a> · <a href="index.html#fc-credits">Visual study guide · FC CREDITS</a></p>
+</details></article>
+<article id="san"><p class="kicker">SCSI and Fibre Channel / 12</p><h2>Zoning, FSPF, and resilient SAN design</h2>
+<p>A fabric is the set of FC switches and links that provides frame delivery. Zoning controls which fabric members can communicate or discover each other. LUN masking controls logical unit access at the target.</p>
+<ol class="steps">
+<li><h3>Check the fabric and array controls.</h3>
+<p>Zones can use WWPNs or physical switch port membership. Discovery controls can limit Name Server results. Frame filtering enforces policy in the frame path. For this design, use an initiator and its necessary target ports in each zone.</p>
+</li>
+<li><h3>Find the lowest-cost route.</h3>
+<p>Fabric Shortest Path First (FSPF) is a link-state routing protocol for FC switches. Switches exchange link state. Each switch builds a topology database and calculates lowest-cost paths. A switch recalculates after a link or topology change.</p>
+</li>
+<li><h3>Compare physical layouts and failure domains.</h3>
+<p>In a full mesh, every switch pair has a direct link. N switches need N × (N − 1) ÷ 2 links. A partial mesh uses fewer links and can require more hops. A core-edge design connects edge switches through a core. Check the bandwidth of all shared ISLs.</p>
+</li>
+<li><h3>Check an independent second fabric.</h3>
+<p>A single fabric can have redundant internal paths. Two independent fabrics give a host separate paths across different switches. Connect each fabric to separate host and array ports. Multipath software selects or balances available paths. Keep the two fabrics independent.</p>
+</li>
+</ol>
+<div class="notes">
+<p>Collect capacity, I/O operations per second (IOPS), throughput, latency, port counts, and recovery requirements. Include ISLs in the port budget at both ends. Test one surviving path with the required load.</p>
+<p>In the lab, A–B–D costs 20 and A–C–D costs 30. The model uses positive link costs. It shows the new path after convergence.</p>
+</div>
+<div class="lab-slot"></div><details><summary>What happens if every route in fabric A fails and an independent fabric B has a working path?</summary><p>Multipath software can continue I/O through fabric B if the host, array, and policy support that path.</p></details>
+<details class="course-slides"><summary>Course slide and source references</summary>
+<figure><a href="media/storage-slide-321.webp">Open the slide image</a><img src="media/storage-slide-321.webp" loading="lazy" alt="Mass storage s. 321 · Redundant fabric resilient"><figcaption><a href="index.html#source-storage-slide-321">Mass storage · s. 321 · Redundant fabric resilient</a></figcaption></figure>
+<p class="sources"><a href="index.html#source-storage-slide-001">Mass storage slides</a> · <a href="index.html#source-storage-slide-255" data-slide-image="media/storage-slide-255.webp" data-slide-title="Mass storage · Slide 255 · Zoning">Slide 255</a> · <a href="index.html#source-storage-slide-260" data-slide-image="media/storage-slide-260.webp" data-slide-title="Mass storage · Slide 260 · Software zoning">Slide 260</a> · <a href="index.html#source-storage-slide-265" data-slide-image="media/storage-slide-265.webp" data-slide-title="Mass storage · Slide 265 · Fabric services">Slide 265</a> · <a href="index.html#source-storage-slide-274" data-slide-image="media/storage-slide-274.webp" data-slide-title="Mass storage · Slide 274 · Once the host has logged in to the Fabric it communicates to FFFFFD Fabric Controller sending SCR (Satate Change Registration) in order to r">Slide 274</a> · <a href="index.html#source-storage-slide-276" data-slide-image="media/storage-slide-276.webp" data-slide-title="Mass storage · Slide 276 · Fibre Channel Switched Fabric ( ISSUES )">Slide 276</a> · <a href="index.html#source-storage-slide-280" data-slide-image="media/storage-slide-280.webp" data-slide-title="Mass storage · Slide 280 · Mesh">Slide 280</a> · <a href="index.html#source-storage-slide-286" data-slide-image="media/storage-slide-286.webp" data-slide-title="Mass storage · Slide 286 · Fabric Shortest Path First &amp; ISL">Slide 286</a> · <a href="index.html#source-storage-slide-292" data-slide-image="media/storage-slide-292.webp" data-slide-title="Mass storage · Slide 292 · Can FSPF cause any problems?">Slide 292</a> · <a href="index.html#source-storage-slide-309" data-slide-image="media/storage-slide-309.webp" data-slide-title="Mass storage · Slide 309 · SAN design consideration">Slide 309</a> · <a href="index.html#source-storage-slide-315" data-slide-image="media/storage-slide-315.webp" data-slide-title="Mass storage · Slide 315 · Requirement gathering">Slide 315</a> · <a href="index.html#source-storage-slide-317" data-slide-image="media/storage-slide-317.webp" data-slide-title="Mass storage · Slide 317 · Select Topology">Slide 317</a> · <a href="index.html#source-storage-slide-321" data-slide-image="media/storage-slide-321.webp" data-slide-title="Mass storage · Slide 321 · Redundant fabric resilient">Slide 321</a></p>
+<p class="sources"><a href="index.html#zoning">Visual study guide · Zoning</a> · <a href="index.html#san">Visual study guide · SAN</a></p>
+</details></article>
+<article id="backup"><p class="kicker">Backup and storage capacity / 13</p><h2>Backup methods and restore order</h2>
+<p>A backup keeps a recoverable copy from a known time. The recovery point objective (RPO) is the maximum acceptable loss of recent data measured in time. The recovery time objective (RTO) is the maximum acceptable time to restore service.</p>
+<ol class="steps">
+<li><h3>Make a full copy at the start of the cycle.</h3>
+<p>A full backup copies all selected data. In this example, the Sunday copy is the base for the next backups.</p>
+</li>
+<li><h3>Record changes during the week.</h3>
+<p>An incremental backup copies changes since the last applicable backup. A differential backup copies changes since the last full backup. The slides also use differential incremental for the daily-change method and cumulative incremental for changes since the full backup.</p>
+</li>
+<li><h3>Restore data in the correct order.</h3>
+<p>For a Wednesday restore with daily incrementals, restore Sunday full and then Monday, Tuesday, and Wednesday incrementals. With differential backups, restore Sunday full and the Wednesday differential.</p>
+</li>
+</ol>
+<div class="notes">
+<p>A synthetic full backup combines an earlier full backup and changes at the backup system. An application-consistent backup coordinates the copy with the application.</p>
+<p>An online backup permits the application to stay active. An offline backup stops it. A LAN-free backup moves backup payload through the SAN. Serverless backup can use a storage copy operation to move data.</p>
+<p>If a required incremental is missing, the chain can stop at the last complete restore point. A backup catalog, an independent copy, and a restore test help confirm recoverability.</p>
+</div>
+<div class="lab-slot"></div><details><summary>Which backups do you need for a Wednesday restore with one Sunday full backup and Wednesday&#x27;s differential?</summary><p>The Sunday full backup and the Wednesday differential backup.</p></details>
+<details class="course-slides"><summary>Course slide and source references</summary>
+<figure><a href="media/storage-slide-326.webp">Open the slide image</a><img src="media/storage-slide-326.webp" loading="lazy" alt="Mass storage s. 326 · Incremental backup"><figcaption><a href="index.html#source-storage-slide-326">Mass storage · s. 326 · Incremental backup</a></figcaption></figure>
+<p class="sources"><a href="index.html#source-storage-slide-001">Mass storage slides</a> · <a href="index.html#source-storage-slide-118" data-slide-image="media/storage-slide-118.webp" data-slide-title="Mass storage · Slide 118 · Instant copy">Slide 118</a> · <a href="index.html#source-storage-slide-129" data-slide-image="media/storage-slide-129.webp" data-slide-title="Mass storage · Slide 129 · Asynchronous remote mirroring">Slide 129</a> · <a href="index.html#source-storage-slide-322" data-slide-image="media/storage-slide-322.webp" data-slide-title="Mass storage · Slide 322 · Backup">Slide 322</a> · <a href="index.html#source-storage-slide-325" data-slide-image="media/storage-slide-325.webp" data-slide-title="Mass storage · Slide 325 · Types of backup">Slide 325</a> · <a href="index.html#source-storage-slide-326" data-slide-image="media/storage-slide-326.webp" data-slide-title="Mass storage · Slide 326 · Incremental backup">Slide 326</a> · <a href="index.html#source-storage-slide-327" data-slide-image="media/storage-slide-327.webp" data-slide-title="Mass storage · Slide 327 · Cumulative incremental backup">Slide 327</a> · <a href="index.html#source-storage-slide-328" data-slide-image="media/storage-slide-328.webp" data-slide-title="Mass storage · Slide 328 · Differential incremental backup">Slide 328</a> · <a href="index.html#source-storage-slide-329" data-slide-image="media/storage-slide-329.webp" data-slide-title="Mass storage · Slide 329 · Synthetic Full backup">Slide 329</a> · <a href="index.html#source-storage-slide-330" data-slide-image="media/storage-slide-330.webp" data-slide-title="Mass storage · Slide 330 · Application Aware Backups">Slide 330</a> · <a href="index.html#source-storage-slide-334" data-slide-image="media/storage-slide-334.webp" data-slide-title="Mass storage · Slide 334 · Backup architecture">Slide 334</a> · <a href="index.html#source-storage-slide-337" data-slide-image="media/storage-slide-337.webp" data-slide-title="Mass storage · Slide 337 · Backup methods">Slide 337</a> · <a href="index.html#source-storage-slide-338" data-slide-image="media/storage-slide-338.webp" data-slide-title="Mass storage · Slide 338 · Offline backup">Slide 338</a> · <a href="index.html#source-storage-slide-339" data-slide-image="media/storage-slide-339.webp" data-slide-title="Mass storage · Slide 339 · LAN Free Backup">Slide 339</a> · <a href="index.html#source-storage-slide-340" data-slide-image="media/storage-slide-340.webp" data-slide-title="Mass storage · Slide 340 · Server less backup">Slide 340</a></p>
+<p class="sources"><a href="index.html#backup">Visual study guide · Backup methods and restore order</a></p>
+</details></article>
+<article id="capacity"><p class="kicker">Backup and storage capacity / 14</p><h2>Capacity, provisioning, compression, and deduplication</h2>
+<p>Logical capacity is the capacity that the host can address. Physical capacity is the space in the storage system. An array can present more logical capacity than it currently uses in physical space.</p>
+<ol class="steps">
+<li><h3>Compare thick and thin allocation.</h3>
+<p>Thick provisioning reserves the volume capacity in advance. Thin provisioning allocates physical space as writes occur. A thin pool can run out of space even when a volume reports free logical capacity. Monitor pool usage and the rate of growth.</p>
+</li>
+<li><h3>Return unused blocks to the pool.</h3>
+<p>File deletion can leave allocated blocks in the array. SCSI UNMAP can tell a compatible array which blocks it can reclaim. The release depends on support through the host and storage path. Existing snapshot references can keep space allocated.</p>
+</li>
+<li><h3>Reduce the amount of data to store.</h3>
+<p>Lossless compression represents the same data with fewer bytes where patterns permit it. Deduplication stores one copy of equal chunks and keeps references to it. Deduplication can use a hash to find possible matches and a check to confirm equality.</p>
+</li>
+</ol>
+<div class="notes">
+<p>In the model, a thin 10 TB volume contains 4 TB of data. If 1 TB is duplicate, 3 TB remains after deduplication. A further 2:1 compression ratio gives 1.5 TB of payload. Metadata, protection, snapshots, and allocation overhead also use space.</p>
+<p>Source slide 344 lists deduplication. The chunk example extends that source. Compression can save little on encrypted or already compressed data.</p>
+</div>
+<div class="lab-slot"></div><details><summary>Why can free space in a thin volume differ from free space in the array pool?</summary><p>The volume reports unused logical addresses. The pool reports remaining physical allocation space across its volumes.</p></details>
+<details class="course-slides"><summary>Course slide and source references</summary>
+<figure><a href="media/storage-slide-345.webp">Open the slide image</a><img src="media/storage-slide-345.webp" loading="lazy" alt="Mass storage s. 345 · Thick &amp; Thin Provisioning"><figcaption><a href="index.html#source-storage-slide-345">Mass storage · s. 345 · Thick &amp; Thin Provisioning</a></figcaption></figure>
+<p class="sources"><a href="index.html#source-growth-slide-001">Data growth slides</a> · <a href="index.html#source-growth-slide-011" data-slide-image="media/growth-slide-011.webp" data-slide-title="Data growth · Slide 11 · Data Explosion: Data collection">Slide 11</a> · <a href="index.html#source-growth-slide-015" data-slide-image="media/growth-slide-015.webp" data-slide-title="Data growth · Slide 15 · Data Replication: Examples">Slide 15</a></p>
+<p class="sources"><a href="index.html#source-storage-slide-001">Mass storage slides</a> · <a href="index.html#source-storage-slide-133" data-slide-image="media/storage-slide-133.webp" data-slide-title="Mass storage · Slide 133 · Disk load computation">Slide 133</a> · <a href="index.html#source-storage-slide-341" data-slide-image="media/storage-slide-341.webp" data-slide-title="Mass storage · Slide 341 · Capacity optimization method">Slide 341</a> · <a href="index.html#source-storage-slide-344" data-slide-image="media/storage-slide-344.webp" data-slide-title="Mass storage · Slide 344 · Capacity Optimization Technologies">Slide 344</a> · <a href="index.html#source-storage-slide-345" data-slide-image="media/storage-slide-345.webp" data-slide-title="Mass storage · Slide 345 · Thick &amp; Thin Provisioning">Slide 345</a> · <a href="index.html#source-storage-slide-352" data-slide-image="media/storage-slide-352.webp" data-slide-title="Mass storage · Slide 352 · Space reclamation">Slide 352</a> · <a href="index.html#source-storage-slide-357" data-slide-image="media/storage-slide-357.webp" data-slide-title="Mass storage · Slide 357 · compression">Slide 357</a> · <a href="index.html#source-storage-slide-358" data-slide-image="media/storage-slide-358.webp" data-slide-title="Mass storage · Slide 358 · How compression might work">Slide 358</a> · <a href="index.html#source-storage-slide-359" data-slide-image="media/storage-slide-359.webp" data-slide-title="Mass storage · Slide 359 · Performance concern">Slide 359</a></p>
+<p class="sources"><a href="index.html#capacity">Visual study guide · Capacity, provisioning, compression, and deduplication</a></p>
+</details></article><article id="design">
+<p class="kicker">Design check</p>
+<h2>Trace one database write</h2>
+<p>A database receives client traffic on Ethernet. It writes its data to a shared FC array. The service must continue after the loss of one fabric.</p>
+<div class="flow" aria-label="Write path"><span>Client VLAN</span><b aria-hidden="true">→</b><span>IP gateway</span><b aria-hidden="true">→</b><span>Database host</span><b aria-hidden="true">→</b><span>FC fabric A or B</span><b aria-hidden="true">→</b><span>Array controller</span><b aria-hidden="true">→</b><span>RAID group</span></div>
+<ol class="steps">
+<li><h3>Separate the traffic.</h3><p>Use different client and server VLANs. Route client traffic to the server subnet. Keep FC storage traffic on two independent fabrics.</p></li>
+<li><h3>Count the ports and paths.</h3><p>Use two hosts and one dual-controller array. Connect each host once to each fabric. Connect one port from each controller to each fabric. Each single-switch fabric needs four F_Ports. A two-switch fabric with one ISL also needs two E_Ports.</p></li>
+<li><h3>Set access and place the data.</h3><p>Zone each host initiator with the required targets. Present the database LUN to the host. Use cluster coordination if both hosts access the same LUN. Six 4 TB drives in RAID 10 give 12 TB before overhead.</p></li>
+<li><h3>Follow the write.</h3><p>The initiator sends an FCP write through the selected fabric. The target accepts frames when link credits permit. The controller maps the write to a stripe and writes both members of the selected mirror pair.</p></li>
+<li><h3>Test failure and recovery.</h3><p>Open one fabric. Verify I/O through the remaining fabric at the required load. Restore a backup to a separate location. Measure the recovery point and the recovery time.</p></li>
+</ol>
+<details><summary>The database is reachable, but its storage becomes unavailable. Which checks apply?</summary>
+<p>Check the host adapter, both fabric paths, and the target ports. Check fabric login, zoning, and LUN mapping. Check controller and RAID state. Client ping alone checks only part of the Ethernet path.</p></details>
+<p class="sources"><a href="index.html#san">SAN design lesson</a> · <a href="index.html#problems">Worked problems</a></p>
+</article>
+<article id="sources">
+<h2>Course sources</h2>
+<p>The course gallery lists the original slides and pages by topic. Each slide panel links to the full-size image and its entry in the gallery.</p>
+<p class="footer-links"><a href="index.html#gallery">Source gallery</a><a href="index.html">Complete visual study guide</a><a href="index.html#problems">Worked problems</a><a href="../../">Pages Hub</a></p>
+<p>The data growth slides give related sizing exercises. The VisionDev paper describes image-classifier diagnosis and is outside the listed DSTN topics.</p>
+<p class="footer-links"><a href="index.html#extra-growth">Data growth and sizing</a><a href="index.html#extra-pdf">VisionDev paper</a></p>
+<p class="sources">Writing reference · <a href="https://www.asd-ste100.org/assets/files/ASD-STE100_ISSUE9.pdf">ASD-STE100, Issue 9</a></p>
+</article></main></div>
+<script>const escapeText = value => String(value).replace(/[&<>"']/g, char => ({
+  '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+})[char]);
+const flow = (...items) => '<div class="flow">' + items.map(item =>
+  '<span>' + escapeText(item) + '</span>').join('<b aria-hidden="true">→</b>') + '</div>';
+const state = (name, values) => values.map(([text, value]) =>
+  '<label><input type="radio" name="' + name + '" value="' + value + '"' +
+  (value === values[0][1] ? ' checked' : '') + '>' + text + '</label>').join('');
+const select = (id, label, values) => '<label>' + label + '<select id="' + id + '">' +
+  values.map(([text, value]) => '<option value="' + value + '">' + text + '</option>').join('') + '</select></label>';
+function lab(id, title, prompt, controls, draw) {
+  const target = document.querySelector('#' + id + ' .lab-slot');
+  const field = document.createElement('fieldset');
+  field.className = 'lab';
+  field.innerHTML = '<legend>' + title + '</legend><p class="prompt">' + prompt +
+    '</p><div class="controls">' + controls + '</div><div class="result" aria-live="polite"></div>';
+  target.append(field);
+  const result = field.querySelector('.result');
+  const read = selector => field.querySelector(selector).value;
+  const update = () => { result.innerHTML = draw(read); };
+  field.addEventListener('input', update);
+  update();
+}
+function diagram(rows) {
+  return '<dl class="diagram">' + rows.map(([link, status, mode = '']) =>
+    '<div class="' + mode + '"><dt>' + escapeText(link) + '</dt><dd>' +
+    escapeText(status) + '</dd></div>').join('') + '</dl>';
+}
+function steps(id, title, prompt, records) {
+  lab(id, title, prompt, select(id + '-step', 'Step', records.map(([label], i) => [(i + 1) + '. ' + label, i])),
+    read => {
+      const [, path, detail] = records[Number(read('#' + id + '-step'))];
+      return flow(...path) + '<p>' + detail + '</p>';
+    });
+}
+lab('domains', 'Send a broadcast from Host A', 'Change the device. Identify which hosts receive the broadcast.',
+  state('device', [['Hub', 'hub'], ['Switch', 'switch'], ['Two VLANs', 'vlans'], ['Router', 'router']]),
+  read => {
+    const device = read('input:checked');
+    const shared = device === 'hub';
+    const separate = device === 'vlans' || device === 'router';
+    const name = {hub:'Shared hub', switch:'Switch · VLAN 10', vlans:'Switch · VLANs 10 and 20', router:'Router · Two LAN interfaces'}[device];
+    return flow('Host A', name, separate ? 'Host B · Filtered' : 'Host B · Receives') +
+      '<p>' + (separate ? '2 broadcast domains' : '1 broadcast domain') + ' · ' +
+      (shared ? '1 shared collision domain' : '2 separate links') + '</p>';
+  });
+lab('stp', 'Test the A–B–C triangle', 'Open link A–C. Compare the port roles after STP converges.',
+  state('stp-state', [['All links up','up'], ['Open A–C','down']]),
+  read => {
+    const down = read('input:checked') === 'down';
+    const triangle = '<svg class="triangle" viewBox="0 0 320 155" role="img" aria-label="STP triangle. Port states follow.">' +
+      '<line x1="160" y1="27" x2="61" y2="123"/>' +
+      '<line class="' + (down ? 'off' : '') + '" x1="160" y1="27" x2="259" y2="123"/>' +
+      '<line class="' + (down ? '' : 'off') + '" x1="61" y1="123" x2="259" y2="123"/>' +
+      [[160,27,'A'],[61,123,'B'],[259,123,'C']].map(([x,y,name]) =>
+        '<circle cx="' + x + '" cy="' + y + '" r="18"/><text x="' + x + '" y="' + (y+5) + '">' + name + '</text>').join('') +
+      '</svg>';
+    return triangle + diagram([
+      ['A ↔ B','A designated · B root port','active'],
+      ['A ↔ C', down ? 'Link down' : 'A designated · C root port', down ? 'inactive':'active'],
+      ['B ↔ C', down ? 'B designated · C root port' : 'B designated · C blocked', down ? 'active':'inactive']
+    ]) + '<p>Root A · ' + (down ? 'C reaches A through B.' : 'C reaches A directly.') + '</p>';
+  });
+lab('encoding', 'Compare signal transitions', 'Enter up to eight bits. Compare the waveform for each rule.',
+  '<label>Bits <input id="bits" value="10011100" maxlength="8" inputmode="numeric" pattern="[01]{1,8}"></label>' +
+  select('code', 'Line code', [['NRZ-L','l'],['NRZ-I','i'],['Manchester','m'],['AMI','a']]),
+  read => {
+    const bits = read('#bits');
+    if (!/^[01]{1,8}$/.test(bits)) return '<p role="alert">Enter one to eight bits. Use only 0 and 1.</p>';
+    const code = read('#code');
+    let level = -1;
+    let pulse = -1;
+    const toY = signal => 74 - signal * 26;
+    const segments = Array.from(bits, bit => {
+      if (code === 'm') return bit === '1' ? [-1, 1] : [1, -1];
+      if (code === 'i') { if (bit === '1') level *= -1; return [level, level]; }
+      if (code === 'a') { if (bit === '0') return [0, 0]; pulse *= -1; return [pulse, pulse]; }
+      return bit === '1' ? [1, 1] : [-1, -1];
+    });
+    const path = segments.flat().map((v, i) => (i === 0 ? 'M0 ' : 'V') + toY(v) + ' H' + (i + 1) * 20).join(' ');
+    const marks = Array.from(bits, (bit, i) => '<div><span>' + bit + '</span><small>' +
+      segments[i].map(n => ({'-1':'−','0':'0','1':'+'})[n]).join(' ') + '</small></div>').join('');
+    return '<svg class="wave" viewBox="0 33 ' + bits.length * 40 + ' 82" preserveAspectRatio="none" role="img" aria-label="Signal waveform">' +
+      '<path class="axis" d="M0 74 H' + bits.length * 40 + '"/><path class="signal" d="' + path +
+      '"/></svg><div class="symbols" style="--cells:' + bits.length + '">' + marks + '</div>';
+  });
+lab('ip', 'Find the range for one IPv4 address', 'Change the prefix for 192.168.10.77. Compare the block boundaries.',
+  select('prefix','Prefix',[['/24',24],['/25',25],['/26',26],['/27',27],['/28',28],['/29',29],['/30',30]]),
+  read => {
+    const p = Number(read('#prefix'));
+    const size = 2 ** (32 - p);
+    const first = Math.floor(77 / size) * size;
+    const last = first + size - 1;
+    return diagram([
+      ['Subnet mask','255.255.255.' + (256 - size)],
+      ['Block','192.168.10.' + first + ' – 192.168.10.' + last],
+      ['Usual host range','192.168.10.' + (first + 1) + ' – 192.168.10.' + (last - 1)],
+      ['Host count', size - 2]
+    ]);
+  });
+lab('drives', 'Compare HDD head travel', 'Start at cylinder 53. For SCAN and LOOK, move up first. The disk ends at cylinders 0 and 199.',
+  select('order','Scheduling rule',[['FCFS','fcfs'],['SSTF','sstf'],['SCAN','scan'],['LOOK','look'],['C-SCAN','cscan']]),
+  read => {
+    const queue = [98,183,37,122,14,124,65,67];
+    const high = queue.filter(n => n >= 53).sort((a,b) => a-b);
+    const low = queue.filter(n => n < 53).sort((a,b) => b-a);
+    const order = read('#order');
+    let route = queue;
+    if (order === 'sstf') {
+      route = [];
+      const remaining = [...queue];
+      let head = 53;
+      while (remaining.length) {
+        remaining.sort((a,b) => Math.abs(a-head) - Math.abs(b-head) || a-b);
+        head = remaining.shift();
+        route.push(head);
+      }
+    }
+    if (order === 'scan') route = [...high,199,...low];
+    if (order === 'look') route = [...high,...low];
+    if (order === 'cscan') route = [...high,199,0,...low.toReversed()];
+    const distance = route.reduce((sum, point, i) => sum + Math.abs(point - (route[i-1] ?? 53)), 0);
+    return flow(53,...route.map(n => n === 199 || n === 0 ? n + ' · End' : n)) +
+      '<p>Head travel · ' + distance + ' cylinders' + (order === 'cscan' ? ' · Includes the return to 0' : '') + '</p>';
+  });
+steps('ssd','Update logical page L7','Follow the page map. Find the first point when the old erase block is free.',[
+  ['Read',['L7','Old block · Page 0','Host'],'The FTL reads L7 from its current physical page.'],
+  ['Program',['Host update','Free block · Page 2','Map L7 → Page 2'],'The controller marks the old page invalid.'],
+  ['Copy valid pages',['Old block · Pages 1 and 2','Free block · Pages 3 and 4','Update two map entries'],'Two unchanged pages still contain data.'],
+  ['Erase',['Old block · No valid pages','Erase block','Free pages'],'The controller can now use the pages of the erased block.']
+]);
+lab('raid', 'Fail two members', 'Compare RAID 5, RAID 6, and RAID 10. In RAID 10, the pairs are 1–2, 3–4, and 5–6.',
+  select('level','RAID level',[['RAID 5',5],['RAID 6',6],['RAID 10',10]]) +
+  select('disk2','Failure after disk 1',[['None',0],['Disk 2',2],['Disk 3',3]]),
+  read => {
+    const level = Number(read('#level'));
+    const second = Number(read('#disk2'));
+    const available = !second || level === 6 || (level === 10 && second !== 2);
+    return diagram([
+      ['Disks 1–2',second === 2 ? 'Both failed' : 'Disk 1 failed', 'inactive'],
+      ['Disks 3–4',second === 3 ? 'Disk 3 failed' : 'Both available', second === 3 ? 'inactive':'active'],
+      ['Disks 5–6','Both available','active']
+    ]) + '<p>' + (available ? 'Array available in degraded mode.' : 'Array unavailable.') + '</p>';
+  });
+steps('arrays','Compare acknowledgment order','Select a mirror policy. Locate the acknowledgment to the host.',[
+  ['Synchronous',['Host write','Local commit','Remote commit','Host acknowledgment'],'A remote commit is a condition for acknowledgment in this model.'],
+  ['Asynchronous',['Host write','Local commit','Host acknowledgment','Remote commit'],'A site failure can lose a write that the remote system has not committed.']
+]);
+steps('scsi','Trace a parallel SCSI WRITE','Select each phase. Check which device drives the transfer.',[
+  ['Arbitration and selection',['Bus free','Initiator arbitrates','Initiator selects target'],'The initiator takes control of the shared bus.'],
+  ['Message Out',['Initiator','Identify / tag','Target'],'The message can identify the logical unit and task.'],
+  ['Command',['Initiator','WRITE CDB','Target'],'The CDB specifies the starting block and transfer length.'],
+  ['Data Out',['Initiator','Write data','Target'],'The initiator supplies the data.'],
+  ['Status and Message In',['Target','Status and completion','Initiator'],'After completion, the bus returns to BUS FREE.']
+]);
+lab('fc-link', 'Inspect a K28.5 control character', 'Change the input running disparity. Count the 1s and 0s in the selected character.',
+  state('rd',[['Incoming RD −','minus'],['Incoming RD +','plus']]),
+  read => {
+    const minus = read('input:checked') === 'minus';
+    return flow(minus ? 'RD −' : 'RD +', minus ? '001111 1010' : '110000 0101', minus ? 'RD +' : 'RD −') +
+      '<p>' + (minus ? '6 ones · 4 zeros' : '4 ones · 6 zeros') + '</p>';
+  });
+steps('fc-session','Connect an initiator to a target','Follow the login sequence. Locate fabric and endpoint messages.',[
+  ['Fabric login',['Host N_Port','FLOGI','Fabric F_Port'],'The fabric gives the host an FC_ID.'],
+  ['Discovery',['Host','Name Server query','Permitted targets'],'The host finds a target through the fabric services.'],
+  ['Port login',['Host N_Port','PLOGI','Target N_Port'],'The remote port and initiator establish port parameters.'],
+  ['Process login',['FCP initiator','PRLI','FCP target'],'The endpoints establish protocol roles.']
+]);
+{
+  const host = document.querySelector('#fc-session .lab-slot');
+  const field = document.createElement('fieldset');
+  field.className = 'lab';
+  field.innerHTML = '<legend>Use two receive buffers</legend><p class="prompt">Send two frames. Try to send a third. Then return one credit.</p>' +
+    '<div class="controls"><button type="button" data-action="send">Send frame</button>' +
+    '<button type="button" data-action="ready">Return R_RDY</button></div><div class="result" aria-live="polite"></div>';
+  host.append(field);
+  let credits = 2;
+  let sent = 0;
+  function update(message) {
+    const busy = 2 - credits;
+    field.querySelector('.result').innerHTML = diagram([
+      ['Sender','Credits available · ' + credits, credits ? 'active':'inactive'],
+      ['Receiver','Buffers in use · ' + busy, busy ? 'active':''],
+      ['Link',message + ' Frames sent · ' + sent]
+    ]);
+  }
+  field.addEventListener('click', event => {
+    if (event.target.dataset.action === 'send') {
+      if (!credits) { update('Sender waits.'); return; }
+      credits--;
+      sent++;
+      update('Frame sent.');
+    }
+    if (event.target.dataset.action === 'ready' && credits < 2) {
+      credits++;
+      update('Credit returned.');
+    }
+  });
+  update('Link ready.');
+}
+lab('san','Find a surviving route','Open a link or a fabric. Check the route through the remaining equipment.',
+  select('fabric-failure','Failure',[['None','none'],['Open B–D','bd'],['Open fabric A','a']]),
+  read => {
+    const choice = read('#fabric-failure');
+    const routes = {
+      none:['Host','Fabric A · A → B → D','Array · Zone and LUN permit access'],
+      bd:['Host','Fabric A · A → C → D','Array · Zone and LUN permit access'],
+      a:['Host','Fabric B · Independent route','Array · Zone and LUN permit access']
+    };
+    return flow(...routes[choice]) + '<p>' + ({
+      none:'FSPF cost 20.', bd:'FSPF cost 30 after convergence.', a:'Multipath uses the surviving fabric.'
+    })[choice] + '</p>';
+  });
+lab('backup','Build a Wednesday restore chain','Select a method. Remove Tuesday. Check which restore point survives.',
+  select('method','Method',[['Daily incremental','i'],['Daily differential','d'],['Daily full','f']]) +
+  state('missing',[['All copies available','ok'],['Tuesday copy missing','tu']]),
+  read => {
+    const method = read('#method');
+    const broken = method === 'i' && read('input:checked') === 'tu';
+    if (broken) return flow('Sunday full','Monday incremental','Tuesday missing') + '<p>Latest complete restore point · Monday</p>';
+    const chain = {
+      i:['Sunday full','Monday incremental','Tuesday incremental','Wednesday incremental'],
+      d:['Sunday full','Wednesday differential'], f:['Wednesday full']
+    };
+    return flow(...chain[method]) + '<p>Latest complete restore point · Wednesday</p>';
+  });
+lab('capacity','Compare allocated space and payload','Use 4 TB of host data in a 10 TB volume. Apply each data reduction method.',
+  select('allocation','Provisioning',[['Thin','thin'],['Thick','thick']]) +
+  select('reduction','Data reduction',[['None','none'],['Deduplicate 1 TB','dedup'],['Deduplicate and compress 2:1','both']]),
+  read => {
+    const size = {none:4,dedup:3,both:1.5}[read('#reduction')];
+    return diagram([
+      ['Host logical capacity','10 TB'],
+      ['Payload after reduction', size + ' TB','active'],
+      ['Simplified pool commitment',(read('#allocation') === 'thin' ? size : 10) + ' TB']
+    ]);
+  });
+lab('ip', 'Check a route summary', 'Select four consecutive routes. Check whether one /22 covers them exactly.',
+  select('summary-start', 'Third octet of the first /24', [['8',8],['9',9],['12',12]]),
+  read => {
+    const start = Number(read('#summary-start'));
+    const routes = Array.from({length:4}, (_, i) => '192.168.' + (start+i) + '.0/24');
+    const boundary = start % 4 === 0;
+    return diagram([
+      ['Four routes',routes.join(' · ')],
+      ['Exact summary',boundary ? '192.168.' + start + '.0/22' : 'No single exact /22', boundary ? 'active' : 'inactive']
+    ]);
+  });
+steps('fc-session','Inspect an FC frame','Select a field. Check its function during delivery.',[
+  ['Start delimiter',['Start of frame','Header','Data','CRC','End of frame'],'An ordered set marks the start of the frame.'],
+  ['Header',['Start of frame','Header · Selected','Data','CRC','End of frame'],'The header gives FC addresses and sequence and exchange information.'],
+  ['Data',['Start of frame','Header','Data · Selected','CRC','End of frame'],'The data field can carry a command, data blocks, or a response.'],
+  ['CRC',['Start of frame','Header','Data','CRC · Selected','End of frame'],'The CRC helps the receiver detect damage to the frame.'],
+  ['End delimiter',['Start of frame','Header','Data','CRC','End of frame · Selected'],'An ordered set marks the end of the frame.']
+]);
+</script>
+<script>
+for (const panel of document.querySelectorAll('.course-slides')) {
+  const slides = Array.from(panel.querySelectorAll('[data-slide-image]'));
+  const figure = panel.querySelector('figure');
+  const image = figure.querySelector('img');
+  const imageLink = figure.querySelector('a');
+  const extract = figure.querySelector('figcaption a');
+  const controls = document.createElement('div');
+  controls.className = 'slide-controls';
+  controls.setAttribute('role', 'group');
+  controls.setAttribute('aria-label', 'Course slide navigation');
+  controls.innerHTML = `
+    <button type="button"><span aria-hidden="true">←</span> Previous</button>
+    <button type="button">Next <span aria-hidden="true">→</span></button>
+    <span class="slide-position" aria-live="polite" aria-atomic="true"></span>
+  `;
+
+  const [previous, next] = controls.querySelectorAll('button');
+  const position = controls.querySelector('.slide-position');
+  const help = document.createElement('p');
+  help.className = 'slide-help';
+  help.textContent = 'Use the left and right arrow keys in this panel. Select a slide number to skip to it.';
+  figure.prepend(controls, help);
+  figure.tabIndex = 0;
+  figure.setAttribute('aria-label', 'Course slide viewer');
+  imageLink.textContent = 'Open full-size slide image';
+
+  let current = slides.findIndex(slide => slide.href === extract.href);
+  function showSlide(index) {
+    if (index < 0 || index >= slides.length) return;
+    const slide = slides[index];
+    const {slideTitle, slideImage} = slide.dataset;
+    slides[current]?.removeAttribute('aria-current');
+    current = index;
+    slide.setAttribute('aria-current', 'true');
+    image.src = slideImage;
+    image.alt = slideTitle;
+    imageLink.href = slideImage;
+    extract.href = slide.href;
+    extract.textContent = slideTitle + ' · Source gallery';
+    previous.setAttribute('aria-disabled', String(index === 0));
+    next.setAttribute('aria-disabled', String(index === slides.length - 1));
+    position.textContent = (index + 1) + ' of ' + slides.length + ' · ' + slide.textContent;
+  }
+
+  previous.addEventListener('click', () => showSlide(current - 1));
+  next.addEventListener('click', () => showSlide(current + 1));
+  slides.forEach((slide, index) => {
+    slide.addEventListener('click', event => {
+      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      showSlide(index);
+      next.focus({preventScroll: true});
+      controls.scrollIntoView({block: 'nearest'});
+    });
+  });
+  panel.addEventListener('keydown', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    showSlide(current + (event.key === 'ArrowLeft' ? -1 : 1));
+  });
+  showSlide(current < 0 ? 0 : current);
+}
+</script></body></html>
