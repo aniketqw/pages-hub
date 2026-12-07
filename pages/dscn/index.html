@@ -15,6 +15,7 @@ article>h4{font-size:1.16rem;margin:1.45rem 0 .7rem}.lesson-intro{font-size:1.04
 @media(max-width:600px){.flow-nodes{display:grid;grid-template-columns:1fr;gap:.37rem}.flow-nodes li:not(:last-child)::after{content:none}.flow-nodes button{text-align:left}.walkthrough{grid-template-columns:1fr}.worked dl{grid-template-columns:1fr;gap:.15rem}.worked dd{margin-bottom:.35rem}}
 .walkthrough h5{margin:.1rem 0;color:#214b44;font-size:.91rem}.solution-nav a{margin:0}.worked ol li{padding-left:.1rem}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+.encoding-presets{display:flex;flex-wrap:wrap;gap:.4rem;flex-basis:100%}.encoding-presets button{font:inherit;font-size:.85rem;font-weight:650;background:white;border:1px solid #94b7af;border-radius:.4rem;color:#153933;padding:.38rem .58rem;cursor:pointer}.encoding-method{background:#fff;border:1px solid #c4ddda;border-radius:.65rem;padding:.75rem;margin:.7rem 0;min-width:0}.encoding-method h5{font-size:1.05rem;color:var(--ink);margin:.05rem 0 .38rem}.encoding-method p{margin:.4rem 0}.encoding-scroll,.encoding-table-scroll{overflow-x:auto;max-width:100%}.encoding-scroll svg{width:var(--encoding-width);max-width:none;height:108px;margin:.3rem 0 .6rem}.encoding-scroll .half-bit,.encoding-scroll .level-guide{stroke:#c6d9dc;stroke-width:.65;stroke-dasharray:2 5}.encoding-scroll .zero-axis{stroke:#78929d;stroke-width:1;stroke-dasharray:4 4}.encoding-scroll .word-boundary{stroke:#4d7b90;stroke-width:1.5;stroke-dasharray:4 3}.encoding-method table{min-width:28rem;margin:.35rem 0}.encoding-method td,.encoding-method th{padding:.4rem .43rem}.encoding-pending{background:#fff4df;color:#614421;padding:.45rem .58rem;border-radius:.32rem}.encoding-method code{font-size:1em}
 
 </style></head><body>
 <a href="#main" class="skip">Skip to lessons</a><aside><a class="brand" href="#main">Networking &amp; storage</a><nav aria-label="Reading index">
@@ -119,25 +120,77 @@ article>h4{font-size:1.16rem;margin:1.45rem 0 .7rem}.lesson-intro{font-size:1.04
 <p><strong>Work the figure.</strong> Start with the root shown in the source election example. Write 0 at the root. Add the link cost at each hop. Compare costs from each non-root switch. For an equal cost, compare sender identifiers, then port identifiers. Both non-root switches can reach the root in one hop of cost 19. The path through the other non-root switch costs 38. Select the two direct links as root paths. On the lower segment, both ends advertise cost 19. The bridge with the BB address wins the tie against the CC bridge. Its port is designated. The CC port on that segment blocks.</p>
 <p>Place the preferred root where the principal paths converge. Place the backup root on an independent device. Check power, cabling, uplinks, and the recovery time after a failure. Rapid Spanning Tree Protocol (RSTP) uses proposals and agreements on suitable point-to-point links to converge faster than classic STP. A routed connection is another way to limit Layer 2 failure domains.</p>
 <section class="worked" id="stp-problem-1"><h4>Elect ports in the source triangle</h4><dl><dt>Given</dt><dd>Bridges AA, BB, and CC have equal priority. Each link costs 19. Each bridge connects to both others.</dd><dt>Method</dt><dd>Compare root ID, path cost, sender bridge ID, then sender port ID.</dd></dl><p class="solution-label">Solution steps</p><ol><li>At equal priority, AA has the smallest MAC part of the identifier, so it becomes root.</li><li>BB and CC each compare the direct cost 19 with the two-link cost 19 + 19 = 38. Their root ports face AA.</li><li>On BB–CC, the endpoints advertise equal root path cost 19. BB wins the sender ID comparison, so its port is designated.</li></ol><p class="solution-answer"><strong>Final answer.</strong> Forward along AA–BB and AA–CC. On the lower link, BB is designated and CC blocks.</p><p class="answer-check"><strong>Check your result.</strong> If CC loses the AA link, it can instead reach the root via BB with cost 38 after convergence.</p></section><section class="walkthroughs"><h4>Original slide walkthroughs</h4><div class="walkthrough"><figure><button type="button" class="zoom" data-zoom="stp-slide-013" aria-label="Enlarge spanning tree.pptx · slide 13"><img data-image="stp-slide-013" alt="Slide 13" width="1060" height="650" decoding="async"></button><figcaption>spanning tree.pptx · slide 13<br>Slide 13</figcaption></figure><div><h5>How to read this visual</h5><ol><li>Compare the priority values at AA, BB, and CC. They are equal in this drawing.</li><li>Compare the MAC parts of the IDs. AA is lowest, so AA is root.</li></ol></div></div><div class="walkthrough"><figure><button type="button" class="zoom" data-zoom="stp-slide-014" aria-label="Enlarge spanning tree.pptx · slide 14"><img data-image="stp-slide-014" alt="Step 2 : elect root port" width="1060" height="650" decoding="async"></button><figcaption>spanning tree.pptx · slide 14<br>Step 2 : elect root port</figcaption></figure><div><h5>How to read this visual</h5><ol><li>Start with the BPDUs from the root. Their advertised cost is 0.</li><li>Add 19 at the receiving port. The direct path costs 19 and the two-link path costs 38.</li></ol></div></div><div class="walkthrough"><figure><button type="button" class="zoom" data-zoom="stp-slide-017" aria-label="Enlarge spanning tree.pptx · slide 17"><img data-image="stp-slide-017" alt="Once  the bridges have classified their ports as Root, Designated, or non-Designated, creating a loop-free topology is straightforward" width="1060" height="650" decoding="async"></button><figcaption>spanning tree.pptx · slide 17<br>Once  the bridges have classified their ports as Root, Designated, or non-Designated, creating a loop-free topology is straightforward</figcaption></figure><div><h5>How to read this visual</h5><ol><li>Trace the two links that meet the root, then the lower segment between the other switches.</li><li>On the lower segment, BB won. Read the blocking symbol at CC. Mentally remove that port from the data path and verify that there is no forwarding loop.</li></ol></div></div></section><details class="source-links"><summary>Source references and other original visuals</summary><div class="source-chips"><a href="#source-networks-slide-053">network basic1f.pptx · slide 53</a><a href="#source-networks-slide-054">network basic1f.pptx · slide 54</a><a href="#source-networks-slide-055">network basic1f.pptx · slide 55</a><a href="#source-networks-slide-056">network basic1f.pptx · slide 56</a><a href="#source-networks-slide-057">network basic1f.pptx · slide 57</a><a href="#source-networks-slide-058">network basic1f.pptx · slide 58</a><a href="#source-networks-slide-059">network basic1f.pptx · slide 59</a><a href="#source-networks-slide-060">network basic1f.pptx · slide 60</a><a href="#source-networks-slide-061">network basic1f.pptx · slide 61</a><a href="#source-networks-slide-062">network basic1f.pptx · slide 62</a><a href="#source-networks-slide-063">network basic1f.pptx · slide 63</a><a href="#source-networks-slide-064">network basic1f.pptx · slide 64</a><a href="#source-networks-slide-065">network basic1f.pptx · slide 65</a><a href="#source-stp-slide-003">spanning tree.pptx · slide 3</a><a href="#source-stp-slide-004">spanning tree.pptx · slide 4</a><a href="#source-stp-slide-005">spanning tree.pptx · slide 5</a><a href="#source-stp-slide-006">spanning tree.pptx · slide 6</a><a href="#source-stp-slide-007">spanning tree.pptx · slide 7</a><a href="#source-stp-slide-008">spanning tree.pptx · slide 8</a><a href="#source-stp-slide-009">spanning tree.pptx · slide 9</a><a href="#source-stp-slide-010">spanning tree.pptx · slide 10</a><a href="#source-stp-slide-011">spanning tree.pptx · slide 11</a><a href="#source-stp-slide-012">spanning tree.pptx · slide 12</a><a href="#source-stp-slide-013">spanning tree.pptx · slide 13</a><a href="#source-stp-slide-014">spanning tree.pptx · slide 14</a><a href="#source-stp-slide-015">spanning tree.pptx · slide 15</a><a href="#source-stp-slide-016">spanning tree.pptx · slide 16</a><a href="#source-stp-slide-017">spanning tree.pptx · slide 17</a><a href="#source-vlan-slide-011">vlan.pptx · slide 11</a><a href="#source-vlan-slide-012">vlan.pptx · slide 12</a></div></details></article>
-<article id="encoding"><h3>Encoding and Ethernet rate</h3><p class="lesson-intro"><strong>Line coding</strong> maps data to levels or transitions on a physical link. <strong>Block coding</strong> maps a group of data bits to a longer group of code bits. The longer group can give the receiver more transitions for clock recovery.</p><nav class="solution-nav" aria-label="Worked solutions in this lesson"><a href="#encoding-problem-1">Pulse and bit rate</a><a href="#encoding-problem-2">Ethernet frames per second</a></nav><h3>Decode a waveform one interval at a time</h3>
+<article id="encoding"><h3>Encoding and Ethernet rate</h3><p class="lesson-intro"><strong>Line coding</strong> maps data to levels or transitions on a physical link. <strong>Block coding</strong> maps a group of data bits to a longer group of code bits. The longer group can give the receiver more transitions for clock recovery.</p><nav class="solution-nav" aria-label="Worked solutions in this lesson"><a href="#encoding-problem-1">Pulse and bit rate</a><a href="#encoding-problem-2">Ethernet frames per second</a></nav><h3>Draw a waveform for any data bits</h3>
 <ol>
-<li>Mark bit boundaries and identify the initial level. Write the encoding convention beside the drawing. The same physical transition can represent a different bit under a different convention.</li>
-<li>For NRZ-L, sample the level in each interval. Under the example convention, low means 0 and high means 1. For NRZ-I, compare each interval with the preceding level. A transition at the start can mean 1.</li>
-<li>For RZ, inspect the first portion of the interval. Check for the return to zero. For Manchester, read the direction of the middle transition. For differential Manchester, use that middle transition for timing and use the start transition to decode the bit.</li>
-<li>For AMI, read zero voltage as 0. Read either positive or negative marks as 1. Track the expected alternating polarity for successive marks.</li>
-<li>For block coding, group bits before transmission. A 4B/5B encoder looks up a 5-bit symbol for each 4-bit input. Then apply the physical line code. The coding efficiency is 4/5, or 80% before other overhead.</li>
+<li>Write the bits from left to right. Give every bit the same width. Mark the left boundary and the midpoint of each bit.</li>
+<li>Pick one method. Read its voltage rule and any initial state. Here, + means positive voltage, − means negative voltage, and 0 means zero voltage.</li>
+<li>Draw one bit at a time. Where the method uses the previous level or polarity, carry that state forward.</li>
+<li>Read the signal back. For a level-based method, inspect the voltage. For a transition-based method, inspect exactly where the change occurs.</li>
+<li>For 4B/5B, group the data first. Form the code-bit stream from the lookup table. Then apply a line code to the code bits. If a group is incomplete, wait for more bits or use the padding rule given in the problem.</li>
 </ol>
-<p><strong>Try an encoding trace.</strong> Use bits 1, 0, 1, 1. Start low. For transition-on-one NRZ-I, the levels are high, high, low, high. For AMI with a first positive mark they are +, zero, −, +. For NRZ-L with the stated convention they are high, low, high, high. Compare the repeated ones. This is why the convention and the preceding line state matter.</p>
-<section class="flow" data-flow aria-labelledby="encoding-flow-title"><h4 id="encoding-flow-title">Step through the diagram</h4><ol class="flow-nodes"><li><button type="button" data-flow-step="1" aria-controls="encoding-flow-text" aria-current="step">Start low</button></li><li><button type="button" data-flow-step="2" aria-controls="encoding-flow-text">Bit 1</button></li><li><button type="button" data-flow-step="3" aria-controls="encoding-flow-text">Bit 0</button></li><li><button type="button" data-flow-step="4" aria-controls="encoding-flow-text">Bit 1</button></li><li><button type="button" data-flow-step="5" aria-controls="encoding-flow-text">Bit 1</button></li></ol><p id="encoding-flow-text" class="flow-explanation" aria-live="polite"><strong>Start low.</strong> Use bits 1 0 1 1 and change level for each 1.</p><div class="flow-buttons"><button type="button" data-flow-move="-1" disabled>Previous step</button><span data-flow-status>Step 1</span><button type="button" data-flow-move="1">Next step</button></div><details class="flow-transcript"><summary>Read all diagram steps</summary><ol><li><strong>Start low.</strong> Use bits 1 0 1 1 and change level for each 1.</li><li><strong>Bit 1.</strong> Move from low to high.</li><li><strong>Bit 0.</strong> Keep high.</li><li><strong>Bit 1.</strong> Move from high to low.</li><li><strong>Bit 1.</strong> Move from low to high.</li></ol></details><details class="mermaid-code"><summary>View Mermaid source</summary><pre>flowchart LR
-  N0[&quot;Start low&quot;]
-  N1[&quot;Bit 1&quot;]
-  N2[&quot;Bit 0&quot;]
-  N3[&quot;Bit 1&quot;]
-  N4[&quot;Bit 1&quot;]
+<h3>Work the same data bits in all eight methods</h3>
+<p>Use <strong>10110100</strong>. Start the stateful polar codes at +V just before the first bit. Start AMI with a positive first 1. For two-half codes, a pair such as <code>−+</code> gives the levels in the first half and second half of one bit.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>How to make the signal</th>
+<th>Result for 1 0 1 1 0 1 0 0</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Unipolar NRZ</td>
+<td>Assign +V to 1 and 0 V to 0. Hold it for the full bit.</td>
+<td><code>+ 0 + + 0 + 0 0</code></td>
+</tr>
+<tr>
+<td>Polar NRZ-L</td>
+<td>Use −V for 1 and +V for 0, as in the slide 13 drawing. Hold the level for the full bit.</td>
+<td><code>− + − − + − + +</code></td>
+</tr>
+<tr>
+<td>Polar NRZ-I</td>
+<td>Start at +V. Flip at the left edge for 1. Keep the level for 0.</td>
+<td><code>− − + − − + + +</code></td>
+</tr>
+<tr>
+<td>Polar RZ</td>
+<td>Start the bit at +V for 1 or −V for 0. Return to 0 V at its midpoint.</td>
+<td><code>+0 −0 +0 +0 −0 +0 −0 −0</code></td>
+</tr>
+<tr>
+<td>Manchester</td>
+<td>Use a rising midpoint for 1 and a falling midpoint for 0, as on slide 15.</td>
+<td><code>−+ +− −+ −+ +− −+ +− +−</code></td>
+</tr>
+<tr>
+<td>Differential Manchester</td>
+<td>Start at +V. Flip at the left edge for 0 and hold for 1. Always flip at the midpoint.</td>
+<td><code>+− +− −+ +− +− −+ −+ −+</code></td>
+</tr>
+<tr>
+<td>Bipolar AMI</td>
+<td>Output 0 V for zero. For each 1, use the opposite sign from the last 1. Start with +V.</td>
+<td><code>+ 0 − + 0 − 0 0</code></td>
+</tr>
+<tr>
+<td>4B/5B</td>
+<td>Split into <code>1011</code> and <code>0100</code>. Look up each block on slide 20. Apply a line code such as NRZ-I after substitution.</td>
+<td><code>1011 → 10111</code>, <code>0100 → 01010</code>. Code stream <code>1011101010</code>.</td>
+</tr>
+</tbody></table>
+<p><strong>Trace the first three bits.</strong> For NRZ-I, start at +V. A 1 flips to −V. The next 0 stays at −V. The third bit is 1, so the level flips back to +V. For differential Manchester, start at +V. The first 1 holds at the boundary and changes to −V halfway through. The next 0 flips at the boundary to +V and again at the midpoint to −V. The third bit is 1, so it holds −V first and changes to +V halfway through.</p>
+<p><strong>Try the screenshot&#39;s 101101.</strong> AMI gives <code>+ 0 − + 0 −</code>. For 4B/5B, only <code>1011</code> is complete. It maps to <code>10111</code>. The trailing <code>01</code> needs two more input bits. The lab displays the remainder separately.</p>
+<section class="flow" data-flow aria-labelledby="encoding-flow-title"><h4 id="encoding-flow-title">Step through the diagram</h4><ol class="flow-nodes"><li><button type="button" data-flow-step="1" aria-controls="encoding-flow-text" aria-current="step">Write the data</button></li><li><button type="button" data-flow-step="2" aria-controls="encoding-flow-text">Pick a rule</button></li><li><button type="button" data-flow-step="3" aria-controls="encoding-flow-text">Set the starting state</button></li><li><button type="button" data-flow-step="4" aria-controls="encoding-flow-text">Draw from left to right</button></li><li><button type="button" data-flow-step="5" aria-controls="encoding-flow-text">Check the signal</button></li></ol><p id="encoding-flow-text" class="flow-explanation" aria-live="polite"><strong>Write the data.</strong> Keep an equal-width interval for each bit.</p><div class="flow-buttons"><button type="button" data-flow-move="-1" disabled>Previous step</button><span data-flow-status>Step 1</span><button type="button" data-flow-move="1">Next step</button></div><details class="flow-transcript"><summary>Read all diagram steps</summary><ol><li><strong>Write the data.</strong> Keep an equal-width interval for each bit.</li><li><strong>Pick a rule.</strong> Decide if the signal uses voltage, transitions, polarity history, or groups.</li><li><strong>Set the starting state.</strong> Set the previous level for NRZ-I and differential Manchester. For AMI use +V for the first mark.</li><li><strong>Draw from left to right.</strong> Apply the rule at the boundary and midpoint as applicable. Carry the ending level into the next bit when the method uses it.</li><li><strong>Check the signal.</strong> Read the levels or transitions back into input bits. For 4B/5B, check each code group against the slide table.</li></ol></details><details class="mermaid-code"><summary>View Mermaid source</summary><pre>flowchart LR
+  N0[&quot;Write the data&quot;]
+  N1[&quot;Pick a rule&quot;]
+  N2[&quot;Set the starting state&quot;]
+  N3[&quot;Draw from left to right&quot;]
+  N4[&quot;Check the signal&quot;]
   N0 --&gt; N1
   N1 --&gt; N2
   N2 --&gt; N3
-  N3 --&gt; N4</pre></details></section><details class="quick-check"><summary>Check your understanding</summary><p><strong>With 4B/5B, how many coded bits carry 12 data bits?</strong></p><details><summary>Show explanation</summary><p>Split into three 4-bit groups. Each group becomes five bits, for 15 coded bits.</p></details></details><section class="study-lab" data-lab="encoding"><h4>Compare three line codes</h4><p>Type up to twelve binary digits. Compare the bit boundaries, levels, and transitions.</p><div class="lab-controls"><label>Data bits <input name="bits" type="text" value="101101" inputmode="numeric" maxlength="12" pattern="[01]{1,12}" spellcheck="false"></label><label>Line code <select name="mode"><option value="nrzl">NRZ-L</option><option value="nrzi">NRZ-I</option><option value="ami">Bipolar AMI</option><option value="manchester">Manchester</option></select></label></div><div class="lab-visual"></div><p class="lab-answer" aria-live="polite"></p></section>
+  N3 --&gt; N4</pre></details></section><details class="quick-check"><summary>Check your understanding</summary><p><strong>With the starting level +V, what does the first 0 do in NRZ-I and differential Manchester?</strong></p><details><summary>Show explanation</summary><p>In NRZ-I, it keeps +V for the entire bit. In differential Manchester, it flips to −V at the left edge and returns to +V at the midpoint.</p></details></details><section class="study-lab" data-lab="encoding"><h4>Compare all eight encoding methods</h4><p>Use the same data bits for every method. Choose one method for a fully expanded trace, or compare all eight together. Dashed lines mark bit boundaries. Faint lines mark the middle of each bit.</p><div class="lab-controls"><label>Data bits <input name="bits" type="text" value="10110100" inputmode="numeric" maxlength="96" spellcheck="false"></label><label>Encoding method <select name="mode"><option value="all">Compare all eight</option><option value="unipolar">Unipolar NRZ</option><option value="nrzl">Polar NRZ-L</option><option value="nrzi">Polar NRZ-I</option><option value="rz">Polar RZ</option><option value="manchester">Manchester</option><option value="differential">Differential Manchester</option><option value="ami">Bipolar AMI</option><option value="4b5b">4B/5B + NRZ-I example</option></select></label><label>Starting level for NRZ-I and differential Manchester <select name="initial"><option value="1">+V</option><option value="-1">−V</option></select></label><div class="encoding-presets"><button type="button" data-encoding-preset="10110100">Two data groups</button><button type="button" data-encoding-preset="101101">101101 example</button><button type="button" data-encoding-preset="01001110">PPT example</button><button type="button" data-encoding-preset="random">Generate 8 bits</button></div></div><div class="lab-visual"></div><p class="lab-answer" aria-live="polite"></p></section>
 <table>
 <thead>
 <tr>
@@ -146,28 +199,28 @@ article>h4{font-size:1.16rem;margin:1.45rem 0 .7rem}.lesson-intro{font-size:1.04
 </tr>
 </thead>
 <tbody><tr>
-<td>Unipolar</td>
-<td>Uses zero and one polarity</td>
+<td>Unipolar NRZ</td>
+<td>1 uses +V. 0 uses 0 V.</td>
 </tr>
 <tr>
-<td>NRZ-L</td>
-<td>The level gives the bit value</td>
+<td>Polar NRZ-L</td>
+<td>The level gives the bit value. Slide 13 uses +V for 0 and −V for 1.</td>
 </tr>
 <tr>
-<td>NRZ-I</td>
-<td>A transition or its absence gives the bit value under the selected convention</td>
+<td>Polar NRZ-I</td>
+<td>Flip at the left boundary for 1. Hold for 0.</td>
 </tr>
 <tr>
-<td>Return to Zero (RZ)</td>
-<td>The signal returns to zero within a bit interval</td>
+<td>Polar Return to Zero (RZ)</td>
+<td>Start at +V for 1 or −V for 0. Return to 0 V at mid-bit.</td>
 </tr>
 <tr>
 <td>Manchester</td>
-<td>A mid-bit transition gives timing. Its direction gives data under the selected convention</td>
+<td>A rising midpoint gives 1. A falling midpoint gives 0 in the PPT.</td>
 </tr>
 <tr>
 <td>Differential Manchester</td>
-<td>A mid-bit transition gives timing. The start transition convention gives data</td>
+<td>Always flip at the midpoint. A start transition gives 0. Hold at the start for 1.</td>
 </tr>
 <tr>
 <td>Alternate Mark Inversion (AMI)</td>
@@ -180,7 +233,7 @@ article>h4{font-size:1.16rem;margin:1.45rem 0 .7rem}.lesson-intro{font-size:1.04
 </tbody></table>
 <section class="worked" id="encoding-problem-1"><h4>Pulse and bit rate</h4><dl><dt>Given</dt><dd>Each symbol lasts 1 ms. The line has either 2 or 4 equally available levels.</dd><dt>Method</dt><dd>Symbols per second = 1 ÷ symbol duration in seconds. Bits per symbol = log₂(number of levels).</dd></dl><p class="solution-label">Solution steps</p><ol><li>Convert 1 ms to 0.001 s. Divide 1 by 0.001 to get 1,000 symbols/s.</li><li>With 2 levels, one bit selects a level. Multiply 1,000 × 1.</li><li>With 4 levels, two bits select a level. Multiply 1,000 × 2.</li></ol><p class="solution-answer"><strong>Final answer.</strong> 1,000 bit/s with 2 levels and 2,000 bit/s with 4 levels.</p><p class="answer-check"><strong>Check your result.</strong> The symbol rate stays fixed. Only the information per symbol changes.</p></section>
 <section class="worked" id="encoding-problem-2"><h4>Ethernet frames per second</h4><dl><dt>Given</dt><dd>A 10,000,000 bit/s link, 8 bytes of preamble and delimiter, 12 byte times of interframe gap, and frame sizes of 64 and 1,518 bytes.</dd><dt>Method</dt><dd>Frame rate = line bit rate ÷ [(frame bytes + overhead bytes) × 8].</dd></dl><p class="solution-label">Solution steps</p><ol><li>Add the 8 and 12 byte times. Each frame gets a budget of its own bytes plus 20.</li><li>For a 64-byte frame, compute 84 × 8 = 672 bit times. Divide 10,000,000 by 672 to get 14,880.952… frames/s.</li><li>For a 1,518-byte frame, compute 1,538 × 8 = 12,304 bit times. Divide 10,000,000 by 12,304 to get 812.744… frames/s.</li></ol><p class="solution-answer"><strong>Final answer.</strong> Rounded rates are 14,881 and 813 frames/s. The corresponding complete budgets in one second are 14,880 and 812.</p><p class="answer-check"><strong>Check your result.</strong> Larger frames use more bit times, so the frame rate must go down.</p></section>
-<section class="walkthroughs"><h4>Original slide walkthroughs</h4><div class="walkthrough"><figure><button type="button" class="zoom" data-zoom="encoding-slide-013" aria-label="Enlarge encoding.pptx · slide 13"><img data-image="encoding-slide-013" alt="NRZ L &amp; NRZ I" width="1060" height="650" decoding="async"></button><figcaption>encoding.pptx · slide 13<br>NRZ L &amp; NRZ I</figcaption></figure><div><h5>How to read this visual</h5><ol><li>Align the tracks to the same bit boundaries.</li><li>Read levels on the NRZ-L trace. Then compare changes at boundaries on the NRZ-I trace. Use the stated convention for each row.</li></ol></div></div><div class="walkthrough"><figure><button type="button" class="zoom" data-zoom="encoding-slide-015" aria-label="Enlarge encoding.pptx · slide 15"><img data-image="encoding-slide-015" alt="Biphase" width="1060" height="650" decoding="async"></button><figcaption>encoding.pptx · slide 15<br>Biphase</figcaption></figure><div><h5>How to read this visual</h5><ol><li>Mark the transitions in the middle of each bit interval.</li><li>In Manchester, compare their directions. In differential Manchester, use the boundary transitions for the data and the middle transitions for timing.</li></ol></div></div><div class="walkthrough"><figure><button type="button" class="zoom" data-zoom="encoding-slide-020" aria-label="Enlarge encoding.pptx · slide 20"><img data-image="encoding-slide-020" alt="4B/5B encoding" width="1060" height="650" decoding="async"></button><figcaption>encoding.pptx · slide 20<br>4B/5B encoding</figcaption></figure><div><h5>How to read this visual</h5><ol><li>Find the input data group and its coded output.</li><li>Count the bits on both sides. Four bits become five. The lookup occurs before the waveform is sent.</li></ol></div></div></section><details class="source-links"><summary>Source references and other original visuals</summary><div class="source-chips"><a href="#source-encoding-slide-001">encoding.pptx · slide 1</a><a href="#source-encoding-slide-002">encoding.pptx · slide 2</a><a href="#source-encoding-slide-003">encoding.pptx · slide 3</a><a href="#source-encoding-slide-004">encoding.pptx · slide 4</a><a href="#source-encoding-slide-005">encoding.pptx · slide 5</a><a href="#source-encoding-slide-006">encoding.pptx · slide 6</a><a href="#source-encoding-slide-007">encoding.pptx · slide 7</a><a href="#source-encoding-slide-009">encoding.pptx · slide 9</a><a href="#source-encoding-slide-011">encoding.pptx · slide 11</a><a href="#source-encoding-slide-012">encoding.pptx · slide 12</a><a href="#source-encoding-slide-013">encoding.pptx · slide 13</a><a href="#source-encoding-slide-014">encoding.pptx · slide 14</a><a href="#source-encoding-slide-015">encoding.pptx · slide 15</a><a href="#source-encoding-slide-016">encoding.pptx · slide 16</a><a href="#source-encoding-slide-017">encoding.pptx · slide 17</a><a href="#source-encoding-slide-018">encoding.pptx · slide 18</a><a href="#source-encoding-slide-019">encoding.pptx · slide 19</a><a href="#source-encoding-slide-020">encoding.pptx · slide 20</a><a href="#source-networks-alt-1-011">network basic1.pptx · slide 11</a><a href="#source-networks-alt-1-015">network basic1.pptx · slide 15</a><a href="#source-networks-alt-1-016">network basic1.pptx · slide 16</a></div></details></article>
+<section class="walkthroughs"><h4>Original slide walkthroughs</h4><div class="walkthrough"><figure><button type="button" class="zoom" data-zoom="encoding-slide-009" aria-label="Enlarge encoding.pptx · slide 9"><img data-image="encoding-slide-009" alt="Unipolar encoding" width="1060" height="650" decoding="async"></button><figcaption>encoding.pptx · slide 9<br>Unipolar encoding</figcaption></figure><div><h5>How to read this visual</h5><ol><li>Find where the wave is above the zero line.</li><li>Read those intervals as 1s. The intervals on the zero line are 0s.</li></ol></div></div><div class="walkthrough"><figure><button type="button" class="zoom" data-zoom="encoding-slide-013" aria-label="Enlarge encoding.pptx · slide 13"><img data-image="encoding-slide-013" alt="NRZ L &amp; NRZ I" width="1060" height="650" decoding="async"></button><figcaption>encoding.pptx · slide 13<br>NRZ L &amp; NRZ I</figcaption></figure><div><h5>How to read this visual</h5><ol><li>Align the tracks to the same bit boundaries.</li><li>Read levels on the NRZ-L trace. Then compare changes at boundaries on the NRZ-I trace. Use the stated convention for each row.</li></ol></div></div><div class="walkthrough"><figure><button type="button" class="zoom" data-zoom="encoding-slide-014" aria-label="Enlarge encoding.pptx · slide 14"><img data-image="encoding-slide-014" alt="RZ encoding" width="1060" height="650" decoding="async"></button><figcaption>encoding.pptx · slide 14<br>RZ encoding</figcaption></figure><div><h5>How to read this visual</h5><ol><li>Read the first half of each bit. A pulse above zero means 1 and a pulse below zero means 0.</li><li>Confirm that every bit returns to the zero line for its second half.</li></ol></div></div><div class="walkthrough"><figure><button type="button" class="zoom" data-zoom="encoding-slide-015" aria-label="Enlarge encoding.pptx · slide 15"><img data-image="encoding-slide-015" alt="Biphase" width="1060" height="650" decoding="async"></button><figcaption>encoding.pptx · slide 15<br>Biphase</figcaption></figure><div><h5>How to read this visual</h5><ol><li>Mark the transitions in the middle of each bit interval.</li><li>In Manchester, compare their directions. In differential Manchester, use the boundary transitions for the data and the middle transitions for timing.</li></ol></div></div><div class="walkthrough"><figure><button type="button" class="zoom" data-zoom="encoding-slide-017" aria-label="Enlarge encoding.pptx · slide 17"><img data-image="encoding-slide-017" alt="Bipolar AMI" width="1060" height="650" decoding="async"></button><figcaption>encoding.pptx · slide 17<br>Bipolar AMI</figcaption></figure><div><h5>How to read this visual</h5><ol><li>Identify the first 1 and note its positive pulse.</li><li>Follow each later 1. Ignore zeros when you decide which sign comes next.</li></ol></div></div><div class="walkthrough"><figure><button type="button" class="zoom" data-zoom="encoding-slide-020" aria-label="Enlarge encoding.pptx · slide 20"><img data-image="encoding-slide-020" alt="4B/5B encoding" width="1060" height="650" decoding="async"></button><figcaption>encoding.pptx · slide 20<br>4B/5B encoding</figcaption></figure><div><h5>How to read this visual</h5><ol><li>Find the input data group and its coded output.</li><li>Count the bits on both sides. Four bits become five. The lookup occurs before the waveform is sent.</li></ol></div></div></section><details class="source-links"><summary>Source references and other original visuals</summary><div class="source-chips"><a href="#source-encoding-slide-001">encoding.pptx · slide 1</a><a href="#source-encoding-slide-002">encoding.pptx · slide 2</a><a href="#source-encoding-slide-003">encoding.pptx · slide 3</a><a href="#source-encoding-slide-004">encoding.pptx · slide 4</a><a href="#source-encoding-slide-005">encoding.pptx · slide 5</a><a href="#source-encoding-slide-006">encoding.pptx · slide 6</a><a href="#source-encoding-slide-007">encoding.pptx · slide 7</a><a href="#source-encoding-slide-009">encoding.pptx · slide 9</a><a href="#source-encoding-slide-011">encoding.pptx · slide 11</a><a href="#source-encoding-slide-012">encoding.pptx · slide 12</a><a href="#source-encoding-slide-013">encoding.pptx · slide 13</a><a href="#source-encoding-slide-014">encoding.pptx · slide 14</a><a href="#source-encoding-slide-015">encoding.pptx · slide 15</a><a href="#source-encoding-slide-016">encoding.pptx · slide 16</a><a href="#source-encoding-slide-017">encoding.pptx · slide 17</a><a href="#source-encoding-slide-018">encoding.pptx · slide 18</a><a href="#source-encoding-slide-019">encoding.pptx · slide 19</a><a href="#source-encoding-slide-020">encoding.pptx · slide 20</a><a href="#source-networks-alt-1-011">network basic1.pptx · slide 11</a><a href="#source-networks-alt-1-015">network basic1.pptx · slide 15</a><a href="#source-networks-alt-1-016">network basic1.pptx · slide 16</a></div></details></article>
 <article id="ip"><h3>IP addressing, subnetting, and supernetting</h3><p class="coverage">The source covers addressing, subnetting, and VLSM. The worked supernetting lesson is supplementary.</p><p class="lesson-intro">IPv4 has 32 bits. Dotted decimal shows four 8-bit octets. The prefix length gives the number of leading network bits. Classful addressing historically used default prefixes /8, /16, and /24 for classes A, B, and C. Classless Inter-Domain Routing (<strong>CIDR</strong>) uses explicit prefixes. Private IPv4 space includes 10.0.0.0/8, 172.16.0.0/12, and 192.168.0.0/16.</p><nav class="solution-nav" aria-label="Worked solutions in this lesson"><a href="#ip-problem-1">Count classful network bit patterns</a><a href="#ip-problem-2">Divide 193.1.1.0/24 into /27 subnets</a><a href="#ip-problem-3">Variable Length Subnet Masks (VLSM)</a><a href="#ip-problem-4">Summarize four contiguous routes</a></nav><h3>Move between binary, prefixes, and ranges</h3>
 <ol>
 <li>Expand any octet as the sum of powers of two. For example, 193 = 128 + 64 + 1, so it is 11000001₂. The IPv4 address has four such octets.</li>
@@ -1752,6 +1805,164 @@ function revealTarget() {
 window.addEventListener("hashchange", revealTarget);
 revealTarget();
 
+const encodingMethods = {
+  unipolar: {
+    label: 'Unipolar NRZ',
+    note: 'Hold +V for a 1. Hold 0 V for a 0.',
+    start: 0,
+    bit: (one) => ({first: one ? 1 : 0, why: one ? 'A 1 uses +V for the whole bit.' : 'A 0 stays at 0 V for the whole bit.'})
+  },
+  nrzl: {
+    label: 'Polar NRZ-L',
+    note: 'This lab follows the drawing on slide 13. A 0 is +V and a 1 is −V. Some exercises assign the levels the other way.',
+    bit: (one) => ({first: one ? -1 : 1, why: one ? 'A 1 uses −V for the whole bit.' : 'A 0 uses +V for the whole bit.'})
+  },
+  nrzi: {
+    label: 'Polar NRZ-I',
+    note: 'Read the level just before the bit. Flip it at the left boundary for a 1. Keep it for a 0.',
+    bit: (one, previous) => ({
+      first: one ? -previous : previous,
+      why: one ? 'A 1 flips the previous level at the start.' : 'A 0 keeps the previous level.'
+    })
+  },
+  rz: {
+    label: 'Polar RZ',
+    note: 'Use +V for a 1 or −V for a 0 in the first half. Return to 0 V in the second half.',
+    start: 0,
+    bit: (one) => ({
+      first: one ? 1 : -1, second: 0,
+      why: one ? 'A 1 starts at +V and returns to 0 V halfway through.' : 'A 0 starts at −V and returns to 0 V halfway through.'
+    })
+  },
+  manchester: {
+    label: 'Manchester',
+    note: 'Use the PPT convention. A 1 rises from −V to +V at the midpoint. A 0 falls from +V to −V.',
+    bit: (one) => ({
+      first: one ? -1 : 1, second: one ? 1 : -1,
+      why: one ? 'A 1 rises at the midpoint.' : 'A 0 falls at the midpoint.'
+    })
+  },
+  differential: {
+    label: 'Differential Manchester',
+    note: 'At the left boundary, flip for a 0 and hold for a 1. Then flip at the midpoint of every bit.',
+    bit: (one, previous) => {
+      const first = one ? previous : -previous;
+      return {
+        first, second: -first,
+        why: one ? 'A 1 holds at the start, then flips halfway through.' : 'A 0 flips at the start, then flips again halfway through.'
+      };
+    }
+  },
+  ami: {
+    label: 'Bipolar AMI',
+    note: 'Use 0 V for every 0. Start with +V for the first 1, then alternate −V and +V for each later 1.',
+    start: 0,
+    bit: (one, previous, mark) => ({
+      first: one ? mark : 0,
+      why: one ? 'A 1 uses the next polarity. Flip that polarity for the next 1.' : 'A 0 uses 0 V. Keep the next 1’s polarity.'
+    })
+  }
+};
+
+// Data symbols from encoding.pptx slide 20, ordered by the four-bit input value.
+const fourBFiveB = [
+  '11110', '01001', '10100', '10101', '01010', '01011', '01110', '01111',
+  '10010', '10011', '10110', '10111', '11010', '11011', '11100', '11101'
+];
+
+function blockEncode(bits) {
+  const blocks = (bits.match(/[01]{4}/g) ?? []).map((data) => ({
+    data, code: fourBFiveB[parseInt(data, 2)]
+  }));
+  return {blocks, stream: blocks.map(({code}) => code).join(''), remainder: bits.slice(blocks.length * 4)};
+}
+
+function traceBits(bits, mode, initial = 1) {
+  const method = encodingMethods[mode];
+  const start = method.start ?? (mode === 'nrzi' || mode === 'differential' ? initial : null);
+  let previous = start;
+  let mark = 1;
+  const steps = [...bits].map((bit) => {
+    const result = method.bit(bit === '1', previous, mark);
+    const second = result.second ?? result.first;
+    const entry = {bit, previous, ...result, second};
+    previous = second;
+    if (mode === 'ami' && bit === '1') mark = -mark;
+    return entry;
+  });
+  return {start, steps};
+}
+
+const volts = (level) => level === 1 ? '+V' : level === -1 ? '−V' : level === 0 ? '0 V' : '—';
+
+function drawEncoding(trace, label, codewordSize = 0) {
+  const {steps, start} = trace;
+  if (!steps.length) return '';
+  const left = 46, bitWidth = 36, right = left + bitWidth * steps.length;
+  const y = (level) => 65 - level * 25;
+  let grid = [1, 0, -1].map((level) =>
+    textAt(18, y(level) + 4, volts(level)) + lineAt(left - 8, y(level), right, y(level), level === 0 ? 'zero-axis' : 'level-guide')
+  ).join('');
+  const points = start === null ? [] : [[left - 10, y(start)], [left, y(start)]];
+  for (const [index, item] of steps.entries()) {
+    const x = left + index * bitWidth;
+    grid += textAt(x + bitWidth / 2, 16, item.bit);
+    grid += lineAt(x, 23, x, 102, codewordSize && index % codewordSize === 0 ? 'word-boundary' : 'guide-line');
+    grid += lineAt(x + bitWidth / 2, 25, x + bitWidth / 2, 98, 'half-bit');
+    points.push([x, y(item.first)], [x + bitWidth / 2, y(item.first)]);
+    points.push([x + bitWidth / 2, y(item.second)], [x + bitWidth, y(item.second)]);
+  }
+  grid += lineAt(right, 23, right, 102, 'guide-line');
+  const traceLine = '<polyline class="wave" points="' + points.map(point => point.join(',')).join(' ') + '"/>';
+  return '<div class="encoding-scroll" tabindex="0" aria-label="Scrollable waveform" style="--encoding-width:' + (right + 12) + 'px">' +
+    svgVisual(label, '0 0 ' + (right + 12) + ' 108', grid + traceLine) + '</div>';
+}
+
+function encodingSteps(steps, open, coded = false) {
+  const rows = steps.map(({bit, previous, first, second, why}, i) =>
+    '<tr><td>' + (i + 1) + '</td><td>' + bit + '</td><td>' + volts(previous) +
+    '</td><td>' + volts(first) + '</td><td>' + volts(second) + '</td><td>' + why + '</td></tr>'
+  ).join('');
+  return '<details' + (open ? ' open' : '') + '><summary>Explain each ' + (coded ? 'code bit' : 'bit') + '</summary><div class="encoding-table-scroll"><table>' +
+    '<thead><tr><th scope="col">Bit position</th><th scope="col">' + (coded ? 'Code bit' : 'Data bit') + '</th><th scope="col">Just before</th>' +
+    '<th scope="col">First half</th><th scope="col">Second half</th><th scope="col">How to draw it</th></tr></thead>' +
+    '<tbody>' + rows + '</tbody></table></div></details>';
+}
+
+function encodingCard(bits, mode, initial, open) {
+  const method = encodingMethods[mode];
+  const trace = traceBits(bits, mode, initial);
+  return '<section class="encoding-method"><h5>' + method.label + '</h5><p>' + method.note + '</p>' +
+    drawEncoding(trace, method.label + ' waveform for ' + bits) + encodingSteps(trace.steps, open) + '</section>';
+}
+
+function blockEncodingCard(bits, initial, open) {
+  const {blocks, stream, remainder} = blockEncode(bits);
+  const mappings = blocks.map(({data, code}) => ['<code>' + data + '</code>', 'maps to <code>' + code + '</code>']);
+  const pending = remainder ? '<p class="encoding-pending">Pending input <code>' + remainder +
+    '</code>. Add ' + (4 - remainder.length) + ' more ' + (remainder.length === 3 ? 'bit' : 'bits') +
+    ' to encode this group.</p>' : '';
+  const trace = traceBits(stream, 'nrzi', initial);
+  const visual = stream ? '<p><strong>Code bits</strong> <code>' + blocks.map(({code}) => code).join(' ') + '</code></p>' +
+    '<p><strong>Example line signal</strong> Apply NRZ-I to the code bits. Carry the level between groups.</p>' +
+    drawEncoding(trace, 'NRZ-I waveform for the 4B/5B output', 5) + encodingSteps(trace.steps, open, true) : '';
+  return '<section class="encoding-method"><h5>4B/5B block code</h5><p>Split from the left into groups of four. ' +
+    'Find each group in the table on slide 20. Replace it with its five code bits. ' +
+    'Choose a separate line code to send those bits. The example uses NRZ-I.</p>' +
+    (mappings.length ? boxes(mappings) : '') + pending + visual + '</section>';
+}
+
+function waveform(input, mode, initial = 1) {
+  const bits = input.replace(/\s/g, '');
+  if (!bits) return ['', 'Enter at least one binary digit.'];
+  if (/[^01]/.test(bits) || bits.length > 64) return ['', 'Enter up to 64 bits. Use 0, 1, and optional spaces.'];
+  const all = mode === 'all';
+  const keys = all ? Object.keys(encodingMethods) : mode === '4b5b' ? [] : [mode];
+  const cards = keys.map(key => encodingCard(bits, key, initial, !all));
+  if (all || mode === '4b5b') cards.push(blockEncodingCard(bits, initial, !all));
+  return [cards.join(''), bits.length + ' input ' + (bits.length === 1 ? 'bit' : 'bits') + '.'];
+}
+
 const diskPaths = {
   FCFS: [53,98,183,37,122,14,124,65,67],
   SSTF: [53,65,67,37,14,98,122,124,183],
@@ -1773,36 +1984,6 @@ function triangle(failed) {
   const labels = textAt(153,92,'19') + textAt(343,92,failed?'Failed':'19') + textAt(245,177,failed?'Forwarding via BB':'Standby at CC');
   return [svgVisual('STP triangle with bridge AA as root', '0 0 490 185', sides+nodes+labels),
           failed?'CC loses its direct root path and uses CC → BB → AA at cost 19 + 19 = 38 after convergence.':'AA is root. Both BB and CC use the direct cost 19. On BB–CC, BB is designated and CC blocks.'];
-}
-
-function waveform(input,mode) {
-  const bits = input.replace(/[^01]/g,'').slice(0,12);
-  if (!bits) return ['', 'Enter at least one binary digit.'];
-  let level=0, nextMark=1;
-  let points=[];
-  const y = l => 78-l*30;
-  let marks='';
-  [...bits].forEach((b,i) => {
-    const v=Number(b), x=22+i*42;
-    marks += lineAt(x,26,x,119,'guide-line')+textAt(x+21,16,b);
-    const prev=level;
-    if (mode==='nrzi') level=v?1-level:level;
-    else if(mode==='ami') {
-      level=v?nextMark:0;
-      if(v) nextMark*=-1;
-    } else level=v;
-    points.push([x,y(prev)],[x,y(level)]);
-    if(mode==='manchester') {
-      points.push([x+21,y(level)]);
-      level=1-level;
-      points.push([x+21,y(level)]);
-    }
-    points.push([x+42,y(level)]);
-  });
-  const limit=22+bits.length*42;
-  marks+=lineAt(limit,26,limit,119,'guide-line')+lineAt(10,78,limit,78,'guide-line');
-  const rules={nrzl:'Low represents 0. High represents 1.',nrzi:'Start low. A 1 changes level at the boundary. A 0 keeps the current level.',ami:'A 0 uses zero voltage. Successive marks alternate above and below zero.',manchester:'This convention uses low-to-high for 0 and high-to-low for 1. Each bit has a middle transition.'};
-  return [svgVisual('Line coding waveform with bit boundaries','0 0 '+(limit+12)+' 128',marks+'<polyline class="wave" points="'+points.map(p=>p.join(',')).join(' ')+'"/>'),rules[mode]];
 }
 
 function subnet(prefix,octet) {
@@ -1883,7 +2064,7 @@ function mountLabs() {
     const qty=name=>Number(value(name));
     const checked=name=>input(name).checked;
     const renderers={
-      stp:()=>triangle(checked('fail')), encoding:()=>waveform(value('bits'),value('mode')),
+      stp:()=>triangle(checked('fail')), encoding:()=>waveform(value('bits'),value('mode'),qty('initial')),
       ip:()=>subnet(qty('prefix'),qty('octet')), hdd:()=>diskTime(qty('rpm'),qty('seek')),
       scheduling:()=>diskTrack(value('algorithm'),qty('step')), raid:()=>parity(qty('missing')),
       'fc-credits':()=>credits(qty('distance'),qty('credits')), san:()=>fabric(checked('fail'),qty('cost')),
@@ -1897,10 +2078,30 @@ function mountLabs() {
       }
       for(const counter of controls.querySelectorAll('[data-readout]')) counter.value=value(counter.dataset.readout);
       const [visual,answer]=renderers[lab.dataset.lab]();
-      lab.querySelector('.lab-visual').innerHTML=visual;
+      const output = lab.querySelector('.lab-visual');
+      const mode = lab.dataset.lab === 'encoding' ? value('mode') : '';
+      const previous = mode && mode === output.dataset.mode
+        ? [...output.querySelectorAll('details')].map(panel => panel.open) : [];
+      output.innerHTML = visual;
+      if (mode) {
+        output.dataset.mode = mode;
+        for (const [i, panel] of [...output.querySelectorAll('details')].entries()) {
+          if (i < previous.length) panel.open = previous[i];
+        }
+      }
       lab.querySelector('.lab-answer').textContent=answer;
     }
     controls.addEventListener('input',event=>update(event.target.name==='algorithm'));
+    if (lab.dataset.lab === 'encoding') {
+      controls.addEventListener('click', event => {
+        const preset = event.target.closest('[data-encoding-preset]');
+        if (!preset) return;
+        input('bits').value = preset.dataset.encodingPreset === 'random'
+          ? Array.from({length: 8}, () => Math.random() < 0.5 ? '0' : '1').join('')
+          : preset.dataset.encodingPreset;
+        update();
+      });
+    }
     update(true);
   }
 }
