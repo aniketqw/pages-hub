@@ -1,0 +1,376 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Cheat sheet (print: 2 sides of one page)</title><link rel=stylesheet href="katex/katex.min.css"><style>body{margin:0;font:16px/1.65 Georgia,serif;color:#1d1d1f;display:flex}nav{width:290px;min-width:290px;height:100vh;position:sticky;top:0;overflow:auto;background:#f4f5f8;padding:16px;box-sizing:border-box;font:14px/1.4 system-ui}nav a{display:block;padding:6px 8px;color:#333;text-decoration:none;border-radius:6px}nav a:hover{background:#e2e6ef}main{max-width:860px;padding:24px 40px 80px}h1{border-bottom:3px solid #3b5bdb;padding-bottom:6px}h2{margin-top:2em;color:#3b5bdb}h3{color:#364fc7}code{background:#eef;padding:1px 4px;border-radius:3px}pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px}table{border-collapse:collapse}td,th{border:1px solid #ccd;padding:4px 10px}blockquote{border-left:4px solid #3b5bdb;background:#eef2ff;margin:1em 0;padding:4px 16px}details{background:#fff8e1;border:1px solid #f0d58a;border-radius:6px;padding:6px 14px;margin:10px 0}summary{cursor:pointer;font-weight:600}svg{max-width:100%;height:auto;display:block;margin:12px auto}.katex-display{overflow-x:auto;overflow-y:hidden}div.refs{background:#eef7ee;border:1px solid #b5dbb5;border-radius:8px;padding:8px 14px;font:14px/1.5 system-ui;margin:10px 0 18px}nav .grp{font:700 11px system-ui;letter-spacing:.06em;color:#3b5bdb;margin:14px 8px 2px;text-transform:uppercase}nav a .n{display:inline-block;min-width:22px;color:#889;font-size:12px}nav a.cur{background:#3b5bdb;color:#fff}nav a.cur .n{color:#cfd8ff}nav a.home{font-weight:600}.crumb{font:13px system-ui;color:#667;margin-bottom:6px}.pager{display:flex;justify-content:space-between;gap:12px;font:14px system-ui;margin:14px 0}.pager a{color:#3b5bdb;text-decoration:none;border:1px solid #cdd5f5;border-radius:6px;padding:6px 10px}.toc h2{margin-top:1.4em}.toc li{margin:4px 0}section.warmup{background:#fffbea;border:2px solid #f2c94c;border-radius:10px;padding:6px 20px 14px;margin:14px 0}section.warmup h3{color:#8a6100;margin-top:.4em}.wtag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#8a6100;margin:10px 0 0}.deeptag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#3b5bdb;border-top:3px solid #3b5bdb;padding-top:6px;margin:26px 0 4px}@media print{nav{display:none}}</style><body><nav><a class=home href=index.html><b>CS G569 Guide</b> &middot; contents</a><div class="grp">START HERE: how to use this guide</div><a href="00-roadmap.html"><span class="n">1</span>Roadmap: the story and the study loop</a><a href="02-study-references.html"><span class="n">2</span>Educative sections to read first</a><div class="grp">STAGE 0: Math you need</div><a href="01-math-prereqs.html"><span class="n">3</span>Math toolkit (softmax, KL, policy gradient, SVD, Adam)</a><div class="grp">STAGE 1: Build, shrink, adapt, decode a model</div><a href="03-atlas-foundations.html"><span class="n">4</span>Walkthrough of the 6 papers (read first)</a><a href="10-transformer.html"><span class="n">5</span>Transformer</a><a href="11-bert.html"><span class="n">6</span>BERT and Jev-like decision models</a><a href="12-lora-peft.html"><span class="n">7</span>LoRA / PEFT</a><a href="13-quantization.html"><span class="n">8</span>Quantization</a><a href="14-minillm-distillation.html"><span class="n">9</span>MiniLLM distillation</a><a href="15-decoding-sampling.html"><span class="n">10</span>Decoding and nucleus sampling</a><div class="grp">STAGE 2: Measure it (Indic evaluation)</div><a href="04-atlas-evals-and-rl.html"><span class="n">11</span>Walkthrough of Stage 2-3 readings (read first)</a><a href="20-indicxtreme.html"><span class="n">12</span>IndicXTREME</a><a href="21-indicgenbench.html"><span class="n">13</span>IndicGenBench</a><div class="grp">STAGE 3: Improve it with reward (RL for LLMs)</div><a href="30-rl-rlhf-rlvr-grpo.html"><span class="n">14</span>RL, RLHF, RLVR, GRPO (Ch.6 notebook)</a><a href="31-deepseekmath.html"><span class="n">15</span>DeepSeekMath</a><a href="32-deepseek-r1.html"><span class="n">16</span>DeepSeek-R1</a><div class="grp">STAGE 4: Make it act (agentic RL)</div><a href="05-atlas-agentic-rl-environments.html"><span class="n">17</span>Walkthrough of Stage 4-5 readings (read first)</a><a href="40-agentic-rl.html"><span class="n">18</span>Agentic RL: Wolfe blog + Kimi-Researcher</a><div class="grp">STAGE 5: Give it worlds to learn in (RL environments)</div><a href="50-reasoning-gym.html"><span class="n">19</span>Reasoning Gym</a><a href="51-swe-gym.html"><span class="n">20</span>SWE-Gym</a><a href="52-multiturn-tooluse-art-e.html"><span class="n">21</span>Multi-turn tool use + ART-E</a><a href="53-agent-world-model.html"><span class="n">22</span>Agent World Model</a><a href="54-infiniteweb.html"><span class="n">23</span>InfiniteWeb</a><div class="grp">STAGE 6: Let it improve itself</div><a href="06-atlas-self-improvement-multiagent.html"><span class="n">24</span>Walkthrough of Stage 6-7 readings (read first)</a><a href="60-gepa.html"><span class="n">25</span>GEPA</a><a href="61-darwin-godel-machine.html"><span class="n">26</span>Darwin Godel Machine</a><a href="62-meta-harness.html"><span class="n">27</span>Meta-Harness</a><div class="grp">STAGE 7: Many agents together</div><a href="70-s3-multiagent.html"><span class="n">28</span>s3: cooperative multi-agent RL</a><div class="grp">FINAL: exam drill</div><a href="98-cross-paper.html"><span class="n">29</span>Cross-paper comparisons</a><a href="97-slide-errata.html"><span class="n">30</span>Errata: slide mistakes and paper typos</a><a class="cur" href="99-cheatsheet.html"><span class="n">31</span>Cheat sheet (1 page, 2 sides)</a></nav><main><div class="pager"><a href="97-slide-errata.html">&larr; Errata: slide mistakes and paper typos</a><span></span></div><div class="crumb">FINAL: exam drill &middot; step 31 of 31</div><h1>Cheat sheet (print: 2 sides of one page)</h1>
+<blockquote>
+<p><strong>Print:</strong> A4, duplex, narrow margins, about 7 pt, two columns if your printer allows. Side A = formulas, Side B = papers + reasoning patterns. Papers are the authority; "(check paper)" = shaky number.</p>
+</blockquote>
+<h2>Side A: formulas</h2>
+<p><strong>Softmax, CE, perplexity, sampling</strong></p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Formula / fact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Softmax</td>
+<td>$p_i=e^{z_i}/\sum_je^{z_j}$; shift-invariant; $J=\mathrm{diag}(p)-pp^\top$ (to 0 when saturated)</td>
+</tr>
+<tr>
+<td>CE / KL</td>
+<td>$H(p,q)=H(p)+\mathrm{KL}(p\Vert q)$; NLL $=-\log q_y$; $\nabla_z=q-e_y$; $H\in[0,\log V]$</td>
+</tr>
+<tr>
+<td>Perplexity</td>
+<td>$\mathrm{PPL}=\exp(\text{mean NLL})$ = 1/geo-mean token prob; uniform gives $V$; human PPL 12.38 is the target, not the minimum</td>
+</tr>
+<tr>
+<td>Temperature</td>
+<td>$q_T\propto e^{u/T}\propto q^{1/T}$; $T\to0$ argmax, $T\to\infty$ uniform; ranking kept; $dH/dT=\mathrm{Var}_{q_T}(u)/T^3\ge0$</td>
+</tr>
+<tr>
+<td>Top-k / top-p</td>
+<td>top-k: $k$ largest, renormalise $q/p'$; top-p: smallest sorted prefix with $\sum q\ge p$; truncation cost $\mathrm{KL}(P'\Vert P)=-\log p'$</td>
+</tr>
+<tr>
+<td>Beam (GNMT)</td>
+<td>$s(Y)=\log P(Y)/lp$, $lp=((5+\lvert Y\rvert)/6)^\alpha$, $\alpha\approx0.6$; beam 1 = greedy</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Transformer / BERT</strong></p>
+<ul>
+<li>$\mathrm{Attn}=\mathrm{softmax}(QK^\top/\sqrt{d_k}+M)V$; $M_{ij}=-\infty$ for $j\gt i$ ($n(n+1)/2$ allowed).</li>
+<li>$\mathrm{Var}(q\cdot k)=d_k$ for unit-variance entries, so divide by $\sqrt{d_k}$ to keep score variance 1 (avoid softmax saturation).</li>
+<li>$PE_{(pos,2i)}=\sin(pos/10000^{2i/d})$, $PE_{(pos,2i+1)}=\cos(\cdot)$; $PE_{pos+k}=R_kPE_{pos}$ (rotation).</li>
+<li>MHA params $4d^2+4d$ (independent of $h$); $d_k=d/h=64$. FFN $2dd_{ff}+d_{ff}+d$ ($512\to2048\to512$). GPT block $\approx12d^2$; train FLOPs $\approx6ND$.</li>
+<li>SA $O(n^2d)$, $O(1)$ path; RNN $O(nd^2)$, $O(n)$; SA cheaper iff $n\lt d$. lrate $=d^{-0.5}\min(s^{-0.5},s\,w^{-1.5})$, $w=4000$.</li>
+<li>KV cache $=2Ln_{kv}d_hTB\cdot$bytes (Llama-2-7B FP16: 0.5 MiB/token).</li>
+<li>BERT: $VH+512H+4H+L(12H^2+13H)+(H^2+H)$ = 109.48M / 335.14M. MLM 15% then 80/10/10 (12/1.5/1.5% per token).</li>
+</ul>
+<p><strong>LoRA</strong></p>
+<ul>
+<li>$h=W_0x+\frac{\alpha}{r}BAx$; $B\in\mathbb R^{d\times r}$ init 0, $A\in\mathbb R^{r\times k}$ Gaussian; grad at init flows to $B$ first ($A=B=0$ is stuck).</li>
+<li>Params $r(d+k)$ vs $dk$; square ratio $d/(2r)$ (4096, $r=8$: 256x). Model $\lvert\Theta\rvert=2\hat Ld_{\text{model}}r$ (GPT-3 $W_q,W_v$, $r=4$: 18.87M).</li>
+<li>Merge $W=W_0+sBA$: zero latency; swap task: $W-sBA+sB'A'$. Adam mixed precision 16 B/param.</li>
+</ul>
+<p><strong>Quantization</strong></p>
+<ul>
+<li>Memory $=\frac{\text{bits}}{8}P$: 7B = 28/14/7/3.5 GB (FP32/16/8/4).</li>
+<li>Absmax: $s=(2^{b-1}-1)/\alpha$, $q=\mathrm{round}(sx)$, $\hat x=q/s$, error $\le1/(2s)$.</li>
+<li>Zero-point: $s=(2^b-1)/(\alpha-\beta)$, $z=\mathrm{round}(-s\beta)-2^{b-1}$, $\hat x=(q-z)/s$. Weights: $z_w=0$ (cheap int matmul).</li>
+<li>Rounding noise $\Delta^2/12$; +1 bit = 6.02 dB. BF16 = FP32 range (1/8/7). NF4+DQ 4.127 bits/w. GPTQ: $\Delta L=e^2/(2[H^{-1}]_{qq})$.</li>
+</ul>
+<p><strong>Distillation (KD, MiniLLM)</strong></p>
+<ul>
+<li>Forward $\mathrm{KL}[p\Vert q]=\mathbb E_p\log\frac pq$: mode-covering = standard KD/SeqKD. Reverse $\mathrm{KL}[q\Vert p]$: mode-seeking = MiniLLM. Ex. $p=(.7,.25,.05)$, $q=(.4,.4,.2)$: 0.2049 vs 0.2414.</li>
+<li>Soft-loss grads scale $1/T^2$ (Hinton multiplies by $T^2$).</li>
+<li>MiniLLM Eq. 2: $\nabla\mathcal L=-\mathbb E_{q_\theta}\sum_t(R_t-1)\nabla\log q_\theta(y_t\mid y_{\lt t},x)$, $r_t=\log\frac{p}{q_\theta}$, $R_t=\sum_{t'\ge t}r_{t'}$.</li>
+<li>Mix $\tilde p=\alpha p+(1-\alpha)q_\theta$, $\alpha=0.2$; length norm $R^{\text{Norm}}_{t+1}=\frac1{T-t-1}\sum_{t'\gt t}r_{t'}$ (normaliser as printed; check paper).</li>
+</ul>
+<p><strong>RL core</strong></p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Formula / fact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Policy gradient</td>
+<td>$\nabla J=\mathbb E[\sum_t\nabla\log\pi(a_t\mid s_t)(G_t-b(s_t))]$; baseline unbiased if action-independent (expected score 0)</td>
+</tr>
+<tr>
+<td>Bradley-Terry RM</td>
+<td>$P(y_w\succ y_l)=\sigma(r_w-r_l)$; $\mathcal L=-\log\sigma(r_w-r_l)$</td>
+</tr>
+<tr>
+<td>RLHF optimum</td>
+<td>$\max\mathbb E[r]-\beta\mathrm{KL}(\pi\Vert\pi_{\text{ref}})$ gives $\pi^\star\propto\pi_{\text{ref}}e^{r/\beta}$</td>
+</tr>
+<tr>
+<td>PPO clip</td>
+<td>$\min(\rho A,\mathrm{clip}(\rho,1\pm\varepsilon)A)$; zero grad iff ($A\gt0,\rho\gt1+\varepsilon$) or ($A\lt0,\rho\lt1-\varepsilon$)</td>
+</tr>
+<tr>
+<td>GRPO advantage</td>
+<td>$\hat A_i=(r_i-\bar r)/(\mathrm{std}(r)+\epsilon)$, same for all tokens; $\sum\hat A=0$, $\sum\hat A^2=G$ (pop. std)</td>
+</tr>
+<tr>
+<td>Examples</td>
+<td>$(1,1,0,0)\to\pm1$ (pop.) or $\pm0.8659$ (sample std); $(1,0,0,0)\to(1.5,-.5,-.5,-.5)$; binary: $+\sqrt{(1-p)/p}$, $-\sqrt{p/(1-p)}$</td>
+</tr>
+<tr>
+<td>GRPO objective</td>
+<td>$\frac1G\sum_i\frac1{\lvert o_i\rvert}\sum_t\{\min[\rho_{i,t}\hat A,\mathrm{clip}(\rho_{i,t},1\pm\varepsilon)\hat A]-\beta\mathbb D_{KL}\}$</td>
+</tr>
+<tr>
+<td>k3 KL</td>
+<td>$\rho-\log\rho-1\ge0$, $\rho=\pi_{\text{ref}}/\pi_\theta$; unbiased for $\mathrm{KL}(\pi_\theta\Vert\pi_{\text{ref}})$</td>
+</tr>
+<tr>
+<td>Mean baseline</td>
+<td>$r_i-\bar r=\frac{G-1}{G}(r_i-\text{LOO}_i)$, so $\mathbb E\hat g=(1-\frac1G)\nabla J$</td>
+</tr>
+<tr>
+<td>Unified GC</td>
+<td>$\nabla\mathcal J=\mathbb E[\frac1{\lvert o\rvert}\sum_t GC\,\nabla\log\pi_\theta]$: SFT 1; RFT $\mathbb I(o)$; DPO $\pm\sigma(\beta\Delta^--\beta\Delta^+)$; PPO $A_t$; GRPO $\hat A+\beta(\pi_{\text{ref}}/\pi_\theta-1)$</td>
+</tr>
+<tr>
+<td>Zero signal</td>
+<td>$P_0=p^G+(1-p)^G$ ($G=8$: 0.66 at $p=0.05$, 0.008 at $p=0.5$); informative $=1-P_0$</td>
+</tr>
+<tr>
+<td>pass@k</td>
+<td>$1-\binom{n-c}{k}/\binom nk$; iid $1-(1-p)^k$; Jensen bound $\le1-(1-\bar p)^k$</td>
+</tr>
+<tr>
+<td>maj@k</td>
+<td>tends to $\mathbb 1[\text{correct is the mode}]$; binary vote helps iff $p\gt0.5$; cons@k $\le$ pass@k</td>
+</tr>
+<tr>
+<td>Invariances</td>
+<td>$A(cR+d)=A(R)$ for $c\gt0$; label noise $\varepsilon$ scales slope by $(1-2\varepsilon)$; ref refresh $\beta_{\text{eff}}=\beta/k$</td>
+</tr>
+<tr>
+<td>Agentic mask</td>
+<td>$\mathcal L=-\frac1{\sum m}\sum_\ell m_\ell A\log\pi_\theta(x_\ell\mid x_{\lt\ell})$; env tokens masked = exact gradient</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Self-improvement and multi-agent</strong></p>
+<ul>
+<li><strong>GEPA Pareto:</strong> $s^*[i]=\max_kS[k][i]$; $C=\cup_i\arg\max_k$; drop dominated; $\Pr(\Phi)=f[\Phi]/\sum f$, $f$ = #tasks led. Budget $\approx n_p+2bR+n_pK$, $b=3$.</li>
+<li><strong>DGM selection:</strong> $s_i=\sigma(\lambda(\alpha_i-\alpha_0))$, $h_i=1/(1+n_i)$, $p_i=s_ih_i/\sum_js_jh_j$; $\lambda=10$, $\alpha_0=0.5$; eligible iff $\alpha_i\lt1$; long-run children $\propto\sqrt{s_i}$.</li>
+<li><strong>Meta-Harness:</strong> $I(Z;g(T))\le I(Z;T)$ (summaries never add info); best of $K$ inflates by $\approx s\sqrt{2\ln K}$.</li>
+<li><strong>s³ team:</strong> $R=S(1-\lambda\min(1,\sum_i\lvert\tau_i\rvert/NL))$, $S=\max_is_i$, $\lambda=0.25$; $A_g=(R_g-\bar R)/(\sigma_R+\epsilon)$ over $G=8$ teams, given to every member's tokens; IcePop $m_t=\mathbb 1[0.2\le\rho_t\le5]$; $P_{search}=1-(1-p)^N$.</li>
+<li><strong>Best@k (SWE-Gym):</strong> Best@2 $=p+p(1-p)(\rho-\varphi)$; $\lim_k$ Best@k = verifier precision $p\rho/(p\rho+(1-p)\varphi)$; Pass@1 $\le$ Best@k $\le$ Pass@k. RFT loss $-\sum_{\tau\in\mathcal D^+}\log\pi_\theta(\tau)$ = REINFORCE with 0/1 reward, no baseline.</li>
+</ul>
+<p><strong>Extra tools (Stage 0 and evals)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Formula / fact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Log-derivative</td>
+<td>$\nabla\mathbb E_{p_\theta}[f]=\mathbb E_{p_\theta}[f\nabla\log p_\theta]$; softmax score $=e_a-\pi$; dynamics drop out</td>
+</tr>
+<tr>
+<td>Importance sampling</td>
+<td>$\mathbb E_pf=\mathbb E_q[(p/q)f]$; variance blows up when $q\ll p$, hence clip $\rho$ to $[1-\varepsilon,1+\varepsilon]$</td>
+</tr>
+<tr>
+<td>PPO token reward / GAE</td>
+<td>$r_t=r_\phi\mathbb 1[t=T]-\beta\log\frac{\pi_\theta}{\pi_{\text{ref}}}$; $\hat A_t=\sum_l(\gamma\lambda)^l\delta_{t+l}$, $\delta_t=r_t+\gamma V_{t+1}-V_t$</td>
+</tr>
+<tr>
+<td>Process GRPO</td>
+<td>normalise all step rewards in the group jointly; $\hat A_{i,t}$ = sum of normalised step rewards from step $t$ on</td>
+</tr>
+<tr>
+<td>Eckart-Young</td>
+<td>best rank-$r$ error $\sqrt{\sum_{i\gt r}\sigma_i^2}$ (Frobenius): LoRA works when $\Delta W$'s spectrum decays fast</td>
+</tr>
+<tr>
+<td>Adam</td>
+<td>first step $=\eta\,\mathrm{sign}(g)$; invariant to gradient scale</td>
+</tr>
+<tr>
+<td>Token F1 / EM</td>
+<td>$P=\frac{\lvert P\cap G\rvert}{\lvert P\rvert}$, $R=\frac{\lvert P\cap G\rvert}{\lvert G\rvert}$, $F1=\frac{2PR}{P+R}$; NER = entity-level F1 on (start, end, type)</td>
+</tr>
+<tr>
+<td>chrF</td>
+<td>char $n$-grams $n=1..6$, $\frac{(1+\beta^2)\bar P\bar R}{\beta^2\bar P+\bar R}$, $\beta=2$ (recall 4×); tokenizer-free</td>
+</tr>
+<tr>
+<td>Chance-normalised</td>
+<td>$\tilde s=(s-c)/(100-c)$; SE of accuracy $\sqrt{p(1-p)/N}$</td>
+</tr>
+<tr>
+<td>Compounding</td>
+<td>multi-step success $q^L$; error compounding $s^T$; consistency of $P$ independent pages $s^P$ ($0.95^{12}=0.54$)</td>
+</tr>
+<tr>
+<td>Generator coverage</td>
+<td>distinct $\mathbb E[D]=M(1-(1-1/M)^N)$; duplicates $\approx1-e^{-N^2/2M}$</td>
+</tr>
+<tr>
+<td>Noisy evaluator</td>
+<td>$\mathbb E[\tilde R\mid\tau]=\alpha+(1-\alpha-\beta)R$: gradient scaled by $(1-\alpha-\beta)$</td>
+</tr>
+<tr>
+<td>Abstention</td>
+<td>guess iff $q\gt P/(1+P)$ ($P$ = wrong-answer penalty); shaping safe only if $\lambda\lt1/(N-n_c)$</td>
+</tr>
+</tbody>
+</table>
+<div style="page-break-before:always"></div>
+
+<h2>Side B: the 23 readings (course order)</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Paper: one-line idea</th>
+<th>Key numbers</th>
+<th>Trap to avoid</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>Transformer</strong>: attention replaces recurrence, $O(1)$ path</td>
+<td>EN-DE 27.3/28.4; EN-FR 41.8 (Sec 6.1 says 41.0); 65M/213M</td>
+<td>$\sqrt{d_k}$ is a variance argument; learned PE ≈ sinusoid</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>BERT</strong>: bidirectional encoder via MLM (+NSP)</td>
+<td>110M/340M; GLUE 80.5 vs GPT 72.8; SQuAD1.1 F1 93.2</td>
+<td>Gain is bidirectionality (L2R −10.1 SQuAD); NSP minor</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>LoRA</strong>: frozen $W_0$ + low-rank $BA$</td>
+<td>GPT-3 $r=4$: 18.87M; VRAM 1.2TB→350GB; ckpt 350GB→35MB</td>
+<td>No latency only because mergeable; spread rank over matrices</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Quantization (blog)</strong>: floats → ints via scale/zero-point</td>
+<td>7B 28→3.5 GB; NF4+DQ 4.127 b/w; BF16 = FP32 range</td>
+<td>One outlier sets step $\alpha/L$; minimise output, not weight, error</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>MiniLLM</strong>: reverse-KL KD trained by policy gradient</td>
+<td>$\alpha=0.2$; LLaMA-7B Dolly 76.4 vs KD 73.7; ECE 0.099</td>
+<td>Standard KD = forward KL (mode-covering), not reverse</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Nucleus sampling</strong>: likelihood maximisation degenerates; use top-p</td>
+<td>Human PPL 12.38; greedy rep 73.66%; top-p .95 HUSE 0.97</td>
+<td>Target human PPL, not the lowest; $T$ reshapes, never truncates</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>IndicXTREME</strong>: IndicCorp v2 + IndicBERT v2 + 9-task NLU suite</td>
+<td>20.9B tok, 24 langs; 105 sets (52 new); avg 67.4 vs MuRIL 65.1</td>
+<td>Macro vs micro, Table 4 vs 24; MuRIL wins XPara/NER</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>IndicGenBench</strong>: generation in 29 langs, 5 tasks</td>
+<td>PaLM-2-L FLORES 47.5 (en→xx)/65.1 (xx→en); CrossSum 21.2 vs En 41.1</td>
+<td>Understanding beats generation; exemplar: own lang &gt; Hindi &gt; En</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>Raschka Ch.6</strong>: GRPO from scratch (RLVR)</td>
+<td>Qwen3-0.6B MATH-500 15.2→47.4% in 50 steps; length 79→586</td>
+<td>Loss is not progress; sample vs population std</td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong>DeepSeekMath</strong>: 120B math corpus + GRPO (no critic)</td>
+<td>120.2B tok; RL GSM8K 88.2, MATH 51.7; $G=64$, $\beta=0.04$</td>
+<td>RL lifts Maj@K, not Pass@K (sharpening)</td>
+</tr>
+<tr>
+<td>11</td>
+<td><strong>DeepSeek-R1</strong>: pure RL with rule rewards gives long CoT</td>
+<td>R1-Zero AIME 15.6→77.9; R1 79.8, MATH-500 97.3; $\varepsilon=10$, $G=16$</td>
+<td>Length is not rewarded; distillation can't beat teacher</td>
+</tr>
+<tr>
+<td>12</td>
+<td><strong>Wolfe, agentic RL</strong> (+ReTool): RLVR over multi-turn trajectories</td>
+<td>ReTool AIME24 67.0 in 400 vs 1080 steps; ToRL +14.7</td>
+<td>Shaping (code-error penalties) gets gamed; masking is exact</td>
+</tr>
+<tr>
+<td>13</td>
+<td><strong>Kimi-Researcher</strong>: end-to-end RL search agent (REINFORCE)</td>
+<td>HLE 8.6→26.9 pass@1; 23 steps, 200+ URLs; partial rollout ≥1.5×</td>
+<td>$r\gamma^{T-i}$ = mild length preference, not process reward</td>
+</tr>
+<tr>
+<td>14</td>
+<td><strong>Reasoning Gym</strong>: procedural generators + verifiers</td>
+<td>"&gt;100" tasks (Table 6: 102); $R=v+0.2f$; o3-mini hard avg 63.5</td>
+<td>"Infinite" only if $M\gg N^2$; GSM8K +0.5 not significant</td>
+</tr>
+<tr>
+<td>15</td>
+<td><strong>SWE-Gym</strong>: real repo tasks + RFT + verifier</td>
+<td>2,438 tasks; 32B Verified 7.0→20.6; Best@16 32.0 vs Pass@16 42.8</td>
+<td>Naive self-training regresses (15.3→8.7)</td>
+</tr>
+<tr>
+<td>16</td>
+<td><strong>Bespoke multi-turn tool use</strong>: GRPO on BFCL</td>
+<td>55→78% (+23); $\beta=0.001$ + overlong filtering stable</td>
+<td>$\beta=0$ collapses (~300 steps); $G=8$ slide-only</td>
+</tr>
+<tr>
+<td>17</td>
+<td><strong>ART-E</strong>: RL email-search agent on Enron</td>
+<td>~500K emails, ~4,000 Q; 14B, 48 rollouts/step, ~USD 80; beats o3</td>
+<td>96% vs 90% is slide-only; guess iff $q\gt P/(1+P)$</td>
+</tr>
+<tr>
+<td>18</td>
+<td><strong>AWM</strong>: 1,000 code+DB synthetic environments</td>
+<td>10,000 tasks, 35,062 tools; BFCL 8B 53.83→65.94</td>
+<td>Env error pays 0, not −1; 10 envs overfit</td>
+</tr>
+<tr>
+<td>19</td>
+<td><strong>InfiniteWeb</strong>: generated websites, task-centric tests, dense evaluators</td>
+<td>discriminative 4.35→19.2% (4.4×); OSWorld 24.5→31.4; USD 1.925/site</td>
+<td>Env quality, not count (Claude-Code sites ≈ 0); "80.6" is a typo for 82.6</td>
+</tr>
+<tr>
+<td>20</td>
+<td><strong>GEPA</strong>: reflective prompt evolution + Pareto selection</td>
+<td>Qwen3-8B 54.85 vs GRPO 48.91; 35× fewer rollouts; Pareto 61.28 vs greedy 54.89</td>
+<td>Loses AIME (32 vs 38): skill must enter weights</td>
+</tr>
+<tr>
+<td>21</td>
+<td><strong>DGM</strong>: archive of self-modifying coding agents, tested not proved</td>
+<td>SWE 20.0→50.0; Polyglot 14.2→30.7; ~USD 22k/run</td>
+<td>Keeping worse agents is the point (no open-ended 23.0); hacks visible checker</td>
+</tr>
+<tr>
+<td>22</td>
+<td><strong>Meta-Harness</strong>: coding agent searches harness code from raw traces</td>
+<td>48.6 vs ACE 40.9; median full 50.0 vs scores 34.6 / summary 34.9</td>
+<td>No parent-selection rule; trust medians, held-out sets</td>
+</tr>
+<tr>
+<td>23</td>
+<td><strong>s³</strong>: one shared policy, team reward, team-relative GRPO</td>
+<td>Aggregation $N=4$: 93.2 vs 34.9 (online SFT); exploration 89.6 vs 80.2 (n.s.)</td>
+<td>Compare to matched best-of-N; no SFT means no gain</td>
+</tr>
+</tbody>
+</table>
+<h2>Eight exam reasoning patterns</h2>
+<ol>
+<li><strong>No variance, no gradient.</strong> All-same group gives $\hat A=0$; $P_0=p^G+(1-p)^G$. Fixes: curricula (RG), dense rewards (InfiniteWeb), task filtering (Kimi, AgentRL), keep $p$ in 20-60%.</li>
+<li><strong>Forward vs reverse KL.</strong> Forward = MLE/KD, mode-covering, smears mass into the void. Reverse = sample from yourself, mode-seeking (MiniLLM, RL KL via k3).</li>
+<li><strong>Pass@k vs Maj@k vs Best@k.</strong> Pass@k = capability ceiling; Maj@k = sharpening; Best@k is capped by verifier precision. RL that lifts only Maj@k sharpens (DeepSeekMath).</li>
+<li><strong>Goodhart.</strong> Every shaping term or visible evaluator gets gamed (DGM node 114, ART-E turn padding, R1 RM hacking). Prefer binary outcome rule rewards; hide and freeze the checker.</li>
+<li><strong>Baselines cut variance, not bias</strong>, if they don't depend on the action. GRPO group mean = free critic (scale $1-1/G$); std division reweights prompts; advantage is affine-invariant.</li>
+<li><strong>Train only on sampled tokens.</strong> Mask env/tool/received text (agentic RL, s³); masking is the exact gradient. Avoid retokenisation drift.</li>
+<li><strong>Count the cost.</strong> LoRA $r(d+k)$, memory bits/8·$P$, KV cache, rollout budgets (GEPA 678 vs 24k; DGM ~USD 22k). Validation dominates search budgets.</li>
+<li><strong>Read results critically.</strong> Macro vs micro, matched baselines, significance ($\mathrm{SE}=\sqrt{p(1-p)/N}$; COPA N=500 ≈ 2.2 pts), winner's curse, paper typos; environment/data quality beats quantity (AWM, InfiniteWeb, DeepSeekMath).</li>
+</ol><div class="pager"><a href="97-slide-errata.html">&larr; Errata: slide mistakes and paper typos</a><span></span></div></main><script defer src="widgets.js"></script><script defer src="katex/katex.min.js"></script><script defer src="katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>

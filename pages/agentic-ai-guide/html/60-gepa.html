@@ -1,0 +1,1104 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning</title><link rel=stylesheet href="katex/katex.min.css"><style>body{margin:0;font:16px/1.65 Georgia,serif;color:#1d1d1f;display:flex}nav{width:290px;min-width:290px;height:100vh;position:sticky;top:0;overflow:auto;background:#f4f5f8;padding:16px;box-sizing:border-box;font:14px/1.4 system-ui}nav a{display:block;padding:6px 8px;color:#333;text-decoration:none;border-radius:6px}nav a:hover{background:#e2e6ef}main{max-width:860px;padding:24px 40px 80px}h1{border-bottom:3px solid #3b5bdb;padding-bottom:6px}h2{margin-top:2em;color:#3b5bdb}h3{color:#364fc7}code{background:#eef;padding:1px 4px;border-radius:3px}pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px}table{border-collapse:collapse}td,th{border:1px solid #ccd;padding:4px 10px}blockquote{border-left:4px solid #3b5bdb;background:#eef2ff;margin:1em 0;padding:4px 16px}details{background:#fff8e1;border:1px solid #f0d58a;border-radius:6px;padding:6px 14px;margin:10px 0}summary{cursor:pointer;font-weight:600}svg{max-width:100%;height:auto;display:block;margin:12px auto}.katex-display{overflow-x:auto;overflow-y:hidden}div.refs{background:#eef7ee;border:1px solid #b5dbb5;border-radius:8px;padding:8px 14px;font:14px/1.5 system-ui;margin:10px 0 18px}nav .grp{font:700 11px system-ui;letter-spacing:.06em;color:#3b5bdb;margin:14px 8px 2px;text-transform:uppercase}nav a .n{display:inline-block;min-width:22px;color:#889;font-size:12px}nav a.cur{background:#3b5bdb;color:#fff}nav a.cur .n{color:#cfd8ff}nav a.home{font-weight:600}.crumb{font:13px system-ui;color:#667;margin-bottom:6px}.pager{display:flex;justify-content:space-between;gap:12px;font:14px system-ui;margin:14px 0}.pager a{color:#3b5bdb;text-decoration:none;border:1px solid #cdd5f5;border-radius:6px;padding:6px 10px}.toc h2{margin-top:1.4em}.toc li{margin:4px 0}section.warmup{background:#fffbea;border:2px solid #f2c94c;border-radius:10px;padding:6px 20px 14px;margin:14px 0}section.warmup h3{color:#8a6100;margin-top:.4em}.wtag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#8a6100;margin:10px 0 0}.deeptag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#3b5bdb;border-top:3px solid #3b5bdb;padding-top:6px;margin:26px 0 4px}@media print{nav{display:none}}</style><body><nav><a class=home href=index.html><b>CS G569 Guide</b> &middot; contents</a><div class="grp">START HERE: how to use this guide</div><a href="00-roadmap.html"><span class="n">1</span>Roadmap: the story and the study loop</a><a href="02-study-references.html"><span class="n">2</span>Educative sections to read first</a><div class="grp">STAGE 0: Math you need</div><a href="01-math-prereqs.html"><span class="n">3</span>Math toolkit (softmax, KL, policy gradient, SVD, Adam)</a><div class="grp">STAGE 1: Build, shrink, adapt, decode a model</div><a href="03-atlas-foundations.html"><span class="n">4</span>Walkthrough of the 6 papers (read first)</a><a href="10-transformer.html"><span class="n">5</span>Transformer</a><a href="11-bert.html"><span class="n">6</span>BERT and Jev-like decision models</a><a href="12-lora-peft.html"><span class="n">7</span>LoRA / PEFT</a><a href="13-quantization.html"><span class="n">8</span>Quantization</a><a href="14-minillm-distillation.html"><span class="n">9</span>MiniLLM distillation</a><a href="15-decoding-sampling.html"><span class="n">10</span>Decoding and nucleus sampling</a><div class="grp">STAGE 2: Measure it (Indic evaluation)</div><a href="04-atlas-evals-and-rl.html"><span class="n">11</span>Walkthrough of Stage 2-3 readings (read first)</a><a href="20-indicxtreme.html"><span class="n">12</span>IndicXTREME</a><a href="21-indicgenbench.html"><span class="n">13</span>IndicGenBench</a><div class="grp">STAGE 3: Improve it with reward (RL for LLMs)</div><a href="30-rl-rlhf-rlvr-grpo.html"><span class="n">14</span>RL, RLHF, RLVR, GRPO (Ch.6 notebook)</a><a href="31-deepseekmath.html"><span class="n">15</span>DeepSeekMath</a><a href="32-deepseek-r1.html"><span class="n">16</span>DeepSeek-R1</a><div class="grp">STAGE 4: Make it act (agentic RL)</div><a href="05-atlas-agentic-rl-environments.html"><span class="n">17</span>Walkthrough of Stage 4-5 readings (read first)</a><a href="40-agentic-rl.html"><span class="n">18</span>Agentic RL: Wolfe blog + Kimi-Researcher</a><div class="grp">STAGE 5: Give it worlds to learn in (RL environments)</div><a href="50-reasoning-gym.html"><span class="n">19</span>Reasoning Gym</a><a href="51-swe-gym.html"><span class="n">20</span>SWE-Gym</a><a href="52-multiturn-tooluse-art-e.html"><span class="n">21</span>Multi-turn tool use + ART-E</a><a href="53-agent-world-model.html"><span class="n">22</span>Agent World Model</a><a href="54-infiniteweb.html"><span class="n">23</span>InfiniteWeb</a><div class="grp">STAGE 6: Let it improve itself</div><a href="06-atlas-self-improvement-multiagent.html"><span class="n">24</span>Walkthrough of Stage 6-7 readings (read first)</a><a class="cur" href="60-gepa.html"><span class="n">25</span>GEPA</a><a href="61-darwin-godel-machine.html"><span class="n">26</span>Darwin Godel Machine</a><a href="62-meta-harness.html"><span class="n">27</span>Meta-Harness</a><div class="grp">STAGE 7: Many agents together</div><a href="70-s3-multiagent.html"><span class="n">28</span>s3: cooperative multi-agent RL</a><div class="grp">FINAL: exam drill</div><a href="98-cross-paper.html"><span class="n">29</span>Cross-paper comparisons</a><a href="97-slide-errata.html"><span class="n">30</span>Errata: slide mistakes and paper typos</a><a href="99-cheatsheet.html"><span class="n">31</span>Cheat sheet (1 page, 2 sides)</a></nav><main><div class="pager"><a href="06-atlas-self-improvement-multiagent.html">&larr; Walkthrough of Stage 6-7 readings (read first)</a><a href="61-darwin-godel-machine.html">Darwin Godel Machine &rarr;</a></div><div class="crumb">STAGE 6: Let it improve itself &middot; step 25 of 31</div><h1>GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning</h1><div class="refs"><b>Read alongside:</b> <a href="https://arxiv.org/abs/2507.19457">Paper (arXiv)</a> &middot; <a href="../../papers/14_GEPA.pdf">PDF copy</a> &middot; <a href="https://kudhru.github.io/m26-agentic-ai-cm/self-improving-agents/gepa-slides.pdf">Class slides</a> &middot; <a href="06-atlas-self-improvement-multiagent.html">Plain-language walkthrough (Paper Atlas)</a> &middot; <a href="02-study-references.html">Educative sections</a></div><section class="warmup"><div class="wtag">100-level warm-up: read this first</div><h3>100-level warm-up: improving an AI program by rewriting its instructions</h3>
+<p><strong>The problem in one story.</strong> You run a small help desk. New staff keep making the same mistake with customers. You have two ways to fix it. You can send each person to a long retraining course and mark every call only "good" or "bad". Or you can read a few call transcripts, spot the pattern, and rewrite the one-page instruction sheet they work from. The second way is quicker, because a transcript tells you why a call failed. A bare "bad" does not. GEPA does the second thing for an AI program. The staff are a language model whose weights stay frozen. The instruction sheet is the prompt. The reader of the transcripts is another language model.</p>
+<p><strong>Words you need first.</strong>
+- <strong>prompt</strong> = the written instruction given to a model (for example "Given the question, write a search query").
+- <strong>module</strong> = one model call inside a bigger program (a program with a "write query" step and an "answer" step has 2 modules).
+- <strong>rollout</strong> = one run of the whole program on one task, plus scoring it (the unit of cost in this paper).
+- <strong>trace</strong> = the text a run produced along the way: what each module wrote, and what the scorer noticed.
+- <strong>feedback text</strong> = the scorer's note before it squashes everything into a number (for example "still missing document X").
+- <strong>candidate</strong> = one version of the program, meaning one full set of prompts.
+- <strong>Pareto front</strong> = the candidates that are best at something, so none is beaten everywhere.
+- <strong>dominated</strong> = beaten or tied everywhere by another candidate, and strictly beaten somewhere.</p>
+<p><strong>The idea in 6 small steps.</strong>
+1. <em>Keep a pool of candidates and score each on a set of validation tasks.</em> Why: a table of scores (rows = candidates, columns = tasks) shows who is good at what, not only who is good on average.
+2. <em>Pick a parent from the Pareto front.</em> Count the tasks each front member wins, and pick in proportion. Why: a prompt that wins one task has learned something the others have not. Tiny example (invented numbers, for teaching only): three prompts win 3, 2 and 1 tasks, so they are picked with probability 3/6, 2/6, 1/6.
+3. <em>Choose one module, round-robin, and run the parent on a tiny minibatch of 3 training tasks.</em> Why: 3 runs is cheap, and the traces from them are the raw material for learning.
+4. <em>Ask the reflection model to read the prompt, the traces, the scores and the feedback text, then write a better prompt for that one module.</em> Why: it can name the cause ("the second query just repeated the question") and write a rule against it. A single 0 or 1 reward cannot say that.
+5. <em>Run the child on the same 3 tasks. Keep it only if its average beats the parent's.</em> Why: it is a cheap filter. It is noisy, so passing only earns the child a full check.
+6. <em>Score survivors on the whole validation set, add them to the pool, and repeat until the rollout budget is spent.</em> Return the candidate with the best average. Why: this full check is the real judge, and it is where most of the budget goes.</p>
+<p>The paper compares this with GRPO, which changes weights using 24,000 rollouts ($500\times4\times12$). On Qwen3 8B, GEPA's best aggregate is 54.85 against 48.91 for GRPO. GRPO still wins on AIME-2025 (38.00 vs 32.00). The "up to 35x fewer rollouts" claim is $24000/678=35.4$, comparing against the point where GEPA found its best IFBench prompt, not against its total budget.</p>
+<p><strong>Picture it.</strong></p>
+<p><svg viewBox="0 0 760 200" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="14">
+  <defs><marker id="w60a" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="#333"/></marker></defs>
+  <rect x="10" y="60" width="130" height="70" rx="8" fill="#eef4ff" stroke="#3366cc"/>
+  <text x="75" y="90" text-anchor="middle">Pool of</text><text x="75" y="110" text-anchor="middle">prompts</text>
+  <rect x="190" y="60" width="130" height="70" rx="8" fill="#eefaf0" stroke="#2e8b57"/>
+  <text x="255" y="90" text-anchor="middle">Run on 3</text><text x="255" y="110" text-anchor="middle">tasks, get traces</text>
+  <rect x="370" y="60" width="130" height="70" rx="8" fill="#f5eefc" stroke="#7a3fb0"/>
+  <text x="435" y="90" text-anchor="middle">Reflect, write</text><text x="435" y="110" text-anchor="middle">new prompt</text>
+  <rect x="550" y="60" width="200" height="70" rx="8" fill="#fff6e5" stroke="#cc8800"/>
+  <text x="650" y="90" text-anchor="middle">Better on the 3?</text><text x="650" y="110" text-anchor="middle">Then full check, add</text>
+  <line x1="140" y1="95" x2="188" y2="95" stroke="#333" marker-end="url(#w60a)"/>
+  <line x1="320" y1="95" x2="368" y2="95" stroke="#333" marker-end="url(#w60a)"/>
+  <line x1="500" y1="95" x2="548" y2="95" stroke="#333" marker-end="url(#w60a)"/>
+  <path d="M 650 130 L 650 175 L 75 175 L 75 132" fill="none" stroke="#999" stroke-dasharray="5,4" marker-end="url(#w60a)"/>
+  <text x="360" y="168" text-anchor="middle">repeat until the rollout budget is used</text>
+</svg></p>
+<p><strong>Try it yourself.</strong></p>
+<div class="widget" data-w="pareto-select"></div>
+
+<p>What to try: change one candidate's score on a single task so it becomes the unique best there, and watch it join the front and gain selection probability. Then make one candidate better than another on every task and watch the weaker one drop out.</p>
+<p><strong>Check yourself.</strong></p>
+<ol>
+<li>What does the reflection model read that a GRPO update does not see?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>It reads the traces and the feedback text (inputs, outputs, reasoning, the scorer's note), not just one number per rollout.</p>
+</details>
+<ol start="2">
+<li>What if you always mutated the candidate with the best average?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>The search tends to keep refining one strategy and stalls. Lessons held by candidates that win only some tasks are lost. In the paper's Table 3 ablation, greedy selection scores 54.89 aggregate against 61.28 for Pareto.</p>
+</details>
+<ol start="3">
+<li>Three candidates win 4, 1 and 1 tasks of the pruned front. What is the chance the first is chosen as parent?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>$4/(4+1+1)=4/6\approx0.67$.</p>
+</details>
+<p><strong>Where to go next.</strong> In the deep chapter, read "Intuition first" and the diagram of the loop, then "The math, step by step" sections 3 and 5 (Algorithm 1 and Pareto selection with the worked 5-candidate example). Section 4 explains why validation eats most of the budget. Note that the 3-prompt toy in the chapter's intuition section comes from the class slides and is illustrative, not from the paper.</p></section><div class="deeptag">Deep chapter starts here: the full math and the paper details</div>
+<blockquote>
+<p><strong>One-line idea.</strong> Keep the model weights frozen. Let an LLM <em>read</em> full execution traces and the evaluator's text feedback, rewrite one module's prompt at a time, and keep a pool of candidates chosen by <strong>per-task Pareto selection</strong>, so one rollout teaches far more than a 0/1 reward does. On Qwen3 8B this beats GRPO (24,000 rollouts) with up to 35x fewer rollouts.</p>
+<p><strong>Citation.</strong> Lakshya A. Agrawal, Shangyin Tan, Dilara Soylu, Noah Ziems, Rishi Khare, Krista Opsahl-Ong, Arnav Singhvi, Herumb Shandilya, Michael J. Ryan, Meng Jiang, Christopher Potts, Koushik Sen, Alexandros G. Dimakis, Ion Stoica, Dan Klein, Matei Zaharia, Omar Khattab (UC Berkeley, Stanford, BespokeLabs.ai, Notre Dame, Databricks, MIT). <em>GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning.</em> ICLR 2026 (Oral). arXiv:2507.19457 (v2, 14 Feb 2026). Code: github.com/gepa-ai/gepa.</p>
+<p><strong>Where it sits.</strong> The RL/RLHF/RLVR/GRPO, DeepSeekMath and DeepSeek-R1 chapters showed how to improve an LLM by changing its <strong>weights</strong> with a scalar, verifiable reward. That works, but it needs tens of thousands of rollouts, it needs access to the weights, and it squeezes each rollout (reasoning, tool calls, compiler errors) into one number. GEPA asks: <em>if the rollout is already text, why not learn from the text?</em> It changes only the <strong>prompts</strong> of a multi-module LLM program. This is the first of the "self-improving agent" readings. The Darwin Godel Machine chapter goes next: it stores lessons as <em>code</em> (the agent edits its own repository) and replaces GEPA's Pareto pool with an open-ended archive. Meta-Harness then asks what happens when the proposer reads <em>all</em> raw traces with no selection rule. Course framing (from the class slides, used only for orientation; slide-only, unverified): text (Reflexion, GEPA) -&gt; code (Voyager, DGM, Meta-Harness) -&gt; weights (Absolute Zero, SEAL), each step more persistent and harder to inspect. <strong>Source rule for this chapter:</strong> the arXiv paper is the authority; slides are used only for examples and intuition, and any slide-only number is labelled as such.</p>
+</blockquote>
+<hr />
+<h2>Intuition first</h2>
+<h3>The story</h3>
+<p>You run a two-stage research assistant. Stage 1 reads a question and writes a search query. Stage 2 reads the first set of documents and writes a <em>second</em> query to find what is missing. Then a final module answers. Each stage is an LLM call with its own instruction ("prompt"). The seed instruction for the second hop is the one-liner DSPy writes by default:</p>
+<blockquote>
+<p><em>Given the fields question, summary_1, produce the fields query.</em></p>
+</blockquote>
+<p>It fails often, and you want to fix it. You have two broad options.</p>
+<ol>
+<li><strong>Train the weights with GRPO.</strong> Run the system on a question 12 times, score each run 0 or 1, push up the probability of the tokens in the runs that beat the group average, and repeat 500 steps. That is <strong>24,000 rollouts</strong> in the paper's setup. Every run that failed tells the optimiser only <em>that</em> it failed.</li>
+<li><strong>Have a smart colleague read the logs.</strong> They see the question, the first-hop summary, the query that stage 2 wrote, and the evaluator's note: <em>"documents still missing: 'Madeira', 'Madeira archipelago population'"</em>. They immediately spot the pattern: "stage 2 keeps paraphrasing the original question instead of searching for the <em>broader entity</em> the summary hints at". They write that rule into the instruction. One log, one targeted fix.</li>
+</ol>
+<p>GEPA automates option 2. The colleague is a <strong>reflection LLM</strong>. The logs are the <strong>execution trace</strong> (what the modules wrote) plus the <strong>evaluation trace</strong> (what the metric saw before it collapsed everything to a number). The fix is a <strong>new prompt</strong> for one module. Figure 2 of the paper shows what the second-hop prompt grew into after GEPA on GPT-4.1 mini. It learned "Key observations and lessons": first-hop documents often cover one entity; the missing documents involve "connected or higher-level concepts mentioned in summary_1"; never paraphrase the original question; e.g. if summary_1 is about a small parish but the question wants the region's population, query the wider region.</p>
+<p>Two more ideas make this work as a <em>search</em>, not a single edit.</p>
+<ul>
+<li><strong>Keep a pool, not a single best.</strong> A rewrite that helps on some questions can hurt on others. If you always mutate the current best-on-average prompt, you get stuck (Figure 6a: after one improvement the greedy search keeps trying to refine the same node and fails). GEPA keeps every candidate that is <strong>the best on at least one validation task</strong>, the <em>Pareto frontier</em>, and samples parents from it.</li>
+<li><strong>Accept cheaply, verify expensively.</strong> A child prompt is first tried on only <strong>3</strong> training examples. Only if it beats its parent there does GEPA pay for a full validation pass.</li>
+</ul>
+<h3>A motivating toy example</h3>
+<p>Three prompts, three validation questions. This toy is taken from the class slides, which mark it "illustrative numbers". It is <strong>slide-only (unverified)</strong> and not from the paper; it is used only for intuition, and the means were recomputed in code:</p>
+<table>
+<thead>
+<tr>
+<th>Prompt</th>
+<th>Task 1</th>
+<th>Task 2</th>
+<th>Task 3</th>
+<th>Mean</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td><strong>0.9</strong></td>
+<td>0.4</td>
+<td>0.5</td>
+<td>0.60</td>
+</tr>
+<tr>
+<td>B</td>
+<td>0.5</td>
+<td><strong>0.8</strong></td>
+<td>0.5</td>
+<td>0.60</td>
+</tr>
+<tr>
+<td>C</td>
+<td>0.6</td>
+<td>0.6</td>
+<td><strong>0.7</strong></td>
+<td>0.633</td>
+</tr>
+</tbody>
+</table>
+<p>A greedy optimiser keeps only C (best mean) and mutates it forever. But A has learned <em>something</em> that makes Task 1 work (0.9), and B has learned <em>something</em> about Task 2. Those lessons are lost if you only look at the mean. Pareto selection keeps A, B and C, because each wins a task, and samples each in proportion to how many tasks it wins (here 1/3 each). Diversity is kept because it is tied to evidence: a prompt stays in play only if it is the best at <em>something</em>.</p>
+<hr />
+<h2>Visual map</h2>
+<h3>1. The GEPA loop (Fig. 3, Algorithm 1)</h3>
+<p><svg viewBox="0 0 900 470" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="13">
+  <defs><marker id="g1a" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="#333"/></marker></defs>
+  <rect x="20" y="20" width="200" height="70" rx="8" fill="#eef4ff" stroke="#3366cc"/>
+  <text x="120" y="45" text-anchor="middle" font-weight="bold">Candidate pool P</text>
+  <text x="120" y="65" text-anchor="middle">plus score matrix S</text>
+  <text x="120" y="82" text-anchor="middle" font-size="12">(candidates x D_pareto tasks)</text>
+  <rect x="270" y="20" width="200" height="70" rx="8" fill="#fff6e5" stroke="#cc8800"/>
+  <text x="370" y="45" text-anchor="middle" font-weight="bold">1. SelectCandidate</text>
+  <text x="370" y="65" text-anchor="middle">Pareto sampling</text>
+  <text x="370" y="82" text-anchor="middle" font-size="12">prob ~ number of tasks won</text>
+  <rect x="520" y="20" width="170" height="70" rx="8" fill="#fff6e5" stroke="#cc8800"/>
+  <text x="605" y="45" text-anchor="middle" font-weight="bold">2. SelectModule</text>
+  <text x="605" y="65" text-anchor="middle">round-robin j</text>
+  <rect x="720" y="20" width="160" height="70" rx="8" fill="#fff6e5" stroke="#cc8800"/>
+  <text x="800" y="45" text-anchor="middle" font-weight="bold">3. Minibatch M</text>
+  <text x="800" y="65" text-anchor="middle">b = 3 tasks from</text>
+  <text x="800" y="82" text-anchor="middle">D_feedback</text>
+  <line x1="220" y1="55" x2="268" y2="55" stroke="#333" marker-end="url(#g1a)"/>
+  <line x1="470" y1="55" x2="518" y2="55" stroke="#333" marker-end="url(#g1a)"/>
+  <line x1="690" y1="55" x2="718" y2="55" stroke="#333" marker-end="url(#g1a)"/>
+  <rect x="640" y="140" width="240" height="90" rx="8" fill="#eefaf0" stroke="#2e8b57"/>
+  <text x="760" y="163" text-anchor="middle" font-weight="bold">4. Run parent, feedback mu_f</text>
+  <text x="760" y="183" text-anchor="middle">traces: inputs, outputs, reasoning</text>
+  <text x="760" y="201" text-anchor="middle">score + feedback text</text>
+  <text x="760" y="219" text-anchor="middle" font-size="12">(errors, failed rubrics, missing docs)</text>
+  <line x1="800" y1="90" x2="800" y2="138" stroke="#333" marker-end="url(#g1a)"/>
+  <rect x="340" y="140" width="250" height="90" rx="8" fill="#f5eefc" stroke="#7a3fb0"/>
+  <text x="465" y="163" text-anchor="middle" font-weight="bold">5. Reflective mutation</text>
+  <text x="465" y="183" text-anchor="middle">reflection LM reads (prompt_j,</text>
+  <text x="465" y="201" text-anchor="middle">traces, scores, feedback)</text>
+  <text x="465" y="219" text-anchor="middle">writes new prompt_j' (App. C)</text>
+  <line x1="640" y1="185" x2="592" y2="185" stroke="#333" marker-end="url(#g1a)"/>
+  <rect x="40" y="140" width="250" height="90" rx="8" fill="#eefaf0" stroke="#2e8b57"/>
+  <text x="165" y="163" text-anchor="middle" font-weight="bold">6. Run child on same M</text>
+  <text x="165" y="183" text-anchor="middle">sigma = parent avg on M</text>
+  <text x="165" y="201" text-anchor="middle">sigma' = child avg on M</text>
+  <line x1="340" y1="185" x2="292" y2="185" stroke="#333" marker-end="url(#g1a)"/>
+  <polygon points="165,265 265,310 165,355 65,310" fill="#fffbe0" stroke="#999900"/>
+  <text x="165" y="306" text-anchor="middle">sigma' greater</text>
+  <text x="165" y="322" text-anchor="middle">than sigma ?</text>
+  <line x1="165" y1="230" x2="165" y2="263" stroke="#333" marker-end="url(#g1a)"/>
+  <rect x="330" y="275" width="270" height="70" rx="8" fill="#eef4ff" stroke="#3366cc"/>
+  <text x="465" y="300" text-anchor="middle" font-weight="bold">Yes: add child to P, record parent</text>
+  <text x="465" y="320" text-anchor="middle">score it on ALL of D_pareto</text>
+  <text x="465" y="337" text-anchor="middle" font-size="12">(this is where most rollouts go)</text>
+  <line x1="265" y1="310" x2="328" y2="310" stroke="#333" marker-end="url(#g1a)"/>
+  <text x="295" y="302" text-anchor="middle" font-size="12">yes</text>
+  <rect x="65" y="390" width="200" height="50" rx="8" fill="#fdeeee" stroke="#cc3333"/>
+  <text x="165" y="420" text-anchor="middle">No: discard child</text>
+  <line x1="165" y1="355" x2="165" y2="388" stroke="#333" marker-end="url(#g1a)"/>
+  <text x="180" y="376" font-size="12">no</text>
+  <path d="M 600 310 L 650 310 L 650 400 L 120 400" fill="none" stroke="#999" stroke-dasharray="5,4"/>
+  <path d="M 30 415 L 10 415 L 10 55 L 18 55" fill="none" stroke="#999" stroke-dasharray="5,4" marker-end="url(#g1a)"/>
+  <text x="680" y="380" font-size="12">loop while rollout budget B remains;</text>
+  <text x="680" y="398" font-size="12">return argmax mean score on D_pareto</text>
+</svg></p>
+<h3>2. Pareto-based candidate selection (Algorithm 2) on the worked example below</h3>
+<p><svg viewBox="0 0 900 380" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="13">
+  <defs><marker id="g2a" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="#333"/></marker></defs>
+  <text x="20" y="25" font-weight="bold">Score matrix S (rows = candidates, cols = D_pareto tasks), bold box = task best</text>
+  <g font-size="13">
+    <text x="30" y="60">cand</text><text x="95" y="60">t1</text><text x="145" y="60">t2</text><text x="195" y="60">t3</text><text x="245" y="60">t4</text><text x="295" y="60">t5</text><text x="345" y="60">t6</text><text x="395" y="60">mean</text>
+    <text x="30" y="90">P0</text><text x="92" y="90">0.6</text><text x="142" y="90">0.0</text><text x="192" y="90">0.3</text><text x="242" y="90">1.0</text><text x="292" y="90">0.2</text><text x="342" y="90">0.5</text><text x="395" y="90">0.433</text>
+    <text x="30" y="120">P1</text><text x="92" y="120">0.8</text><text x="142" y="120">0.4</text><text x="192" y="120">0.3</text><text x="242" y="120">1.0</text><text x="292" y="120">0.2</text><text x="342" y="120">0.5</text><text x="395" y="120">0.533</text>
+    <text x="30" y="150">P2</text><text x="92" y="150">0.5</text><text x="142" y="150">0.9</text><text x="192" y="150">0.6</text><text x="242" y="150">1.0</text><text x="292" y="150">0.1</text><text x="342" y="150">0.4</text><text x="395" y="150">0.583</text>
+    <text x="30" y="180">P3</text><text x="92" y="180">0.7</text><text x="142" y="180">0.4</text><text x="192" y="180">0.5</text><text x="242" y="180">1.0</text><text x="292" y="180">0.7</text><text x="342" y="180">0.3</text><text x="395" y="180">0.600</text>
+    <text x="30" y="210">P4</text><text x="92" y="210">0.7</text><text x="142" y="210">0.3</text><text x="192" y="210">0.2</text><text x="242" y="210">1.0</text><text x="292" y="210">0.2</text><text x="342" y="210">0.5</text><text x="395" y="210">0.483</text>
+  </g>
+  <rect x="86" y="106" width="34" height="20" fill="none" stroke="#cc3333" stroke-width="2"/>
+  <rect x="136" y="136" width="34" height="20" fill="none" stroke="#cc3333" stroke-width="2"/>
+  <rect x="186" y="136" width="34" height="20" fill="none" stroke="#cc3333" stroke-width="2"/>
+  <rect x="236" y="74" width="34" height="140" fill="none" stroke="#cc3333" stroke-width="2"/>
+  <rect x="286" y="166" width="34" height="20" fill="none" stroke="#cc3333" stroke-width="2"/>
+  <rect x="336" y="76" width="34" height="50" fill="none" stroke="#cc3333" stroke-width="2"/>
+  <rect x="336" y="196" width="34" height="20" fill="none" stroke="#cc3333" stroke-width="2"/>
+  <line x1="460" y1="140" x2="510" y2="140" stroke="#333" marker-end="url(#g2a)"/>
+  <rect x="515" y="40" width="370" height="70" rx="8" fill="#fff6e5" stroke="#cc8800"/>
+  <text x="700" y="62" text-anchor="middle">Step A: every candidate is best somewhere</text>
+  <text x="700" y="82" text-anchor="middle">C = {P0, P1, P2, P3, P4}  (t4 is a 5-way tie)</text>
+  <text x="700" y="100" text-anchor="middle" font-size="12">P0 and P4 enter only through ties</text>
+  <rect x="515" y="125" width="370" height="70" rx="8" fill="#fdeeee" stroke="#cc3333"/>
+  <text x="700" y="147" text-anchor="middle">Step B: prune dominated</text>
+  <text x="700" y="167" text-anchor="middle">P1 is at least as good as P0 and P4 on all tasks</text>
+  <text x="700" y="185" text-anchor="middle">and strictly better on some: drop P0, P4</text>
+  <rect x="515" y="210" width="370" height="70" rx="8" fill="#eefaf0" stroke="#2e8b57"/>
+  <text x="700" y="232" text-anchor="middle">Step C: count wins f in pruned fronts</text>
+  <text x="700" y="252" text-anchor="middle">f(P1)=3, f(P2)=3, f(P3)=2</text>
+  <text x="700" y="270" text-anchor="middle">p = 3/8, 3/8, 2/8</text>
+  <line x1="700" y1="110" x2="700" y2="123" stroke="#333" marker-end="url(#g2a)"/>
+  <line x1="700" y1="195" x2="700" y2="208" stroke="#333" marker-end="url(#g2a)"/>
+  <rect x="20" y="250" width="440" height="110" rx="8" fill="#f7f7f7" stroke="#888"/>
+  <text x="240" y="275" text-anchor="middle" font-weight="bold">Contrast</text>
+  <text x="240" y="298" text-anchor="middle">Greedy (SelectBestCandidate): always P3 (mean 0.600)</text>
+  <text x="240" y="320" text-anchor="middle">Pareto: P3 gets only 25 percent;</text>
+  <text x="240" y="342" text-anchor="middle">P2 (only one good at t2, t3) gets 37.5 percent</text>
+  <rect x="515" y="295" width="370" height="65" rx="8" fill="#eef4ff" stroke="#3366cc"/>
+  <text x="700" y="320" text-anchor="middle">Sample parent k ~ Categorical(f / sum f)</text>
+  <text x="700" y="342" text-anchor="middle">then mutate it (back to the loop)</text>
+  <line x1="700" y1="280" x2="700" y2="293" stroke="#333" marker-end="url(#g2a)"/>
+</svg></p>
+<h3>3. System-aware Merge (App. D.1, Algorithms 3-4)</h3>
+<p><svg viewBox="0 0 900 330" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="13">
+  <defs><marker id="g3a" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="#333"/></marker></defs>
+  <rect x="340" y="15" width="220" height="70" rx="8" fill="#f7f7f7" stroke="#888"/>
+  <text x="450" y="38" text-anchor="middle" font-weight="bold">Common ancestor a</text>
+  <text x="450" y="58" text-anchor="middle">(query1_a, summ_a, query2_a)</text>
+  <text x="450" y="76" text-anchor="middle" font-size="12">S[a] = 0.50</text>
+  <rect x="60" y="135" width="260" height="70" rx="8" fill="#eef4ff" stroke="#3366cc"/>
+  <text x="190" y="158" text-anchor="middle" font-weight="bold">Descendant i</text>
+  <text x="190" y="178" text-anchor="middle">(query1_i, summ_a, query2_a)</text>
+  <text x="190" y="196" text-anchor="middle" font-size="12">evolved module 1 only; S[i] = 0.58</text>
+  <rect x="580" y="135" width="260" height="70" rx="8" fill="#eefaf0" stroke="#2e8b57"/>
+  <text x="710" y="158" text-anchor="middle" font-weight="bold">Descendant j</text>
+  <text x="710" y="178" text-anchor="middle">(query1_a, summ_a, query2_j)</text>
+  <text x="710" y="196" text-anchor="middle" font-size="12">evolved module 3 only; S[j] = 0.55</text>
+  <line x1="400" y1="85" x2="220" y2="133" stroke="#333" marker-end="url(#g3a)"/>
+  <line x1="500" y1="85" x2="680" y2="133" stroke="#333" marker-end="url(#g3a)"/>
+  <text x="250" y="105" font-size="12">mutations</text>
+  <text x="590" y="105" font-size="12">mutations</text>
+  <rect x="300" y="245" width="300" height="70" rx="8" fill="#f5eefc" stroke="#7a3fb0"/>
+  <text x="450" y="268" text-anchor="middle" font-weight="bold">Merged child</text>
+  <text x="450" y="288" text-anchor="middle">(query1_i, summ_a, query2_j)</text>
+  <text x="450" y="306" text-anchor="middle" font-size="12">per module: take the version that changed</text>
+  <line x1="190" y1="205" x2="330" y2="243" stroke="#333" marker-end="url(#g3a)"/>
+  <line x1="710" y1="205" x2="570" y2="243" stroke="#333" marker-end="url(#g3a)"/>
+  <text x="20" y="250" font-size="12">Conditions: i, j not ancestors</text>
+  <text x="20" y="268" font-size="12">of each other; S[a] at most</text>
+  <text x="20" y="286" font-size="12">min(S[i], S[j]); some module</text>
+  <text x="20" y="304" font-size="12">changed in only one branch</text>
+  <text x="640" y="268" font-size="12">If both changed a module:</text>
+  <text x="640" y="286" font-size="12">take it from the higher scorer</text>
+  <text x="640" y="304" font-size="12">At most 5 merges per run</text>
+</svg></p>
+<h3>4. Where the rollout budget goes (estimate for HotpotQA, Qwen3 8B)</h3>
+<p><svg viewBox="0 0 900 170" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="13">
+  <text x="20" y="25" font-weight="bold">B = 6,871 rollouts (Table 1). 64 reflection calls (Table 4). Assumed: 3 parent + 3 child rollouts per iteration.</text>
+  <rect x="20" y="45" width="40" height="45" fill="#7a3fb0"/>
+  <rect x="60" y="45" width="820" height="45" fill="#3366cc"/>
+  <text x="40" y="115" text-anchor="middle" font-size="12">train</text>
+  <text x="40" y="132" text-anchor="middle" font-size="12">384 (5.6%)</text>
+  <text x="470" y="73" text-anchor="middle" fill="#ffffff">validation on D_pareto (300 tasks per accepted candidate): about 6,487 (94.4%)</text>
+  <text x="470" y="115" text-anchor="middle" font-size="12">about 21.6 full validation passes = seed + about 20 accepted children</text>
+  <text x="470" y="150" text-anchor="middle" font-size="12">Paper (Obs. 1): "the majority of GEPA's rollout budget is spent on validation"; only 79 to 737 train rollouts needed</text>
+</svg></p>
+<hr />
+<h2>The math, step by step</h2>
+<h3>1. The object being optimised (Sec. 2, Eq. 1-2)</h3>
+<p>A <strong>compound AI system</strong> is</p>
+<p>$$
+\Phi=(M,\;C,\;\mathcal X,\;\mathcal Y),\qquad M=\langle M_1,\dots,M_{|M|}\rangle,\qquad M_i=(\pi_i,\;\theta_i,\;\mathcal X_i,\;\mathcal Y_i).
+$$</p>
+<ul>
+<li>$M_i$: the $i$-th <strong>language module</strong> (one LLM call type). $|M|$ is small: 1 for AIME/LiveBench (single ChainOfThought), 2 for IFBench and PUPA, 4 for HoVer (2 query writers + 2 summarisers).</li>
+<li>$\pi_i$: module $i$'s <strong>prompt</strong> (instruction text plus optional few-shot demos); a string.</li>
+<li>$\theta_i$: the module's <strong>weights</strong> (here the same frozen LLM for all modules).</li>
+<li>$\mathcal X_i,\mathcal Y_i$: input/output schemas (e.g. <code>question, summary_1 -&gt; query</code>).</li>
+<li>$C$: <strong>control flow</strong> (Python), which can call modules in any order and many times, and call tools (retrievers).</li>
+</ul>
+<p>Collect $\Pi_\Phi=\langle\pi_1,\dots,\pi_{|M|}\rangle$ and $\Theta_\Phi=\langle\theta_1,\dots,\theta_{|M|}\rangle$. A task instance is $(x,m)$: input $x$ and <strong>evaluator metadata</strong> $m$ (gold answer, rubric, unit tests). The metric is $\mu:\mathcal Y\times\mathcal M\to[0,1]$ (EM, F1, pass rate, ...). The general problem (Eq. 1) is</p>
+<p>$$
+\langle\Pi^*,\Theta^*\rangle_\Phi=\arg\max_{\langle\Pi,\Theta\rangle_\Phi}\;\mathbb E_{(x,m)\sim\mathcal T}\Big[\mu\big(\Phi(x;\langle\Pi,\Theta\rangle_\Phi),m\big)\Big].
+$$</p>
+<p>The paper writes it over <em>both</em> prompts and weights on purpose, so that GEPA (searches $\Pi$, $\Theta$ frozen) and GRPO (searches $\Theta$, $\Pi$ fixed) are solving the <em>same</em> problem in different parameter spaces. <strong>Sample-efficient optimisation</strong> (Eq. 2) adds the constraint</p>
+<p>$$
+\#\text{rollouts}\le B,\qquad \text{rollout}=\text{one call of }\Phi\text{ on one }x\text{ plus one evaluation by }\mu .
+$$</p>
+<p>So the currency of the whole paper is <strong>rollouts</strong>, not tokens or dollars. Keep this in mind for every comparison: a GEPA rollout and a GRPO rollout are the same unit of work (one program execution plus metric).</p>
+<h3>2. The feedback function $\mu_f$ (Sec. 3)</h3>
+<p>Ordinary RL uses $\mu(y,m)\in[0,1]$. GEPA extends it to</p>
+<p>$$
+\mu_f(y,m,\text{trace})\;\to\;(\text{score}\in[0,1],\;\texttt{feedback\_text}),
+$$</p>
+<p>where <code>feedback_text</code> is whatever the evaluator saw <strong>before</strong> reducing to a number: compiler errors, which IFBench constraints failed, which gold documents are still missing after each hop (HotpotQA, HoVer), the quality-vs-PII-leakage breakdown (PUPA). It can be <strong>module-specific</strong> (feedback after each hop). Two kinds of trace are distinguished:</p>
+<ul>
+<li><strong>Execution trace:</strong> the text the LLM modules produced (reasoning, tool calls, outputs).</li>
+<li><strong>Evaluation trace:</strong> the text the environment produced while computing the reward.</li>
+</ul>
+<h3>3. Algorithm 1 line by line</h3>
+<p>Hyperparameters: minibatch size $b$ (=3 in all runs, App. E.4), Pareto set size $n_{pareto}=|D_{pareto}|$.</p>
+<ol>
+<li>Split $D_{train}$ into $D_{feedback}$ (learning signal) and $D_{pareto}$ (selection). In the experiments the <em>training</em> split is $D_{feedback}$ and the <em>validation</em> split is $D_{pareto}$ (e.g. HotpotQA 150 / 300).</li>
+<li>$P\leftarrow[\Phi]$ (the seed), parents $A\leftarrow[\text{None}]$.</li>
+<li>Score the seed on every task of $D_{pareto}$: $S_\Phi[i]=\mu(\Phi(x_i),m_i)$. This fills the first row of the <strong>score matrix</strong> $S\in[0,1]^{|P|\times n_{pareto}}$.</li>
+<li>Loop until the budget is spent:
+   - $k\leftarrow$ <code>SelectCandidate(P, S)</code> (Algorithm 2, below).
+   - $j\leftarrow$ <code>SelectModule</code>$(\Phi_k)$: <strong>round-robin</strong> over modules.
+   - Draw a minibatch $\mathcal M$ of $b$ tasks from $D_{feedback}$; run $\Phi_k$; collect scores, traces, feedback text via $\mu_f$.
+   - $\pi_j'\leftarrow$ <code>UpdatePrompt</code>$(\pi_j,\text{feedback},\text{traces}[j])$: one call to the reflection LM with the meta-prompt of App. C.
+   - $\Phi'\leftarrow$ copy of $\Phi_k$ with module $j$'s prompt replaced.
+   - $\sigma,\sigma'\leftarrow$ average score on $\mathcal M$ before and after.
+   - If $\sigma'>\sigma$ ("improved"): append $\Phi'$ to $P$, record parent $k$, and score $\Phi'$ on <strong>all</strong> of $D_{pareto}$ (a new row of $S$).</li>
+<li>Return $\Phi^*=\arg\max_{\Phi\in P}\frac1{n_{pareto}}\sum_i S_\Phi[i]$.</li>
+</ol>
+<p><strong>The meta-prompt (App. C), in short.</strong> "I gave an assistant these instructions: (current instruction). Here are inputs, the assistant's outputs and feedback: (minibatch). Write a new instruction. Infer the input format and a detailed task description. Include all niche and domain-specific facts found in the feedback, because the assistant may not have them later. If the assistant used a generalisable strategy, include it." Note the last two sentences: this is why GEPA prompts become <em>declarative rule books</em> (Figure 2) rather than lists of examples.</p>
+<h3>4. Budget accounting</h3>
+<p>Let $n_p=n_{pareto}$, $R$ = number of iterations (= number of reflection calls, one per mutation), $K$ = number of accepted children. Each iteration runs the parent and the child on the $b$ minibatch tasks (Algorithm 1, lines 12 and 15; the released code can optionally cache repeated parent runs, see Errata E4), so</p>
+<p>$$
+B_{\text{used}} \;=\; \underbrace{n_p}_{\text{seed on }D_{pareto}} \;+\; \underbrace{2bR}_{\text{train (learning) rollouts}} \;+\; \underbrace{n_pK}_{\text{validation of accepted children}} .
+$$</p>
+<p>With acceptance rate $a=K/R$, the expected cost per iteration is $2b+a\,n_p$, so</p>
+<p>$$
+R\approx\frac{B-n_p}{2b+a\,n_p},\qquad \text{validation share}=\frac{n_p(1+aR)}{B}.
+$$</p>
+<p><strong>Worked numbers (computed in code).</strong> HotpotQA with Qwen3 8B: $B=6871$ (Table 1), $n_p=300$, $b=3$, and $R=64$ reflection calls (Table 4). Train rollouts $=2\cdot3\cdot64=384$; validation $=6871-384=6487=21.6$ full passes over $D_{pareto}$, i.e. the seed plus about 20 accepted children (the trees plotted in Fig. 5-6 have about 15-19 nodes, the same order). Validation share $=94.4\%$. The same estimate for PUPA/Qwen ($B=2426$, $n_p=111$, $R=38$) gives 228 train rollouts and 90.6% on validation. These estimates fit the paper's statement that only <strong>79 to 737 train rollouts</strong> were needed to reach optimal performance (Obs. 1). The point: almost all of GEPA's budget buys <em>selection</em>, not <em>learning</em>.</p>
+<p><strong>GRPO's budget (App. E.4).</strong> 500 training steps x (4 training instances x group size 12) $=500\times48=24{,}000$ rollouts, fixed for every task. The headline ratios (computed):</p>
+<table>
+<thead>
+<tr>
+<th>GEPA budget</th>
+<th>Where</th>
+<th>$24000/\text{budget}$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6,871</td>
+<td>HotpotQA total</td>
+<td>3.49x</td>
+</tr>
+<tr>
+<td>1,839</td>
+<td>AIME / LiveBench total</td>
+<td>13.05x</td>
+</tr>
+<tr>
+<td>678</td>
+<td>IFBench, rollouts at which GEPA found its best prompt</td>
+<td><strong>35.4x</strong> ("up to 35x")</td>
+</tr>
+<tr>
+<td>306</td>
+<td>rollouts to match GRPO's best validation (one task)</td>
+<td><strong>78.4x</strong> ("up to 78x")</td>
+</tr>
+</tbody>
+</table>
+<p>So "35x" is not the ratio of <em>total</em> budgets (those are 3.5x to 13x); it compares GRPO's 24,000 with the point at which GEPA reached its best IFBench prompt (Table 1 caption; Errata E3). An examiner will like you to know this.</p>
+<h3>5. Pareto-based candidate selection (Algorithm 2, Sec. 3.1)</h3>
+<p>Let $S_P[k][i]$ be candidate $k$'s score on validation task $i$.</p>
+<ol>
+<li><strong>Instance-wise best:</strong> $s^*[i]=\max_k S_P[k][i]$.</li>
+<li><strong>Instance-wise Pareto set:</strong> $P^*[i]=\{P[k]: S_P[k][i]=s^*[i]\}$ (all candidates tied for best on task $i$).</li>
+<li><strong>Union:</strong> $C=\bigcup_i P^*[i]$ (candidates that are best on at least one task).</li>
+<li><strong>Prune dominated:</strong> repeatedly move into $D$ any $\Phi\in C\setminus D$ dominated by another member of $C\setminus D$. Dominance is the usual one: $\Phi'$ dominates $\Phi$ if $S[\Phi'][i]\ge S[\Phi][i]$ for every $i$ and $>$ for at least one $i$. (The paper does not define dominance formally; the released code prunes by front coverage, see Errata E5.)</li>
+<li>$\hat P^*[i]=P^*[i]\setminus D$; <strong>frequency</strong> $f[\Phi]=\#\{i:\Phi\in\hat P^*[i]\}$.</li>
+<li><strong>Sample</strong> $\Phi_k$ with probability</li>
+</ol>
+<p>$$
+\Pr[\text{parent}=\Phi]=\frac{f[\Phi]}{\sum_{\Phi'\in\hat C}f[\Phi']}.
+$$</p>
+<p><strong>A small lemma worth knowing.</strong> If $\Phi\in C$ is the <strong>unique</strong> best on some task $i$, then nothing can dominate it, because a dominator would need $S[\Phi'][i]\ge S[\Phi][i]=s^*[i]$, i.e. a tie at the top, which contradicts uniqueness. So <strong>step 4 only ever removes candidates that entered $C$ through ties.</strong> With continuous scores this rarely matters. With 0/1 metrics (exact match, pass/fail), ties are everywhere and step 4 does real work. Step 4 also explains why the union step alone is not enough. Without pruning, a weak candidate tied at 1.0 on an "easy" task would always stay in the pool.</p>
+<p><strong>Worked example (computed in code).</strong> Five candidates, six validation tasks (the matrix in the second diagram):</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>t1</th>
+<th>t2</th>
+<th>t3</th>
+<th>t4</th>
+<th>t5</th>
+<th>t6</th>
+<th>mean</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P0 (seed)</td>
+<td>0.6</td>
+<td>0.0</td>
+<td>0.3</td>
+<td>1.0</td>
+<td>0.2</td>
+<td>0.5</td>
+<td>0.433</td>
+</tr>
+<tr>
+<td>P1</td>
+<td><strong>0.8</strong></td>
+<td>0.4</td>
+<td>0.3</td>
+<td><strong>1.0</strong></td>
+<td>0.2</td>
+<td><strong>0.5</strong></td>
+<td>0.533</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>0.5</td>
+<td><strong>0.9</strong></td>
+<td><strong>0.6</strong></td>
+<td><strong>1.0</strong></td>
+<td>0.1</td>
+<td>0.4</td>
+<td>0.583</td>
+</tr>
+<tr>
+<td>P3</td>
+<td>0.7</td>
+<td>0.4</td>
+<td>0.5</td>
+<td><strong>1.0</strong></td>
+<td><strong>0.7</strong></td>
+<td>0.3</td>
+<td><strong>0.600</strong></td>
+</tr>
+<tr>
+<td>P4</td>
+<td>0.7</td>
+<td>0.3</td>
+<td>0.2</td>
+<td><strong>1.0</strong></td>
+<td>0.2</td>
+<td><strong>0.5</strong></td>
+<td>0.483</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>$s^*=(0.8,0.9,0.6,1.0,0.7,0.5)$.</li>
+<li>$P^*$: t1 {P1}; t2 {P2}; t3 {P2}; t4 {P0,P1,P2,P3,P4} (everyone solves the easy task); t5 {P3}; t6 {P0,P1,P4}.</li>
+<li>$C=\{P0,P1,P2,P3,P4\}$. Every candidate is "best somewhere", P0 and P4 only through ties.</li>
+<li>Dominance: P1 $\ge$ P0 everywhere and $>$ on t1, t2 (0.8 vs 0.6; 0.4 vs 0.0), so P0 is dominated. P1 $\ge$ P4 everywhere, $>$ on t1, t2, t3, so P4 is dominated. P1, P2, P3 each have a unique win, so by the lemma they survive.</li>
+<li>$\hat P^*$: t1 {P1}; t2 {P2}; t3 {P2}; t4 {P1,P2,P3}; t5 {P3}; t6 {P1}.</li>
+<li>$f=(P1{:}\,3,\;P2{:}\,3,\;P3{:}\,2)$, so $\Pr=(3/8,\,3/8,\,2/8)=(0.375,\,0.375,\,0.25)$.</li>
+</ul>
+<p>Compare the alternatives:</p>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>P0</th>
+<th>P1</th>
+<th>P2</th>
+<th>P3</th>
+<th>P4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Greedy (SelectBestCandidate)</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td><strong>1</strong></td>
+<td>0</td>
+</tr>
+<tr>
+<td>Union without pruning, prop. to $f$</td>
+<td>0.167</td>
+<td>0.25</td>
+<td>0.25</td>
+<td>0.167</td>
+<td>0.167</td>
+</tr>
+<tr>
+<td><strong>GEPA (prune, then prop. to $f$)</strong></td>
+<td>0</td>
+<td>0.375</td>
+<td>0.375</td>
+<td>0.25</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>Two lessons. (i) The candidate greedy would pick every time (P3, best mean) gets only 25%. The chance that P3 is <em>not</em> picked in 5 consecutive iterations is $0.75^5=0.237$ (computed). (ii) Without pruning, a third of the probability ($0.167+0.167$) would go to the two candidates that are never better than P1 anywhere.</p>
+<p><strong>Limiting cases (useful in an exam).</strong>
+- $n_{pareto}=1$: $\hat C$ is the set of top scorers on the single task, i.e. GEPA becomes greedy (uniform among ties).
+- Every task won by a different candidate, no ties: $f\equiv1$, so uniform over the frontier.
+- One candidate wins every task: $\hat C$ is that candidate, so greedy again. Pareto selection only differs from greedy when <strong>different candidates are best on different tasks</strong>, which is exactly when there are complementary lessons to explore.</p>
+<h3>6. The minibatch acceptance test is a noisy test</h3>
+<p>The child is kept if $\sigma'>\sigma$ on $b=3$ tasks. With binary task outcomes and independent tasks, the parent's minibatch score is $\text{Bin}(3,p)/3$ and the child's $\text{Bin}(3,q)/3$. The probability of acceptance (computed exactly):</p>
+<table>
+<thead>
+<tr>
+<th>parent $p$</th>
+<th>child $q$</th>
+<th>$\Pr[\sigma'>\sigma]$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.4</td>
+<td>0.3 (worse)</td>
+<td>0.243</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>0.4 (same)</td>
+<td>0.340</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>0.5</td>
+<td>0.441</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>0.6</td>
+<td>0.544</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>0.8</td>
+<td>0.749</td>
+</tr>
+</tbody>
+</table>
+<p>So a <em>worse</em> child still passes almost a quarter of the time, and a much better one fails a quarter of the time. This is why the second, expensive stage (full $D_{pareto}$ evaluation) exists, and why Pareto selection then decides whether that child ever becomes a parent. In practice the reflection LM writes the child <em>after seeing the failures on that same minibatch</em>, so $q$ on that minibatch is biased upward. This makes the filter even more permissive. Again, $D_{pareto}$ is the real judge.</p>
+<h3>7. Merge (system-aware crossover, App. D.1)</h3>
+<p>Given candidates $i,j$ with a common ancestor $a$ (neither an ancestor of the other):</p>
+<ul>
+<li>Skip if $S[a]>\min(S[i],S[j])$ (both descendants must be at least as good as the ancestor in aggregate).</li>
+<li><code>Desirable(a,i,j)</code>: there is a module $m$ with $\pi_a^m=\pi_i^m\ne\pi_j^m$ or $\pi_a^m=\pi_j^m\ne\pi_i^m$ (some module changed in only one branch).</li>
+<li>Build $\Phi'$ module by module: if only $j$ changed $m$, take $\pi_j^m$. If only $i$ changed it, take $\pi_i^m$. If both changed it (all three differ), take it from $\arg\max\{S[i],S[j]\}$. Otherwise default to $\pi_i^m$.</li>
+</ul>
+<p>In the diagram: $i$ evolved the first query writer, $j$ evolved the second, $S[a]=0.50\le\min(0.58,0.55)$. The merged child is $(\text{query1}_i,\text{summ}_a,\text{query2}_j)$. Merge is the only way GEPA can combine two lessons learned in <em>different lineages</em>. Reflective mutation always edits one module of one parent. The lineage conditions are strict, so merges are rare; at most 5 per run.</p>
+<h3>8. MIPROv2 and GRPO in the same notation</h3>
+<ul>
+<li><strong>GRPO</strong> (see the RL/RLHF/RLVR/GRPO chapter for the derivation): searches $\Theta$ with $\Pi$ fixed. For each prompt it samples $G$ rollouts, sets advantage $\hat A_i=(r_i-\text{mean}(r))/\text{std}(r)$ and takes a clipped policy-gradient step. Signal per rollout: one scalar $r_i\in[0,1]$. If all $G$ rewards are equal, every advantage is 0 and the group teaches nothing. With binary rewards and success rate $p$, this happens with probability $p^G+(1-p)^G$. For $G=12$ (the paper's group size): $p=0.42$ gives 0.0015, $p=0.1$ gives 0.282, $p=0.05$ gives 0.540 (computed). On hard tasks, half of GRPO's rollouts can be wasted outright.</li>
+<li><strong>MIPROv2</strong> (App. E.4): searches $\Pi$ = instruction <strong>and few-shot demonstrations</strong>. It bootstraps candidate instruction sets and demo sets per module (auto=heavy: 18 instruction candidates and 18 bootstrapped few-shot sets), then uses <strong>Bayesian optimisation with a Tree-structured Parzen Estimator</strong> to choose which combination to try, updating on scalar validation scores. Its total budget ranged from 2,270 (PUPA) to 6,926 (HoVer) rollouts. GEPA's budget was capped to match MIPROv2's per benchmark (within 10.15%).</li>
+<li><strong>GEPA</strong>: searches $\Pi$ = instructions only. The search operators are <em>language-driven</em> (reflection, merge) and the selection is per-instance Pareto.</li>
+</ul>
+<hr />
+<h2>Why it works: proofs &amp; intuitions</h2>
+<h3>1. A text trace carries more information than a scalar</h3>
+<p>A binary reward carries at most $H(r)\le1$ bit per rollout. So 24,000 GRPO rollouts deliver at most 24,000 bits of supervision in total, and less once you remove zero-advantage groups. A feedback string such as "constraint 'mention the word <em>river</em> at least three times' failed; you used it twice" names <em>which</em> rule and <em>which</em> direction. It is equivalent to many bits, and it is already in a language the optimiser (an LLM) can act on. More importantly, the reflection LM performs <strong>implicit credit assignment</strong> (Sec. 3). It reads the trace and attributes the failure to a module and a decision ("the second-hop query paraphrased the question"). GRPO must discover this attribution statistically: across many rollouts, tokens that co-occur with high reward get pushed up. That is why GEPA needed only 6 to 179 train rollouts to match GRPO's best validation on four tasks (Obs. 1).</p>
+<p>This is not a proof that language beats gradients in general. It is a sample-complexity argument that holds when (a) the feedback text is informative and correct, and (b) the needed change is expressible as an instruction. AIME-2025, where GRPO wins (38.00 vs 32.00), is the counter-example. A math feedback string ("answer wrong") says little more than the scalar, and better math skill may need weight changes.</p>
+<h3>2. Why Pareto selection escapes local optima</h3>
+<p>Greedy selection maximises the mean. It concentrates all mutations on one parent, and each child is a <em>local</em> edit of that parent. Once one strategy dominates, every child is a variation of it. Figure 6a shows this: after the first improvement the greedy search keeps refining the same candidate, fails to improve, and spends its budget (Sec. 3.1). Pareto selection is a form of <strong>quality-diversity "illumination"</strong> (Mouret &amp; Clune, 2015). Treat each validation instance as its own <em>niche</em>, and keep the elite of every niche. A candidate that is uniquely best on a task has, by definition, learned something no other candidate has. Mutating it explores a different direction, and its lesson may later be merged in. Weighting by $f$ keeps exploitation: a candidate that leads on many tasks is sampled more. Table 3 is the ablation: Pareto 61.28 aggregate vs SelectBest 54.89 vs BeamSearch(N=4) 53.95 on the same harness.</p>
+<p>Why not uniform over the frontier? Frequency weighting is a cheap proxy for generality. It biases toward candidates whose lessons cover many instances, while every niche elite keeps a non-zero chance. Why prune dominated candidates? A dominated candidate's every "win" is a tie that its dominator also holds, so it has no lesson of its own.</p>
+<h3>3. Why "beat the parent on 3, then validate on all"</h3>
+<p>Full validation costs $n_p$ (111 to 300) rollouts. The minibatch test costs $2b=6$. If the acceptance rate is $a$, the expected cost per proposal is $6+a\,n_p$ instead of $n_p$. The cheap test filters out obviously bad edits before the expensive evaluation. Because the test is noisy (Section 6 above: a same-quality child passes 34% of the time), it does not decide quality. It only decides <em>whether to spend</em> on measuring quality.</p>
+<h3>4. Why instruction-only can beat instructions + demos</h3>
+<p>Older results (Wan et al., 2024; MIPROv2) found few-shot demos often beat instruction optimisation. GEPA reverses this: it beats MIPROv2 on every benchmark and model. Its prompts are also up to <strong>9.2x shorter</strong> (Fig. 18), and in aggregate they are under about a third of the size of MIPROv2's (Fig. 17 caption; see Errata E2). The paper's explanation: newer LLMs follow and reflect on instructions much better, so a <em>declarative rule</em> ("target the wider region, not the parish") transfers to new inputs better than a few concrete demonstrations. Figure 16 shows smaller generalisation gaps (test minus best validation) for GEPA prompts. Shorter prompts also mean cheaper inference forever after (input tokens are billed).</p>
+<h3>5. Where it can fail (paper's limitations plus critiques raised in the class slides)</h3>
+<ul>
+<li><strong>Most rollouts go to validation, not learning.</strong> About 90-97% in our estimates. The authors suggest smaller or dynamically chosen validation subsets.</li>
+<li><strong>$D_{pareto}$ is reused every round.</strong> Selection keeps whatever scores well on the same 111-300 instances, so selection can overfit to them (adaptive overfitting). The test set guards against this in the paper, but in deployment you need a fresh held-out set.</li>
+<li><strong>A wrong rule can still pass validation.</strong> Readable does not mean correct. A rule that happens to fit $D_{pareto}$ is kept.</li>
+<li><strong>Feedback quality is a single point of failure.</strong> If $\mu_f$ gives wrong text (slides, Q1), the reflection LM will learn the wrong rule confidently.</li>
+<li><strong>GRPO baselines</strong> use LoRA (rank 16) and hand-tuned hyperparameters at a fixed 24,000 rollouts. Figure 11 repeats the comparison with full fine-tuning on a 2-hop HoVer and finds a similar gap, but whether GEPA still wins at, say, 500,000 rollouts is not tested (slides, Q2).</li>
+<li><strong>Merge timing.</strong> Merge helped GPT-4.1 mini (+1.14 aggregate) but hurt Qwen3 8B (-2.45). The same hyperparameters were used for both.</li>
+</ul>
+<hr />
+<h2>What the paper actually did</h2>
+<h3>Setup</h3>
+<table>
+<thead>
+<tr>
+<th>Benchmark</th>
+<th>System under optimisation</th>
+<th>Feedback text $\mu_f$</th>
+<th>Split (train / val / test)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HotpotQA (multi-hop QA)</td>
+<td>HoVerMultiHop with last hop answering</td>
+<td>relevant documents still to retrieve, per stage</td>
+<td>150 / 300 / 300</td>
+</tr>
+<tr>
+<td>IFBench (instruction following)</td>
+<td>2-stage: answer, then rewrite to satisfy constraints</td>
+<td>which constraints were satisfied / failed</td>
+<td>150 / 300 / 294 (train/val from IF-RLVR Train; test = IFBench's 58 OOD constraints)</td>
+</tr>
+<tr>
+<td>HoVer (claim verification retrieval)</td>
+<td>up to 3 hops, 2 query writers + 2 summarisers</td>
+<td>correct docs retrieved / remaining</td>
+<td>150 / 300 / 300</td>
+</tr>
+<tr>
+<td>PUPA (privacy-conscious delegation)</td>
+<td>PAPILLON: query rewriter + response rewriter on trusted model, untrusted LLM in between</td>
+<td>breakdown into quality score and PII-leakage score</td>
+<td>111 / 111 / 221</td>
+</tr>
+<tr>
+<td>AIME-2025</td>
+<td>single ChainOfThought</td>
+<td>(score)</td>
+<td>AIME 2022-24 (90) split equally into train/val; test = 30 AIME-2025 problems x 5</td>
+</tr>
+<tr>
+<td>LiveBench-Math</td>
+<td>single ChainOfThought</td>
+<td>(score)</td>
+<td>368 questions split equally three ways</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Models.</strong> Qwen3 8B (temperature 0.6, top-p 0.95, top-k 20) and GPT-4.1 mini (temperature 1.0). Context up to 16,384 tokens. All modules of a system use the same model.</li>
+<li><strong>GEPA.</strong> Minibatch $b=3$; Merge at most 5 times; train split as $D_{feedback}$; val split as $D_{pareto}$; budget matched to MIPROv2 per benchmark.</li>
+<li><strong>GRPO.</strong> LoRA rank 16, $\alpha=64$, dropout 0.05, on q,k,v,o,up,down,gate; lr $10^{-5}$; $\beta=0.01$; grad-norm clip 0.1; 20-step gradient accumulation; group size 12, 4 instances per step; 500 steps = 24,000 rollouts; validation every 20 steps for early stopping. Single-module full fine-tuning variant (Fig. 11): group 16, lr $10^{-6}$, KL regularisation.</li>
+<li><strong>Other baselines.</strong> MIPROv2 (auto=heavy), Trace (OptoPrime) and TextGrad (implemented in Trace, same metric and feedback, same budget).</li>
+<li><strong>Cost.</strong> All Table 2 experiments cost under USD 500: GEPA USD 86, GEPA+Merge USD 67, MIPROv2 USD 76, Trace and TextGrad USD 172 together (App. E.3).</li>
+</ul>
+<h3>Table 1: Qwen3 8B (test scores)</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>HotpotQA</th>
+<th>IFBench</th>
+<th>HoVer</th>
+<th>PUPA</th>
+<th>AIME-25</th>
+<th>LiveBench</th>
+<th>Aggregate</th>
+<th>vs baseline</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Baseline</td>
+<td>42.33</td>
+<td>36.90</td>
+<td>35.33</td>
+<td>80.82</td>
+<td>27.33</td>
+<td>48.70</td>
+<td>45.23</td>
+<td>—</td>
+</tr>
+<tr>
+<td>GRPO (24k)</td>
+<td>43.33</td>
+<td>35.88</td>
+<td>38.67</td>
+<td>86.66</td>
+<td><strong>38.00</strong></td>
+<td>51.26</td>
+<td>48.97 (printed 48.91, E1)</td>
+<td>+3.74 (printed +3.68)</td>
+</tr>
+<tr>
+<td>MIPROv2</td>
+<td>55.33</td>
+<td>36.22</td>
+<td>47.33</td>
+<td>81.55</td>
+<td>20.00</td>
+<td>46.60</td>
+<td>47.84</td>
+<td>+2.61</td>
+</tr>
+<tr>
+<td><strong>GEPA</strong></td>
+<td>62.33</td>
+<td><strong>38.61</strong></td>
+<td><strong>52.33</strong></td>
+<td><strong>91.85</strong></td>
+<td>32.00</td>
+<td><strong>51.95</strong></td>
+<td><strong>54.85</strong></td>
+<td><strong>+9.62</strong></td>
+</tr>
+<tr>
+<td>GEPA+Merge</td>
+<td><strong>64.33</strong></td>
+<td>28.23</td>
+<td>51.67</td>
+<td>86.26</td>
+<td>32.00</td>
+<td>51.95</td>
+<td>52.40</td>
+<td>+7.17</td>
+</tr>
+<tr>
+<td>GEPA budget (rollouts)</td>
+<td>6871</td>
+<td>3593</td>
+<td>7051</td>
+<td>2426</td>
+<td>1839</td>
+<td>1839</td>
+<td>3936</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Recomputing the row means in code reproduces every aggregate to rounding, except GRPO: the six GRPO numbers average to 48.97, not the printed 48.91 (paper typo, still present in v2; see Errata E1). GEPA minus GRPO per task: +19.00, +2.73, +13.66, +5.19, <strong>-6.00</strong>, +0.69. These are exactly the "19.0%, 2.73%, 13.66%, 5.19% and 0.7%" of Obs. 1. <strong>What it proves:</strong> with a 3.5-13x smaller total budget, prompt evolution beats weight-space RL on 5/6 tasks with the <em>same</em> 8B model. <strong>What it does not prove:</strong> that GEPA beats RL on pure maths (AIME loses), or at larger RL budgets. Also note the IFBench Merge collapse (28.23), which is why Merge is "promising but needs study".</p>
+<h3>Table 2: GPT-4.1 mini</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>HotpotQA</th>
+<th>IFBench</th>
+<th>HoVer</th>
+<th>PUPA</th>
+<th>AIME-25</th>
+<th>LiveBench</th>
+<th>Aggregate</th>
+<th>vs baseline</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Baseline</td>
+<td>38.00</td>
+<td>47.79</td>
+<td>46.33</td>
+<td>78.57</td>
+<td>49.33</td>
+<td>58.20</td>
+<td>53.03</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Trace (OptoPrime)</td>
+<td>60.33</td>
+<td>51.19</td>
+<td>46.00</td>
+<td>74.18</td>
+<td>45.33</td>
+<td>60.74</td>
+<td>56.30</td>
+<td>+3.27</td>
+</tr>
+<tr>
+<td>MIPROv2-No-Demos</td>
+<td>38.00</td>
+<td>52.04</td>
+<td>51.33</td>
+<td>91.85</td>
+<td>48.67</td>
+<td>60.97</td>
+<td>57.14</td>
+<td>+4.11</td>
+</tr>
+<tr>
+<td>MIPROv2</td>
+<td>58.00</td>
+<td>49.15</td>
+<td>48.33</td>
+<td>83.37</td>
+<td>51.33</td>
+<td>61.84</td>
+<td>58.67</td>
+<td>+5.64</td>
+</tr>
+<tr>
+<td>TextGrad</td>
+<td>62.33</td>
+<td>48.64</td>
+<td>47.67</td>
+<td>85.68</td>
+<td>46.67</td>
+<td>63.84</td>
+<td>59.14</td>
+<td>+6.11</td>
+</tr>
+<tr>
+<td>GEPA</td>
+<td><strong>69.00</strong></td>
+<td>52.72</td>
+<td>51.67</td>
+<td>94.47</td>
+<td><strong>59.33</strong></td>
+<td><strong>64.13</strong></td>
+<td>65.22</td>
+<td>+12.19</td>
+</tr>
+<tr>
+<td><strong>GEPA+Merge</strong></td>
+<td>65.67</td>
+<td><strong>55.95</strong></td>
+<td><strong>56.67</strong></td>
+<td><strong>96.46</strong></td>
+<td><strong>59.33</strong></td>
+<td><strong>64.13</strong></td>
+<td><strong>66.36</strong></td>
+<td><strong>+13.33</strong></td>
+</tr>
+<tr>
+<td>GEPA-Qwen-Opt (optimised on Qwen3 8B, run on GPT-4.1 mini)</td>
+<td>65.67</td>
+<td>49.83</td>
+<td>54.67</td>
+<td>90.05</td>
+<td>52.67</td>
+<td>59.31</td>
+<td>62.03</td>
+<td>+9.00</td>
+</tr>
+</tbody>
+</table>
+<p><strong>What it proves.</strong> (1) GEPA works on a closed model where GRPO is impossible. (2) It more than doubles MIPROv2's aggregate gain (+12.19 / +13.33 vs +5.64). (3) <strong>Cross-model transfer:</strong> prompts evolved with and for the weaker Qwen3 8B still give +9.00 on GPT-4.1 mini, beating every optimiser that tuned directly on GPT-4.1 mini (+27.67 on HotpotQA alone). So the evolved rules are about the <em>task</em>, not quirks of one model. (4) Merge helps here (+1.14 aggregate) while it hurt on Qwen.</p>
+<h3>Table 3: candidate-selection ablation (Qwen3 8B, same harness)</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>HotpotQA</th>
+<th>IFBench</th>
+<th>HoVer</th>
+<th>PUPA</th>
+<th>Aggregate</th>
+<th>Gain</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Baseline</td>
+<td>42.33</td>
+<td>36.90</td>
+<td>35.33</td>
+<td>80.82</td>
+<td>48.84</td>
+<td>—</td>
+</tr>
+<tr>
+<td>SelectBestCandidate (TextGrad-like)</td>
+<td>58.33</td>
+<td>30.44</td>
+<td>45.33</td>
+<td>85.45</td>
+<td>54.89</td>
+<td>+6.05</td>
+</tr>
+<tr>
+<td>BeamSearch N=4 (APO-like)</td>
+<td>57.33</td>
+<td>36.39</td>
+<td>41.00</td>
+<td>81.08</td>
+<td>53.95</td>
+<td>+5.11</td>
+</tr>
+<tr>
+<td><strong>GEPA (Pareto)</strong></td>
+<td><strong>62.33</strong></td>
+<td><strong>38.61</strong></td>
+<td><strong>52.33</strong></td>
+<td><strong>91.85</strong></td>
+<td><strong>61.28</strong></td>
+<td><strong>+12.44</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Per-task margins (computed): over SelectBest +4.00, +8.17, +7.00, +6.40 (max 8.17, mean 6.39); over Beam +5.00, +2.22, +11.33, +10.77 (max 11.33, mean 7.33). These match "up to 8.17%" and "up to 11.33%" in the text. The text's aggregate margins "+7.33% and +6.4%" pair Beam with 7.33 and SelectBest with 6.4. <strong>What it proves:</strong> with reflection held fixed, <em>selection alone</em> roughly doubles the gain. <strong>Examiner angle:</strong> greedy even <em>hurts</em> IFBench (30.44 below baseline 36.90). A locally good rewrite overfit and the search could not back out.</p>
+<h3>Observations, in one line each</h3>
+<ol>
+<li><strong>Sample efficiency (Obs. 1).</strong> GEPA reaches its best test performance with 4-35x fewer rollouts than GRPO. It matches GRPO's best validation after 243, 402, 330, 1143, 1179 and 306 rollouts (up to 78x), and with only 102, 32, 6 and 179 <strong>train</strong> rollouts on four tasks. Most of the budget is validation.</li>
+<li><strong>Instructions beat instructions+demos (Obs. 2).</strong> Margins over MIPROv2 up to 11.1% (GPT-4.1 mini) and 10.3% (Qwen3 8B). Lower generalisation gap (Fig. 16).</li>
+<li><strong>Selection matters (Obs. 3).</strong> Table 3 and Fig. 6 (greedy tree stalls after one improvement; Pareto tree is balanced, best node 96.30 vs 92.87 on PUPA in the two plotted runs).</li>
+<li><strong>Shorter prompts (Obs. 4).</strong> Up to 9.2x shorter than MIPROv2. Higher-scoring optimisers tend to produce shorter prompts (Fig. 17). MIPROv2's tokens are mostly demos; GEPA's are instructions.</li>
+<li><strong>Merge (Obs. 5).</strong> Up to +5% over GEPA, +2% aggregate in favourable settings, but it degraded Qwen3 8B. Merge should be invoked once distinct lineages exist.</li>
+<li><strong>Cross-model generalisation (Obs. 6).</strong> GEPA-Qwen-Opt +9.00 on GPT-4.1 mini.</li>
+</ol>
+<p><strong>Figure 5 (PUPA trajectory).</strong> Candidate 0 (82.26) -&gt; 2 (90.99) -&gt; 4 (94.44) -&gt; 5 (94.67) -&gt; 11 (97.6). Each step adds one layer of rules: PII generalisation, then a structured Reasoning/Request output, then a transparent rationale, then a "zero leakage" protocol. Lessons accumulate down the genetic tree.</p>
+<p><strong>Reflection calls (Table 4).</strong> GPT-4.1 mini / Qwen3 8B: AIME 24 / 90, LiveBench 34 / 38, HotpotQA 69 / 64, IFBench 21 / 17, HoVer 92 / 50, PUPA 46 / 38. So a whole run is only tens of LLM "edits".</p>
+<h3>Extended applications (Sec. 5)</h3>
+<ul>
+<li><strong>Inference-time search (NPUEval, AMD XDNA2 kernels, GPT-4o).</strong> Put the tasks to solve in both $D_{train}$ and $D_{pareto}$ so GEPA "overfits" them. Here $\mu_f$ also retrieves manual sections based on compiler errors. Mean vector utilisation: Sequential10 alone 4.25%; +RAG 16.33%; +RAG+MIPROv2 19.03%; one GEPA prompt (no RAG) 26.85%; GEPA Pareto (best per task) 30.52%, with some kernels up to 70%. Sampling stochasticity removed via cache.</li>
+<li><strong>KernelBench CUDA (35 tasks, GPT-4o, Sequential5).</strong> fast1 goes from near 0% to above 20% with budget (up to about 3,000 rollouts in Fig. 8).</li>
+<li><strong>Adversarial prompt search.</strong> Invert the reward. GEPA evolved one universal instruction (task-preserving trivia plus the strict answer-format line) that cut GPT-5 Mini's AIME-2025 pass@1 from <strong>76% to 10%</strong> (5 runs x 30 problems = 150 generations). The model ended answers with the literal placeholder text. This is a robustness / red-teaming tool.</li>
+</ul>
+<h3>Limitations the authors state</h3>
+<p>Validation dominates the budget (use smaller or dynamic validation sets). Budget split and timing between mutation and Merge are not tuned (fixed hyperparameters hurt Qwen). Inference-time search results are "early" and need systematic study. The class slides add critiques (opinions, not paper claims): LoRA GRPO with hand-tuned settings, instruction-only search, reuse of $D_{pareto}$, and readable-but-wrong rules. Each is consistent with facts stated in the paper (App. E.4, Sec. 3).</p>
+<hr />
+<h2>Examiner questions</h2>
+<h3>Reasoning questions</h3>
+<p><strong>Q1. Why can GEPA beat GRPO with far fewer rollouts, yet lose on AIME-2025?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>GRPO turns each rollout into one scalar. With binary rewards that is at most 1 bit, and a group with identical rewards gives zero advantage. It must find out <em>statistically</em> which tokens caused success. GEPA's reflection LM reads the execution and evaluation traces and does credit assignment <em>in language</em> ("the second-hop query paraphrases the question"; "constraint X failed"), then writes a rule that fixes every future instance of that error. When feedback text is rich (missing documents, failed constraints, PII breakdown), one rollout can be worth hundreds of scalar rewards. That is why 6-179 train rollouts matched GRPO's best validation on four tasks. On AIME the feedback is basically "wrong answer", so reflection has little more than the scalar. And the bottleneck is mathematical skill, which an instruction can hardly add but weight updates can (GRPO 38.00 vs GEPA 32.00). The general lesson: GEPA's advantage scales with the <em>information content of the feedback</em> and with how much of the needed change can be <em>expressed as an instruction</em>.</p>
+</details>
+<p><strong>Q2. Compare greedy, beam search and Pareto selection. Under what conditions are they identical?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Greedy always mutates the best-mean candidate. Beam keeps the top-$N$ by mean. Both rank by a single aggregate, so they collapse onto variations of one strategy (Fig. 6a). Pareto keeps every candidate that is (non-dominated) best on at least one validation instance and samples in proportion to the number of instances it leads. So diversity is kept per niche (per instance). They coincide when one candidate leads every instance (Pareto's $\hat C$ = that one candidate = greedy's pick), or when $n_{pareto}=1$. They differ most when different candidates win different instances, which is exactly when complementary lessons exist. Table 3: Pareto +12.44 vs greedy +6.05 vs beam +5.11 aggregate.</p>
+</details>
+<p><strong>Q3. Why does GEPA first test a child on only 3 examples, and what is the risk?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Full validation costs $n_p$ = 111-300 rollouts; the minibatch test costs about 6. Screening proposals cheaply means the expensive evaluation is spent only on promising children, so the expected cost per proposal is $6+a\,n_p$. The risk is noise. With binary outcomes, a child of the same quality passes 34% of the time and a clearly better one ($q=0.6$ vs $p=0.4$) fails 46% of the time (computed). The minibatch is also the one the reflection LM just saw, so the child is biased to pass it. The cheap test therefore only decides whether to <em>measure</em> the child. The full $D_{pareto}$ scores and the Pareto sampler decide whether it matters. A false negative throws away a good idea (it can be rediscovered later). A false positive wastes $n_p$ rollouts.</p>
+</details>
+<p><strong>Q4. Merge helped GPT-4.1 mini but hurt Qwen3 8B (IFBench fell from 38.61 to 28.23). Give mechanisms.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Merge assumes module edits are <em>separable</em>: a better module-1 prompt from lineage $i$ and a better module-2 prompt from lineage $j$ should combine. But modules interact. In IFBench's 2-stage system, stage 2 rewrites stage 1's answer, so a stage-2 prompt tuned to one stage-1 style can break with another (epistasis, in genetic terms). The merge acceptance checks only the ancestor's aggregate score, not the pair's joint behaviour. Budget is also diverted from mutation to merges, and the paper used the same merge hyperparameters (at most 5, invocation timing) for both models. With Qwen, merges may have fired before truly independent, well-performing lineages existed. A weaker model may also be more sensitive to inconsistent instructions across modules. The authors' fix: invoke Merge adaptively, only once distinct lineages have evolved.</p>
+</details>
+<p><strong>Q5. The validation set $D_{pareto}$ is reused every round. Why is that a problem, and how would you fix it?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Each accepted child is scored on the same 111-300 instances, and both the parent sampler and the final return ($\arg\max$ mean on $D_{pareto}$) depend on those scores. Over many rounds, selection favours candidates whose prompts happen to fit those particular instances (adaptive overfitting / winner's curse). The returned candidate's validation score is optimistically biased. The paper's held-out test set measures the true effect, and Fig. 16 shows the gaps are small in their runs. But in deployment you should (a) keep a separate test set never used for selection, (b) rotate or subsample $D_{pareto}$ (the authors propose dynamic validation subsets), and (c) report test, not validation, scores. Rotation also cuts the budget, since validation is about 90%+ of the rollouts.</p>
+</details>
+<p><strong>Q6. What if the feedback function $\mu_f$ is wrong (e.g. an LLM judge that misreads PII)? Where in the loop can you catch it?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Reflection will confidently encode the wrong lesson as a rule ("always remove all dates", even when dates are needed). The minibatch test cannot catch it, because $\sigma'$ uses the same faulty judge. $D_{pareto}$ cannot either if it uses the same $\mu$. The only catches are: (1) a held-out test with a <em>different, trusted</em> metric; (2) human review of the readable rules (GEPA's advantage: you can <em>read</em> the lesson; but readable is not correct); (3) checking whether the metric $\mu$ and the feedback text $\mu_f$ agree. Keeping the scalar $\mu$ independent from the text generator limits damage, because a text-only error still needs to raise the scalar score to survive selection.</p>
+</details>
+<p><strong>Q7. Compare GEPA, MIPROv2 and GRPO on: what is searched, what signal is used, how candidates are proposed, and when you would choose each.</strong></p>
+<details>
+<summary>Solution</summary>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>GEPA</th>
+<th>MIPROv2</th>
+<th>GRPO</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Searches</td>
+<td>instructions per module ($\Pi$)</td>
+<td>instructions + few-shot demo sets ($\Pi$)</td>
+<td>weights ($\Theta$), LoRA or full</td>
+</tr>
+<tr>
+<td>Signal</td>
+<td>scalar + feedback text + traces</td>
+<td>scalar validation score</td>
+<td>scalar reward per rollout</td>
+</tr>
+<tr>
+<td>Proposals</td>
+<td>reflection LM rewrites one module; Merge</td>
+<td>bootstrapped candidates, combos chosen by TPE Bayesian optimisation</td>
+<td>policy-gradient steps</td>
+</tr>
+<tr>
+<td>Selection</td>
+<td>per-instance Pareto</td>
+<td>Bayesian posterior</td>
+<td>n/a (single model)</td>
+</tr>
+<tr>
+<td>Budget in paper</td>
+<td>matched to MIPROv2 (1.8k-7k)</td>
+<td>2,270-6,926</td>
+<td>24,000</td>
+</tr>
+</tbody>
+</table>
+<p>Choose GEPA when rollouts are expensive, the model is closed, and the evaluator can explain failures. Choose MIPROv2 when good demonstrations are easy to bootstrap and the model learns well from examples. Choose GRPO when you have weights, lots of compute, and a skill that instructions cannot convey (AIME). The approaches can be combined: optimise prompts, then RL.</p>
+</details>
+<p><strong>Q8. Is GEPA "self-improvement"? Compare with the Darwin Godel Machine.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Only partly. The <em>system</em> improves (its prompts), but the optimiser (reflection LM, meta-prompt, Pareto sampler) never changes. Improving the task prompts does not make the reflection LM better at reflecting. The DGM is self-referential: the coding agent that solves tasks is the same code that edits itself, so better coding should mean better self-edits. GEPA stores lessons as text in a Pareto pool and accepts a child only if it beats its parent on the minibatch. DGM stores code in an archive that keeps worse-but-functional children as stepping stones and selects by score and a novelty bonus.</p>
+</details>
+<h3>Math problems</h3>
+<p><strong>M1. Pareto selection with 0/1 scores.</strong> Four candidates, five validation tasks (1 = solved): A = (1,0,1,0,0), B = (1,1,0,0,0), C = (1,1,0,0,1), D = (0,0,1,1,0). Compute GEPA's parent-sampling distribution and compare with greedy.</p>
+<details>
+<summary>Solution</summary>
+<p>Means: A 0.4, B 0.4, C 0.6, D 0.4. Greedy picks C with probability 1.</p>
+<p>Task bests are all 1. $P^*$: t1 {A,B,C}; t2 {B,C}; t3 {A,D}; t4 {D}; t5 {C}. $C=\{A,B,C,D\}$.</p>
+<p>Dominance: C $\ge$ B everywhere and C &gt; B on t5, so B is dominated (B has no unique win, consistent with the lemma). A is not dominated: only A and D solve t3, and D fails t1. D has a unique win on t4. C has a unique win on t5.</p>
+<p>Pruned fronts: t1 {A,C}; t2 {C}; t3 {A,D}; t4 {D}; t5 {C}. So $f$ = A 2, C 3, D 2, total 7: $\Pr$ = A 0.286, C 0.429, D 0.286 (computed).</p>
+<p>Interpretation: D solves only 2/5 tasks but is the only one that solves t4, so it gets 28.6% of mutations. B is a strict subset of C's successes, so it gets 0.</p>
+</details>
+<p><strong>M2. Budget planning.</strong> You have $B=3000$ rollouts, $n_{pareto}=100$, $b=3$, and expect 25% of proposals to pass the minibatch test. (a) How many iterations (reflection calls) can you afford? (b) How many train rollouts and what share goes to validation? (c) Redo with $n_{pareto}=50$.</p>
+<details>
+<summary>Solution</summary>
+<p>Seed validation costs 100. Each iteration costs $2b+a\,n_p=6+0.25\cdot100=31$ in expectation.</p>
+<p>(a) $R=(3000-100)/31=93.5$ iterations, about 23.4 accepted children.
+(b) Train rollouts $=6R=561$. Validation $=100+0.25\cdot100\cdot93.5=2439$, i.e. 81.3% of the budget.
+(c) $n_p=50$: per-iteration cost $6+12.5=18.5$; $R=(3000-50)/18.5=159.5$ iterations, 957 train rollouts. Halving the validation set gives 70% more reflection steps. The price is noisier selection: the standard error of a mean of 50 binary tasks at $p=0.5$ is about 0.071 vs 0.050 at 100. (All computed.)</p>
+</details>
+<p><strong>M3. Rollout ratios.</strong> GRPO uses 500 steps with 4 prompts per step and group size 12. (a) Verify 24,000. (b) GEPA's total IFBench budget is 3,593, but GEPA found its best IFBench prompt after 678 rollouts. Compute both ratios and say which one the abstract's "35x" refers to. (c) For a task with success rate $p=0.3$, how many of GRPO's 2,000 groups are expected to have non-zero advantages? For $p=0.05$?</p>
+<details>
+<summary>Solution</summary>
+<p>(a) $500\times4\times12=24{,}000$.
+(b) $24000/3593=6.68$x; $24000/678=35.4$x. The "up to 35x" comes from the second (rollouts to reach the optimum), not from total budgets.
+(c) A group is uninformative if all 12 rewards are equal: $p^{12}+(1-p)^{12}$. For $p=0.3$: $0.0138$, so $2000\times(1-0.0138)=1972$ informative groups. For $p=0.05$: $0.540$, so only 919 informative groups. More than half of GRPO's rollouts carry no gradient on a hard task. A failed rollout's <em>text</em> is still useful to GEPA.</p>
+</details>
+<p><strong>M4. Noisy acceptance.</strong> Parent true success rate 0.4 on binary tasks; $b=3$. (a) Probability that a child of identical quality is accepted. (b) Probability that a child with true rate 0.6 is rejected. (c) If 1 in 4 proposals is genuinely better (0.6) and the rest are equal (0.4), what fraction of accepted children are genuinely better?</p>
+<details>
+<summary>Solution</summary>
+<p>Accept iff $\text{Bin}(3,q)>\text{Bin}(3,p)$, computed by summing the joint pmf.
+(a) $q=p=0.4$: 0.340.
+(b) $q=0.6$: accept 0.544, so reject 0.456.
+(c) Bayes: $\Pr[\text{better}\mid\text{accept}]=\dfrac{0.25\cdot0.544}{0.25\cdot0.544+0.75\cdot0.340}=\dfrac{0.136}{0.136+0.255}=0.348$. Only about a third of accepted children are real improvements. That is why every accepted child is re-scored on the full $D_{pareto}$ before it can influence the final answer.</p>
+</details>
+<p><strong>M5. Aggregates.</strong> From Table 2, compute GEPA+Merge's gain over MIPROv2 and over GEPA, and the ratio of GEPA's gain to MIPROv2's gain over baseline.</p>
+<details>
+<summary>Solution</summary>
+<p>Aggregates (row means, recomputed): baseline 53.04, MIPROv2 58.67, GEPA 65.22, GEPA+Merge 66.37. GEPA+Merge minus MIPROv2 = +7.70. GEPA+Merge minus GEPA = +1.15 (the paper's "2% additional" is about favourable settings). Gains over baseline: GEPA 12.18, MIPROv2 5.63, ratio 2.16. This is the "more than double" claim.</p>
+</details>
+<hr />
+<h2>Cheat-sheet lines</h2>
+<ul>
+<li>System: $\Phi=(M,C,\mathcal X,\mathcal Y)$, $M_i=(\pi_i,\theta_i,\mathcal X_i,\mathcal Y_i)$. GEPA searches $\Pi$ only; GRPO searches $\Theta$. Objective $\max\mathbb E[\mu(\Phi(x),m)]$ s.t. #rollouts $\le B$ (Eq. 1-2).</li>
+<li>Feedback $\mu_f\to$ (score, feedback_text). Execution trace = module text; evaluation trace = evaluator text before the scalar.</li>
+<li>Loop: Pareto-select parent -&gt; round-robin module -&gt; run on $b=3$ -&gt; reflect, rewrite -&gt; accept if $\sigma'>\sigma$ -&gt; score on all $D_{pareto}$ -&gt; return best mean.</li>
+<li>Pareto: $s^*[i]=\max_kS[k][i]$; $C=\cup_i\arg\max$; drop dominated (only tie-entrants can be dominated); $\Pr(\Phi)=f[\Phi]/\sum f$, $f$ = #tasks led.</li>
+<li>Budget $\approx n_p+2bR+n_pK$; validation is about 90%+ of it; only 79-737 train rollouts needed.</li>
+<li>GRPO: $500\times4\times12=24{,}000$ rollouts, LoRA r=16. Zero-advantage group prob $p^G+(1-p)^G$.</li>
+<li>Qwen3 8B aggregate: base 45.23, GRPO 48.97 (printed 48.91), MIPROv2 47.84, <strong>GEPA 54.85 (+9.62)</strong>; AIME GRPO 38.00 &gt; GEPA 32.00.</li>
+<li>GPT-4.1 mini: MIPROv2 58.67, <strong>GEPA+Merge 66.36 (+13.33)</strong>; Qwen-optimised prompts transfer +9.00.</li>
+<li>Selection ablation: greedy 54.89, beam 53.95, <strong>Pareto 61.28</strong>.</li>
+<li>Up to 35x fewer rollouts (678 vs 24k), up to 78x to match GRPO's best val; prompts up to 9.2x shorter than MIPROv2; Table 2 cost under USD 500.</li>
+</ul>
+<p><strong>Five takeaways.</strong>
+1. Rollouts are text. Learning from the text (reflection = implicit credit assignment) is far more sample-efficient than learning from the scalar.
+2. Per-instance Pareto selection keeps every "best at something" lesson alive; it beats greedy by about 6 points aggregate with the same harness.
+3. A cheap 3-example screen plus expensive full validation: the budget is mostly selection, not learning.
+4. Instruction-only, rule-like prompts now beat instructions+demos, are shorter, and transfer across models.
+5. Limits: depends on feedback quality; $D_{pareto}$ reuse can overfit; loses where the skill must enter the weights (AIME); Merge needs tuning.</p>
+<hr />
+<h2>Errata and verification notes</h2>
+<p>Checked online on 7 Dec 2026 against arXiv:2507.19457 v2 (the latest version, 14 Feb 2026), the ICLR 2026 listing and the official <code>gepa-ai/gepa</code> repository.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Where</th>
+<th>What the chapter/paper/slide says</th>
+<th>Verified value and source (URL)</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1</td>
+<td>Table 1 (Qwen3 8B), GRPO row</td>
+<td>The paper prints the GRPO aggregate as 48.91 (+3.68), but the six task scores average to 48.97</td>
+<td>v2 still prints 48.91 / +3.68. The per-task values (43.33, 35.88, 38.67, 86.66, 38.00, 51.26) are unchanged, and their mean is 293.80/6 = 48.97, which gives +3.74 over the 45.23 base. All other rows reproduce. https://arxiv.org/html/2507.19457v2</td>
+<td>Paper typo (paper-supported value stated)</td>
+</tr>
+<tr>
+<td>E2</td>
+<td>Sec. 4 "Why instruction-only can beat..." (prompt size)</td>
+<td>App. I says GEPA prompts are "around 33% shorter" than MIPROv2's</td>
+<td>Both phrasings are still in v2. App. I says "around 33% shorter", while the Fig. 17 caption says "around less than 33% of the size of MIPROv2's prompts". The two are inconsistent. The figure caption, and the "up to 9.2x shorter" result, support "under about a third of the size", which is what the main text uses. https://arxiv.org/html/2507.19457v2</td>
+<td>Paper typo (paper-supported value stated)</td>
+</tr>
+<tr>
+<td>E3</td>
+<td>Budget accounting, "up to 35x"</td>
+<td>35x = 24,000 / 678</td>
+<td>Confirmed. The Table 1 caption says GEPA found its optimal IFBench prompt after 678 rollouts (38.61% vs GRPO's 35.88% with 24,000), and 24,000/678 = 35.4. The abstract says "up to 35x fewer rollouts". https://arxiv.org/abs/2507.19457</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E4</td>
+<td>Budget accounting, parent minibatch runs</td>
+<td>The chapter assumed the parent is re-run on the minibatch each iteration</td>
+<td>Algorithm 1 runs the parent on minibatch M (line 12) and compares its average score with the child's on M (line 15). The current release evaluates parents in a batch each iteration, with an optional <code>evaluation_cache</code> that can skip repeated (candidate, example) runs (<code>src/gepa/proposer/reflective_mutation/reflective_mutation.py</code>). The $2bR$ term is therefore the paper's accounting and an upper bound when caching is on. https://github.com/gepa-ai/gepa</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E5</td>
+<td>Algorithm 2, step 4 (dominance)</td>
+<td>The chapter defines dominance by per-instance scores ($\ge$ on every task, $>$ on one)</td>
+<td>The paper gives no formal definition and says only "dominated by another". The reference implementation (<code>src/gepa/gepa_utils.py</code>, <code>remove_dominated_programs</code>) prunes by front coverage. It visits programs in ascending aggregate score and removes a program if every task front it belongs to still contains another surviving program. <code>select_program_candidate_from_pareto_front</code> then samples uniformly from a list where each program appears once per front it is in, so $\Pr\propto f[\Phi]$ (confirmed). The two definitions agree on the key fact that a program with a unique win is never pruned. The code can also prune a program that no single rival score-dominates. https://github.com/gepa-ai/gepa</td>
+<td>Corrected (implementation detail added)</td>
+</tr>
+<tr>
+<td>E6</td>
+<td>Citation (venue and version)</td>
+<td>ICLR 2026 (Oral); v2, 14 Feb 2026</td>
+<td>Confirmed. The arXiv comment reads "Accepted to ICLR 2026 (Oral)", v2 is the latest version, and the ICLR virtual site lists an oral. https://arxiv.org/abs/2507.19457 , https://iclr.cc/virtual/2026/oral/10009494</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E7</td>
+<td>"Where it sits" (text -&gt; code -&gt; weights framing), slide toy example</td>
+<td>Slide-only orientation and toy numbers</td>
+<td>These are not claims in the paper, so there is nothing to verify. They are used only for intuition.</td>
+<td>Could not verify</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Links worth bookmarking</strong>
+- Official code: https://github.com/gepa-ai/gepa (Pareto selection in <code>src/gepa/gepa_utils.py</code>); docs: https://gepa.dev/ (the old gepa-ai.github.io/gepa address redirects here)
+- DSPy integration (<code>dspy.GEPA</code>, metric returns score plus feedback text): https://dspy.ai/current/api/optimizers/GEPA/overview/
+- Paper (latest v2, HTML): https://arxiv.org/html/2507.19457v2 ; ICLR 2026 oral page: https://iclr.cc/virtual/2026/oral/10009494</p><div class="pager"><a href="06-atlas-self-improvement-multiagent.html">&larr; Walkthrough of Stage 6-7 readings (read first)</a><a href="61-darwin-godel-machine.html">Darwin Godel Machine &rarr;</a></div></main><script defer src="widgets.js"></script><script defer src="katex/katex.min.js"></script><script defer src="katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>

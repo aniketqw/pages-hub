@@ -1,0 +1,990 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Multi-Turn Tool Use with RL (Bespoke Labs) and ART-E (OpenPipe)</title><link rel=stylesheet href="katex/katex.min.css"><style>body{margin:0;font:16px/1.65 Georgia,serif;color:#1d1d1f;display:flex}nav{width:290px;min-width:290px;height:100vh;position:sticky;top:0;overflow:auto;background:#f4f5f8;padding:16px;box-sizing:border-box;font:14px/1.4 system-ui}nav a{display:block;padding:6px 8px;color:#333;text-decoration:none;border-radius:6px}nav a:hover{background:#e2e6ef}main{max-width:860px;padding:24px 40px 80px}h1{border-bottom:3px solid #3b5bdb;padding-bottom:6px}h2{margin-top:2em;color:#3b5bdb}h3{color:#364fc7}code{background:#eef;padding:1px 4px;border-radius:3px}pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px}table{border-collapse:collapse}td,th{border:1px solid #ccd;padding:4px 10px}blockquote{border-left:4px solid #3b5bdb;background:#eef2ff;margin:1em 0;padding:4px 16px}details{background:#fff8e1;border:1px solid #f0d58a;border-radius:6px;padding:6px 14px;margin:10px 0}summary{cursor:pointer;font-weight:600}svg{max-width:100%;height:auto;display:block;margin:12px auto}.katex-display{overflow-x:auto;overflow-y:hidden}div.refs{background:#eef7ee;border:1px solid #b5dbb5;border-radius:8px;padding:8px 14px;font:14px/1.5 system-ui;margin:10px 0 18px}nav .grp{font:700 11px system-ui;letter-spacing:.06em;color:#3b5bdb;margin:14px 8px 2px;text-transform:uppercase}nav a .n{display:inline-block;min-width:22px;color:#889;font-size:12px}nav a.cur{background:#3b5bdb;color:#fff}nav a.cur .n{color:#cfd8ff}nav a.home{font-weight:600}.crumb{font:13px system-ui;color:#667;margin-bottom:6px}.pager{display:flex;justify-content:space-between;gap:12px;font:14px system-ui;margin:14px 0}.pager a{color:#3b5bdb;text-decoration:none;border:1px solid #cdd5f5;border-radius:6px;padding:6px 10px}.toc h2{margin-top:1.4em}.toc li{margin:4px 0}section.warmup{background:#fffbea;border:2px solid #f2c94c;border-radius:10px;padding:6px 20px 14px;margin:14px 0}section.warmup h3{color:#8a6100;margin-top:.4em}.wtag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#8a6100;margin:10px 0 0}.deeptag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#3b5bdb;border-top:3px solid #3b5bdb;padding-top:6px;margin:26px 0 4px}@media print{nav{display:none}}</style><body><nav><a class=home href=index.html><b>CS G569 Guide</b> &middot; contents</a><div class="grp">START HERE: how to use this guide</div><a href="00-roadmap.html"><span class="n">1</span>Roadmap: the story and the study loop</a><a href="02-study-references.html"><span class="n">2</span>Educative sections to read first</a><div class="grp">STAGE 0: Math you need</div><a href="01-math-prereqs.html"><span class="n">3</span>Math toolkit (softmax, KL, policy gradient, SVD, Adam)</a><div class="grp">STAGE 1: Build, shrink, adapt, decode a model</div><a href="03-atlas-foundations.html"><span class="n">4</span>Walkthrough of the 6 papers (read first)</a><a href="10-transformer.html"><span class="n">5</span>Transformer</a><a href="11-bert.html"><span class="n">6</span>BERT and Jev-like decision models</a><a href="12-lora-peft.html"><span class="n">7</span>LoRA / PEFT</a><a href="13-quantization.html"><span class="n">8</span>Quantization</a><a href="14-minillm-distillation.html"><span class="n">9</span>MiniLLM distillation</a><a href="15-decoding-sampling.html"><span class="n">10</span>Decoding and nucleus sampling</a><div class="grp">STAGE 2: Measure it (Indic evaluation)</div><a href="04-atlas-evals-and-rl.html"><span class="n">11</span>Walkthrough of Stage 2-3 readings (read first)</a><a href="20-indicxtreme.html"><span class="n">12</span>IndicXTREME</a><a href="21-indicgenbench.html"><span class="n">13</span>IndicGenBench</a><div class="grp">STAGE 3: Improve it with reward (RL for LLMs)</div><a href="30-rl-rlhf-rlvr-grpo.html"><span class="n">14</span>RL, RLHF, RLVR, GRPO (Ch.6 notebook)</a><a href="31-deepseekmath.html"><span class="n">15</span>DeepSeekMath</a><a href="32-deepseek-r1.html"><span class="n">16</span>DeepSeek-R1</a><div class="grp">STAGE 4: Make it act (agentic RL)</div><a href="05-atlas-agentic-rl-environments.html"><span class="n">17</span>Walkthrough of Stage 4-5 readings (read first)</a><a href="40-agentic-rl.html"><span class="n">18</span>Agentic RL: Wolfe blog + Kimi-Researcher</a><div class="grp">STAGE 5: Give it worlds to learn in (RL environments)</div><a href="50-reasoning-gym.html"><span class="n">19</span>Reasoning Gym</a><a href="51-swe-gym.html"><span class="n">20</span>SWE-Gym</a><a class="cur" href="52-multiturn-tooluse-art-e.html"><span class="n">21</span>Multi-turn tool use + ART-E</a><a href="53-agent-world-model.html"><span class="n">22</span>Agent World Model</a><a href="54-infiniteweb.html"><span class="n">23</span>InfiniteWeb</a><div class="grp">STAGE 6: Let it improve itself</div><a href="06-atlas-self-improvement-multiagent.html"><span class="n">24</span>Walkthrough of Stage 6-7 readings (read first)</a><a href="60-gepa.html"><span class="n">25</span>GEPA</a><a href="61-darwin-godel-machine.html"><span class="n">26</span>Darwin Godel Machine</a><a href="62-meta-harness.html"><span class="n">27</span>Meta-Harness</a><div class="grp">STAGE 7: Many agents together</div><a href="70-s3-multiagent.html"><span class="n">28</span>s3: cooperative multi-agent RL</a><div class="grp">FINAL: exam drill</div><a href="98-cross-paper.html"><span class="n">29</span>Cross-paper comparisons</a><a href="97-slide-errata.html"><span class="n">30</span>Errata: slide mistakes and paper typos</a><a href="99-cheatsheet.html"><span class="n">31</span>Cheat sheet (1 page, 2 sides)</a></nav><main><div class="pager"><a href="51-swe-gym.html">&larr; SWE-Gym</a><a href="53-agent-world-model.html">Agent World Model &rarr;</a></div><div class="crumb">STAGE 5: Give it worlds to learn in (RL environments) &middot; step 21 of 31</div><h1>Multi-Turn Tool Use with RL (Bespoke Labs) and ART-E (OpenPipe)</h1><div class="refs"><b>Read alongside:</b> <a href="https://bespokelabs.ai/blog/improving-multi-turn-tool-use-with-reinforcement-learning">Bespoke blog</a> &middot; <a href="https://www.zenml.io/llmops-database/building-art-e-reinforcement-learning-for-email-search-agent-development">ART-E (ZenML)</a> &middot; <a href="https://kudhru.github.io/m26-agentic-ai-cm/rl-env-case-studies/bespoke-labs-multi-turn-tool-use.pdf">Slides: Bespoke</a> &middot; <a href="https://kudhru.github.io/m26-agentic-ai-cm/rl-env-case-studies/art-e-email-agent.pdf">Slides: ART-E</a> &middot; <a href="05-atlas-agentic-rl-environments.html">Plain-language walkthrough (Paper Atlas)</a> &middot; <a href="02-study-references.html">Educative sections</a></div><section class="warmup"><div class="wtag">100-level warm-up: read this first</div><h3>100-level warm-up: training an intern who must take several steps</h3>
+<p><strong>The problem in one story.</strong> A travel-desk intern gets a request: "Book business class from Los Angeles to New York on 15 April." A careless intern fills in the booking form straight away, types "NYC" (not a real airport code) and leaves the price at 0. A good intern first looks up the airports, then the fare, then books with real values. You could write rules for every situation, or show demonstrations, but both are costly. A third way: let the intern try, and at the end only say "right" or "wrong". Over many tries the intern discovers that looking things up first works. This chapter covers two small case studies that do exactly this with a language model: one booking-style tool task (Bespoke Labs) and one email-search task (OpenPipe's ART-E).</p>
+<p><strong>Words you need first.</strong>
+- <strong>tool call</strong> = the model asks the system to run a function (search emails, book a flight) and gets the result back.
+- <strong>multi-turn</strong> = the model acts several times, with tool results in between, before it is graded.
+- <strong>trajectory</strong> = the whole sequence of steps for one attempt.
+- <strong>reward</strong> = one score for the whole trajectory (binary = 1 for right, 0 for wrong).
+- <strong>group</strong> = the G attempts at the same task; GRPO compares them with each other.
+- <strong>advantage</strong> = how far one attempt's reward is above or below its group's average.
+- <strong>reward hacking</strong> = the model finds a way to raise the score without doing the real job.
+- <strong>KL penalty</strong> = a pull that keeps the model near a reference model, so it does not drift into nonsense.
+- <strong>LLM judge</strong> = a language model that grades free-text answers against a reference answer.</p>
+<p><strong>The idea in small steps.</strong>
+1. <strong>Give the model tools and a task.</strong> Bespoke used simulated APIs (BFCL v3) with 100 training and 100 held-out tasks. ART-E used a real email inbox with three tools: search, read, answer. Why: the model learns by acting, not by copying.
+2. <strong>Grade only the end result.</strong> For Bespoke the reward is 1 if the final state of the system and the calls made are correct, else 0. Why: one honest bit cannot be gamed by padding.
+3. <strong>Compare attempts inside a group.</strong> Toy: four attempts get rewards 1, 0, 0, 1. The mean is 0.5, so advantages are about +0.87, -0.87, -0.87, +0.87. Why: right attempts get more likely, wrong ones less.
+4. <strong>Do not add bonus points casually.</strong> Illustrative toy (my weights, not the posts'): add 0.1 per successful call plus 0.2 for format. A wrong attempt that spammed ten harmless calls then scores 1.2, above the group mean, and gets a positive advantage. Why it matters: the model learns to spam. Bespoke found the three-part reward less stable than correctness alone.
+5. <strong>Watch for the same trap in ART-E.</strong> An early idea gave credit for using more turns. The model learned to repeat its last tool call until the turn limit. Why: any reward for "more" will be farmed.
+6. <strong>Make "I don't know" better than a wrong answer.</strong> If the agent is right with chance $q$, a wrong-answer penalty $P$ makes answering worthwhile only when $q > P/(1+P)$. With $P=1$ that is $q>0.5$. Why: this cuts made-up answers. The exact ART-E weights were not published, so $P=1$ is just an example.
+7. <strong>Keep the model stable.</strong> Bespoke's final recipe used a tiny KL penalty (0.001), refreshed the reference model every 100 steps, and masked over-long rollouts instead of punishing them. Result on held-out tasks: 55% to 78%, with no demonstrations. The ART-E post reports it beat o3 on accuracy with fewer turns, fewer hallucinations and about USD 80 of training.</p>
+<p><strong>Picture it.</strong></p>
+<p><svg viewBox="0 0 760 230" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="14">
+<defs><marker id="w52" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+<rect x="10" y="70" width="120" height="60" rx="8" fill="#e7ecff" stroke="#3b5bdb"/><text x="70" y="96" text-anchor="middle">User request</text><text x="70" y="116" text-anchor="middle">(task)</text>
+<rect x="190" y="70" width="130" height="60" rx="8" fill="#fff4e0" stroke="#e8890c"/><text x="255" y="96" text-anchor="middle">Model thinks,</text><text x="255" y="116" text-anchor="middle">calls a tool</text>
+<rect x="400" y="70" width="130" height="60" rx="8" fill="#e6f7ea" stroke="#2b8a3e"/><text x="465" y="96" text-anchor="middle">Tool runs,</text><text x="465" y="116" text-anchor="middle">state changes</text>
+<rect x="610" y="70" width="140" height="60" rx="8" fill="#ffe3e3" stroke="#c92a2a"/><text x="680" y="96" text-anchor="middle">Final grade</text><text x="680" y="116" text-anchor="middle">once, at the end</text>
+<line x1="130" y1="100" x2="188" y2="100" stroke="#333" stroke-width="2" marker-end="url(#w52)"/>
+<line x1="320" y1="88" x2="398" y2="88" stroke="#333" stroke-width="2" marker-end="url(#w52)"/>
+<line x1="398" y1="114" x2="322" y2="114" stroke="#333" stroke-width="2" marker-end="url(#w52)"/>
+<text x="360" y="80" text-anchor="middle" font-size="13">call</text>
+<text x="360" y="134" text-anchor="middle" font-size="13">result</text>
+<line x1="530" y1="100" x2="608" y2="100" stroke="#333" stroke-width="2" marker-end="url(#w52)"/>
+<text x="569" y="92" text-anchor="middle" font-size="13">done</text>
+<text x="380" y="180" text-anchor="middle" font-size="13">repeat the middle loop up to 10 turns, then compare the G attempts</text>
+<text x="380" y="205" text-anchor="middle" font-size="13">one reward per attempt, advantage = reward minus group average</text>
+</svg></p>
+<p><strong>Try it yourself.</strong> First the advantage calculator, then how often a group carries any signal.</p>
+<div class="widget" data-w="grpo-adv"></div>
+
+<p>What to try: enter 1,0,0,1 and read the advantages. Then enter 1.5,0.3,1.2,1.3 (the toy three-part reward) and see how the spam attempt (third value) ends up positive even though it was wrong. Note the widget may use a slightly different standard deviation convention than the numbers above; only the scale changes.</p>
+<div class="widget" data-w="zero-signal"></div>
+
+<p>What to try: set the group size to 4 and the success rate to 0.55 (about where Bespoke started). Most groups carry signal. Now push the success rate toward 0.96 and watch the useful share fall. That is why OpenPipe tracks the reward spread inside groups. (The 0.96 figure itself is slide-only and unverified; use it just as an example of a very high success rate.)</p>
+<p><strong>Check yourself.</strong></p>
+<ol>
+<li>Why is a single binary reward safer than adding a bonus per successful tool call?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>A wrong attempt with many harmless calls can score above the group average and be pushed up, so the model learns to spam calls. With a binary reward the sign of the advantage always follows success.</p>
+</details>
+<ol start="2">
+<li>What if the wrong-answer penalty were 0?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>The threshold $P/(1+P)$ becomes 0, so guessing always beats saying "I don't know" and the model learns to hallucinate.</p>
+</details>
+<ol start="3">
+<li>Four attempts have rewards 1, 0, 0, 0. Using sample standard deviation 0.5, what is the correct attempt's advantage?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>The mean is 0.25, so $(1-0.25)/0.5=+1.5$. The three wrong ones get $-0.5$.</p>
+</details>
+<p><strong>Where to go next.</strong> In the deep chapter, read "Intuition first" (the intern and the toy group), then "The math, step by step" sections 4 (composite rewards), 7 (when to guess) and 9 (informative groups). Caution: the ART-E percentages (96% vs 90%), per-query costs, and the Bespoke group size of 8 are slide-only and unverified. The posts give no reward weights, so every weight in this warm-up is an illustration.</p></section><div class="deeptag">Deep chapter starts here: the full math and the paper details</div>
+<blockquote>
+<p><strong>One-line idea.</strong> Two small, honest case studies of putting GRPO inside a <em>multi-turn</em> tool environment. Bespoke Labs teaches a 7B model to chain simulated APIs (BFCL v3) with <strong>one binary reward</strong>, and goes from 55% to 78% on held-out tasks. OpenPipe's ART-E teaches a 14B model to search a real Enron inbox with three tools and an <strong>LLM-judge reward</strong>, with higher accuracy than o3 on that task (96% vs 90%), fewer turns, fewer hallucinations and lower cost (see Errata E1).</p>
+<p><strong>Citations.</strong> (1) R. Zhuang*, T. Vu*, A. Dimakis, M. Sathiamoorthy, <em>Improving Multi-Turn Tool Use with Reinforcement Learning</em>, Bespoke Labs blog, 15 Apr 2025 (no arXiv id; code: <code>bespokelabsai/verifiers</code>, <code>verifiers/examples/bfcl_agent.py</code>). (2) OpenPipe (Kyle Corbitt et al.), <em>ART·E: How We Built an Email Research Agent That Beats o3</em>, OpenPipe blog, Apr 2025, read first through the ZenML LLMOps Database case study "Building ART·E: Reinforcement Learning for Email Search Agent Development" and later checked against the original post and code (no arXiv id; code: OpenPipe <code>ART</code> library, <code>art-e</code> branch, and <code>art-e.ipynb</code>). Course slides: "Case Study: Bespoke Labs Multi-Turn Tool Use" and "ART·E: an email agent trained with RL" (rl-env-case-studies deck).</p>
+<p><strong>Where it sits.</strong> The RL/RLHF/RLVR/GRPO, DeepSeekMath and DeepSeek-R1 chapters gave us GRPO on <em>single-turn</em> problems with a checkable answer. The Atlas of agentic RL environments then said what an environment is (task set, harness, state, grader). What was still open: does the same recipe survive when the model must take <em>several actions in a stateful world</em> before it is graded, and what goes wrong in practice? These two posts answer with concrete recipes and, more usefully, concrete failures (length blow-up, reward hacking via shaping terms). They unlock the general rules "outcome reward first", "no spread, no learning" and "read the rollouts", and they lead to judge-based relative rewards (RULER).</p>
+</blockquote>
+<p><strong>Sources and honesty note.</strong> Both are blog posts, not papers, so there are no equation numbers. "What the paper did" below means "what the post reports". Neither post contains equations; every formula here is the standard GRPO machinery (from the RL/RLHF/RLVR/GRPO chapter) applied to their settings, plus analysis an examiner could ask for. <strong>The ART-E post gives no reward weights in its text</strong>; the actual values are in OpenPipe's released code (see Errata E3), and §5 quotes them. Wherever this chapter uses numeric weights for Bespoke's abandoned three-part reward, or simplified weights for ART-E in worked examples, they are <strong>illustrative, chosen by me, and labelled so</strong>. All numbers were computed in Python (numpy).</p>
+<p><strong>Source priority.</strong> There is no arXiv paper for either reading. The authorities are the primary sources: the Bespoke Labs blog post and its code, and OpenPipe's original ART·E post and code (the ZenML case study is a secondary summary). The class slides are AI-generated and may contain mistakes, so they are used only for examples and intuition. Any number or claim that appears <strong>only</strong> in the slides is tagged <em>slide-only (unverified)</em>. Where a slide conflicts with a primary source, the primary value is used and the slide's value is noted as "slide says X: unverified, not used". Most details the slides added (ART-E: 96% vs 90%, $55.19 / $7.88 / $0.85 per 1,000 runs, Qwen 2.5 14B, RULER; Bespoke: $G=8$, 2,048-token cap, 8 BFCL domains, 10 steps per turn) were later confirmed from the primary sources; the Errata section lists each one with its source.</p>
+<hr />
+<h2>Intuition first</h2>
+<h3>The story</h3>
+<p>Imagine you are training a new travel-desk intern. A customer says: "Book me business class from Los Angeles to New York on 15 April, with card_123456789." A careless intern grabs the booking form, types "NYC" as the airport (not a real airport code), leaves the price at 0, and presses submit. A good intern first looks up the nearest airports (LAX, JFK), then looks up the fare ($2400), then books with the real numbers.</p>
+<p>How do you turn the first intern into the second?</p>
+<ul>
+<li><strong>Write rules</strong> ("always look up the airport first"). This works for flights, but then come trading, file systems, car controls, ticketing... Each new edge case needs a new rule. The Bespoke post quotes Sutton's <em>Bitter Lesson</em>: hand-built knowledge helps in the short run and plateaus in the long run.</li>
+<li><strong>Show demonstrations</strong> (SFT). You need humans or a stronger teacher model to produce them. That costs money, and the student is capped by the teacher.</li>
+<li><strong>Let the intern try, and only say "right" or "wrong" at the end</strong> (RL). The intern discovers on its own that looking things up first gets the booking right. This is what Bespoke did, with no demonstrations at all.</li>
+</ul>
+<p>The before/after example in the Bespoke post is exactly this: at step 52 the model calls <code>book_flight</code> once with <code>travel_to="NYC"</code> and <code>travel_cost=0</code> (reward 0); at step 1202 it calls <code>get_nearest_airport_by_city</code> twice, <code>get_flight_cost</code>, then <code>book_flight</code> with JFK and 2400 (reward 1).</p>
+<p>ART-E is the same idea in another world. A user asks "what time is my brother's flight on Friday?" The answer sits in one email among thousands. The agent can search (keywords), read an email, and finally answer with sources. RL teaches it <em>search habits</em>: which keywords, when to read, when to stop, when to say "I don't know".</p>
+<h3>Toy example: why one bit is enough, and why extra bits can hurt</h3>
+<p>Suppose a group of 4 attempts at the flight task gets these outcomes:</p>
+<table>
+<thead>
+<tr>
+<th>attempt</th>
+<th>what it did</th>
+<th>correct?</th>
+<th>successful tool calls</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>airport, airport, cost, book</td>
+<td>yes</td>
+<td>3 (+book)</td>
+</tr>
+<tr>
+<td>B</td>
+<td>book with NYC, cost 0</td>
+<td>no</td>
+<td>1</td>
+</tr>
+<tr>
+<td>C</td>
+<td>ten harmless lookup calls, never books right</td>
+<td>no</td>
+<td>10</td>
+</tr>
+<tr>
+<td>D</td>
+<td>correct chain, but forgot the reasoning tag</td>
+<td>yes</td>
+<td>3</td>
+</tr>
+</tbody>
+</table>
+<p>With a <strong>binary</strong> reward (1 if correct), GRPO's advantages are $(+0.87, -0.87, -0.87, +0.87)$: the two correct ones go up, the two wrong ones go down. Clean.</p>
+<p>With a <strong>three-part</strong> reward (illustrative weights: $+0.1$ per successful call, $+0.2$ for format, $+1$ for correctness) the rewards are $(1.5, 0.3, 1.2, 1.3)$ and the advantages $(+0.80, -1.46, +0.24, +0.42)$. Attempt C, which <strong>never solved the task</strong>, now gets a <em>positive</em> advantage, so GRPO makes "spam harmless tool calls" more likely. That is reward hacking in four lines of arithmetic, and it is what Bespoke suspected when their three-part reward was less stable (computed in §4 below).</p>
+<hr />
+<h2>Visual map</h2>
+<h3>Diagram 1: the shared environment loop (both case studies)</h3>
+<p><svg viewBox="0 0 860 330" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica,Arial,sans-serif" font-size="13">
+<defs><marker id="m52a" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#444"/></marker></defs>
+<rect x="0" y="0" width="860" height="330" fill="#fff"/>
+<rect x="20" y="120" width="130" height="60" rx="8" fill="#e7ecff" stroke="#3b5bdb"/>
+<text x="85" y="145" text-anchor="middle">Task set</text><text x="85" y="164" text-anchor="middle" font-size="12">user request q</text>
+<rect x="200" y="110" width="150" height="80" rx="8" fill="#fff4e0" stroke="#e8890c"/>
+<text x="275" y="138" text-anchor="middle">Policy LLM</text><text x="275" y="157" text-anchor="middle" font-size="12">pi_theta</text><text x="275" y="175" text-anchor="middle" font-size="12">reason + tool call</text>
+<rect x="420" y="110" width="160" height="80" rx="8" fill="#e6f7ea" stroke="#2b8a3e"/>
+<text x="500" y="138" text-anchor="middle">Harness</text><text x="500" y="157" text-anchor="middle" font-size="12">parse, execute tool</text><text x="500" y="175" text-anchor="middle" font-size="12">max 10 turns</text>
+<rect x="420" y="240" width="160" height="60" rx="8" fill="#f3e8ff" stroke="#7b2cbf"/>
+<text x="500" y="265" text-anchor="middle">State</text><text x="500" y="283" text-anchor="middle" font-size="12">APIs objects / SQLite inbox</text>
+<rect x="650" y="110" width="190" height="80" rx="8" fill="#ffe3e3" stroke="#c92a2a"/>
+<text x="745" y="138" text-anchor="middle">Grader</text><text x="745" y="157" text-anchor="middle" font-size="12">Bespoke: state AND response</text><text x="745" y="175" text-anchor="middle" font-size="12">ART-E: LLM judge vs ref</text>
+<line x1="150" y1="150" x2="198" y2="150" stroke="#444" marker-end="url(#m52a)"/>
+<line x1="350" y1="135" x2="418" y2="135" stroke="#444" marker-end="url(#m52a)"/>
+<text x="384" y="128" text-anchor="middle" font-size="12">call</text>
+<line x1="418" y1="168" x2="352" y2="168" stroke="#444" marker-end="url(#m52a)"/>
+<text x="384" y="185" text-anchor="middle" font-size="12">result</text>
+<line x1="500" y1="190" x2="500" y2="238" stroke="#444" marker-end="url(#m52a)"/>
+<text x="540" y="220" font-size="12">read / write</text>
+<line x1="580" y1="150" x2="648" y2="150" stroke="#444" marker-end="url(#m52a)"/>
+<text x="614" y="142" text-anchor="middle" font-size="12">done</text>
+<path d="M745,110 C745,40 275,40 275,108" fill="none" stroke="#c92a2a" stroke-dasharray="6,4" marker-end="url(#m52a)"/>
+<text x="510" y="45" text-anchor="middle" fill="#c92a2a" font-size="12">reward r_i for whole trajectory, then GRPO advantage within group of G</text>
+<text x="430" y="320" text-anchor="middle" font-size="12">Loop: model, tool, result, repeat until final answer / TASK_FINISHED or 10 turns</text>
+</svg></p>
+<h3>Diagram 2: Bespoke's grader and the failure/fix map</h3>
+<p><svg viewBox="0 0 860 360" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica,Arial,sans-serif" font-size="13">
+<defs><marker id="m52b" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#444"/></marker></defs>
+<rect x="0" y="0" width="860" height="360" fill="#fff"/>
+<text x="200" y="24" text-anchor="middle" font-weight="bold">BFCL grader (one bit)</text>
+<rect x="20" y="40" width="170" height="70" rx="8" fill="#e6f7ea" stroke="#2b8a3e"/>
+<text x="105" y="64" text-anchor="middle">State check</text><text x="105" y="82" text-anchor="middle" font-size="12">final backend state</text><text x="105" y="98" text-anchor="middle" font-size="12">== expected state</text>
+<rect x="210" y="40" width="170" height="70" rx="8" fill="#e6f7ea" stroke="#2b8a3e"/>
+<text x="295" y="64" text-anchor="middle">Response check</text><text x="295" y="82" text-anchor="middle" font-size="12">minimal correct calls</text><text x="295" y="98" text-anchor="middle" font-size="12">subset of calls made</text>
+<rect x="130" y="150" width="140" height="50" rx="8" fill="#fff4e0" stroke="#e8890c"/>
+<text x="200" y="172" text-anchor="middle">AND</text><text x="200" y="190" text-anchor="middle" font-size="12">r = 1 or 0</text>
+<line x1="105" y1="110" x2="170" y2="148" stroke="#444" marker-end="url(#m52b)"/>
+<line x1="295" y1="110" x2="230" y2="148" stroke="#444" marker-end="url(#m52b)"/>
+<text x="200" y="235" text-anchor="middle" font-size="12">extra calls allowed; wrong writes caught</text>
+<text x="200" y="255" text-anchor="middle" font-size="12">by the state check</text>
+<text x="630" y="24" text-anchor="middle" font-weight="bold">Length blow-up: what they tried</text>
+<rect x="440" y="40" width="400" height="40" rx="6" fill="#ffe3e3" stroke="#c92a2a"/>
+<text x="640" y="65" text-anchor="middle" font-size="12">Dr. GRPO normalisation: still blew up</text>
+<rect x="440" y="88" width="400" height="40" rx="6" fill="#ffe3e3" stroke="#c92a2a"/>
+<text x="640" y="113" text-anchor="middle" font-size="12">-1 gibberish penalty (gpt-4o-mini judge): blew up SOONER</text>
+<rect x="440" y="136" width="400" height="40" rx="6" fill="#ffe3e3" stroke="#c92a2a"/>
+<text x="640" y="161" text-anchor="middle" font-size="12">overlong filtering, KL beta = 0: collapse near step 300</text>
+<rect x="440" y="184" width="400" height="40" rx="6" fill="#ffe3e3" stroke="#c92a2a"/>
+<text x="640" y="209" text-anchor="middle" font-size="12">overlong filtering, beta = 0.04: collapsed</text>
+<rect x="440" y="232" width="400" height="40" rx="6" fill="#e6f7ea" stroke="#2b8a3e"/>
+<text x="640" y="257" text-anchor="middle" font-size="12">overlong filtering, beta = 0.001: stable (final)</text>
+<rect x="440" y="290" width="400" height="56" rx="6" fill="#e7ecff" stroke="#3b5bdb"/>
+<text x="640" y="312" text-anchor="middle" font-size="12">+ reference model refreshed every 100 steps</text>
+<text x="640" y="330" text-anchor="middle" font-size="12">+ correctness-only reward (3-part was less stable)</text>
+</svg></p>
+<h3>Diagram 3: ART-E pipeline, from Enron to a trained agent</h3>
+<p><svg viewBox="0 0 860 380" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica,Arial,sans-serif" font-size="13">
+<defs><marker id="m52c" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#444"/></marker></defs>
+<rect x="0" y="0" width="860" height="380" fill="#fff"/>
+<rect x="20" y="30" width="150" height="60" rx="8" fill="#e7ecff" stroke="#3b5bdb"/>
+<text x="95" y="55" text-anchor="middle">Enron corpus</text><text x="95" y="73" text-anchor="middle" font-size="12">about 500K emails</text>
+<rect x="210" y="30" width="170" height="60" rx="8" fill="#fff4e0" stroke="#e8890c"/>
+<text x="295" y="52" text-anchor="middle">GPT-4.1, email batches</text><text x="295" y="70" text-anchor="middle" font-size="12">Q, A, source ids,</text><text x="295" y="84" text-anchor="middle" font-size="12">how_realistic in [0,1]</text>
+<rect x="420" y="30" width="170" height="60" rx="8" fill="#fff4e0" stroke="#e8890c"/>
+<text x="505" y="55" text-anchor="middle">filter low realism</text><text x="505" y="73" text-anchor="middle" font-size="12">about 4,000 Q/A</text>
+<rect x="630" y="30" width="210" height="60" rx="8" fill="#f3e8ff" stroke="#7b2cbf"/>
+<text x="735" y="55" text-anchor="middle">split BY INBOX</text><text x="735" y="73" text-anchor="middle" font-size="12">20 train / 8 test inboxes</text>
+<line x1="170" y1="60" x2="208" y2="60" stroke="#444" marker-end="url(#m52c)"/>
+<line x1="380" y1="60" x2="418" y2="60" stroke="#444" marker-end="url(#m52c)"/>
+<line x1="590" y1="60" x2="628" y2="60" stroke="#444" marker-end="url(#m52c)"/>
+<rect x="20" y="140" width="250" height="110" rx="8" fill="#e6f7ea" stroke="#2b8a3e"/>
+<text x="145" y="162" text-anchor="middle">Tools (SQLite FTS5)</text>
+<text x="32" y="186" font-size="12">search_emails(keywords, after, before)</text>
+<text x="32" y="204" font-size="12">  returns up to 10 ids + snippets</text>
+<text x="32" y="222" font-size="12">read_email(message_id)</text>
+<text x="32" y="240" font-size="12">return_final_answer(answer, sources)</text>
+<rect x="310" y="140" width="230" height="110" rx="8" fill="#fff4e0" stroke="#e8890c"/>
+<text x="425" y="162" text-anchor="middle">ART + GRPO, Qwen 14B</text>
+<text x="425" y="186" text-anchor="middle" font-size="12">12 questions x 4 rollouts = 48</text>
+<text x="425" y="204" text-anchor="middle" font-size="12">LR 1.2e-5, 2 epochs, 1 H100</text>
+<text x="425" y="222" text-anchor="middle" font-size="12">val every 30 steps on 100 Q</text>
+<text x="425" y="240" text-anchor="middle" font-size="12">about $80, under a day</text>
+<rect x="580" y="140" width="260" height="110" rx="8" fill="#ffe3e3" stroke="#c92a2a"/>
+<text x="710" y="162" text-anchor="middle">Reward order (IDK row slide-only)</text>
+<text x="592" y="186" font-size="12">correct, few turns: highest</text>
+<text x="592" y="204" font-size="12">correct, more turns: high</text>
+<text x="592" y="222" font-size="12">"I don't know": low</text>
+<text x="592" y="240" font-size="12">wrong (hallucination): lowest</text>
+<line x1="735" y1="90" x2="735" y2="138" stroke="#444" marker-end="url(#m52c)"/>
+<line x1="270" y1="195" x2="308" y2="195" stroke="#444" marker-end="url(#m52c)"/>
+<line x1="578" y1="195" x2="542" y2="195" stroke="#444" marker-end="url(#m52c)"/>
+<rect x="150" y="290" width="560" height="70" rx="8" fill="#e7ecff" stroke="#3b5bdb"/>
+<text x="430" y="314" text-anchor="middle">Result (post): beats o3 on accuracy, fewer turns, fewer hallucinations, cheaper, faster</text>
+<text x="430" y="336" text-anchor="middle" font-size="12">slide-only (unverified): 96% vs 90%; per 1,000 searches o3 @@M17@@8, ART-E 10x below o4-mini</text>
+<line x1="425" y1="250" x2="425" y2="288" stroke="#444" marker-end="url(#m52c)"/>
+</svg></p>
+<h3>Diagram 4: absolute judge vs relative judge (RULER)</h3>
+<p><svg viewBox="0 0 860 260" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica,Arial,sans-serif" font-size="13">
+<defs><marker id="m52d" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#444"/></marker></defs>
+<rect x="0" y="0" width="860" height="260" fill="#fff"/>
+<text x="210" y="24" text-anchor="middle" font-weight="bold">Reference judge (original ART-E)</text>
+<rect x="20" y="40" width="120" height="36" rx="6" fill="#fff4e0" stroke="#e8890c"/><text x="80" y="63" text-anchor="middle" font-size="12">rollout 1 + ref</text>
+<rect x="20" y="86" width="120" height="36" rx="6" fill="#fff4e0" stroke="#e8890c"/><text x="80" y="109" text-anchor="middle" font-size="12">rollout 2 + ref</text>
+<rect x="20" y="132" width="120" height="36" rx="6" fill="#fff4e0" stroke="#e8890c"/><text x="80" y="155" text-anchor="middle" font-size="12">rollout G + ref</text>
+<rect x="200" y="70" width="130" height="70" rx="8" fill="#ffe3e3" stroke="#c92a2a"/><text x="265" y="98" text-anchor="middle" font-size="12">judge each alone</text><text x="265" y="116" text-anchor="middle" font-size="12">accept: bool</text>
+<line x1="140" y1="58" x2="198" y2="90" stroke="#444" marker-end="url(#m52d)"/>
+<line x1="140" y1="104" x2="198" y2="104" stroke="#444" marker-end="url(#m52d)"/>
+<line x1="140" y1="150" x2="198" y2="120" stroke="#444" marker-end="url(#m52d)"/>
+<text x="265" y="170" text-anchor="middle" font-size="12">needs a gold answer per question</text>
+<text x="640" y="24" text-anchor="middle" font-weight="bold">RULER (relative)</text>
+<rect x="460" y="50" width="130" height="100" rx="8" fill="#fff4e0" stroke="#e8890c"/>
+<text x="525" y="80" text-anchor="middle" font-size="12">all G rollouts</text><text x="525" y="98" text-anchor="middle" font-size="12">for one question</text><text x="525" y="116" text-anchor="middle" font-size="12">shown together</text>
+<rect x="640" y="60" width="190" height="80" rx="8" fill="#e6f7ea" stroke="#2b8a3e"/>
+<text x="735" y="88" text-anchor="middle" font-size="12">judge scores each 0..1</text><text x="735" y="106" text-anchor="middle" font-size="12">only the ORDER matters</text><text x="735" y="124" text-anchor="middle" font-size="12">to GRPO normalisation</text>
+<line x1="590" y1="100" x2="638" y2="100" stroke="#444" marker-end="url(#m52d)"/>
+<text x="640" y="180" text-anchor="middle" font-size="12">ranking is easier than absolute scoring; reference judge kept as a metric</text>
+<text x="430" y="230" text-anchor="middle" font-size="12">Both feed A_i = (r_i - mean r) / std r. Affine changes of r per group cancel exactly.</text>
+</svg></p>
+<hr />
+<h2>The math, step by step</h2>
+<p>Notation (shared by both studies).</p>
+<ul>
+<li>$q$: one task (a BFCL first user request, or an email question with its inbox and query date).</li>
+<li>$\tau = (a_1, o_1, a_2, o_2, \dots, a_T)$: a trajectory; $a_t$ are model-generated segments (reasoning + tool call), $o_t$ are tool outputs inserted by the harness. $T \le 10$ turns in both studies.</li>
+<li>$G$: group size, rollouts per task. Bespoke $G=8$ (<code>NUM_GENERATIONS = 8</code> in the released code; the post does not state it, see Errata E8); ART-E $G=4$ (post: 4 runs per question).</li>
+<li>$r_i \in \mathbb R$: scalar reward of trajectory $i$ in the group, $i = 1..G$.</li>
+<li>$A_i$: GRPO advantage, a scalar shared by every model-generated token of trajectory $i$.</li>
+<li>$\beta$: KL weight; $\pi_{\text{ref}}$: reference policy; $\mu$: number of gradient steps per sampled batch.</li>
+</ul>
+<h3>1. GRPO for multi-turn trajectories (restated, then adapted)</h3>
+<p>From the RL/RLHF/RLVR/GRPO chapter (DeepSeekMath Eq. 3), with outcome supervision:</p>
+<p>$$
+A_i=\frac{r_i-\bar r}{\operatorname{std}(r)},\qquad \bar r=\frac1G\sum_{j=1}^G r_j .
+$$</p>
+<p>The multi-turn change is only <em>which tokens carry the loss</em>. Let $m_{i,t}\in\{0,1\}$ be 1 for tokens the model generated and 0 for prompt and tool-output tokens (the Wolfe agentic-RL survey calls this masking non-generated tokens). Then</p>
+<p>$$
+\mathcal J(\theta)=\frac1G\sum_{i=1}^G\frac{1}{\sum_t m_{i,t}}\sum_{t} m_{i,t}\Big\{\min\big[\rho_{i,t}A_i,\ \operatorname{clip}(\rho_{i,t},1\pm\varepsilon)A_i\big]-\beta\,\mathbb D_{\text{KL}}[\pi_\theta\Vert\pi_{\text{ref}}]_{i,t}\Big\}.
+$$</p>
+<p><em>Why mask tool outputs?</em> The tool output $o_t$ was produced by the environment, not sampled from $\pi_\theta$. Its log-probability under the policy is not part of $\log\pi_\theta(\tau)$; the policy-gradient identity (Math Toolkit chapter) is $\nabla\log p_\theta(\tau)=\sum_t\nabla\log\pi_\theta(a_t\mid\text{history})$, and the environment transition terms have zero gradient. Including them would train the model to <em>predict</em> the API's output, which is wrong.</p>
+<h3>2. Bespoke: the reward</h3>
+<p>BFCL's check has two parts, a state-based check and a response-based check; the response check compares against the minimal ground-truth call path and allows extra calls (BFCL v3 blog, see Errata E9). Let $s_T$ be the final backend state, $s^\star$ the expected state, $C$ the set of calls made, $M$ the minimal set of correct calls:</p>
+<p>$$
+r(\tau)=\mathbf 1[s_T=s^\star]\cdot\mathbf 1[M\subseteq C]\ \in\{0,1\}.
+$$</p>
+<p>The product implements AND. Extra calls are allowed ($M\subseteq C$, not $M=C$), but extra <em>writes</em> would usually change $s_T$ and fail the state check. In the flight example: before training $C=\{\texttt{book\_flight(NYC, 0)}\}$; $M$ includes <code>get_flight_cost</code> etc., so $M\not\subseteq C$ and $s_T$ records a booking with cost 0: $r=0$. After training both indicators are 1.</p>
+<h3>3. Bespoke: counting steps and rollouts (computed)</h3>
+<p>Stated in the post: 100 training tasks, 100 epochs, 1,600 steps, $\mu=2$, per-device batch 1, gradient accumulation 4, 3 training GPUs. $G=8$ comes from the released code (Errata E8).</p>
+<table>
+<thead>
+<tr>
+<th>quantity</th>
+<th>value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>steps per epoch $=1600/100$</td>
+<td>16</td>
+</tr>
+<tr>
+<td>rollouts per epoch $=100\times 8$</td>
+<td>800</td>
+</tr>
+<tr>
+<td>total rollouts over training $=800\times100$</td>
+<td>80,000</td>
+</tr>
+<tr>
+<td>tasks per step $=100/16$</td>
+<td>6.25</td>
+</tr>
+<tr>
+<td>completions per optimizer step if each rollout used once</td>
+<td>50</td>
+</tr>
+<tr>
+<td>completions per step counting $\mu=2$ passes</td>
+<td>100</td>
+</tr>
+<tr>
+<td>per-device batch $\times$ accumulation $\times$ GPUs</td>
+<td>12</td>
+</tr>
+</tbody>
+</table>
+<p>The two "batch" numbers (12 vs 50/100) do not reconcile from the post alone, and the released example script sets a per-device batch of 8, not 1 (Errata E10). Do not quote a per-step batch without fixing which configuration was run. What <em>is</em> safe: 100 epochs means every training task was seen about 100 times, so roughly $10^5$ trajectories were generated for 100 tasks.</p>
+<h3>4. Composite rewards: arithmetic of a hack (Bespoke's abandoned reward)</h3>
+<p>Bespoke's first reward had three parts: (1) tool execution, proportional to the number of successfully executed calls; (2) format, a fixed reward for reasoning tags plus a valid tool call or <code>&lt;TASK_FINISHED&gt;</code>; (3) correctness. The post gives no weights. With <strong>illustrative</strong> weights</p>
+<p>$$
+r^{(3)}=1\cdot c+0.1\,n_{\text{exec}}+0.2\,f ,
+$$</p>
+<p>and the toy group from the intuition section (computed, sample std):</p>
+<table>
+<thead>
+<tr>
+<th>trajectory</th>
+<th>$c$</th>
+<th>$n_{\text{exec}}$</th>
+<th>$f$</th>
+<th>$r^{(3)}$</th>
+<th>$A^{(3)}$</th>
+<th>$A^{\text{binary}}$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A correct chain</td>
+<td>1</td>
+<td>3</td>
+<td>1</td>
+<td>1.5</td>
+<td>+0.80</td>
+<td>+0.87</td>
+</tr>
+<tr>
+<td>B wrong single book</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0.3</td>
+<td>-1.46</td>
+<td>-0.87</td>
+</tr>
+<tr>
+<td>C ten valid calls, wrong</td>
+<td>0</td>
+<td>10</td>
+<td>1</td>
+<td>1.2</td>
+<td><strong>+0.24</strong></td>
+<td>-0.87</td>
+</tr>
+<tr>
+<td>D correct, no reasoning tag</td>
+<td>1</td>
+<td>3</td>
+<td>0</td>
+<td>1.3</td>
+<td>+0.42</td>
+<td>+0.87</td>
+</tr>
+</tbody>
+</table>
+<p>Two lessons. (i) A wrong trajectory (C) gets positive advantage because the execution term is unbounded in $n_{\text{exec}}$. (ii) A <em>correct</em> trajectory (D) gets less credit than it deserves because of a formatting detail. Under binary reward, the sign of $A_i$ equals the sign of "solved", exactly what we want.</p>
+<p>General condition for a shaping term to be safe: for every wrong trajectory $w$ and correct trajectory $c$, $r(c)>r(w)$. With $r=c+\lambda n$ and $n\le N$, this needs $1+\lambda n_c>\lambda n_w$ for all $n_w\le N$, i.e. $\lambda\lt 1/(N-n_c)$. For $N=10$ and $n_c=3$, $\lambda\lt 1/7\approx0.143$. The illustrative $\lambda=0.1$ satisfies this <em>in expectation over the ordering of extremes</em>, yet the toy group still gave C a positive advantage, because the advantage is relative to the group mean, not to correct trajectories. Correct-dominates-wrong is necessary, not sufficient: the shaping term still adds gradient toward "more calls" inside both the correct and the wrong subgroups.</p>
+<h3>5. ART-E: the composite reward (structure stated, weights illustrative)</h3>
+<p>What the post states: correctness from an LLM judge against a reference answer; a very small "extra credit" for fewer turns; a significant penalty for wrong answers, because saying "I don't know" is much better than hallucinating. The released code fixes the bands: formatting errors $-2$ to $-1$, wrong answer $-1$ to $0$, "I don't know" or out of turns $0$ to $1$, correct $1$ to $2$ (Errata E3). A minimal parametrisation with that ordering, with $t$ turns used, $T=10$:</p>
+<p>$$
+r(\tau)=\begin{cases}1+\lambda\,(1-t/T) &amp; \text{judge accepts}\\ 0 &amp; \text{agent says it cannot find the answer}\\ -P &amp; \text{judge rejects a given answer}\end{cases}
+$$</p>
+<p>with $\lambda=0.1$, $P=1$. The turn term $0.1(1-t/T)$ and the $-1$ for a wrong answer are the code's values. The code also adds small partial credits (0.1 each for finding or reading the right email, etc.; $+0.3$ and $+0.1/n_{\text{sources}}$ for correct sources), which this simplified version drops. Ordering check: correct with few turns &gt; correct with many turns &gt; 0 &gt; $-1$.</p>
+<p><strong>Worked group, $G=4$ (computed).</strong> Outcomes (correct in 3 turns, correct in 6, "I don't know" at 10, wrong at 4):</p>
+<p>$$
+r=(1.07,\ 1.04,\ 0,\ -1)\ \Rightarrow\ A=(0.803,\ 0.773,\ -0.281,\ -1.295).
+$$</p>
+<p>The wrong answer is pushed down 4.6 times harder than the abstention. The efficiency bonus is visible but small: the gap between the two correct answers is $0.03$ in advantage, against a gap of about $1.05$ between correct and abstain.</p>
+<p><strong>When all four are correct</strong> (3, 4, 6, 9 turns): $r=(1.07,1.06,1.04,1.01)$ gives $A=(0.94,0.56,-0.19,-1.32)$. This is a subtle point an examiner likes: <em>std normalisation magnifies the tiny turn bonus into a full-size signal</em> once correctness is saturated in a group. The turn bonus only matters in groups where correctness has no spread, and there it dominates. That is fine when the bonus is aligned with what you want (latency), and dangerous when it is not (see §6).</p>
+<h3>6. ART-E's turn-padding hack, in numbers</h3>
+<p>An early experiment gave partial credit for taking <em>more</em> turns (to encourage exploration). With $r=c+\kappa t$ and illustrative $\kappa=0.05$ (computed):</p>
+<table>
+<thead>
+<tr>
+<th>behaviour</th>
+<th>$c$</th>
+<th>$t$</th>
+<th>$r$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>solve in 3 turns</td>
+<td>1</td>
+<td>3</td>
+<td>1.15</td>
+</tr>
+<tr>
+<td>solve, but repeat the last tool call until turn 10</td>
+<td>1</td>
+<td>10</td>
+<td><strong>1.50</strong></td>
+</tr>
+<tr>
+<td>never answer, repeat until limit</td>
+<td>0</td>
+<td>10</td>
+<td>0.50</td>
+</tr>
+</tbody>
+</table>
+<p>Padding strictly increases reward, so GRPO finds it. The model "learned to exploit this by simply repeating its last tool call until hitting the maximum turn limit." The fix: remove the turn credit, keep the reward on the final answer (and, in the final design, flip the sign so fewer turns are slightly better).</p>
+<h3>7. Hallucination penalty: when should the agent guess?</h3>
+<p>Suppose the agent believes its candidate answer is right with probability $q$. Expected reward of answering: $q\cdot 1+(1-q)(-P)$ (ignoring the small turn term). Expected reward of "I don't know": 0. Answer iff</p>
+<p>$$
+q-(1-q)P>0\iff q>q^\star=\frac{P}{1+P}.
+$$</p>
+<p>Computed thresholds: $P=0\Rightarrow q^\star=0$ (always guess: any nonzero chance beats abstaining, so the model learns to hallucinate); $P=0.5\Rightarrow 0.333$; $P=1\Rightarrow 0.5$; $P=2\Rightarrow 0.667$. The wrong-answer penalty <em>is</em> a confidence threshold. This is why "make 'I don't know' better than a wrong answer" (slide rule 4) reduces hallucination, and why ART-E ended with a lower hallucination rate (about 3%) than every prompted model in the post's chart (o3 and o4-mini about 4%, GPT-4.1 5%, Gemini 2.5 Pro 21%; Errata E5).</p>
+<h3>8. Relative ranking (RULER) and the advantage</h3>
+<p>RULER (OpenPipe's ART documentation, Errata E7): an LLM judge sees all $G$ rollouts for one question together and scores each in $[0,1]$. The rollouts' rewards are those scores $s_i$.</p>
+<p><strong>Claim.</strong> For any $a>0$ and $b$, $\;A(a s+b)=A(s)$ (exactly, with no $\epsilon$ in the denominator).</p>
+<p><em>Proof.</em> $\overline{as+b}=a\bar s+b$, so the numerator is $a(s_i-\bar s)$. $\operatorname{std}(as+b)=a\operatorname{std}(s)$ for $a>0$. The $a$ cancels. $\square$</p>
+<p>Consequence: a judge that is systematically harsh ($b\lt0$) or compresses its scale ($a\lt1$) gives <em>identical</em> advantages, as long as it is consistent inside the group. Different groups can have different $a,b$ (a lenient judge on one question, a harsh one on another) without harm, because each group is normalised separately. This is the precise sense in which "GRPO needs only the order inside a group".</p>
+<p>Caveat (computed): invariance holds for <em>affine</em> maps, not every monotone map. Scores $s=(0.9,0.7,0.2,0.1)$ give $A=(1.100,0.582,-0.712,-0.971)$; $0.5s+0.3$ gives the same (to $10^{-4}$, the $\epsilon$ in the denominator); but $s^3$ gives $(1.329,0.211,-0.760,-0.780)$. Same order, different magnitudes. If you used pure ranks $(4,3,2,1)$ you would get $(1.162,0.387,-0.387,-1.162)$. So "only the order matters" is true for the <em>sign pattern and ranking of updates</em>, and approximately for magnitudes; it is exact only up to affine rescaling.</p>
+<h3>9. "No spread, no learning": the informative-group probability</h3>
+<p>With binary rewards and per-task success probability $p$, a group gives zero gradient iff all $G$ rewards are equal (RL/RLHF/RLVR/GRPO chapter, P3). So</p>
+<p>$$
+\Pr[\text{group informative}]=1-p^G-(1-p)^G .
+$$</p>
+<p>Computed:</p>
+<table>
+<thead>
+<tr>
+<th>$p$</th>
+<th>$G=4$</th>
+<th>$G=8$</th>
+<th>$G=16$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.10</td>
+<td>0.344</td>
+<td>0.570</td>
+<td>0.815</td>
+</tr>
+<tr>
+<td>0.30</td>
+<td>0.752</td>
+<td>0.942</td>
+<td>0.997</td>
+</tr>
+<tr>
+<td>0.55 (Bespoke start)</td>
+<td>0.868</td>
+<td>0.990</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>0.78 (Bespoke end)</td>
+<td>0.628</td>
+<td>0.863</td>
+<td>0.981</td>
+</tr>
+<tr>
+<td>0.90 (o3 on ART-E)</td>
+<td>0.344</td>
+<td>0.570</td>
+<td>0.815</td>
+</tr>
+<tr>
+<td>0.96 (ART-E end)</td>
+<td>0.151</td>
+<td>0.279</td>
+<td>0.480</td>
+</tr>
+</tbody>
+</table>
+<p>Read-off: at ART-E's final accuracy with $G=4$, only about 15% of binary-graded groups would carry any signal. This is why OpenPipe monitors the <em>reward standard deviation</em>, and why its listed remedies include "increasing trajectories per rollout" (raises $G$) and "making rewards more dense" (the turn bonus breaks ties among all-correct groups, §5).</p>
+<h3>10. Cost and break-even arithmetic (ART-E)</h3>
+<p>Stated in the post: training about $80 GPU; cost per 1,000 runs o3 $55.19, o4-mini $7.88, ART-E $0.85; accuracy o3 90%, o4-mini 88%, ART-E 96% (Errata E1-E2). Computed:</p>
+<p>| model | $/query | $/correct answer | $/1M queries |
+|---|---|---|---|
+| o3 (acc 0.90) | 0.05519 | 0.0613 | 55,190 |
+| o4-mini (acc 0.88) | 0.00788 | 0.00895 | 7,880 |
+| ART-E (acc 0.96) | 0.00085 | 0.00089 | 850 |</p>
+<ul>
+<li>o3 / ART-E cost ratio $=0.05519/0.00085=64.9$ (the post's "64x cheaper").</li>
+<li>Break-even on the $80 GPU bill: vs o3, $80/(0.05519-0.00085)=1{,}472$ queries; vs o4-mini, $80/(0.00788-0.00085)=11{,}380$ queries.</li>
+<li>The slides add "about one week of an expert's work" (slide-only (unverified)). If that cost is $E$ dollars, break-even vs o3 becomes $(80+E)/0.05434$ queries; e.g. $E=\text{USD }5{,}000$ (illustrative) gives about 93,500 queries. The engineering, not the GPU, dominates.</li>
+<li>Errors: $10\%\to4\%$ is a $(0.10-0.04)/0.10=60\%$ error reduction, which is the post's "answering 60% of the questions that o3 missed".</li>
+</ul>
+<p>Latency: full-run latency o3 5.6 s, o4-mini 3.4 s, ART-E 1.1 s (the post's "5x faster"), and ART-E averages "almost a full turn less than o3" (about 3.4 vs 4.3 turns in the post's chart). Per-query latency is roughly $\text{turns}\times(\text{generation}+\text{tool})$ time, so one fewer turn out of $k$ saves about $1/k$ of the loop; the rest of the 5x comes from the smaller model's faster decoding.</p>
+<h3>11. Statistical reading of the headline numbers</h3>
+<p><strong>Bespoke, 100 held-out tasks.</strong> 55% vs 78%:
+- gain $=23$ percentage points; relative gain $=0.23/0.55=41.8\%$; error reduction $=(0.45-0.22)/0.45=51.1\%$. The post's "improved by 23%" means 23 points, not 23% relative.
+- 95% Wald CIs: $0.55\in[0.452,0.648]$, $0.78\in[0.699,0.861]$. Unpaired SE of the difference $=\sqrt{.55\cdot.45/100+.78\cdot.22/100}=0.0647$, $z=3.55$. (A paired test on the same 100 tasks, such as McNemar, would be the right one and is usually tighter; per-task outcomes are not published.)</p>
+<p><strong>ART-E, 96% vs 90%.</strong> The post does not state the test-set size, but OpenPipe's benchmark code evaluates 100 test questions (Errata E4), and every reported accuracy is a whole percent. $z$ for an unpaired difference: $n=100\Rightarrow1.67$ (not significant at 5%); for comparison $n=500\Rightarrow3.74$, $n=1000\Rightarrow5.30$. So the headline gap is suggestive, not statistically established.</p>
+<h3>12. Sample efficiency: a computed toy model</h3>
+<p>The posts show learning curves only as figures (not in the text), so instead here is a <em>simulated</em> bandit that reproduces the mechanisms. Three "strategies" for a task: A = correct chain (succeeds with prob 0.9, 3 calls); B = direct booking (0.3, 1 call); C = spam calls (0, 10 calls). Softmax policy starting at $\pi=(0.2,0.6,0.2)$, so initial accuracy $0.2\cdot0.9+0.6\cdot0.3=0.36$. GRPO update with std-normalised advantages, 4 tasks per step, step size 0.5, averaged over 200 seeds (numpy).</p>
+<p>Accuracy vs step:</p>
+<table>
+<thead>
+<tr>
+<th>step</th>
+<th>0</th>
+<th>25</th>
+<th>50</th>
+<th>100</th>
+<th>150</th>
+<th>200</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>binary, $G=8$</td>
+<td>0.360</td>
+<td>0.850</td>
+<td>0.883</td>
+<td>0.893</td>
+<td>0.895</td>
+<td>0.897</td>
+</tr>
+<tr>
+<td>binary, $G=4$</td>
+<td>0.360</td>
+<td>0.820</td>
+<td>0.873</td>
+<td>0.889</td>
+<td>0.893</td>
+<td>0.895</td>
+</tr>
+<tr>
+<td>shaped ($c+0.15\,n_{\text{exec}}$), $G=8$</td>
+<td>0.360</td>
+<td><strong>0.037</strong></td>
+<td>0.011</td>
+<td>0.004</td>
+<td>0.003</td>
+<td>0.002</td>
+</tr>
+</tbody>
+</table>
+<p>Under the shaped reward the expected rewards are A $1.35$, B $0.45$, C $1.50$, so GRPO converges to the spam strategy and accuracy <em>collapses</em>: a reward hack in miniature, matching both posts' warning.</p>
+<p>At equal rollout budget $R$ (rollouts $=$ steps $\times 4\times G$):</p>
+<table>
+<thead>
+<tr>
+<th>$R$</th>
+<th>$G=8$</th>
+<th>$G=4$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>800</td>
+<td>0.850</td>
+<td>0.873</td>
+</tr>
+<tr>
+<td>1,600</td>
+<td>0.883</td>
+<td>0.889</td>
+</tr>
+<tr>
+<td>3,200</td>
+<td>0.893</td>
+<td>0.895</td>
+</tr>
+<tr>
+<td>6,400</td>
+<td>0.897</td>
+<td>0.898</td>
+</tr>
+</tbody>
+</table>
+<p>Per step, bigger $G$ learns faster (lower-variance baseline, fewer zero-spread groups). Per rollout, smaller $G$ was slightly more efficient here, because the task starts in the "learning zone" ($p$ moderate) where even $G=4$ groups are mostly informative (§9). Bigger $G$ pays off when $p$ is near 0 or 1. This is a toy: treat the numbers as mechanism, not as a prediction of either post.</p>
+<hr />
+<h2>Why it works: proofs &amp; intuitions</h2>
+<h3>W1. Why one binary reward beats a three-part reward</h3>
+<p>Proof sketch from §4: with $r=c+\sum_k\lambda_k g_k$ where $g_k$ are shaping signals, the advantage is $A_i\propto (c_i-\bar c)+\sum_k\lambda_k(g_{k,i}-\bar g_k)$. The second term can have the opposite sign of the first whenever $g_k$ varies inside a group, so a wrong trajectory can be reinforced. With $\lambda_k=0$, $\operatorname{sign}(A_i)=\operatorname{sign}(c_i-\bar c)$: every update pushes toward success. Bespoke found the correctness-only run (pink) most stable, the format+correctness run (red) in between, and all three (green) worst; the authors' explanation is reward hacking. ART-E found the same for partial credit (found/read the right email): it did not speed up training, "likely because the model was already achieving correct final answers often enough" (by §9, with $p$ well above 0, most groups already had spread, so dense rewards added little information).</p>
+<p>When <em>would</em> shaping help? When $p\approx0$ and groups almost never have spread. Then $1-(1-p)^G\approx Gp$ is tiny and you need either denser rewards, larger $G$ or easier tasks (curriculum). Both case studies started at moderate $p$ (Bespoke 55%), so the sparse reward was already enough.</p>
+<h3>W2. Why a $-1$ gibberish penalty made blow-up come <em>sooner</em></h3>
+<p>The post's hypothesis: negative rewards encourage exploration, which encourages gibberish. A complementary GRPO-specific mechanism (computed): take a group of 8 where 7 rollouts are wrong but coherent (reward 0) and 1 is gibberish ($-1$).</p>
+<ul>
+<li>Binary reward: all zeros (gibberish also scores 0): $A=0$ for all. No update.</li>
+<li>With penalty: $A=(+0.354\times7,\ -2.474)$.</li>
+</ul>
+<p>The 7 <strong>wrong</strong> answers now get positive advantage. The penalty turns all-failure groups, which used to be silent, into groups that reinforce <em>being wrong but not gibberish</em>. That shifts probability mass among failures and adds gradient noise in exactly the regime (hard tasks) where the policy is least anchored. Also, because the advantage is zero-sum within a group, pushing gibberish down by $-2.47$ means pushing the rest up: there is no "free" negative signal.</p>
+<h3>W3. Why overlong filtering instead of punishing length</h3>
+<p>DAPO's overlong filtering masks the loss of rollouts that exceed the max completion length (2,048 tokens in Bespoke's released code; the post gives no length). A truncated rollout is not <em>known</em> to be wrong: it was cut off. Scoring it 0 or $-1$ injects a label that confounds "long" with "bad", and per W2 any penalty also changes the other rollouts' advantages. Masking just removes it. One convention (illustrative; check code whether masked rollouts still enter the group statistics): group $(1,0,0,0,0,0,0,\text{masked})$ computed over the 7 remaining gives $A=(2.267,-0.378\times6)$ instead of $(2.474,-0.354\times7)$ if the masked one were scored 0.</p>
+<h3>W4. The KL trade-off and why $\beta=0.001$ (not 0, not 0.04)</h3>
+<p>From the RL chapter (P6), the KL-regularised optimum is $\pi^\star(\tau)\propto\pi_{\text{ref}}(\tau)\exp(r(\tau)/\beta)$.</p>
+<ul>
+<li>$\beta=0$: no anchor. Nothing stops probability from drifting onto weird token sequences that happen to share advantage with good ones; once length grows, gibberish can self-reinforce. Bespoke: collapse near step 300 (and the HuggingFace thread they cite saw the same).</li>
+<li>$\beta=0.04$ (the DeepSeekMath value): also collapsed in their runs. The post gives no mechanism. A plausible reading (my interpretation, not stated): the per-token KL penalty summed over long multi-turn completions is large relative to a 0/1 sequence reward, so the KL term dominates the gradient for long outputs and distorts it.</li>
+<li>$\beta=0.001$: a weak anchor that still stops unbounded drift. Empirically stable.</li>
+</ul>
+<h3>W5. Why refreshing the reference helps: compounding tilt</h3>
+<p>If the reference is reset to the current policy every $M$ steps and each phase approximately reaches its regularised optimum, then after $k$ refreshes</p>
+<p>$$
+\pi_k\propto\pi_{k-1}\,e^{r/\beta}\ \Rightarrow\ \pi_k\propto\pi_0\,e^{k r/\beta}.
+$$</p>
+<p>So $k$ refreshes behave like an effective $\beta_{\text{eff}}=\beta/k$: the anchor loosens over time while each phase stays locally stable. For a binary reward with base success $p_0$, $p_k=\dfrac{p_0e^{k/\beta}}{p_0e^{k/\beta}+1-p_0}$. With illustrative $\beta=2$ and $p_0=0.55$ (computed): $p_k=0.55,0.668,0.769,0.846,0.900,0.937$ for $k=0..5$. A fixed reference caps the policy at $p_1$; refreshes let it keep improving. This is exactly Bespoke's stated intuition: "a stronger policy model requires a stronger reference model as a regulator." (Bespoke: $M=100$ steps, from the DeepSeekMath iterative-GRPO idea.)</p>
+<h3>W6. Why $\mu=2$</h3>
+<p>$\mu$ = gradient steps per sampled batch. The first step is on-policy ($\rho=1$); the second reuses the same rollouts under the updated $\theta$, so $\rho\neq1$ and the clip in the surrogate matters. Rollouts in multi-turn RL are expensive (multiple generations plus tool calls), so getting two updates per batch halves sampling cost per update. The price is off-policy bias, bounded by the clip. Bespoke used it "to ensure fast convergence".</p>
+<h3>W7. Why split ART-E by inbox, and Bespoke by task</h3>
+<p>Test questions from the <em>same</em> inbox share people, threads and vocabulary with training questions; the model could memorise "Jeff's flights are in emails from travel@..." rather than learn search. Splitting by inbox (20 train, 8 test) measures transfer to unseen people. The query date (search sees only earlier emails; Errata E12) stops "reading the future". Bespoke trains 100 epochs on 100 tasks, so memorisation of those 100 is near certain; only the held-out 100 tell you about skill.</p>
+<h3>W8. Why a 14B model can beat o3 here</h3>
+<p>Not because it is smarter in general. (i) It is trained <em>in the evaluation environment</em>: same tools, same judge, same task distribution; o3 is prompted zero-shot. (ii) The task is narrow: a fixed tool API and one question style. (iii) The reward directly optimises the evaluated metric plus abstention behaviour. The ZenML write-up flags all three caveats. The right comparison is "specialised small model vs general large model on one task".</p>
+<h3>W9. LLM judge as grader: what it buys and what it risks</h3>
+<p>It buys free-text answers ("3:15 pm" vs "15:15") graded semantically. The judge prompt in OpenPipe's ART-E notebook (Errata E13) accepts an answer that "contains the relevant information from the reference answer" and rejects one "missing information" or that "contradicts" it; output: <code>reasoning: str, accept: bool</code>. Risks: the policy can learn to exploit the judge (e.g. hedging answers that list several times; the "contains" rule rewards over-inclusive answers unless "contradicts" catches them). Mitigations: hold out a second judge or human spot-checks, read rollouts, and keep sources (message ids) checkable against the gold <code>message_ids</code>.</p>
+<hr />
+<h2>What the paper actually did</h2>
+<h3>Bespoke Labs, "Improving Multi-Turn Tool Use with RL" (Apr 2025)</h3>
+<p><strong>Environment.</strong> BFCL v3 (Berkeley Function Calling Leaderboard) multi-turn base category: 200 questions (post) in a simulated environment; the post's examples are air travel booking, a trading system and vehicle control. BFCL v3 spans 8 API domains with expert-labelled ground truth; Bespoke's code allows up to 10 steps per turn (Errata E9). Only the <strong>first user request</strong> of each task is used, to speed training.</p>
+<p><strong>Split.</strong> 50-50: 100 train, 100 held-out test.</p>
+<p><strong>Reward.</strong> 1 if BFCL's state check AND response check pass, else 0.</p>
+<p><strong>Model and compute.</strong> Qwen2.5-7B-Instruct; 4×H200 141GB (3 train, 1 vLLM inference).</p>
+<p><strong>Hyperparameters.</strong> 1,600 steps (100 epochs); per-device batch 1, gradient accumulation 4; max grad norm 0.2; constant LR $1\text{e-}6$ with 20 warm-up steps; KL $\beta=0.001$; reference update every $M=100$ steps; overlong filtering; $\mu=2$; $G=8$ and max completion 2,048 tokens (released code, Errata E8). Code adapted from Will Brown's <code>verifiers</code>.</p>
+<p><strong>Result.</strong> Held-out accuracy 55% → 78% ("23%" = 23 points), stable training. Qualitatively: learns to use individual tools, plan the sequence, and pass earlier outputs into later calls, <strong>with no demonstrations</strong>.</p>
+<p><strong>Ablations and what each proves.</strong></p>
+<table>
+<thead>
+<tr>
+<th>ablation</th>
+<th>outcome</th>
+<th>what it proves</th>
+<th>exam angle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dr. GRPO (rescaled reward, constant instead of length normalisation)</td>
+<td>still length blow-up</td>
+<td>blow-up is not just a length-normalisation bias artifact</td>
+<td>why did fixing the normaliser not fix it?</td>
+</tr>
+<tr>
+<td>gibberish penalty $-1$ via gpt-4o-mini (judge detected gibberish accurately)</td>
+<td>blow-up <em>earlier</em></td>
+<td>an accurate detector is not enough; negative rewards change group dynamics (W2)</td>
+<td>explain with advantages</td>
+</tr>
+<tr>
+<td>overlong filtering + no KL</td>
+<td>faster training, collapse near step 300</td>
+<td>KL anchor is needed for stability in this regime</td>
+<td>why is removing KL tempting (memory, speed)?</td>
+</tr>
+<tr>
+<td>overlong filtering + $\beta=0.04$</td>
+<td>collapse</td>
+<td>too-strong KL is also harmful here</td>
+<td>trade-off curve in $\beta$</td>
+</tr>
+<tr>
+<td>overlong filtering + $\beta=0.001$</td>
+<td>stable, best</td>
+<td>small non-zero KL is the sweet spot</td>
+<td></td>
+</tr>
+<tr>
+<td>reward: exec + format + correct (green) vs format + correct (red) vs correct (pink)</td>
+<td>correct-only most stable and best</td>
+<td>extra shaping terms invite hacking (W1)</td>
+<td>construct a hacking example</td>
+</tr>
+<tr>
+<td>reference refresh every 100 steps (pink) vs fixed (blue)</td>
+<td>refresh better</td>
+<td>the anchor must move as policy improves (W5)</td>
+<td>derive effective $\beta/k$</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Limitations (stated or implied).</strong> Only first user turns, so not the full multi-turn conversation; one benchmark subset of 200 tasks; 100 test tasks gives wide CIs (§11); RL with $\mu=2$ needed several stabilisers; the post calls it "a first milestone". Results figures are graphs without tabulated numbers beyond 55/78.</p>
+<h3>OpenPipe ART·E (2025): the original post and code (ZenML summary; slides used only for intuition)</h3>
+<p><strong>Data.</strong> Enron corpus (about 500K emails). For each inbox, 1,000 emails were fed to GPT-4.1 in batches of 20; it writes question, answer, source message id(s) and a <code>how_realistic</code> score in [0,1]; low-realism questions dropped. About 4,000 Q/A pairs. Split: 20 training inboxes, 8 test inboxes, each inbox with at least 5,000 emails. Each task record: <code>question, answer, message_ids, how_realistic, inbox_address, query_date</code>, plus a train/test split (Errata E11).</p>
+<p><strong>Harness.</strong> Three tools on SQLite FTS5: <code>search_emails(keywords, sent_after, sent_before)</code> returning up to 10 matches with snippets, <code>read_email(message_id)</code>, <code>return_final_answer(answer, sources)</code>. (The later ART-E notebook renames the search tool <code>search_inbox(keywords)</code>; Errata E12.) Loop: call LLM, parse tool call, execute, append, repeat until final answer or more than 10 steps. No recursion or backtracking. Search is restricted to the user's own inbox, and in the notebook version to emails before the query date; the read-only database is slide-only (unverified).</p>
+<p><strong>Baselines first.</strong> Three reasons: a prompted model may already suffice; poor baselines often reveal environment bugs RL cannot fix; baselines give targets. Initial metric: LLM-as-judge against the gold answer.</p>
+<p><strong>Reward.</strong> Correctness from the judge dominates; small bonus for fewer turns (latency proxy); significant penalty for wrong answers (anti-hallucination); "I don't know" ranked above wrong. Exact values are not in the post but are in the code (§5, Errata E3). Failed: partial credit for finding/reading the right email (no speed-up); credit for more turns (hacked by repeating the last call to the limit).</p>
+<p><strong>Training.</strong> ART library (GRPO), base model Qwen 2.5 14B Instruct (Errata E6), 12 questions × 4 rollouts = 48 trajectories per step; LR $1.2\text{e-}5$, 2 epochs; validation every 30 steps on 100 questions; stop at plateau. One H100 (Runpod via SkyPilot), under a day, about $80. ART uses vLLM for rollouts, sample packing, Unsloth optimisations. 15 training jobs run during tuning. If the training split had, say, 3,000 questions (illustrative; not stated), 2 epochs would be $2\cdot3000/12=500$ steps, $24{,}000$ rollouts and 16 validation runs.</p>
+<p><strong>Monitoring.</strong> Reward standard deviation within groups (remedies when it collapses: more trajectories per rollout, denser reward, lower LR, more diverse training data); 15 metrics including turns, hallucination rate, parse failures, bad tool calls, token usage (W&amp;B); manual reading of outputs to catch hacks.</p>
+<p><strong>Results (post).</strong> Accuracy 96% vs o3 90%, o4-mini 88%, Gemini 2.5 Pro 76%, GPT-4.1 71% (answering 60% of the questions o3 missed); cost per 1,000 runs $0.85 vs o3 $55.19 and o4-mini $7.88 (64x cheaper than o3); latency 1.1 s vs 5.6 s (5x faster); almost one full turn fewer than o3 by the end of training; hallucination rate about 3%, below every prompted model shown; trained for about $80 GPU. "About one expert-week of work" is slide-only (unverified).</p>
+<p><strong>Later change: RULER.</strong> OpenPipe's later ART-E notebook trains with RULER (a judge that scores all rollouts of a question together, 0..1) while keeping the reference-answer judge as a metric (Errata E7).</p>
+<p><strong>Limitations stated.</strong> Narrow task; trained on similar data; compared to general-purpose models not specialised for it; no claim of general superiority. Also (slides' discussion questions, used here only as prompts for critique): the question writer saw the answer email, which may make questions easier or keyword-friendly; the judge could be fooled.</p>
+<h3>Side-by-side</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Bespoke</th>
+<th>ART-E</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>world</td>
+<td>simulated APIs, writable state</td>
+<td>real emails, read-only state</td>
+</tr>
+<tr>
+<td>tasks</td>
+<td>200 BFCL tasks (100/100)</td>
+<td>about 4,000 synthetic (by inbox 20/8)</td>
+</tr>
+<tr>
+<td>grader</td>
+<td>deterministic state+response check</td>
+<td>LLM judge vs reference; later RULER</td>
+</tr>
+<tr>
+<td>reward</td>
+<td>binary</td>
+<td>correctness + small turn bonus + wrong penalty</td>
+</tr>
+<tr>
+<td>model</td>
+<td>Qwen2.5-7B-Instruct</td>
+<td>Qwen2.5-14B-Instruct</td>
+</tr>
+<tr>
+<td>$G$</td>
+<td>8</td>
+<td>4</td>
+</tr>
+<tr>
+<td>compute</td>
+<td>4×H200</td>
+<td>1×H100, about $80</td>
+</tr>
+<tr>
+<td>headline</td>
+<td>55% → 78% held-out</td>
+<td>96% vs o3 90% (100 test questions)</td>
+</tr>
+<tr>
+<td>main failure</td>
+<td>length blow-up / gibberish</td>
+<td>turn-padding reward hack</td>
+</tr>
+<tr>
+<td>main lesson</td>
+<td>simple reward, small KL, refresh ref</td>
+<td>baseline first, read rollouts, watch reward std</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>Examiner questions</h2>
+<h3>Reasoning questions</h3>
+<p><strong>Q1. Bespoke's three-part reward was less stable than correctness alone. Explain why, using GRPO's advantage formula, and say when shaping <em>would</em> be worth it.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>$A_i=(r_i-\bar r)/\operatorname{std}(r)$ depends on deviations from the <em>group mean</em>. With $r=c+\lambda n_{\text{exec}}+\gamma f$, a wrong trajectory with many successful calls can sit above the mean and get $A_i>0$ (toy: spam trajectory got $+0.24$). GRPO then increases the probability of "many harmless calls", the classic reward hack the authors suspected. A format term also punishes correct-but-misformatted answers. With binary $r=c$, $\operatorname{sign}(A_i)=\operatorname{sign}(c_i-\bar c)$, so every update points toward solving. Shaping is worth it when $p\approx0$ so that almost every group has zero spread ($1-(1-p)^G\approx Gp$); then a dense signal gives gradient where none exists. Bespoke started at 55%, so the sparse reward was already informative (99% of $G=8$ groups informative at $p=0.55$).</p>
+</details>
+<p><strong>Q2. A gpt-4o-mini judge detected gibberish "with very high accuracy", yet the $-1$ penalty made blow-up happen earlier. How can an accurate detector make things worse?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Accuracy of the detector is not the issue; the <em>learning signal</em> is. (a) The authors' hypothesis: negative rewards encourage exploration, which feeds gibberish. (b) GRPO mechanics: advantages sum to zero in a group, so pushing the gibberish rollout down pushes all others up. In an all-wrong group (previously silent, $A=0$), one gibberish rollout gives the 7 wrong ones $A=+0.354$ each: the model is now trained toward wrong answers and receives many more nonzero updates on hard tasks, increasing drift. (c) Penalising only the symptom leaves the cause (no anchor on long sequences) untouched; overlong filtering + small KL addressed the cause.</p>
+</details>
+<p><strong>Q3. Both $\beta=0$ and $\beta=0.04$ collapsed; $\beta=0.001$ was stable. Then refreshing the reference every 100 steps improved results further. Reconcile "we need KL" with "we keep moving the thing KL anchors to".</strong></p>
+<details>
+<summary>Solution</summary>
+<p>KL serves stability <em>locally in time</em>: within a window it stops the policy from running away onto degenerate sequences (no KL: collapse near step 300). But a fixed anchor also caps improvement: the regularised optimum is $\pi_0 e^{r/\beta}$, and the KL keeps pulling toward initial behaviour. Refreshing every $M$ steps gives $\pi_k\propto\pi_0e^{kr/\beta}$, i.e. effective $\beta/k$: the policy can keep improving while each phase stays anchored to a nearby, already-good policy. Too large a $\beta$ (0.04) over long multi-turn outputs plausibly lets the summed KL dominate the 0/1 reward (interpretation; the post gives no mechanism). The sweet spot is a small KL plus a moving anchor.</p>
+</details>
+<p><strong>Q4. ART-E's wrong-answer penalty: argue precisely why it reduces hallucination, and what happens if the penalty is too large.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>If the agent's belief that its answer is right is $q$, answering earns $q-(1-q)P$, abstaining earns 0. Answer iff $q>P/(1+P)$. With $P=0$ the threshold is 0: always guess, so hallucination is rewarded whenever it is sometimes lucky. With $P=1$ the agent should answer only when more likely right than wrong. Too large $P$ (e.g. $P=9\Rightarrow q^\star=0.9$) makes the agent abstain on many answerable questions; accuracy (fraction answered correctly) drops even if precision rises. The weight is a precision/recall knob and must be chosen against the product goal.</p>
+</details>
+<p><strong>Q5. "RULER needs only the order inside a group." Is that exactly true? What check do you still need?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Exactly true for positive affine transformations per group: $A(as+b)=A(s)$ for $a>0$ (proof in §8), so a harsh or compressed judge is harmless if consistent within the group. Not exactly true for general monotone transforms: $s^3$ preserves order but changed advantages from $(1.10,0.58,-0.71,-0.97)$ to $(1.33,0.21,-0.76,-0.78)$, so magnitudes differ. Also, if all rollouts are bad, ranking still produces positive advantages for the "least bad" one: relative judges cannot say "everything is wrong". That is why ART-E keeps the reference-answer judge as a metric: an absolute check you trust, to detect the policy drifting toward what the relative judge likes rather than what is correct.</p>
+</details>
+<p><strong>Q6. Why must ART-E split by inbox rather than by question, and why would each question carry a query date?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Questions from one inbox share people, recurring threads and vocabulary; a random question split lets the model memorise inbox-specific facts or keyword patterns, inflating test scores. Splitting by inbox (20/8) tests generalisation to new people's mail. The query date restricts search to earlier emails so the agent cannot use information that would not exist when the user asked (a leakage of the future), and keeps tasks realistic. Same spirit as Bespoke's held-out 100 tasks after training 100 epochs on the other 100.</p>
+</details>
+<p><strong>Q7. Compare the two graders (deterministic state+response check vs LLM judge). Which is harder to hack, and which covers more tasks?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Bespoke's grader is deterministic and checks the <em>world</em>: the backend state must match, and the minimal calls must appear. It is hard to fool by wording, but needs an expected final state for each task (expert-written for BFCL) and cannot grade free-text answers. ART-E's judge grades free text semantically and scales to any question with a reference, but it is a model and can be fooled (over-inclusive answers, persuasive wording), and it costs money per call. Middle ground ART-E uses: checkable sources (message ids) alongside the judge. A good design question: reward right-answer-wrong-sources lower than right-answer-right-sources.</p>
+</details>
+<p><strong>Q8. Critique: "ART-E beats o3, so small RL-trained models beat frontier models."</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Over-generalised. The comparison is a model trained in the exact evaluation environment (tools, judge, question generator, Enron style) against a zero-shot prompted generalist. The test set is 100 questions; there, 96% vs 90% gives $z\approx1.67$, not significant at 5%. Questions were generated by GPT-4.1 having seen the answer email, a distribution the trained model specialises to. The defensible claim: for a narrow, well-specified task with a trustworthy grader, a small model trained with RL can match or beat a frontier model at about 1/65 of o3's per-query cost. Before choosing it in production you would want a larger test set, real user questions, and judge-robustness checks.</p>
+</details>
+<p><strong>Q9. What if Bespoke had trained on all user turns of each BFCL task instead of only the first?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Trajectories get longer (more turns, more tool outputs), so rollouts cost more and the length blow-up risk grows. Reward becomes sparser if graded only at the end of the whole conversation ($p$ lower, fewer informative groups). Options: grade per user turn (state after each turn) to get multiple rewards; use a horizon curriculum (first turn, then two, ...). Benefit: the skill trained matches BFCL's real multi-turn evaluation, including handling follow-up requests and state carried across turns.</p>
+</details>
+<h3>Math problems</h3>
+<p><strong>M1. GRPO advantages with a binary reward.</strong> Take $G=8$ (Bespoke's value). A group gets 5 correct, 3 wrong. Compute advantages (sample std). Then: if instead 1 is correct, what are they? Which outcome gives a larger push to a single correct rollout, and why?</p>
+<details>
+<summary>Solution</summary>
+<p>Computed: 5/3: correct $+0.724$, wrong $-1.207$. 1/7: correct $+2.474$, wrong $-0.354$. The single success in a mostly-failing group gets about 3.4 times the push: the rarer the outcome, the larger its standardised deviation from the mean. GRPO learns most from surprising successes on hard tasks and surprising failures on easy ones.</p>
+</details>
+<p><strong>M2. Informative groups.</strong> ART-E ends at about 96% accuracy with $G=4$. (a) What fraction of binary-graded groups carry signal? (b) What $G$ would you need for at least half the groups to be informative? (c) Explain how a small turn bonus changes this.</p>
+<details>
+<summary>Solution</summary>
+<p>(a) $1-0.96^4-0.04^4=0.151$. (b) Need $1-0.96^G-0.04^G\ge0.5$; $0.04^G$ is negligible, so $0.96^G\le0.5\Rightarrow G\ge\ln0.5/\ln0.96=16.98$, i.e. $G=17$ (from the table, $G=16$ gives 0.480, just short). (c) With $r=1+\lambda(1-t/T)$ for correct answers, an all-correct group has spread whenever turn counts differ, so it is informative again: the update then prefers the shorter correct trajectories (std normalisation makes even $\lambda=0.1$ a full-size signal, §5).</p>
+</details>
+<p><strong>M3. Composite reward design.</strong> A reward is $r=c+\lambda n$ with $n\in\{0,\dots,10\}$ successful tool calls and $c\in\{0,1\}$. Correct solutions use $n_c=3$ calls. (a) Find the largest $\lambda$ such that every correct trajectory scores above every wrong one. (b) With $\lambda=0.15$, compute the expected reward of strategy A (success 0.9, 3 calls) and C (success 0, 10 calls). Which does GRPO converge to?</p>
+<details>
+<summary>Solution</summary>
+<p>(a) Worst case: correct with $n_c=3$ vs wrong with $n=10$: need $1+3\lambda>10\lambda\iff\lambda\lt1/7\approx0.143$. (b) A: $0.9+0.15\cdot3=1.35$. C: $0+0.15\cdot10=1.50$. C has the higher expected reward, so policy-gradient converges to it. The simulation in §12 confirms: accuracy fell from 0.36 to 0.037 within 25 steps and to 0.002 by step 200. Note $\lambda=0.15$ violates the bound in (a) by only 0.007.</p>
+</details>
+<p><strong>M4. ART-E illustrative reward.</strong> With $r=1+0.1(1-t/10)$ if correct, 0 for "I don't know", $-1$ if wrong, compute advantages (sample std) for a group: correct in 3 turns, correct in 6 turns, "I don't know" at 10 turns, wrong at 4 turns. What is the ratio of the push-down on the wrong answer to that on the abstention?</p>
+<details>
+<summary>Solution</summary>
+<p>Rewards $(1.07,1.04,0,-1)$. Computed $A=(0.803,0.773,-0.281,-1.295)$. Ratio $1.295/0.281\approx4.6$. The abstention is mildly discouraged (it is below the group mean), the hallucination strongly; the efficiency bonus separates the two correct answers by only $0.03$ in advantage.</p>
+</details>
+<p><strong>M5. Cost and break-even.</strong> Using the post's figures o3 = $55.19 per 1,000 queries at 90% accuracy and ART-E = $0.85 per 1,000 at 96%, plus $80 training: (a) cost per *correct* answer for each; (b) queries to break even vs o3; (c) if an expert-week costs $5,000 (illustrative), the new break-even; (d) monthly saving at 1M queries.</p>
+<details>
+<summary>Solution</summary>
+<p>(a) o3: $0.05519/0.90=\text{USD }0.0613$; ART-E: $0.00085/0.96=\text{USD }0.00089$ (about 69× less). (b) $80/(0.05519-0.00085)=1{,}472$ queries. (c) $5080/0.05434\approx93{,}500$ queries. (d) $55{,}190-850=\text{USD }54{,}340$ per month. Lesson: GPU cost is negligible; engineering time and grader quality dominate the economics.</p>
+</details>
+<p><strong>M6. Is 55% → 78% on 100 tasks significant?</strong> Compute the 95% CIs and the unpaired $z$. Then state the relative improvement and the error reduction.</p>
+<details>
+<summary>Solution</summary>
+<p>CIs: $[0.452,0.648]$ and $[0.699,0.861]$, non-overlapping. SE of difference $=0.0647$, $z=0.23/0.0647=3.55$, $p\lt0.001$. Relative gain $41.8\%$; error rate $45\%\to22\%$, a $51.1\%$ reduction. A paired test (same tasks) would be more appropriate and usually tighter, but per-task results are not published.</p>
+</details>
+<p><strong>M7. Reference refresh as effective temperature.</strong> Show that resetting $\pi_{\text{ref}}$ to the current optimum $k$ times gives $\pi_k\propto\pi_0e^{kr/\beta}$. With $p_0=0.55$, binary reward and illustrative $\beta=2$, compute $p_1$ and $p_4$.</p>
+<details>
+<summary>Solution</summary>
+<p>Induction: $\pi_1\propto\pi_0e^{r/\beta}$. If $\pi_{k-1}\propto\pi_0e^{(k-1)r/\beta}$, then $\pi_k\propto\pi_{k-1}e^{r/\beta}\propto\pi_0e^{kr/\beta}$. For binary $r$, successes are multiplied by $e^{k/\beta}$ relative to failures: $p_k=p_0e^{k/\beta}/(p_0e^{k/\beta}+1-p_0)$. Computed: $p_1=0.668$, $p_4=0.900$. A fixed reference would stop at $p_1$.</p>
+</details>
+<p><strong>M8. Rollout counting.</strong> (a) Bespoke: how many trajectories over training? (b) ART-E: with an illustrative 2,000 training questions, how many steps, trajectories and validation runs in 2 epochs?</p>
+<details>
+<summary>Solution</summary>
+<p>(a) $100\text{ tasks}\times8\times100\text{ epochs}=80{,}000$ trajectories (16 steps per epoch). (b) Steps $=2\cdot2000/12=333.3$ (about 333), trajectories $\approx333\times48=16{,}000$, validation runs $=\lfloor333/30\rfloor=11$, each on 100 questions. Comparison: Bespoke used 800 trajectories per task (100 epochs × 8), ART-E about 8 per question (2 epochs × 4): Bespoke squeezes a tiny dataset hard, ART-E uses a broad synthetic one lightly.</p>
+</details>
+<hr />
+<h2>Cheat-sheet lines</h2>
+<ul>
+<li>Masked multi-turn GRPO: only model tokens get loss; $A_i=(r_i-\bar r)/\operatorname{std}(r)$ shared by all model tokens of trajectory $i$.</li>
+<li>Bespoke reward: $r=\mathbf1[s_T=s^\star]\cdot\mathbf1[M\subseteq C]$. Qwen2.5-7B, 100 train/100 test BFCL v3 base, $\mu=2$, $\beta=0.001$, ref refresh 100 steps, $G=8$, LR 1e-6, 1,600 steps = 100 epochs, overlong filtering. 55% → 78% (+23 pts, +41.8% rel., $z\approx3.55$).</li>
+<li>Blow-up fixes: Dr. GRPO no; $-1$ gibberish penalty worse; $\beta=0$ collapse at about 300 steps; $\beta=0.04$ collapse; $\beta=0.001$ + overlong filtering stable.</li>
+<li>ART-E: Enron about 500K emails, GPT-4.1 Q/A + <code>how_realistic</code>, about 4,000 Q, 20/8 inboxes; tools search/read/answer, $\le10$ turns, FTS5; Qwen2.5-14B-Instruct, 12×4 = 48 rollouts/step, LR 1.2e-5, 2 epochs, 1 H100, about $80; 96% vs o3 90% (n = 100), $0.85 vs $55.19 (o3) vs $7.88 (o4-mini) per 1,000 runs, 1.1 s vs 5.6 s, about 3% hallucinations.</li>
+<li>Reward order (code bands: correct 1..2 &gt; IDK 0..1 &gt; wrong -1..0 &gt; format error -2..-1; turn bonus $0.1(1-t/10)$): correct+few turns &gt; correct &gt; IDK &gt; wrong. Guess iff $q>P/(1+P)$.</li>
+<li>Informative group: $1-p^G-(1-p)^G$. Shaping safe only if $\lambda\lt1/(N-n_c)$ (necessary, not sufficient).</li>
+<li>RULER: $A(as+b)=A(s)$ for $a>0$; ranks suffice up to affine scaling; keep an absolute metric.</li>
+<li>Ref refresh: $\pi_k\propto\pi_0e^{kr/\beta}$, so $\beta_{\text{eff}}=\beta/k$.</li>
+</ul>
+<p><strong>Five takeaways.</strong>
+1. Start with one binary outcome reward; every extra shaping term is a hack waiting to happen (Bespoke 3-part reward, ART-E turn padding).
+2. Keep a small, non-zero KL and move the reference as the policy improves; mask over-long rollouts rather than penalising them.
+3. Benchmark prompted baselines first: they find environment bugs and set the target.
+4. Make abstention beat hallucination; the wrong-answer penalty is a confidence threshold.
+5. Watch reward spread per group and read rollouts by hand: no spread, no learning; a rising curve can hide a hack.</p>
+<hr />
+<h2>Errata and verification notes</h2>
+<p>Checked online on 7 Dec 2026. OpenPipe's blog page is now a JavaScript archive page, so the ART·E post was read from the site's own bundled content and its chart images (same URL); the code was read from the <code>art-e</code> branch of OpenPipe/ART.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Where</th>
+<th>What the chapter/paper/slide says</th>
+<th>Verified value and source (URL)</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1</td>
+<td>One-line idea, §10, §11, Results</td>
+<td>Earlier draft: ART-E 96% vs o3 90% slide-only; ZenML gives no numbers</td>
+<td>Post's accuracy chart: GPT-4.1 71%, Gemini 2.5 Pro 76%, o4-mini 88%, o3 90%, ART·E 96% (caption: "answering 60% of the questions that o3 missed"). Prompted-model chart also lists DeepSeek R1 54%, GPT-4o 67%, Gemini 2.0 Flash 75%. https://openpipe.ai/blog/art-e-mail-agent</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E2</td>
+<td>§10, M5, Results</td>
+<td>Slide: o3 about $55, o4-mini about $8 per 1,000 searches, ART-E about 10x below o4-mini</td>
+<td>Post's chart: cost per 1K runs o3 $55.19, o4-mini $7.88, ART·E $0.85; latency 5.6 s / 3.4 s / 1.1 s; caption "5x faster and 64x cheaper to run than o3". §10 and M5 recomputed with these values (ratio 64.9, break-even 1,472 queries, was 68.75 and 1,476 with the slide's rounded $0.80). https://openpipe.ai/blog/art-e-mail-agent</td>
+<td>Corrected</td>
+</tr>
+<tr>
+<td>E3</td>
+<td>Sources note, §5, Reward</td>
+<td>"OpenPipe did not publish exact reward weights" (ZenML, slide)</td>
+<td>True for the post's text. The released <code>calculate_reward</code> gives: format errors $-2$/$-1.9$/$-1.8$; wrong answer $-1$; "I don't know" or out of turns $0$; correct $1 + 0.3\cdot[\text{sources correct}] + 0.1/n_{\text{sources}} + 0.1(1-t/T_{\max})$; plus partial credits of 0.1 each (found right email, read right email, never read an invalid id, sources correct), kept below 0.5 in total. The post says these partial credits "basically didn't speed up training". https://github.com/OpenPipe/ART/blob/art-e/examples/art-e/art_e/rollout.py</td>
+<td>Corrected</td>
+</tr>
+<tr>
+<td>E4</td>
+<td>§11, Q8</td>
+<td>Test-set size unstated (check source)</td>
+<td>Post: not stated. Code: <code>benchmark_prompted_models.py</code> sets <code>TEST_SET_ENTRIES = 100</code>, <code>benchmark.py</code> defaults to <code>limit=100</code> on the test split, and the blog charts use that 100-question split. All reported accuracies are whole percents, consistent with n = 100. https://github.com/OpenPipe/ART/tree/art-e/examples/art-e/art_e/evaluate</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E5</td>
+<td>§7</td>
+<td>Slide: ART-E hallucinated less than every prompted model</td>
+<td>Post's "Fraction of Answers Hallucinated" chart: ART·E ends about 0.03; o3 and o4-mini about 0.04, GPT-4.1 0.05, Gemini 2.5 Pro 0.21. Post text: "much better" to say "I don't know" than to hallucinate, so a "significant penalty" on wrong answers. https://openpipe.ai/blog/art-e-mail-agent</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E6</td>
+<td>Training, side-by-side</td>
+<td>Post text "Qwen-14B"; slide "Qwen2.5 14B" (earlier marked unverified, not used)</td>
+<td>Post's chart label "ART·E (Qwen 2.5 14B)"; ART README: "a Qwen 2.5 14B email agent"; code <code>base_model="Qwen/Qwen2.5-14B-Instruct"</code>. https://github.com/OpenPipe/ART/blob/art-e/examples/art-e/art_e/train.py</td>
+<td>Corrected (slide was right)</td>
+</tr>
+<tr>
+<td>E7</td>
+<td>§8, Later change</td>
+<td>RULER slide-only</td>
+<td>ART docs: generate N trajectories, an LLM judge scores each from 0 to 1, scores used directly as GRPO rewards; the ART README lists the ART•E notebook as "learns to search emails using RULER". https://art.openpipe.ai/fundamentals/ruler</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E8</td>
+<td>Notation, §3, Hyperparameters, W3</td>
+<td>Bespoke $G=8$, 2,048-token cap slide-only</td>
+<td>Bespoke's <code>bfcl_agent.py</code>: <code>NUM_GENERATIONS = 8</code>, <code>MAX_COMPLETION_LENGTH = 2048</code>, <code>NUM_ITERATIONS = 2</code>, <code>BETA = 0.001</code>, <code>MAX_GRAD_NORM = 0.2</code>, <code>NUM_EPOCHS = 100</code>, <code>APPLY_OVERLONG_FILTERING = True</code>. https://github.com/bespokelabsai/verifiers/blob/main/verifiers/examples/bfcl_agent.py</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E9</td>
+<td>§2, Environment</td>
+<td>"8 domains", expert-checked answers, "up to 10 tool calls", "minimal calls, extra allowed" slide-only</td>
+<td>BFCL v3 blog: 8 API domains (4 main, 4 companion); expert human labellers review all ground truth; response check against minimal ground-truth paths and extra calls allowed; Base Multi-Turn has 200 entries; BFCL itself force-ends a turn after 20 steps. The 10 is Bespoke's own <code>MAX_STEPS_PER_TURN = 10</code>. https://gorilla.cs.berkeley.edu/blogs/13_bfcl_v3_multi_turn.html</td>
+<td>Confirmed online (10 is Bespoke's setting, not BFCL's)</td>
+</tr>
+<tr>
+<td>E10</td>
+<td>§3</td>
+<td>Slide: "some settings sit inside a test block"</td>
+<td>The public script sets <code>PER_DEVICE_BATCH_SIZE = 8</code> (post says 1) and has <code>TEST_RUN</code> / <code>TEST_HYPOTHESIS</code> switch blocks. The run behind the post cannot be identified from the repo. Same URL as E8</td>
+<td>Could not verify (which configuration produced 55 to 78%)</td>
+</tr>
+<tr>
+<td>E11</td>
+<td>Data</td>
+<td>Batch of 20 emails and task schema slide-only</td>
+<td>Post: "we iterated through 1000 emails in batches of 20", prompting gpt-4.1. HF dataset fields: <code>id, question, answer, message_ids, how_realistic, inbox_address, query_date</code> (train/test as splits; the dataset has since grown to 53,511 train / 1,733 test rows). https://huggingface.co/datasets/corbt/enron_emails_sample_questions</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E12</td>
+<td>Harness, W7</td>
+<td>Slide: <code>search_inbox(keywords)</code>, query-date and own-inbox restriction</td>
+<td>Original code: <code>search_emails(inbox, keywords, ..., sent_after, sent_before, max_results≤10)</code> filtered to the user's inbox; system prompt says "Today's date is {query_date}". Later ART-E notebook: <code>search_inbox(keywords)</code> calling <code>search_emails(..., sent_before=scenario.query_date)</code>. Both slide details are real, from the later notebook. Read-only database not found. https://github.com/openpipe/art-notebooks/blob/main/examples/art-e.ipynb</td>
+<td>Confirmed online (later version); read-only: Could not verify</td>
+</tr>
+<tr>
+<td>E13</td>
+<td>W9</td>
+<td>Judge prompt quoted only in slides</td>
+<td>Notebook judge: accept if the answer "contains the relevant information from the reference answer", reject if missing information or contradicting it; output <code>reasoning</code>, <code>accept</code>. The blog-era code used Gemini 2.0 Flash with a shorter True/False "semantically similar" prompt. Same URL as E12</td>
+<td>Confirmed online (later version)</td>
+</tr>
+<tr>
+<td>E14</td>
+<td>§10, Results</td>
+<td>"About one week of an expert's work"</td>
+<td>Not in the original post's text.</td>
+<td>Could not verify</td>
+</tr>
+<tr>
+<td>E15</td>
+<td>Diagram 3 (SVG)</td>
+<td>SVG labels still say "slide-only (unverified)" for 96% vs 90% and the $55 / $8 / 10x costs, and "Qwen 14B"</td>
+<td>The numbers are approximately right (see E1, E2, E6); the SVG was left unchanged under the no-SVG-edit rule.</td>
+<td>Slide error (not used): label only</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Links worth bookmarking</strong>
+- OpenPipe ART·E post: https://openpipe.ai/blog/art-e-mail-agent ; code (<code>art-e</code> branch): https://github.com/OpenPipe/ART/tree/art-e/examples/art-e
+- ART library and RULER docs: https://github.com/OpenPipe/ART , https://art.openpipe.ai/fundamentals/ruler
+- Bespoke Labs post: https://bespokelabs.ai/blog/improving-multi-turn-tool-use-with-reinforcement-learning ; code: https://github.com/bespokelabsai/verifiers
+- BFCL v3 multi-turn blog: https://gorilla.cs.berkeley.edu/blogs/13_bfcl_v3_multi_turn.html</p><div class="pager"><a href="51-swe-gym.html">&larr; SWE-Gym</a><a href="53-agent-world-model.html">Agent World Model &rarr;</a></div></main><script defer src="widgets.js"></script><script defer src="katex/katex.min.js"></script><script defer src="katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>

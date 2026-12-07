@@ -1,0 +1,1337 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>InfiniteWeb: Scalable Web Environment Synthesis for GUI Agent Training</title><link rel=stylesheet href="katex/katex.min.css"><style>body{margin:0;font:16px/1.65 Georgia,serif;color:#1d1d1f;display:flex}nav{width:290px;min-width:290px;height:100vh;position:sticky;top:0;overflow:auto;background:#f4f5f8;padding:16px;box-sizing:border-box;font:14px/1.4 system-ui}nav a{display:block;padding:6px 8px;color:#333;text-decoration:none;border-radius:6px}nav a:hover{background:#e2e6ef}main{max-width:860px;padding:24px 40px 80px}h1{border-bottom:3px solid #3b5bdb;padding-bottom:6px}h2{margin-top:2em;color:#3b5bdb}h3{color:#364fc7}code{background:#eef;padding:1px 4px;border-radius:3px}pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px}table{border-collapse:collapse}td,th{border:1px solid #ccd;padding:4px 10px}blockquote{border-left:4px solid #3b5bdb;background:#eef2ff;margin:1em 0;padding:4px 16px}details{background:#fff8e1;border:1px solid #f0d58a;border-radius:6px;padding:6px 14px;margin:10px 0}summary{cursor:pointer;font-weight:600}svg{max-width:100%;height:auto;display:block;margin:12px auto}.katex-display{overflow-x:auto;overflow-y:hidden}div.refs{background:#eef7ee;border:1px solid #b5dbb5;border-radius:8px;padding:8px 14px;font:14px/1.5 system-ui;margin:10px 0 18px}nav .grp{font:700 11px system-ui;letter-spacing:.06em;color:#3b5bdb;margin:14px 8px 2px;text-transform:uppercase}nav a .n{display:inline-block;min-width:22px;color:#889;font-size:12px}nav a.cur{background:#3b5bdb;color:#fff}nav a.cur .n{color:#cfd8ff}nav a.home{font-weight:600}.crumb{font:13px system-ui;color:#667;margin-bottom:6px}.pager{display:flex;justify-content:space-between;gap:12px;font:14px system-ui;margin:14px 0}.pager a{color:#3b5bdb;text-decoration:none;border:1px solid #cdd5f5;border-radius:6px;padding:6px 10px}.toc h2{margin-top:1.4em}.toc li{margin:4px 0}section.warmup{background:#fffbea;border:2px solid #f2c94c;border-radius:10px;padding:6px 20px 14px;margin:14px 0}section.warmup h3{color:#8a6100;margin-top:.4em}.wtag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#8a6100;margin:10px 0 0}.deeptag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#3b5bdb;border-top:3px solid #3b5bdb;padding-top:6px;margin:26px 0 4px}@media print{nav{display:none}}</style><body><nav><a class=home href=index.html><b>CS G569 Guide</b> &middot; contents</a><div class="grp">START HERE: how to use this guide</div><a href="00-roadmap.html"><span class="n">1</span>Roadmap: the story and the study loop</a><a href="02-study-references.html"><span class="n">2</span>Educative sections to read first</a><div class="grp">STAGE 0: Math you need</div><a href="01-math-prereqs.html"><span class="n">3</span>Math toolkit (softmax, KL, policy gradient, SVD, Adam)</a><div class="grp">STAGE 1: Build, shrink, adapt, decode a model</div><a href="03-atlas-foundations.html"><span class="n">4</span>Walkthrough of the 6 papers (read first)</a><a href="10-transformer.html"><span class="n">5</span>Transformer</a><a href="11-bert.html"><span class="n">6</span>BERT and Jev-like decision models</a><a href="12-lora-peft.html"><span class="n">7</span>LoRA / PEFT</a><a href="13-quantization.html"><span class="n">8</span>Quantization</a><a href="14-minillm-distillation.html"><span class="n">9</span>MiniLLM distillation</a><a href="15-decoding-sampling.html"><span class="n">10</span>Decoding and nucleus sampling</a><div class="grp">STAGE 2: Measure it (Indic evaluation)</div><a href="04-atlas-evals-and-rl.html"><span class="n">11</span>Walkthrough of Stage 2-3 readings (read first)</a><a href="20-indicxtreme.html"><span class="n">12</span>IndicXTREME</a><a href="21-indicgenbench.html"><span class="n">13</span>IndicGenBench</a><div class="grp">STAGE 3: Improve it with reward (RL for LLMs)</div><a href="30-rl-rlhf-rlvr-grpo.html"><span class="n">14</span>RL, RLHF, RLVR, GRPO (Ch.6 notebook)</a><a href="31-deepseekmath.html"><span class="n">15</span>DeepSeekMath</a><a href="32-deepseek-r1.html"><span class="n">16</span>DeepSeek-R1</a><div class="grp">STAGE 4: Make it act (agentic RL)</div><a href="05-atlas-agentic-rl-environments.html"><span class="n">17</span>Walkthrough of Stage 4-5 readings (read first)</a><a href="40-agentic-rl.html"><span class="n">18</span>Agentic RL: Wolfe blog + Kimi-Researcher</a><div class="grp">STAGE 5: Give it worlds to learn in (RL environments)</div><a href="50-reasoning-gym.html"><span class="n">19</span>Reasoning Gym</a><a href="51-swe-gym.html"><span class="n">20</span>SWE-Gym</a><a href="52-multiturn-tooluse-art-e.html"><span class="n">21</span>Multi-turn tool use + ART-E</a><a href="53-agent-world-model.html"><span class="n">22</span>Agent World Model</a><a class="cur" href="54-infiniteweb.html"><span class="n">23</span>InfiniteWeb</a><div class="grp">STAGE 6: Let it improve itself</div><a href="06-atlas-self-improvement-multiagent.html"><span class="n">24</span>Walkthrough of Stage 6-7 readings (read first)</a><a href="60-gepa.html"><span class="n">25</span>GEPA</a><a href="61-darwin-godel-machine.html"><span class="n">26</span>Darwin Godel Machine</a><a href="62-meta-harness.html"><span class="n">27</span>Meta-Harness</a><div class="grp">STAGE 7: Many agents together</div><a href="70-s3-multiagent.html"><span class="n">28</span>s3: cooperative multi-agent RL</a><div class="grp">FINAL: exam drill</div><a href="98-cross-paper.html"><span class="n">29</span>Cross-paper comparisons</a><a href="97-slide-errata.html"><span class="n">30</span>Errata: slide mistakes and paper typos</a><a href="99-cheatsheet.html"><span class="n">31</span>Cheat sheet (1 page, 2 sides)</a></nav><main><div class="pager"><a href="53-agent-world-model.html">&larr; Agent World Model</a><a href="06-atlas-self-improvement-multiagent.html">Walkthrough of Stage 6-7 readings (read first) &rarr;</a></div><div class="crumb">STAGE 5: Give it worlds to learn in (RL environments) &middot; step 23 of 31</div><h1>InfiniteWeb: Scalable Web Environment Synthesis for GUI Agent Training</h1><div class="refs"><b>Read alongside:</b> <a href="https://arxiv.org/abs/2601.04126">Paper (arXiv)</a> &middot; <a href="../../papers/13_InfiniteWeb.pdf">PDF copy</a> &middot; <a href="https://kudhru.github.io/m26-agentic-ai-cm/rl-env-case-studies/infinite-web.pdf">Class slides</a> &middot; <a href="06-atlas-self-improvement-multiagent.html">Plain-language walkthrough (Paper Atlas)</a> &middot; <a href="02-study-references.html">Educative sections</a></div><section class="warmup"><div class="wtag">100-level warm-up: read this first</div><h3>100-level warm-up: practice websites with a partial-credit grader</h3>
+<p><strong>The problem in one story.</strong> You want to teach a robot intern to use websites by looking at the screen and clicking. Real sites are a bad classroom: they change, they have side effects (you really buy the laptop), and nothing tells you if the intern did the job. So you build practice sites: many of them, each different, each with a list of jobs and an automatic grader. You ask an AI to write them. Two problems show up. The pages disagree with each other (one page stores a price as "$29.99", another as 29.99), and the grader says "failed" unless the intern finishes everything, so a half-done job earns nothing and teaches nothing. InfiniteWeb is a recipe that fixes both.</p>
+<p><strong>Words you need first.</strong>
+- <strong>GUI agent</strong> = a model that sees screenshots and acts by click, type and scroll.
+- <strong>seed</strong> = a short description of what a real page is about ("forklift dealer"), taken from Common Crawl.
+- <strong>design image</strong> = a screenshot of a real page, used as the visual style to copy.
+- <strong>localStorage</strong> = the browser's small built-in store where the generated site keeps its state (the cart, the orders).
+- <strong>checkpoint</strong> = one yes/no test on the final state ("a subscription record exists").
+- <strong>dense reward</strong> = a score that adds up partial progress. A binary reward is only 0 or 1.
+- <strong>GRPO group</strong> = several attempts at the same task, compared with each other.
+- <strong>discriminative task</strong> = a task where the attempts in a group get different scores, so it can teach something.</p>
+<p><strong>The idea in small steps.</strong>
+1. <strong>Write the jobs first.</strong> Each site gets 8 to 10 concrete tasks, like "search headphones under 200 dollars with 4+ stars and add the first result to cart". Why: the tasks decide what the site must do.
+2. <strong>Derive one shared plan from the jobs.</strong> One list of data types and function signatures is used by every page. Why: pages cannot disagree, so cross-page bugs vanish. If each page independently agreed with probability 0.95, a 12-page site would be fully consistent only about 54% of the time ($0.95^{12}$).
+3. <strong>Test only what the jobs need.</strong> Tests and code are written from the same data, and an error loop fixes failures (at most 8 rounds). Why: a bug on a page nobody visits never changes a reward. This is called task-centric test-driven development.
+4. <strong>Copy real-world variety.</strong> The seed gives the function and the design image gives the look. Why: variety then comes from the real web, not from the AI's imagination. One site costs about USD 1.93 and about 20 minutes (median).
+5. <strong>Grade with weighted checkpoints.</strong> Example from the paper: newsletter signup with weights 0.35 (valid attempt), 0.30 (record saved), 0.35 (confirmation matches). Reward is the sum of passed weights, so 0 to 1. Why: halfway earns something.
+6. <strong>See why partial credit matters for GRPO.</strong> With a binary reward, four failed attempts all score 0, so every advantage is 0 and the task gives no gradient. With rewards 0, 0.35, 0.35, 0.65 the mean is 0.3375 and the advantages are about -1.47, +0.05, +0.05, +1.36. Why: the group now has something to rank. In the paper, out of 4,000 tasks with 4 attempts each, 174 were discriminative under binary reward and 767 under the dense one (4.4 times more).
+7. <strong>Train and test on other worlds.</strong> A 7B agent (UI-TARS-1.5-7B) trained on 600 generated tasks improved OSWorld from 24.5 to 31.4, Online-Mind2Web from 23.0 to 28.7 and MobileWorld from 6.4 to 10.3. Sites built by a general coding agent, with the same 600 tasks and training, gave about +0.7, +0.7 and -1.3, so environment quality mattered.</p>
+<p><strong>Picture it.</strong></p>
+<p><svg viewBox="0 0 760 230" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="14">
+<defs><marker id="w54" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+<rect x="5" y="30" width="140" height="60" rx="8" fill="#e7ecff" stroke="#3b5bdb"/><text x="75" y="56" text-anchor="middle">Real page:</text><text x="75" y="76" text-anchor="middle">seed + look</text>
+<rect x="190" y="30" width="150" height="60" rx="8" fill="#e6f7ea" stroke="#2b8a3e"/><text x="265" y="56" text-anchor="middle">Tasks, then one</text><text x="265" y="76" text-anchor="middle">shared plan</text>
+<rect x="385" y="30" width="150" height="60" rx="8" fill="#fff4e0" stroke="#e8890c"/><text x="460" y="56" text-anchor="middle">Backend + pages</text><text x="460" y="76" text-anchor="middle">test, fix, repeat</text>
+<rect x="580" y="30" width="175" height="60" rx="8" fill="#f3e8ff" stroke="#7048e8"/><text x="667" y="56" text-anchor="middle">Grader with</text><text x="667" y="76" text-anchor="middle">weighted checkpoints</text>
+<line x1="145" y1="60" x2="188" y2="60" stroke="#333" stroke-width="2" marker-end="url(#w54)"/>
+<line x1="340" y1="60" x2="383" y2="60" stroke="#333" stroke-width="2" marker-end="url(#w54)"/>
+<line x1="535" y1="60" x2="578" y2="60" stroke="#333" stroke-width="2" marker-end="url(#w54)"/>
+<rect x="190" y="130" width="345" height="60" rx="8" fill="#ffe3e3" stroke="#c92a2a"/><text x="362" y="156" text-anchor="middle">Agent sees screenshots, clicks</text><text x="362" y="176" text-anchor="middle">8 attempts per task, GRPO update</text>
+<line x1="460" y1="90" x2="400" y2="128" stroke="#333" stroke-width="2" marker-end="url(#w54)"/>
+<line x1="667" y1="90" x2="537" y2="150" stroke="#333" stroke-width="2" marker-end="url(#w54)"/>
+<text x="380" y="215" text-anchor="middle" font-size="13">score = sum of passed checkpoint weights</text>
+</svg></p>
+<p><strong>Try it yourself.</strong> First see how often a group of attempts gives any signal, then compute advantages for partial credit.</p>
+<div class="widget" data-w="zero-signal"></div>
+
+<p>What to try: set the group size to 4 and the success rate to 0.05, then to 0.5. When success is rare, most groups are all-fail and give nothing. That is the situation partial credit repairs. Raise the group size to 8 (the paper's training value) and see how much the useful share grows.</p>
+<div class="widget" data-w="grpo-adv"></div>
+
+<p>What to try: first enter 0,0,0,0 and see all advantages become 0. Then enter 0,0.35,0.35,0.65 and compare with the numbers in step 6. Note that dense reward does not guarantee signal: if every attempt stalls at 0.35, the group is flat again.</p>
+<p><strong>Check yourself.</strong></p>
+<ol>
+<li>Why derive the shared plan from the tasks?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>It guarantees the site has every function the tasks need, and it makes all pages use the same names and formats, so cross-page tasks work.</p>
+</details>
+<ol start="2">
+<li>What if the grader had a false positive that rewarded a wrong behaviour every time?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>That is not harmless noise. It teaches the agent that specific wrong behaviour (reward hacking). Random errors only shrink the gradient, but systematic errors steer it.</p>
+</details>
+<ol start="3">
+<li>Checkpoint weights are 0.35, 0.30, 0.35. An attempt passes the first and third only. What is its reward?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>$0.35+0.35=0.70$.</p>
+</details>
+<p><strong>Where to go next.</strong> In the deep chapter, read "Intuition first" (the newsletter toy), then "The math, step by step" Steps 1 (checkpoint sum), 2 (GRPO advantages), 3 (discriminative tasks) and 4 (noisy evaluators). Caution: the paper reports no downstream run trained with binary reward, so the 174 versus 767 comparison counts usable tasks, not final accuracy. The chapter also flags that the text's "80.6" for the no-repair-loop ablation is a typo for 82.6.</p></section><div class="deeptag">Deep chapter starts here: the full math and the paper details</div>
+<blockquote>
+<p><strong>One-line idea.</strong> Have an LLM pipeline turn one Common Crawl page into a working multi-page website. It writes the tasks first, derives one shared data model and API from them, tests only the code paths those tasks need, and emits a code evaluator per task that gives partial credit. Then run GRPO on a 7B screenshot-clicking agent inside hundreds of these generated sites.</p>
+<p><strong>Citation.</strong> Ziyun Zhang, Zezhou Wang, Xiaoyi Zhang, Zongyu Guo, Jiahao Li, Bin Li, Yan Lu (Peking University, Nanjing University, Microsoft Research Asia). <em>InfiniteWeb: Scalable Web Environment Synthesis for GUI Agent Training.</em> arXiv:2601.04126 (our text is v3, 30 Jun 2026; listed under cs.CL). Code and sites: github.com/microsoft/FIVE-UI-Evol. The paper has <strong>no numbered equations</strong>. All references below are to sections, figures, tables and appendices.</p>
+<p><strong>Where it sits.</strong> The RL/RLHF/RLVR/GRPO chapter, DeepSeekMath and DeepSeek-R1 showed that GRPO plus a <em>checkable</em> reward trains reasoning, and Agent World Model showed that an LLM can write the <em>world</em> (database, tools, tasks, checker) that an agent is trained in. What remained open was the <strong>GUI</strong> case. A GUI agent sees pixels and clicks, so the world has to be a real, visually diverse, multi-page website whose rewards can be trusted. Hand-built benchmarks such as OSWorld or WebArena are tiny: OSWorld took about 1,800 person-hours for 369 tasks. InfiniteWeb makes such worlds cheaply (about USD 1.93 each) and shows that the training transfers to real web, desktop and mobile benchmarks. It leaves open cross-site tasks, logins and multi-user worlds, noisy "real" web conditions, and self-evolving environments (the self-improvement readings that follow: GEPA, DGM, Meta-Harness).</p>
+</blockquote>
+<hr />
+<h2>Intuition first</h2>
+<h3>The story</h3>
+<p>You want to teach a robot intern to use websites. Sending it to real websites for practice is a bad idea: real sites change, they have side effects (you really buy the laptop), and nothing tells you whether the intern did the job. So you decide to build <strong>practice websites</strong>: thousands of them, each different, each with a list of jobs and an automatic grader.</p>
+<p>You hire an LLM to write them. You immediately hit three walls:</p>
+<ol>
+<li><strong>Consistency.</strong> The LLM writes <code>cart.html</code> calling <code>addToCart(userId, productId, qty)</code> and <code>product.html</code> calling <code>addItem(id, quantity)</code>, and stores prices as <code>"$29.99"</code> on one page and <code>29.99</code> on another. Every page looks fine alone, but the site breaks the moment a job crosses pages.</li>
+<li><strong>Correctness.</strong> Some functions are buggy. A buggy "Schedule demo" button that silently returns <code>undefined</code> means a perfect intern gets reward 0, and RL learns the wrong lesson.</li>
+<li><strong>Diversity.</strong> Left alone, the LLM makes the same blue-header shop with the same "search and add to cart" jobs a thousand times. The intern overfits to one look and one pattern.</li>
+</ol>
+<p>InfiniteWeb's fix fits in one sentence (the slides' motto): <strong>derive everything from tasks, and test only what the tasks need.</strong></p>
+<ul>
+<li>Write the <em>jobs first</em> (8-10 concrete tasks per site, for example "Search for wireless headphones under \$200 with 4+ stars and add the first result to cart").</li>
+<li>From the jobs, derive <em>one</em> data model (Product, Cart, Order) and <em>one</em> API signature list that every page must use. That fixes consistency by construction.</li>
+<li>Generate data, then tests and code from the same data, and loop "run tests, show the LLM the failure, fix" until the <em>task paths</em> pass. That is TCTDD, and it handles correctness.</li>
+<li>Take <em>what the site does</em> (the "seed") and <em>how it looks</em> (a screenshot, the "design image") from real Common Crawl pages, so the variety of the real web becomes the variety of the practice worlds.</li>
+<li>Plant <em>flags</em> inside business functions ("search submitted", "item added") and write a grader that sums weighted checkpoints. An intern who gets halfway earns 0.35 or 0.65 instead of 0.</li>
+</ul>
+<h3>A motivating toy example: why partial credit matters for GRPO</h3>
+<p>Take one task, "subscribe to the newsletter with weekly specials" (the paper's Fig. 12). The grader has three checkpoints with weights 0.35 (attempt made with valid email and weekly specials ticked), 0.30 (record saved), and 0.35 (on-site confirmation refers to the same subscription). The agent, still weak, is rolled out $G=4$ times:</p>
+<table>
+<thead>
+<tr>
+<th>rollout</th>
+<th>what happened</th>
+<th>binary reward</th>
+<th>dense reward</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>wandered, never submitted</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>2</td>
+<td>submitted, but forgot "weekly specials" so CP1 fails; record saved and confirmation matches</td>
+<td>0</td>
+<td>0.65</td>
+</tr>
+<tr>
+<td>3</td>
+<td>submitted correctly, then left before confirming, so only CP1 passes</td>
+<td>0</td>
+<td>0.35</td>
+</tr>
+<tr>
+<td>4</td>
+<td>same as 3</td>
+<td>0</td>
+<td>0.35</td>
+</tr>
+</tbody>
+</table>
+<p>With a binary reward all four rewards are 0. Every GRPO advantage is $0-0=0$, so <strong>this task contributes no gradient at all</strong>. With the dense reward the group is $[0, 0.65, 0.35, 0.35]$, which has mean $0.3375$ and std $0.2301$, so advantages are $[-1.466, +1.358, +0.054, +0.054]$ (computed below). Rollout 1 is pushed down and rollout 2 is pushed up. The task now teaches something even though nobody succeeded. Across 4,000 generated tasks the paper counts <strong>174</strong> tasks that give a signal under the binary reward and <strong>767</strong> under the dense reward, a 4.4x increase (Sec. 4.6, Fig. 8).</p>
+<hr />
+<h2>Visual map</h2>
+<h3>1. The four-stage pipeline (Fig. 3, Sec. 3.1)</h3>
+<p><svg viewBox="0 0 900 430" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="13">
+<defs><marker id="iwa1" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#444"/></marker></defs>
+<rect x="10" y="20" width="160" height="70" rx="8" fill="#f1f3f5" stroke="#495057"/>
+<text x="90" y="45" text-anchor="middle" font-weight="bold">Common Crawl page</text>
+<text x="90" y="65" text-anchor="middle">render headless,</text>
+<text x="90" y="81" text-anchor="middle">filter robots.txt</text>
+<rect x="10" y="120" width="160" height="55" rx="8" fill="#e7ecff" stroke="#3b5bdb"/>
+<text x="90" y="143" text-anchor="middle" font-weight="bold">Website seed</text>
+<text x="90" y="162" text-anchor="middle">"forklift dealer"</text>
+<rect x="10" y="195" width="160" height="55" rx="8" fill="#fff0f6" stroke="#c2255c"/>
+<text x="90" y="218" text-anchor="middle" font-weight="bold">Design image</text>
+<text x="90" y="237" text-anchor="middle">full-page screenshot</text>
+<line x1="90" y1="90" x2="90" y2="118" stroke="#444" marker-end="url(#iwa1)"/>
+<rect x="215" y="100" width="190" height="170" rx="8" fill="#e6f7ea" stroke="#2b8a3e"/>
+<text x="310" y="122" text-anchor="middle" font-weight="bold">1. Unified Specification</text>
+<text x="310" y="145" text-anchor="middle">a. 8-10 concrete tasks</text>
+<text x="310" y="165" text-anchor="middle">b. page list (max 12)</text>
+<text x="310" y="185" text-anchor="middle">c. data models</text>
+<text x="310" y="205" text-anchor="middle">d. interfaces, then wrap</text>
+<text x="310" y="225" text-anchor="middle">(hide userId, sessionId)</text>
+<text x="310" y="255" text-anchor="middle" font-style="italic">one shared spec</text>
+<line x1="170" y1="148" x2="213" y2="160" stroke="#444" marker-end="url(#iwa1)"/>
+<rect x="455" y="40" width="210" height="120" rx="8" fill="#fff9db" stroke="#e8890c"/>
+<text x="560" y="62" text-anchor="middle" font-weight="bold">2. Task-centric backend</text>
+<text x="560" y="84" text-anchor="middle">data generation</text>
+<text x="560" y="104" text-anchor="middle">tests + code in parallel</text>
+<text x="560" y="124" text-anchor="middle">TCTDD loop, max 8 rounds</text>
+<text x="560" y="144" text-anchor="middle">BusinessLogic JS class</text>
+<rect x="455" y="200" width="210" height="120" rx="8" fill="#fff0f6" stroke="#c2255c"/>
+<text x="560" y="222" text-anchor="middle" font-weight="bold">3. Design-guided frontend</text>
+<text x="560" y="244" text-anchor="middle">VLM style extraction</text>
+<text x="560" y="264" text-anchor="middle">shared header/footer/CSS</text>
+<text x="560" y="284" text-anchor="middle">per page HTML+CSS+UI JS</text>
+<text x="560" y="304" text-anchor="middle">data-action attributes</text>
+<line x1="405" y1="160" x2="453" y2="110" stroke="#444" marker-end="url(#iwa1)"/>
+<line x1="405" y1="220" x2="453" y2="255" stroke="#444" marker-end="url(#iwa1)"/>
+<path d="M170 222 C 300 330, 380 300, 453 290" fill="none" stroke="#c2255c" stroke-dasharray="5,4" marker-end="url(#iwa1)"/>
+<text x="300" y="320" text-anchor="middle" fill="#c2255c">style source</text>
+<text x="560" y="185" text-anchor="middle" font-style="italic">run in parallel</text>
+<rect x="715" y="100" width="175" height="150" rx="8" fill="#e3fafc" stroke="#0c8599"/>
+<text x="802" y="122" text-anchor="middle" font-weight="bold">4. Evaluators</text>
+<text x="802" y="145" text-anchor="middle">instrument flags</text>
+<text x="802" y="165" text-anchor="middle">in business code</text>
+<text x="802" y="185" text-anchor="middle">JS grader per task</text>
+<text x="802" y="205" text-anchor="middle">weighted checkpoints</text>
+<text x="802" y="225" text-anchor="middle">score in [0, 1]</text>
+<line x1="665" y1="100" x2="713" y2="150" stroke="#444" marker-end="url(#iwa1)"/>
+<line x1="665" y1="260" x2="713" y2="215" stroke="#444" marker-end="url(#iwa1)"/>
+<rect x="455" y="355" width="435" height="60" rx="8" fill="#f8f0fc" stroke="#862e9c"/>
+<text x="672" y="378" text-anchor="middle" font-weight="bold">OUTPUT: website + tasks + evaluators</text>
+<text x="672" y="398" text-anchor="middle">about USD 1.93 and 20 min (median) per site, GPT-5 high</text>
+<line x1="802" y1="250" x2="802" y2="353" stroke="#444" marker-end="url(#iwa1)"/>
+</svg></p>
+<p><strong>Read it as:</strong> two real-world inputs give diversity; one spec gives consistency; tests give correctness; instrumentation gives a reward.</p>
+<h3>2. TCTDD loop and the evaluator's view of state (Fig. 5, Table 4, Fig. 12)</h3>
+<p><svg viewBox="0 0 900 380" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="13">
+<defs><marker id="iwa2" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#444"/></marker></defs>
+<text x="215" y="22" text-anchor="middle" font-weight="bold" font-size="14">Backend: task-centric TDD</text>
+<rect x="20" y="40" width="150" height="50" rx="8" fill="#f1f3f5" stroke="#495057"/>
+<text x="95" y="62" text-anchor="middle">generated data</text>
+<text x="95" y="80" text-anchor="middle">(@@M18@@45.00)</text>
+<rect x="20" y="130" width="150" height="45" rx="8" fill="#fff9db" stroke="#e8890c"/>
+<text x="95" y="157" text-anchor="middle">flow tests per task</text>
+<rect x="260" y="130" width="150" height="45" rx="8" fill="#fff9db" stroke="#e8890c"/>
+<text x="335" y="157" text-anchor="middle">business code</text>
+<line x1="80" y1="90" x2="80" y2="128" stroke="#444" marker-end="url(#iwa2)"/>
+<line x1="150" y1="90" x2="290" y2="128" stroke="#444" marker-end="url(#iwa2)"/>
+<rect x="140" y="215" width="150" height="45" rx="8" fill="#e6f7ea" stroke="#2b8a3e"/>
+<text x="215" y="242" text-anchor="middle">run tests (Node)</text>
+<line x1="95" y1="175" x2="180" y2="213" stroke="#444" marker-end="url(#iwa2)"/>
+<line x1="335" y1="175" x2="250" y2="213" stroke="#444" marker-end="url(#iwa2)"/>
+<rect x="140" y="300" width="150" height="45" rx="8" fill="#e6f7ea" stroke="#2b8a3e"/>
+<text x="215" y="327" text-anchor="middle">all pass: done</text>
+<line x1="215" y1="260" x2="215" y2="298" stroke="#444" marker-end="url(#iwa2)"/>
+<text x="228" y="285">pass</text>
+<path d="M290 237 C 400 240, 420 200, 360 177" fill="none" stroke="#c92a2a" marker-end="url(#iwa2)"/>
+<text x="405" y="250" fill="#c92a2a">fail: failing test,</text>
+<text x="405" y="266" fill="#c92a2a">expected vs actual,</text>
+<text x="405" y="282" fill="#c92a2a">code goes to LLM fix</text>
+<text x="405" y="298" fill="#c92a2a">(max 8 rounds)</text>
+<line x1="545" y1="30" x2="545" y2="360" stroke="#adb5bd" stroke-dasharray="4,4"/>
+<text x="720" y="22" text-anchor="middle" font-weight="bold" font-size="14">Evaluator: reads localStorage</text>
+<rect x="575" y="40" width="300" height="120" rx="8" fill="#e3fafc" stroke="#0c8599"/>
+<text x="725" y="62" text-anchor="middle" font-weight="bold">localStorage (state s)</text>
+<text x="590" y="85">existing vars: newslettersubscriptions</text>
+<text x="590" y="107">instrumentation: task10_subscriptionAttempt</text>
+<text x="590" y="129">instrumentation: task10_...ConfirmedOnSite</text>
+<text x="590" y="150" fill="#666">(set only inside business functions)</text>
+<rect x="575" y="200" width="300" height="110" rx="8" fill="#f8f0fc" stroke="#862e9c"/>
+<text x="725" y="222" text-anchor="middle" font-weight="bold">checkpoints</text>
+<text x="590" y="245">CP1 attempt valid + weekly   w = 0.35</text>
+<text x="590" y="267">CP2 record matches attempt   w = 0.30</text>
+<text x="590" y="289">CP3 confirmation same id     w = 0.35</text>
+<line x1="725" y1="160" x2="725" y2="198" stroke="#444" marker-end="url(#iwa2)"/>
+<text x="725" y="340" text-anchor="middle" font-weight="bold">R = sum of passed weights, in [0, 1]</text>
+<line x1="725" y1="310" x2="725" y2="325" stroke="#444" marker-end="url(#iwa2)"/>
+</svg></p>
+<h3>3. The training loop: GRPO on a screenshot agent (Sec. 4.4, App. B)</h3>
+<p><svg viewBox="0 0 900 330" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="13">
+<defs><marker id="iwa3" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#444"/></marker></defs>
+<rect x="15" y="30" width="170" height="80" rx="8" fill="#f1f3f5" stroke="#495057"/>
+<text x="100" y="55" text-anchor="middle" font-weight="bold">Task pool</text>
+<text x="100" y="75" text-anchor="middle">200 / 400 / 600 tasks</text>
+<text x="100" y="95" text-anchor="middle">generated sites</text>
+<rect x="240" y="30" width="200" height="80" rx="8" fill="#e6f7ea" stroke="#2b8a3e"/>
+<text x="340" y="55" text-anchor="middle" font-weight="bold">UI-TARS-1.5-7B</text>
+<text x="340" y="75" text-anchor="middle">screenshot in,</text>
+<text x="340" y="95" text-anchor="middle">click / type / scroll out</text>
+<rect x="495" y="30" width="200" height="80" rx="8" fill="#e7ecff" stroke="#3b5bdb"/>
+<text x="595" y="55" text-anchor="middle" font-weight="bold">128 browsers</text>
+<text x="595" y="75" text-anchor="middle">site JS = transition</text>
+<text x="595" y="95" text-anchor="middle">max 15 steps, T = 1.0</text>
+<line x1="185" y1="70" x2="238" y2="70" stroke="#444" marker-end="url(#iwa3)"/>
+<path d="M440 60 L493 60" stroke="#444" marker-end="url(#iwa3)"/>
+<path d="M493 85 L442 85" stroke="#444" marker-end="url(#iwa3)"/>
+<text x="467" y="52" text-anchor="middle" font-size="12">action</text>
+<text x="467" y="102" text-anchor="middle" font-size="12">pixels</text>
+<rect x="740" y="30" width="145" height="80" rx="8" fill="#e3fafc" stroke="#0c8599"/>
+<text x="812" y="55" text-anchor="middle" font-weight="bold">Evaluator</text>
+<text x="812" y="75" text-anchor="middle">end of episode</text>
+<text x="812" y="95" text-anchor="middle">R in [0, 1]</text>
+<line x1="695" y1="70" x2="738" y2="70" stroke="#444" marker-end="url(#iwa3)"/>
+<rect x="440" y="170" width="445" height="130" rx="8" fill="#fff9db" stroke="#e8890c"/>
+<text x="662" y="193" text-anchor="middle" font-weight="bold">Group of G = 8 rollouts per task</text>
+<text x="460" y="218">binary:  0  0  0  0  0  0  0  0   adv all 0, no gradient</text>
+<text x="460" y="242">dense:   0  0 .35 .35 .35 .65  0  1   adv != 0</text>
+<text x="460" y="266">A_i = (R_i - mean) / std, same A_i for every token</text>
+<text x="460" y="288">of trajectory i (GRPO chapter)</text>
+<line x1="812" y1="110" x2="812" y2="168" stroke="#444" marker-end="url(#iwa3)"/>
+<rect x="15" y="190" width="370" height="90" rx="8" fill="#f8f0fc" stroke="#862e9c"/>
+<text x="200" y="213" text-anchor="middle" font-weight="bold">GRPO update</text>
+<text x="200" y="236" text-anchor="middle">AdamW lr 1e-6, bf16, grad clip 1.0</text>
+<text x="200" y="258" text-anchor="middle">global batch 16, 1 PPO epoch, clip 0.2-0.3</text>
+<line x1="438" y1="235" x2="387" y2="235" stroke="#444" marker-end="url(#iwa3)"/>
+<path d="M200 190 C 200 150, 300 140, 330 112" fill="none" stroke="#444" marker-end="url(#iwa3)"/>
+<text x="235" y="155" font-size="12">new weights</text>
+</svg></p>
+<h3>4. "Task-centric correctness": the only part of the site that must be bug-free</h3>
+<p><svg viewBox="0 0 860 300" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="13">
+<rect x="20" y="20" width="520" height="260" rx="12" fill="#f8f9fa" stroke="#495057"/>
+<text x="40" y="45" font-weight="bold">All behaviours of the generated site</text>
+<ellipse cx="260" cy="165" rx="190" ry="90" fill="#e6f7ea" stroke="#2b8a3e"/>
+<text x="260" y="105" text-anchor="middle" font-weight="bold">task-induced subspace</text>
+<text x="260" y="125" text-anchor="middle">(reachable by plausible policies</text>
+<text x="260" y="143" text-anchor="middle">on the 8-10 tasks)</text>
+<ellipse cx="260" cy="195" rx="110" ry="42" fill="#fff9db" stroke="#e8890c"/>
+<text x="260" y="192" text-anchor="middle">TCTDD-tested</text>
+<text x="260" y="210" text-anchor="middle">happy paths</text>
+<circle cx="480" cy="80" r="9" fill="#c92a2a"/>
+<text x="470" y="110" text-anchor="end" fill="#c92a2a">bug off-path:</text>
+<text x="470" y="126" text-anchor="end" fill="#c92a2a">never affects R</text>
+<circle cx="385" cy="170" r="9" fill="#c92a2a"/>
+<text x="560" y="160" fill="#c92a2a">bug inside subspace but untested:</text>
+<text x="560" y="180" fill="#c92a2a">can corrupt R; error is at most</text>
+<text x="560" y="200" fill="#c92a2a">P(trajectory touches it)</text>
+<line x1="395" y1="172" x2="555" y2="170" stroke="#c92a2a" stroke-dasharray="4,3"/>
+<text x="560" y="240" fill="#2b8a3e">human check: 95/100 tasks + evaluators OK</text>
+<text x="560" y="260" fill="#2b8a3e">1.5% of sites still failing after 8 rounds</text>
+</svg></p>
+<hr />
+<h2>The math, step by step</h2>
+<p>The paper is almost entirely engineering. It writes no equations. Everything below is the analytical layer an examiner can ask for, built on numbers the paper reports. All arithmetic was run in Python.</p>
+<h3>Step 0: the website as a POMDP (slides' framing; the paper never uses the word POMDP; components from Sec. 3.4-3.5)</h3>
+<table>
+<thead>
+<tr>
+<th>symbol</th>
+<th>meaning in InfiniteWeb</th>
+<th>type / shape</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$s_t$</td>
+<td>full site state: all <code>localStorage</code> key-value pairs plus current URL/page</td>
+<td>discrete, hidden</td>
+</tr>
+<tr>
+<td>$o_t$</td>
+<td>screenshot of the rendered page</td>
+<td>image (pixels); storage is <strong>not</strong> visible</td>
+</tr>
+<tr>
+<td>$a_t$</td>
+<td><code>click(x,y)</code>, <code>type(text)</code>, <code>scroll</code>, <code>finish</code></td>
+<td>structured text from the VLM</td>
+</tr>
+<tr>
+<td>$T(s_{t+1}\mid s_t,a_t)$</td>
+<td>the site's own generated JavaScript (deterministic)</td>
+<td>code</td>
+</tr>
+<tr>
+<td>$H$</td>
+<td>horizon, at most 15 steps (App. B)</td>
+<td>$H\le 15$</td>
+</tr>
+<tr>
+<td>$\tau=(o_1,a_1,\dots,o_H,a_H)$</td>
+<td>one trajectory (rollout)</td>
+<td></td>
+</tr>
+<tr>
+<td>$R(\tau)=E_k(s_H)$</td>
+<td>evaluator of task $k$ applied to the final storage</td>
+<td>scalar in $[0,1]$</td>
+</tr>
+</tbody>
+</table>
+<p>It is <em>partially observable</em> because cart contents and order records may be off-screen, and the instrumentation flags are never shown. The reward is a <strong>terminal</strong> reward: one number per trajectory.</p>
+<h3>Step 1: the dense evaluator as a weighted checkpoint sum (Sec. 3.5, App. A.2, Fig. 12)</h3>
+<p>For task $k$ with checkpoints $c_1,\dots,c_m$ (each a Boolean predicate on the final storage $s_H$) and weights $w_j\ge 0$ with $\sum_j w_j=1$:</p>
+<p>$$
+R_k(\tau)=\sum_{j=1}^{m} w_j\,\mathbf 1[c_j(s_H)].
+$$</p>
+<p>Two derived quantities:</p>
+<p>$$
+R_k^{\text{bin}}(\tau)=\mathbf 1\Big[\textstyle\bigwedge_j c_j(s_H)\Big]=\mathbf 1[R_k(\tau)=1]\quad(\text{when all } w_j>0),
+\qquad 0\le R_k\le 1 .
+$$</p>
+<p><strong>Worked example (Fig. 12 weights 0.35, 0.30, 0.35).</strong> All $2^3=8$ pass patterns:</p>
+<table>
+<thead>
+<tr>
+<th>CP1</th>
+<th>CP2</th>
+<th>CP3</th>
+<th>$R$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0.00</td>
+</tr>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0.35</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0.30</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0.65</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0.35</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0.70</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0.65</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>1.00</td>
+</tr>
+</tbody>
+</table>
+<p>The reward takes 7 distinct values (0.35 and 0.65 each appear twice), so two very different partial behaviours can tie. In practice CP2 and CP3 both look up <code>attempt.newsletterSubscriptionId</code>, so without an attempt they are hard to pass and some rows are nearly unreachable. The paper's example: "completing only the subscription attempt earns 0.35 points."</p>
+<h3>Step 2: GRPO advantage with dense rewards (restated from the GRPO chapter)</h3>
+<p>From the RL/RLHF/RLVR/GRPO chapter (proved there; we only use it): for a group of $G$ rollouts of the same task with rewards $R_1,\dots,R_G$,</p>
+<p>$$
+\hat A_i=\frac{R_i-\bar R}{\sigma_R},\qquad \bar R=\frac1G\sum_i R_i,\quad \sigma_R=\sqrt{\tfrac1G\textstyle\sum_i (R_i-\bar R)^2},
+$$</p>
+<p>and every token (here: every action token in every step) of rollout $i$ gets $\hat A_i$ inside the clipped surrogate with $\varepsilon\in[0.2,0.3]$ (App. B). If $\sigma_R=0$ then all $\hat A_i=0$ and the task contributes nothing.</p>
+<p><strong>Worked groups ($G=4$, population std):</strong></p>
+<table>
+<thead>
+<tr>
+<th>rewards</th>
+<th>$\bar R$</th>
+<th>$\sigma_R$</th>
+<th>$\hat A$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0, 0, 0, 0</td>
+<td>0</td>
+<td>0</td>
+<td>0, 0, 0, 0</td>
+</tr>
+<tr>
+<td>0, 0.35, 0.35, 0.65</td>
+<td>0.3375</td>
+<td>0.2301</td>
+<td>-1.466, +0.054, +0.054, +1.358</td>
+</tr>
+<tr>
+<td>0, 0, 0, 1</td>
+<td>0.25</td>
+<td>0.4330</td>
+<td>-0.577 x3, +1.732</td>
+</tr>
+<tr>
+<td>0.35 x4</td>
+<td>0.35</td>
+<td>0</td>
+<td>all 0</td>
+</tr>
+</tbody>
+</table>
+<p>The last row matters: <strong>dense rewards do not guarantee a signal</strong>. If every rollout stalls at the same checkpoint, the group is flat again.</p>
+<p><strong>A $G=8$ group</strong> (the paper's training group size): rewards $[0,0,0.35,0.35,0.35,0.65,0,1]$ give $\bar R=0.3375$, $\sigma_R=0.3314$, $\hat A=[-1.018,-1.018,+0.038,+0.038,+0.038,+0.943,-1.018,+1.999]$. Note the 0.35 rollouts sit almost exactly at the mean. Partial credit <em>ranks</em> trajectories, and the middle ones get roughly zero push.</p>
+<h3>Step 3: the "discriminative task" count (Sec. 4.6, Fig. 8)</h3>
+<p>The paper calls a task <strong>discriminative</strong> if "at least one trajectory in a group receives different scores", i.e. $\sigma_R>0$. If one task has binary success probability $p$ and the rollouts are independent,</p>
+<p>$$
+P_{\text{disc}}^{\text{bin}}(p,G)=1-p^G-(1-p)^G .
+$$</p>
+<p><em>Derivation.</em> The group is flat only if all $G$ succeed (probability $p^G$) or all fail ($(1-p)^G$). These events are disjoint, so subtract both from 1.</p>
+<p>Paper numbers: 4,000 tasks, $G=4$ rollouts each (16,000 rollouts), with UI-TARS-1.5-7B.</p>
+<ul>
+<li>Binary: $174/4000=4.35\%$ of tasks are discriminative.</li>
+<li>Dense: $767/4000=19.2\%$.</li>
+<li>Ratio $767/174=4.41$, which the paper rounds to "4.4x".</li>
+</ul>
+<p><strong>Back-solving a homogeneous $p$.</strong> If every task had the same $p$, then $1-p^4-(1-p)^4=0.0435$ gives $p\approx 0.0111$. That is too low: Table 3 reports an average completion score of 7.4% for UI-TARS on InfiniteWeb tasks. The reconciliation is <strong>heterogeneity</strong>. Most tasks have $p\approx 0$ (never solved) and a few have moderate $p$, and a mixture with many zeros makes far fewer discriminative groups than a uniform $p$ with the same mean. (Table 3's "Score" may also include partial credit; the paper calls it "average task completion rate", so check paper.)</p>
+<p><strong>Table of $P_{\text{disc}}^{\text{bin}}$:</strong></p>
+<table>
+<thead>
+<tr>
+<th>$p$</th>
+<th>$G=4$</th>
+<th>$G=8$</th>
+<th>$G=16$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.01</td>
+<td>0.039</td>
+<td>0.077</td>
+<td>0.149</td>
+</tr>
+<tr>
+<td>0.05</td>
+<td>0.186</td>
+<td>0.337</td>
+<td>0.560</td>
+</tr>
+<tr>
+<td>0.074</td>
+<td>0.265</td>
+<td>0.459</td>
+<td>0.708</td>
+</tr>
+<tr>
+<td>0.10</td>
+<td>0.344</td>
+<td>0.570</td>
+<td>0.815</td>
+</tr>
+<tr>
+<td>0.30</td>
+<td>0.752</td>
+<td>0.942</td>
+<td>0.997</td>
+</tr>
+<tr>
+<td>0.50</td>
+<td>0.875</td>
+<td>0.992</td>
+<td>1.000</td>
+</tr>
+</tbody>
+</table>
+<p>So raising $G$ from 4 (the analysis) to 8 (actual training) roughly doubles the useful fraction when $p$ is small. With the homogeneous $p=0.0111$: $G=8$ gives 8.5%, about 340 of 4,000 tasks.</p>
+<h3>Step 4: noisy evaluators: how precision/recall scale the gradient</h3>
+<p>The human check (App. E) found 95 of 100 sampled tasks were clear, executable <strong>and</strong> correctly judged. So roughly 5% of (task, evaluator) pairs are wrong in some way. Model a binary evaluator with</p>
+<ul>
+<li>false-positive rate $\alpha=P(\tilde R=1\mid R=0)$ (says "done" when not done),</li>
+<li>false-negative rate $\beta=P(\tilde R=0\mid R=1)$ (misses a real success).</li>
+</ul>
+<p>Then for any trajectory</p>
+<p>$$
+\mathbb E[\tilde R\mid\tau]=\alpha+(1-\alpha-\beta)\,R(\tau).
+$$</p>
+<p><em>Derivation.</em> If $R=1$: $\mathbb E[\tilde R]=1-\beta=\alpha+(1-\alpha-\beta)\cdot 1$. If $R=0$: $\mathbb E[\tilde R]=\alpha$. Both cases match the linear formula.</p>
+<p><strong>Policy-gradient consequence.</strong> With the score-function identity $\mathbb E_{\tau\sim\pi_\theta}[\nabla_\theta\log\pi_\theta(\tau)]=0$ (math chapter):</p>
+<p>$$
+\mathbb E[\nabla\log\pi\cdot\tilde R]=\alpha\cdot 0+(1-\alpha-\beta)\,\mathbb E[\nabla\log\pi\cdot R]=(1-\alpha-\beta)\,\nabla_\theta J(\theta).
+$$</p>
+<p>So symmetric-ish evaluator noise <strong>does not change the direction</strong> of the expected gradient. It shrinks the gradient by $(1-\alpha-\beta)$ and adds variance. Examples: $\alpha=\beta=0.05$ gives a factor of $0.90$. To recover the same signal-to-noise ratio you need about $1/0.9^2\approx 1.23$ times as many samples (rough heuristic, assuming noise variance does not change). The caveat: this holds only if errors are independent of <em>how</em> the agent behaves. A systematic false positive (say, an evaluator that accepts any record regardless of the "weekly specials" flag) is not a constant. It rewards a <em>specific wrong behaviour</em>, and that is reward hacking, not noise.</p>
+<p><strong>Precision at low success rates.</strong> Among trajectories the evaluator marks successful, the fraction that really are successful is</p>
+<p>$$
+\text{prec}=\frac{p(1-\beta)}{p(1-\beta)+(1-p)\alpha}.
+$$</p>
+<p>With $\alpha=\beta=0.05$:</p>
+<table>
+<thead>
+<tr>
+<th>true success rate $p$</th>
+<th>precision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.074 (UI-TARS on InfiniteWeb, Table 3)</td>
+<td>0.603</td>
+</tr>
+<tr>
+<td>0.245 (UI-TARS on OSWorld)</td>
+<td>0.860</td>
+</tr>
+<tr>
+<td>0.50</td>
+<td>0.950</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Lesson:</strong> when the agent is weak, even a 5% false-positive rate makes about 40% of the "successes" fake. Hard tasks plus a weak agent make evaluator precision critical. This is the formal reason the paper stresses correctness and why the slides say "5% noise reaches the reward; GRPO must tolerate it."</p>
+<p><strong>Noise-only discriminative groups.</strong> On a task the agent always fails, a false positive with $\alpha=0.05$ makes the group non-flat with probability $1-(1-\alpha)^G$: 0.185 for $G=4$ and 0.337 for $G=8$. Those groups produce gradient <strong>toward whatever the lucky rollout did</strong>, which is pure noise. (These $\alpha$ values are illustrations. The paper reports only the joint 95/100 figure.)</p>
+<h3>Step 5: dense rewards cannot reduce the discriminative set (proof)</h3>
+<p><strong>Claim.</strong> If $R^{\text{bin}}=\mathbf 1[R^{\text{dense}}=1]$, then every task that is discriminative under the binary reward is also discriminative under the dense reward.</p>
+<p><em>Proof.</em> Binary-discriminative means the group contains some $i$ with $R_i^{\text{bin}}=1$ and some $j$ with $R_j^{\text{bin}}=0$. Then $R_i^{\text{dense}}=1$ and $R_j^{\text{dense}}\lt 1$, so $R_i^{\text{dense}}\ne R_j^{\text{dense}}$ and the dense group is non-flat. $\square$</p>
+<p>So $767\ge 174$ is guaranteed by construction. The <em>extra</em> 593 tasks are ones where nobody fully succeeded (or everybody did) but rollouts differed in partial progress. Under this assumption the 4.4x is a lower-bound-type comparison, not a coincidence. (The paper does not define its binary reward explicitly; $\mathbf 1[R=1]$ is the natural reading, so check paper.)</p>
+<h3>Step 6: why one shared spec beats page-by-page generation (consistency arithmetic)</h3>
+<p>Suppose each page, generated independently, picks the "agreed" signature and data format for a given interface with probability $s$, independently. A task that crosses $k$ pages works only if all $k$ agree: probability $s^k$. A whole site of $P$ pages is fully consistent with probability $s^P$.</p>
+<table>
+<thead>
+<tr>
+<th>$s$</th>
+<th>$k=4$</th>
+<th>$P=5$</th>
+<th>$P=12$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.90</td>
+<td>0.656</td>
+<td>0.590</td>
+<td>0.282</td>
+</tr>
+<tr>
+<td>0.95</td>
+<td>0.815</td>
+<td>0.774</td>
+<td>0.540</td>
+</tr>
+<tr>
+<td>0.99</td>
+<td>0.961</td>
+<td>0.951</td>
+<td>0.886</td>
+</tr>
+</tbody>
+</table>
+<p>Even 95% per-page agreement leaves a 12-page site fully consistent only 54% of the time. A <strong>shared spec</strong> makes all pages use the same signature by construction, so the effective $s$ becomes 1 for signatures. The inconsistency term disappears instead of shrinking. This toy model also hints at why Claude-Code produced only 4.9 pages per site against InfiniteWeb's 12.6 (App. C.4): a single agent holding the whole growing codebase in context finds each new page harder to keep consistent.</p>
+<h3>Step 7: TCTDD as a geometric repair process (App. A.3, App. E)</h3>
+<p>Facts: at most 8 iterations; "most websites require 1-3 iterations"; 1.5% of sites remain unfixed after 8.</p>
+<p>Toy model: each iteration independently leaves the site still failing with probability $1-q$. Then</p>
+<p>$$
+P(\text{unfixed after }K)=(1-q)^K\;\Rightarrow\;(1-q)^8=0.015\;\Rightarrow\;q=1-0.015^{1/8}=0.408 .
+$$</p>
+<p>Under that model, $P(\text{pass within }1,2,3)=0.408,\ 0.650,\ 0.793$. So about 79% of sites pass within 3 rounds, consistent with "most ... 1-3". (Real repair probabilities are not constant: easy bugs go first. The fit is illustrative only.)</p>
+<h3>Step 8: filtering yield and usable data</h3>
+<p>If the two failure modes are independent (an assumption):</p>
+<p>$$
+\text{usable fraction}\approx(1-0.015)\times 0.95=0.936 .
+$$</p>
+<p>Out of 600 training tasks, about $600\times 0.95=570$ are expected to have a clear task and a correct evaluator, or about 561 if you also discount the 1.5% of unfixed sites. Whether unfixed sites are dropped is not stated (check paper).</p>
+<h3>Step 9: cost and throughput arithmetic (Sec. 4.7, Limitations)</h3>
+<p>$$
+\text{cost/site}=0.36\,\text{M}\times\$0.625/\text{M}+0.34\,\text{M}\times\$5.00/\text{M}=\$0.225+\$1.700=\$1.925\approx\$1.93 .
+$$</p>
+<ul>
+<li>Output tokens are $1.70/1.925=88\%$ of the bill, so code <em>writing</em> dominates.</li>
+<li>At 8-10 tasks per site, a task costs \$0.19-\$0.24.</li>
+<li>600 sites cost $600\times1.925=\text{USD }1{,}155$ (the slides round this to about \$1,160).</li>
+<li>Serial time $600\times 20\,\text{min}=12{,}000$ min. Done in about 125 min, so the effective parallelism is $12000/125=96$.</li>
+<li>"Generation accounts for only 6.9% of total training time": total $\approx125/0.069=1{,}812$ min $\approx30.2$ h, leaving about $28.1$ h for RL. This is an inference from the two stated numbers.</li>
+<li>Manual baseline: OSWorld took $1800/369=4.88$ person-hours per task.</li>
+</ul>
+<p><strong>Inconsistency to flag.</strong> The training set is "600 tasks", and sites have 8-10 tasks each, which would need only about 60-75 sites, yet the Limitations section speaks of "600 websites in approximately 125 minutes" (see Errata E3).</p>
+<h3>Step 10: rollout budget and the discount factor (App. B)</h3>
+<ul>
+<li>One pass over 600 tasks with $G=8$ is 4,800 trajectories, at most $4{,}800\times15=72{,}000$ screenshot-action steps.</li>
+<li>$\gamma=0.95$ is listed. With only a terminal reward at step $H$, a discounted return at step $t$ is $\gamma^{H-t}R$: at $H=15$ the first action's return is $0.95^{14}R=0.488R$. If $\gamma$ were applied this way, early actions would get half the weight of late ones. How $\gamma$ enters a trajectory-level GRPO advantage is not explained (check paper).</li>
+</ul>
+<h3>Step 11: benchmark arithmetic: absolute, relative, error-reduction</h3>
+<table>
+<thead>
+<tr>
+<th>benchmark</th>
+<th>base</th>
+<th>+600 tasks</th>
+<th>abs. gain (pp)</th>
+<th>relative gain</th>
+<th>share of remaining errors removed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OSWorld-Verified</td>
+<td>24.5</td>
+<td>31.4</td>
+<td>+6.9</td>
+<td>+28.2%</td>
+<td>9.14%</td>
+</tr>
+<tr>
+<td>Online-Mind2Web</td>
+<td>23.0</td>
+<td>28.7</td>
+<td>+5.7</td>
+<td>+24.8%</td>
+<td>7.40%</td>
+</tr>
+<tr>
+<td>MobileWorld</td>
+<td>6.4</td>
+<td>10.3</td>
+<td>+3.9</td>
+<td>+60.9%</td>
+<td>4.17%</td>
+</tr>
+</tbody>
+</table>
+<p>"Error reduction" is $(b_1-b_0)/(100-b_0)$. MobileWorld's large relative gain comes from a tiny base.</p>
+<p><strong>OSWorld overall is a micro-average.</strong> The mean of the 10 domain columns for the base row is 31.78, but "Overall" is 24.5. The overall is weighted by task count, and Multi-Apps (3.8%) is the biggest domain. Using per-domain counts of 46, 26, 47, 47, 23, 93, 24, 15, 17, 23 (= 361 tasks, i.e. 369 minus the 8 Google-Drive tasks; see Errata E5), the weighted means are 24.56, 27.20, 29.73, 31.30, against the reported 24.5, 27.3, 29.7, 31.4. That is a match within rounding. Contribution of each domain to the +6.8 pp weighted gain: Chrome 1.78, Multi-Apps 1.52, GIMP 1.25, OS 0.73, Writer 0.55, Thunderbird 0.55, all others below 0.15.</p>
+<p><strong>Online-Mind2Web overall from difficulties (Table 7).</strong> A least-squares fit of Overall = $w_E E+w_M M+w_H H$ over the four rows gives $w\approx(0.267, 0.475, 0.273)$, summing to 1.016 and reproducing the overalls to within 0.03. That is consistent with roughly 80/140/80 easy/medium/hard out of 300 tasks. The benchmark's official split is 83/143/74; weighting by it over-predicts every reported overall by about 0.3 pp (see Errata E6).</p>
+<p><strong>Scaling fit.</strong> Increments per +200 tasks: OSWorld $+2.8, +2.4, +1.7$; Mind2Web $+2.3, +2.0, +1.4$. Returns diminish. A log fit $y=a+b\log_2 n$ on $n\in\{200,400,600\}$:</p>
+<ul>
+<li>OSWorld: $b=2.57$ pp per doubling. Extrapolations: 33.9 at 1,200 tasks, 36.5 at 2,400.</li>
+<li>Mind2Web: $b=2.13$ pp per doubling. Extrapolations: 30.8 at 1,200, 32.9 at 2,400.</li>
+</ul>
+<p>A linear fit would predict 37.7 / 33.9 at 1,200 tasks. Three points cannot separate the models, and the paper only says "dashed lines indicate potential for further scaling." The extrapolations are not claims.</p>
+<h3>Step 12: significance arithmetic (App. C, Welch's t)</h3>
+<p>$$
+t=\frac{\bar x_1-\bar x_2}{\sqrt{s_1^2/n_1+s_2^2/n_2}},\qquad \nu=\frac{(s_1^2/n_1+s_2^2/n_2)^2}{\frac{(s_1^2/n_1)^2}{n_1-1}+\frac{(s_2^2/n_2)^2}{n_2-1}},\quad n_1=n_2=3 .
+$$</p>
+<p>Recomputing from the table means and stds reproduces every reported $t$:</p>
+<table>
+<thead>
+<tr>
+<th>comparison</th>
+<th>means (std)</th>
+<th>$t$ (ours)</th>
+<th>paper</th>
+<th>$\nu$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ours vs Bolt.diy</td>
+<td>85.6 (1.2) vs 67.1 (1.8)</td>
+<td>14.81</td>
+<td>14.81</td>
+<td>3.5</td>
+</tr>
+<tr>
+<td>Ours vs Claude-Code</td>
+<td>vs 75.8 (2.4)</td>
+<td>6.33</td>
+<td>6.33</td>
+<td>2.9</td>
+</tr>
+<tr>
+<td>Ours vs Codex</td>
+<td>vs 80.8 (0.4)</td>
+<td>6.57</td>
+<td>6.57</td>
+<td>2.4</td>
+</tr>
+<tr>
+<td>Full vs GPT-4.1</td>
+<td>vs 77.4 (1.4)</td>
+<td>7.70</td>
+<td>7.70</td>
+<td>3.9</td>
+</tr>
+<tr>
+<td>Full vs w/o TCTDD</td>
+<td>vs <strong>82.6</strong> (1.4)</td>
+<td>2.82</td>
+<td>2.82</td>
+<td>3.9</td>
+</tr>
+<tr>
+<td>Mind2Web 200 vs base</td>
+<td>25.3 (1.0) vs 23.0 (0.9)</td>
+<td>2.96</td>
+<td>2.96</td>
+<td>4.0</td>
+</tr>
+<tr>
+<td>400 vs base</td>
+<td>27.3 (1.4)</td>
+<td>4.47</td>
+<td>4.47</td>
+<td>3.4</td>
+</tr>
+<tr>
+<td>600 vs base</td>
+<td>28.7 (1.2)</td>
+<td>6.58</td>
+<td>6.58</td>
+<td>3.7</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Detective result:</strong> with 80.6 the $t$ would be 4.70, not the reported 2.82. <strong>82.6 (a 3.0-point drop) is the internally consistent number</strong>; the main text's "5.0 points / 80.6%" is a typo (see Errata E1).</p>
+<hr />
+<h2>Why it works: proofs &amp; intuitions</h2>
+<h3>W1. Why task-centric correctness is enough for RL (and not for a product)</h3>
+<p>Let $\mathcal B$ be the set of buggy behaviours of a generated site and $R_{\text{true}}$ the reward a bug-free site would give. Because $R\in[0,1]$,</p>
+<p>$$
+|J_{\text{buggy}}(\pi)-J_{\text{true}}(\pi)|=\big|\mathbb E_\pi[R_{\text{buggy}}-R_{\text{true}}]\big|\le P_\pi(\tau\text{ touches }\mathcal B).
+$$</p>
+<p><em>Proof.</em> On trajectories that never touch a bug the two rewards are equal, so the difference is 0. On the rest the difference is at most 1 in absolute value. Take the expectation. $\square$</p>
+<p>Agents act only inside the "task-induced subspace" (Sec. 3.3). A bug in, say, the "careers" page of a shop selling headphones has $P_\pi\approx 0$ for every policy pursuing the 8-10 tasks, so it costs nothing. Testing the task paths drives $P_\pi(\text{touch }\mathcal B)$ down exactly where the probability mass is. A product, by contrast, must work for <em>all</em> users on <em>all</em> paths, so this bound is useless there. Caveat: at temperature 1.0 exploration does wander, so untested side paths reachable from task pages still matter a little (the red dot inside the green ellipse in Diagram 4).</p>
+<h3>W2. Why derive the spec from tasks (task-first design)</h3>
+<ol>
+<li><strong>Coverage by construction.</strong> Every task step implies one or more interface calls (Sec. 3.2). So the API is guaranteed to contain what tasks need. Data generation then guarantees that the catalogue <em>contains</em> a product under \$50 if a task asks for one. Otherwise the task would be unsolvable and every rollout would get 0, a flat group.</li>
+<li><strong>Consistency (Step 6).</strong> One signature list shared by all pages turns a probabilistic agreement into a certainty.</li>
+<li><strong>Functional diversity for free.</strong> Tasks depend on the seed, so a booking seed yields reservation tasks and a shop seed yields shopping tasks. Diversity is inherited from Common Crawl rather than from the LLM's imagination.</li>
+<li><strong>Testability.</strong> A task with concrete values ("under \$200, 4+ stars, add first result") has one correct outcome, so a test and an evaluator can check it. The task prompt (Fig. 14) explicitly forbids vague tasks ("BAD: Compare products and select the best one").</li>
+</ol>
+<h3>W3. Why wrap interfaces (hide system parameters)</h3>
+<p><code>addToCart(userId, sessionId, productId, quantity)</code> becomes <code>addToCart(productId, quantity)</code>, with the system parameters taken from localStorage. The prompt's rule is "Would a user type this value into a form or select it from a UI?" (Fig. 18). Two reasons:</p>
+<ul>
+<li>The <strong>UI layer</strong> (<code>data-action</code> handlers generated per page) only has to pass what the user chose. That removes a whole class of cross-page bugs where one page forgets to pass a session id.</li>
+<li>It matches what a GUI agent can actually control: it never types a <code>sessionId</code>.</li>
+</ul>
+<p>The paper also designs these sites as <strong>single-user, no login</strong> (Figs. 15-16), which keeps the state simple but is also a limitation (no OTP, roles, other users).</p>
+<h3>W4. Why tests and code are generated <em>in parallel from the same data</em></h3>
+<p>If code were written first and tests derived from the code, tests would tend to encode the code's bugs (the test would "expect" <code>undefined</code>). Generating both independently from the <em>task spec + data</em> makes them two semi-independent witnesses. A disagreement signals a bug in one of them. The example in Sec. 3.3: data has \$29.99 and \$45.00 items, so the "under \$50" test expects exactly those two. In the CodeT spirit (related work), agreement between independently generated artefacts is evidence of correctness. The weakness: the <em>same</em> LLM writes both, so correlated misunderstandings of the task pass silently (see Examiner Q4).</p>
+<h3>W5. Why instrumentation flags resist reward hacking</h3>
+<p>The evaluator reads flags such as <code>task10_subscriptionAttempt</code> that are set <strong>only inside business-logic functions</strong>, wrapped in try-catch so they never change site behaviour (Figs. 30-31). Two layers of protection:</p>
+<ul>
+<li><strong>Action space:</strong> the agent acts only through pixels (click, type, scroll). It has no DevTools or console, so it cannot write localStorage directly.</li>
+<li><strong>Cross-checks:</strong> checkpoints test <em>consistency between records</em> (CP2 requires the stored subscription's email to equal the attempt's email; CP3 requires the confirmation's id to equal the attempt's id). Faking one key is not enough. The paper says "directly manipulating localStorage fails instrumentation checks" (App. A.2).</li>
+</ul>
+<p>What it does <em>not</em> prevent: an evaluator that checks the wrong condition, or weights that overpay partial steps. The farming arithmetic: a policy that always stops after the attempt earns exactly 0.35. A policy that tries the full flow and succeeds with probability $p$ (otherwise still earning 0.35) earns $p+0.35(1-p)$: 0.415 at $p=0.1$, 0.545 at $p=0.3$, 0.675 at $p=0.5$. Because full completion is the unique maximiser (reward 1), the <em>optimum</em> is unchanged. Partial credit only reshapes the path to it. Partial credit becomes dangerous when the full attempt carries a <em>risk of losing</em> the partial credit (e.g. an error page resets state). Then a risk-averse "stop early" policy can be locally optimal.</p>
+<h3>W6. Why dense reward helps GRPO specifically</h3>
+<p>GRPO has no critic. Its baseline is the group mean, so a flat group gives exactly zero gradient (Step 2). With a hard task and a weak agent ($p\approx 0$), almost every binary group is all-zero (Step 3). Dense reward turns "how far did you get" into variance inside the group, which is exactly what GRPO feeds on. Step 5 proves it can only help with <em>coverage</em>. The price is bias: partial credit is a hand-designed shaping signal written by an LLM and not guaranteed to be potential-based, so it can, in principle, change which policies are optimal if the weights are badly designed.</p>
+<h3>W7. Why web training transfers to desktop and mobile (App. A.1)</h3>
+<p>The authors keep only "strong positive transfer" cases: baseline fails in all repeated runs, trained model succeeds in all. Three domain-agnostic habits appear:</p>
+<ul>
+<li><strong>Exploration persistence.</strong> VS Code "set language to Arabic": the baseline gives up after 5 steps, while the trained model types "Arabic" in the search box and finishes in 15.</li>
+<li><strong>Flow completeness.</strong> Spotify install: the baseline calls <code>done</code> at the search results after 4 steps, while the trained model clicks Install, authenticates and waits, finishing in 13.</li>
+<li><strong>Loop avoidance.</strong> Thunderbird attachment: the baseline attaches the file in 4 steps, then opens and cancels the file picker 11 times. The trained model finishes in 5.</li>
+</ul>
+<p>Generated tasks are deliberately multi-step (Fig. 14 demands a minimum step count), and partial-credit rewards pay for every additional correct step. So RL directly rewards "keep going until the flow is complete" and penalises (relatively) stopping early. These are <em>habits</em>, not app knowledge. That is why GIMP, Chrome, Thunderbird and OS utilities gain a lot while Calc, Impress and VLC (which need spreadsheet formulas or specific app knowledge) barely move.</p>
+<h3>W8. Why InfiniteWeb tasks are a <em>better</em> training/eval signal than OSWorld (Table 3)</h3>
+<ul>
+<li><strong>Harder:</strong> UI-TARS scores $24.5/7.4=3.3$x lower on InfiniteWeb and Agent S2 $27.3/14.1=1.94$x lower ("2-3x"). Successful runs are longer (10.3 vs 9.0 steps; 10.9 vs 9.3).</li>
+<li><strong>More discriminative:</strong> the gap between agents is 6.7 pp vs 2.8 pp. In ratio terms Agent S2 is $1.91$x UI-TARS on InfiniteWeb vs $1.11$x on OSWorld.</li>
+</ul>
+<p>For RL, "harder" alone would be bad (Step 3: low $p$ means flat groups). The dense reward is what makes the hard tasks trainable. The two design choices are complements.</p>
+<h3>W9. Limiting cases</h3>
+<ul>
+<li><strong>$G\to\infty$:</strong> every task with $0\lt p\lt 1$ becomes discriminative. Dense reward then matters for <em>variance</em> (finer ranking), not coverage.</li>
+<li><strong>Perfect agent ($p=1$):</strong> all groups flat again. The built-in curriculum stops, and you need harder generated tasks. The generator could be steered toward this (not done in the paper).</li>
+<li><strong>Evaluator noise $\alpha+\beta\to 1$:</strong> the gradient factor $(1-\alpha-\beta)\to0$ and learning stops. At $\alpha+\beta\gt 1$ the reward is anti-correlated and RL learns the opposite.</li>
+<li><strong>One site, many tasks vs many sites, one task:</strong> the paper does not ablate this split (check paper). Overfitting arguments suggest diversity of sites matters, and the Claude-Code comparison shows quality matters.</li>
+</ul>
+<hr />
+<h2>What the paper actually did</h2>
+<h3>Setup</h3>
+<table>
+<thead>
+<tr>
+<th>item</th>
+<th>value</th>
+<th>source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Builder LLM</td>
+<td>GPT-5, reasoning effort "high" (same for all website baselines)</td>
+<td>Sec. 4.1</td>
+</tr>
+<tr>
+<td>Generation hyper-params</td>
+<td>temperature 0.7, max 32,000 output tokens, 8-10 tasks/site, max 12 pages, max 8 TCTDD rounds</td>
+<td>App. B</td>
+</tr>
+<tr>
+<td>Inputs</td>
+<td>seed + design image from Common Crawl; LLM writes seed from screenshot; robots.txt / illegal filtered</td>
+<td>App. B</td>
+</tr>
+<tr>
+<td>Data sizes</td>
+<td>"many" entities 10-20 items, "few" 3-5, "none" runtime only</td>
+<td>Fig. 16</td>
+</tr>
+<tr>
+<td>Images</td>
+<td>Unsplash / Picsum URLs</td>
+<td>Fig. 26</td>
+</tr>
+<tr>
+<td>State</td>
+<td>browser localStorage; init script on homepage writes data</td>
+<td>Sec. 3.4</td>
+</tr>
+<tr>
+<td>Agent</td>
+<td>UI-TARS-1.5-7B</td>
+<td>Sec. 4.4</td>
+</tr>
+<tr>
+<td>RL</td>
+<td>GRPO, lr 1e-6, AdamW, bf16, grad clip 1.0, global batch 16, 1 PPO epoch, clip 0.2-0.3, $\gamma=0.95$</td>
+<td>App. B</td>
+</tr>
+<tr>
+<td>Rollout</td>
+<td>128 parallel envs, 8 trajectories/task, max 15 steps, temperature 1.0</td>
+<td>App. B</td>
+</tr>
+<tr>
+<td>Training data</td>
+<td>200 / 400 / 600 tasks</td>
+<td>Table 2</td>
+</tr>
+<tr>
+<td>Evaluation</td>
+<td>WebGen-Bench (101 sites), GPT-5 visual judge (200 sites), Online-Mind2Web (in-domain), OSWorld-Verified (out-of-domain, 15 steps), MobileWorld (mobile transfer, no extra tuning)</td>
+<td>Sec. 4.1</td>
+</tr>
+</tbody>
+</table>
+<h3>Result 1: building websites (WebGen-Bench, Table 1, averaged over 3 runs)</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Content Pres.</th>
+<th>User Inter.</th>
+<th>Data Mgmt.</th>
+<th>Functional</th>
+<th>Data Display</th>
+<th>Design Valid.</th>
+<th>Overall</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bolt.diy</td>
+<td>83.2</td>
+<td>59.9</td>
+<td>62.8</td>
+<td>58.4</td>
+<td>84.1</td>
+<td>41.7</td>
+<td>67.0</td>
+</tr>
+<tr>
+<td>Claude-Code</td>
+<td>87.9</td>
+<td>70.1</td>
+<td>67.6</td>
+<td>67.3</td>
+<td>87.5</td>
+<td>61.1</td>
+<td>74.3</td>
+</tr>
+<tr>
+<td>Codex</td>
+<td>89.8</td>
+<td>79.2</td>
+<td>75.6</td>
+<td>72.8</td>
+<td><strong>96.2</strong></td>
+<td>76.4</td>
+<td>81.2</td>
+</tr>
+<tr>
+<td>InfiniteWeb</td>
+<td><strong>91.5</strong></td>
+<td><strong>83.8</strong></td>
+<td><strong>82.7</strong></td>
+<td><strong>80.9</strong></td>
+<td>94.1</td>
+<td><strong>82.8</strong></td>
+<td><strong>85.6</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>What it proves:</strong> the pipeline builds more <em>functional</em> sites than general coding agents given the same seed, design image and backbone. The largest margins are on Functional testing (+8.1 over Codex) and Data Management (+7.1), which is where the shared spec and TCTDD should matter. Codex wins only Data Display.</li>
+<li>WebGen-Bench classifies each test as Passed / Partial / Failed. "Overall" is not the plain mean of the six columns (for InfiniteWeb the six-column mean is 85.97 vs 85.6). It is presumably Passed + 0.5 x Partial as in WebGen-Bench's own metric (check paper).</li>
+<li><strong>Inconsistency:</strong> Table 5 gives slightly different baselines (Bolt.diy 67.1, Claude-Code 75.8, Codex 80.8) from Table 1 (67.0, 74.3, 81.2). The t-tests use the Table 5 values (see Errata E2).</li>
+<li><strong>Examiner angle:</strong> "Is WebGen-Bench fair to InfiniteWeb?" Its tasks are given up front, and InfiniteWeb's whole design is task-driven, so it is well matched to the metric. Baselines got the same functional requirements in their prompt (Fig. 13), so the comparison is fair on inputs, but the metric rewards exactly what TCTDD optimises.</li>
+</ul>
+<h3>Result 2: visual quality (Fig. 6, Table 8)</h3>
+<p>GPT-5 pairwise judge on 200 sites, comparing a full-page screenshot against the reference design on 5 criteria. InfiniteWeb win rates: vs Claude-Code <strong>85.4 ± 0.5%</strong>, vs Bolt.diy <strong>84.2 ± 0.8%</strong>, vs Codex <strong>69.3 ± 0.7%</strong>. A human check on 100 cases agrees 91% with the judge (App. D). Disagreements are cases where both sites were close. <strong>Proves:</strong> the explicit VLM style-extraction step plus the shared CSS framework reproduces a design better than asking an agent to "carefully analyze design_image.png." <strong>Caveat:</strong> an LLM judges LLM output, and ties are reported but not broken down.</p>
+<h3>Result 3: agent training (Fig. 1, Tables 2, 7, 9)</h3>
+<table>
+<thead>
+<tr>
+<th>Benchmark</th>
+<th>Base</th>
+<th>+200</th>
+<th>+400</th>
+<th>+600</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Online-Mind2Web</td>
+<td>23.0 ± 0.9</td>
+<td>25.3 ± 1.0</td>
+<td>27.3 ± 1.4</td>
+<td>28.7 ± 1.2</td>
+</tr>
+<tr>
+<td>OSWorld-Verified (15 steps)</td>
+<td>24.5 ± 1.2</td>
+<td>27.3 ± 0.9</td>
+<td>29.7 ± 1.1</td>
+<td>31.4 ± 1.0</td>
+</tr>
+<tr>
+<td>MobileWorld</td>
+<td>6.4</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>10.3</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Online-Mind2Web by difficulty (Table 7):</strong> easy 46.9, 54.3, 48.2, 56.8; medium 18.9, 18.2, 27.3, 23.1; hard 5.3, 7.9, 5.3, 9.2 (base, 200, 400, 600). Per-difficulty curves are <strong>not monotone</strong> (easy dips at 400, medium peaks at 400). With 74-143 tasks per bucket and std around 1 on the overall, individual-bucket swings of a few points are within noise.</p>
+<p><strong>OSWorld per domain (Table 2), base vs +600:</strong> Chrome 22.9 to 36.9 (+14.0), GIMP 51.9 to 69.2 (+17.3), Thunderbird 26.7 to 40.0 (+13.3), OS 34.8 to 45.8 (+11.0), Writer 39.1 to 47.8 (+8.7), Multi-Apps 3.8 to 9.7 (+5.9), VS Code +2.2, Calc +1.1, VLC +1.1, Impress +0.1.</p>
+<ul>
+<li>After 600 tasks the 7B model (31.4) slightly beats Claude-4-Sonnet (31.2) and OpenCUA-32B (29.7) on this 15-step setting. This is a comparison against numbers in the same table.</li>
+<li>With 200 tasks some domains <em>drop</em> (VS Code 63.0 to 55.1, VLC 34.2 to 25.5, Writer 39.1 to 34.8) before recovering. Early RL on web tasks can disturb desktop skills. More diverse data repairs it.</li>
+<li><strong>Examiner angle:</strong> "Is +6.9 big?" It is 28% relative, about 5.5 std units of the run-to-run std (about 1), and the binomial SE of a single OSWorld run is about 2.3 pp at $p\approx0.245$, $n=361$. So averaging three runs matters.</li>
+</ul>
+<p><strong>Quality vs quantity (Table 9, App. C.4):</strong> same 600 tasks, same GRPO, only the site builder changes.</p>
+<table>
+<thead>
+<tr>
+<th>Training sites</th>
+<th>Mind2Web</th>
+<th>OSWorld</th>
+<th>MobileWorld</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>none</td>
+<td>23.0</td>
+<td>24.5</td>
+<td>6.4</td>
+</tr>
+<tr>
+<td>Claude-Code-built</td>
+<td>23.7 (+0.7)</td>
+<td>25.2 (+0.7)</td>
+<td>5.1 (-1.3)</td>
+</tr>
+<tr>
+<td>InfiniteWeb</td>
+<td>28.7 (+5.7)</td>
+<td>31.4 (+6.9)</td>
+<td>10.3 (+3.9)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>What it proves:</strong> the gains do not come from "any 600 RL tasks on any websites". Environment quality (consistency, working task paths, trustworthy evaluators) drives the improvement. The authors attribute Claude-Code's weakness to context management: it accumulates the whole codebase in context, which causes cross-page inconsistencies, fewer pages (4.9 vs 12.6 per site) and less complete business logic. <strong>Puzzle:</strong> 12.6 pages per site exceeds the configured maximum of 12 pages (see Errata E4).</p>
+<h3>Result 4: environment quality (Table 3)</h3>
+<table>
+<thead>
+<tr>
+<th>Env</th>
+<th>Agent</th>
+<th>Score (%)</th>
+<th>Steps (successful)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>InfiniteWeb</td>
+<td>UI-TARS-1.5-7B</td>
+<td>7.4</td>
+<td>10.3</td>
+</tr>
+<tr>
+<td>InfiniteWeb</td>
+<td>Agent S2 (GPT-4.1 planner + UI-TARS-72B)</td>
+<td>14.1</td>
+<td>10.9</td>
+</tr>
+<tr>
+<td>OSWorld</td>
+<td>UI-TARS-1.5-7B</td>
+<td>24.5</td>
+<td>9.0</td>
+</tr>
+<tr>
+<td>OSWorld</td>
+<td>Agent S2</td>
+<td>27.3</td>
+<td>9.3</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Proves:</strong> the generated tasks are not trivially easy and separate strong from weak agents better (6.7 vs 2.8 pp gap). <strong>Examiner angle:</strong> "Low scores could also mean broken tasks." The 95/100 human check is the answer, though it covers only 100 tasks.</p>
+<h3>Ablations and what each proves</h3>
+<table>
+<thead>
+<tr>
+<th>Ablation</th>
+<th>WebGen-Bench overall</th>
+<th>Proves</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Full (GPT-5)</td>
+<td>85.6 ± 1.2</td>
+<td>n/a</td>
+</tr>
+<tr>
+<td>Without TCTDD loop</td>
+<td>82.6 ± 1.4 (Table 6 and Fig. 7; see Errata E1)</td>
+<td>The repair loop adds about 3 points, significant at p\lt0.05 ($t=2.82$), even with GPT-5. The architecture <em>alone</em> (spec + parallel frontend) already roughly matches Codex (81.2/80.8).</td>
+</tr>
+<tr>
+<td>GPT-4.1 builder</td>
+<td>77.4 ± 1.4</td>
+<td>Backbone matters (-8.2), yet the pipeline with the weaker model beats Claude-Code with GPT-5 (75.8). Pipeline structure beats raw model strength.</td>
+</tr>
+<tr>
+<td>Binary vs dense reward</td>
+<td>174 vs 767 discriminative tasks of 4,000</td>
+<td>Dense reward expands usable GRPO data 4.4x. <strong>Note:</strong> this is a <em>data-count</em> ablation. The paper does not report a downstream benchmark run trained with binary reward (check paper).</td>
+</tr>
+<tr>
+<td>Builder swap (Claude-Code)</td>
+<td>Table 9 above</td>
+<td>Quality, not quantity, of environments drives transfer.</td>
+</tr>
+<tr>
+<td>Training size 200/400/600</td>
+<td>monotone overall gains</td>
+<td>Data scaling helps, with diminishing increments, and has not saturated at 600.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Missing ablations an examiner may point out:</strong> no ablation of the design image (visual diversity) on <em>agent</em> performance, no ablation of the unified spec alone, no ablation of checkpoint weights, and no comparison to training directly on real websites.</p>
+<h3>Generation efficiency (Sec. 4.7)</h3>
+<p>0.36M input + 0.34M output tokens per site at batch pricing (\$0.625/M in, \$5.00/M out) gives about <strong>\$1.93/site</strong>. Median about <strong>20 min/site</strong>. Sites are independent ("embarrassingly parallel"). 600 sites take about 125 min, which is 6.9% of total training time.</p>
+<h3>Limitations the authors state</h3>
+<ol>
+<li><strong>Single-website scope:</strong> no cross-site tasks (compare prices across shops). OSWorld Multi-Apps does improve (3.8 to 9.7), suggesting some transfer.</li>
+<li><strong>Web only:</strong> no native mobile apps, though responsive layouts give +3.9 on MobileWorld.</li>
+<li><strong>Generation cost and latency:</strong> multi-stage LLM calls, about 20 min and \$1.93 per site, still "orders of magnitude" cheaper than manual construction.</li>
+</ol>
+<p>Additional limits (slides / our reading, not in the paper; see Errata E8): single user with no login/OTP/roles; a "calm world" with no pop-ups, CAPTCHAs, latency or errors; demonstrated scale is 600 tasks, not "infinite"; the same LLM writes site, tests and evaluator (shared blind spots); evaluators check stored flags, not what was shown on screen.</p>
+<h3>InfiniteWeb vs Agent World Model (slides)</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>AWM</th>
+<th>InfiniteWeb</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Agent sees</td>
+<td>tool results (JSON)</td>
+<td>screenshots</td>
+</tr>
+<tr>
+<td>Agent acts</td>
+<td>MCP tool calls</td>
+<td>click, type, scroll</td>
+</tr>
+<tr>
+<td>State</td>
+<td>SQLite database</td>
+<td>browser localStorage</td>
+</tr>
+<tr>
+<td>Reward</td>
+<td>code + GPT-5 judge</td>
+<td>code only, partial credit</td>
+</tr>
+<tr>
+<td>Learner</td>
+<td>Qwen3 (4B-14B)</td>
+<td>UI-TARS-1.5-7B</td>
+</tr>
+<tr>
+<td>Parallel envs</td>
+<td>1,024</td>
+<td>128</td>
+</tr>
+</tbody>
+</table>
+<p>Same recipe: an LLM writes the world, code checks it, GRPO trains on it.</p>
+<hr />
+<h2>Examiner questions</h2>
+<h3>Reasoning questions</h3>
+<p><strong>Q1. Why is "task-centric correctness" sufficient for RL training but not for shipping a product?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>The RL signal depends only on the states the policy visits. W1's bound $|J_{\text{buggy}}-J_{\text{true}}|\le P_\pi(\text{touch bug})$ shows that a bug off the task-induced subspace changes no reward and no gradient. TCTDD spends the verification budget where the probability mass is: the task paths. A product must be correct for <em>every</em> user path, so the probability of touching untested code is not small for its users. Caveats: (i) exploration at temperature 1.0 can reach untested branches near task pages; (ii) "correct on the happy path" (Fig. 28 says tests "focus on happy path") does not mean wrong actions are handled realistically. If a wrong action crashes the page, the agent never learns recovery.</p>
+</details>
+<p><strong>Q2. Why generate tasks <em>before</em> the data model and interfaces, rather than generating a site and then writing tasks for it?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>(1) Coverage: interfaces are derived from task steps, so every task is implementable. Post-hoc tasks might require functions the site lacks, or the data might not contain an item satisfying the task's constraints, which makes the task unsolvable and wastes GRPO compute on flat all-zero groups. (2) Consistency: one spec, shared by all pages, removes signature mismatches (Step 6: even $s=0.95$ per page gives only 54% fully consistent 12-page sites). (3) Testability: concrete tasks with exact values give unique expected outputs for tests and evaluators. (4) Diversity follows the seed. The cost: the site is only as rich as its tasks. Features outside the tasks exist only as UI, which may make the site less realistic.</p>
+</details>
+<p><strong>Q3. Claude-Code-built sites trained with the same 600-task GRPO give +0.7 / +0.7 / -1.3. What does this say about "just scale the data"?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>The number of tasks and the training algorithm were held fixed, so the difference lies entirely in environment quality. Plausible mechanisms: cross-page bugs make tasks unsolvable (flat groups, no signal) or, worse, give wrong rewards (Step 4: false positives push the policy toward arbitrary behaviour, and at low $p$ precision collapses); fewer pages (4.9 vs 12.6) mean shorter, less varied flows, so fewer of the transferable habits (persistence, flow completion) get rewarded. Lesson: scaling <em>bad</em> environments does not help and can hurt (MobileWorld -1.3). Data quality is the binding constraint, and scaling curves are conditional on the generator.</p>
+</details>
+<p><strong>Q4. The same LLM (GPT-5) writes the website, its tests and its evaluator. What can go wrong, and how would you mitigate it?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Correlated errors. If GPT-5 misreads a task ("weekly specials" interpreted as a separate newsletter), the code, the test and the evaluator may all encode the same misreading. Tests pass and the evaluator rewards the wrong behaviour. This is a systematic false positive, which is not constant across behaviours, so Step 4's "noise only shrinks the gradient" argument fails and it becomes a reward hack. The 95/100 human check bounds the rate but samples only 100 tasks. Mitigations: use a different model family for evaluators than for code; generate evaluators from the task text alone, blind to the code; replay a scripted "oracle" solution and a set of "near-miss" solutions to measure each evaluator's TPR and FPR; check a small human-audited subset per category; add screen-based checks (did the confirmation actually render?).</p>
+</details>
+<p><strong>Q5. Why do web-trained skills improve GIMP (+17.3) and Chrome (+14.0) but barely Calc (+1.1) and Impress (+0.1)?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>The transfer is of <em>habits</em> (App. A.1: persistence, completing flows, avoiding loops) plus generic GUI grounding (menus, dialogs, search boxes). Chrome is directly web-like. GIMP and Thunderbird tasks are dominated by menu/dialog navigation and finishing multi-step flows. Calc and Impress tasks need domain knowledge (spreadsheet formulas, cell ranges, slide formatting precision) and fine-grained manipulation that web forms never exercise. Also note the base rates: Calc 11.7% means few successes to build on. An examiner may also want: OSWorld overall is a micro-average (Step 11), so big domains like Multi-Apps (93 tasks) matter more than VLC (17).</p>
+</details>
+<p><strong>Q6. Compare dense (checkpoint) reward with (a) a binary reward and (b) an LLM-judge reward, for GRPO on GUI tasks.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>(a) Binary: unbiased w.r.t. the true goal, but at low success rates almost every group is flat (4.35% discriminative here). Dense reward is a superset in coverage (Step 5: 19.2%) but adds shaping bias via LLM-chosen weights, which can be farmed if partial steps are overpaid relative to the risk of the full attempt. (b) LLM judge (as in AWM's hybrid): can catch semantic issues a flag check misses, but costs one model call per rollout, is stochastic (non-reproducible rewards), and can be fooled by screenshots that look right. InfiniteWeb's code-only evaluator is cheap, deterministic, hard to tamper with through pixels, and gives partial credit. Its blind spot is whatever the flags do not encode.</p>
+</details>
+<p><strong>Q7. What if you increased the group size from 8 to 32? From the analysis, what changes?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>More tasks become discriminative even under binary reward: $1-p^G-(1-p)^G$ at $p=0.05$ goes from 0.337 ($G=8$) to about 0.81 ($G=32$). So the relative advantage of dense reward for <em>coverage</em> shrinks. Costs grow linearly: each task needs 4x the rollouts (with 128 browsers, 4x the wall-clock per task). Advantage estimates get less noisy (the group mean is a better baseline). Evaluator false positives also become more likely to appear in a group ($1-(1-\alpha)^{32}=0.81$ at $\alpha=0.05$), so evaluator precision matters even more. The better trade is often more <em>tasks</em> rather than larger groups, given diminishing returns per task.</p>
+</details>
+<p><strong>Q8. Critique the claim "InfiniteWeb is more discriminative than OSWorld" (Table 3).</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Support: the 6.7 vs 2.8 pp gap and the 1.91x vs 1.11x ratio. Critiques: (i) only two agents, and Agent S2 uses UI-TARS-72B grounding, so this is one data point; (ii) the gap in percentage points depends on the base level. Both InfiniteWeb scores are small, so the ratio is inflated by the low denominator; (iii) the task set and number of InfiniteWeb tasks used in Table 3 are not given in the text (check paper), so there is no std; (iv) lower scores could partly come from residual broken tasks (5% fail human review), which lowers everyone's score but does not by itself create discriminability; (v) partial-credit "Score" vs OSWorld binary success may not be on the same scale.</p>
+</details>
+<h3>Math problems</h3>
+<p><strong>M1. Evaluator arithmetic.</strong> A 4-step "book a train" task has checkpoints with weights 0.20 (search right route/date/class), 0.20 (train chosen), 0.30 (senior passenger with lower berth), 0.30 (paid, PNR shown). A group of $G=4$ rollouts reaches: (i) only search, (ii) search + train, (iii) search + train + senior, (iv) everything except search. Compute rewards, group mean, population std and advantages. Which rollout has the smallest |advantage|?</p>
+<details>
+<summary>Solution</summary>
+<p>Rewards: (i) 0.20, (ii) 0.40, (iii) 0.70, (iv) $0.20+0.30+0.30=0.80$. Mean $=2.10/4=0.525$. Deviations $-0.325,-0.125,+0.175,+0.275$. Squared: 0.105625, 0.015625, 0.030625, 0.075625, sum 0.2275. Divided by 4: 0.056875, so $\sigma=0.2385$. Advantages: $-1.363, -0.524, +0.734, +1.153$. Smallest |advantage| is (ii) with $-0.524$. Note (iv) skipped the search checkpoint (perhaps through a direct link) yet is rewarded most. Checkpoints that are not <em>prerequisites</em> of each other let shortcuts score. Whether that is desirable depends on whether the task demands the search.</p>
+</details>
+<p><strong>M2. Discriminative fraction.</strong> A task set has 70% "impossible for now" tasks ($p=0$), 20% tasks with $p=0.1$, and 10% with $p=0.5$, all binary. (a) Expected discriminative fraction at $G=4$ and $G=8$. (b) What is the mean success rate? (c) Compare to a homogeneous set with the same mean $p$ at $G=4$.</p>
+<details>
+<summary>Solution</summary>
+<p>$P_{\text{disc}}(0.1,4)=1-0.0001-0.6561=0.3438$, $P_{\text{disc}}(0.5,4)=1-2(0.0625)=0.875$. (a) $G=4$: $0.2(0.3438)+0.1(0.875)=0.0688+0.0875=0.156$. $G=8$: $P(0.1,8)=0.5695$, $P(0.5,8)=0.9922$, so $0.2(0.5695)+0.1(0.9922)=0.1139+0.0992=0.213$. (b) Mean $p=0.2(0.1)+0.1(0.5)=0.07$. (c) Homogeneous $p=0.07$: $1-0.07^4-0.93^4=1-0.000024-0.748=0.252$, higher than 0.156. Heterogeneity (many zeros) cuts the discriminative fraction, which explains why the paper's 4.35% is far below what a uniform 7.4% success rate would give (26.5%). Dense reward helps most on the 70% "impossible" block, where binary gives exactly 0.</p>
+</details>
+<p><strong>M3. Noisy evaluator.</strong> The evaluator has false-positive rate $\alpha=0.03$ and false-negative rate $\beta=0.08$. (a) By what factor is the expected policy gradient scaled? (b) If the agent's true success rate is 10%, what fraction of reported successes are real? (c) What reported success rate will you observe?</p>
+<details>
+<summary>Solution</summary>
+<p>(a) $1-\alpha-\beta=0.89$. (b) $\text{prec}=\frac{0.1(0.92)}{0.1(0.92)+0.9(0.03)}=\frac{0.092}{0.092+0.027}=0.773$. (c) $\mathbb E[\tilde R]=\alpha+(1-\alpha-\beta)p=0.03+0.89(0.1)=0.119$. So you would report 11.9% while the truth is 10%: weak agents look better than they are under false positives.</p>
+</details>
+<p><strong>M4. Cost.</strong> Using the paper's token counts and prices, (a) recompute the cost per site; (b) the cost of 10,000 tasks at 9 tasks/site; (c) if output prices halved, the new cost per site and the new output share.</p>
+<details>
+<summary>Solution</summary>
+<p>(a) $0.36(0.625)+0.34(5.00)=0.225+1.70=\text{USD }1.925$. (b) $10{,}000/9=1{,}111.1$, so 1,112 sites at \$1.925 is about \$2,141. (c) Output becomes $0.34(2.50)=0.85$, so the total is $0.225+0.85=\text{USD }1.075$, and the output share is $0.85/1.075=79\%$ (down from 88%).</p>
+</details>
+<p><strong>M5. Welch's t.</strong> Verify the TCTDD ablation significance with Table 6 numbers, and show which of "80.6" or "82.6" matches the reported $t=2.82$.</p>
+<details>
+<summary>Solution</summary>
+<p>$SE=\sqrt{1.2^2/3+1.4^2/3}=\sqrt{0.48+0.6533}=1.0646$. With 82.6: $t=3.0/1.0646=2.82$, which matches. With 80.6: $t=5.0/1.0646=4.70$, which does not. So the drop is 3.0 points and the text's "5.0 points, 80.6%" is inconsistent with its own statistics.</p>
+</details>
+<p><strong>M6. Micro vs macro.</strong> OSWorld base row domain scores are 22.9, 51.9, 11.7, 29.7, 39.1, 3.8, 34.8, 26.7, 34.2, 63.0 with task counts 46, 26, 47, 47, 23, 93, 24, 15, 17, 23. Compute the macro mean and the micro (task-weighted) mean. Which matches the reported 24.5?</p>
+<details>
+<summary>Solution</summary>
+<p>Macro: sum 317.8 divided by 10 gives 31.78. Micro: $\sum s_d n_d/\sum n_d$. Successes (expected counts) are 10.53, 13.49, 5.50, 13.96, 8.99, 3.53, 8.35, 4.00, 5.81, 14.49, total 88.66, divided by 361 gives 24.56, matching 24.5. The Multi-Apps domain (93 tasks at 3.8%) pulls the micro average down by about 7 points relative to macro.</p>
+</details>
+<p><strong>M7. TCTDD repair model.</strong> Assume each TCTDD round independently fixes a failing site with probability $q$, and 1.5% of sites remain unfixed after 8 rounds. Find $q$, the probability of passing within 3 rounds, and the expected number of rounds for sites that do pass within 8.</p>
+<details>
+<summary>Solution</summary>
+<p>$(1-q)^8=0.015$ gives $q=1-0.015^{1/8}=0.408$. Pass within 3: $1-0.592^3=0.793$. Expected rounds given success within 8: $\sum_{k=1}^8 k\,q(1-q)^{k-1}/(1-0.015)$. The terms $kq(1-q)^{k-1}$ for $k=1..8$ are 0.408, 0.483, 0.429, 0.338, 0.250, 0.178, 0.123, 0.083, which sum to 2.29. Dividing by 0.985 gives about 2.33 rounds. This is consistent with "most require 1-3".</p>
+</details>
+<p><strong>M8. Scaling extrapolation.</strong> OSWorld scores at 200/400/600 tasks are 27.3, 29.7, 31.4. Fit $y=a+b\log_2 n$ and predict at 1,200 tasks. Why should you distrust this?</p>
+<details>
+<summary>Solution</summary>
+<p>Least squares gives $a=7.64$, $b=2.57$, with predictions 27.26, 29.82, 31.32 (good fit). At $n=1200$: $7.64+2.57\log_2 1200=7.64+2.57(10.23)\approx 33.9$. Distrust it because three points with std about 1 cannot distinguish log from linear (linear predicts 37.7) or saturation; the base model is a different regime ($n=0$ is outside the log model); and gains could plateau when task diversity (seeds × designs) or evaluator noise becomes the bottleneck.</p>
+</details>
+<hr />
+<h2>Cheat-sheet lines</h2>
+<ul>
+<li>Pipeline: seed + design image (Common Crawl), then (1) Unified Spec: 8-10 tasks, pages (max 12), data models, wrapped interfaces; (2) Task-centric backend with TCTDD (data, tests and code in parallel, max 8 fix rounds) in parallel with (3) design-guided frontend (VLM style extraction, shared frame, data-action JS); then (4) instrumented evaluators.</li>
+<li>Dense reward: $R=\sum_j w_j\mathbf 1[c_j(s_H)]\in[0,1]$; Fig. 12 weights 0.35/0.30/0.35; attempt only gives 0.35.</li>
+<li>GRPO: $\hat A_i=(R_i-\bar R)/\sigma_R$; flat group means zero gradient; $P_{\text{disc}}^{\text{bin}}=1-p^G-(1-p)^G$; dense-discriminative $\supseteq$ binary-discriminative.</li>
+<li>4,000 tasks x 4 rollouts: 174 (4.35%) vs 767 (19.2%) discriminative, 4.4x.</li>
+<li>Noisy evaluator: $\mathbb E[\tilde R\mid\tau]=\alpha+(1-\alpha-\beta)R$, so the gradient scales by $(1-\alpha-\beta)$; precision $=\frac{p(1-\beta)}{p(1-\beta)+(1-p)\alpha}$ (0.60 at $p=0.074$, $\alpha=\beta=0.05$).</li>
+<li>Bug bound: $|J_{\text{buggy}}-J_{\text{true}}|\le P_\pi(\text{touch bug})$, which is why task-centric correctness suffices.</li>
+<li>Consistency: independent pages agree with probability $s^P$ ($0.95^{12}=0.54$); a shared spec makes it 1.</li>
+<li>Cost: $0.36\times0.625+0.34\times5=\text{USD }1.925$/site, 88% output; about 20 min median; 600 sites in about 125 min (96x parallel); 6.9% of training time; OSWorld manual: 4.88 person-h/task.</li>
+<li>WebGen-Bench overall: 85.6 vs Codex 81.2, Claude-Code 74.3, Bolt.diy 67.0. Without TCTDD 82.6 (text's 80.6 is a typo, t=2.82); GPT-4.1 77.4.</li>
+<li>Visual win rates: 85.4 / 84.2 / 69.3% vs Claude-Code / Bolt / Codex; human agreement 91%.</li>
+<li>RL: UI-TARS-1.5-7B, GRPO, lr 1e-6, batch 16, clip 0.2-0.3, $\gamma=0.95$, 128 envs, $G=8$, max 15 steps, T=1.0.</li>
+<li>Results (+600 tasks): OSWorld 24.5 to 31.4 (+6.9); Online-Mind2Web 23.0 to 28.7 (+5.7); MobileWorld 6.4 to 10.3 (+3.9). Claude-Code sites: +0.7/+0.7/-1.3.</li>
+<li>Quality: 95/100 tasks + evaluators pass human review; 1.5% of sites unfixed after 8 rounds; Table 3: InfiniteWeb 2-3x harder, agent gap 6.7 vs 2.8 pp.</li>
+</ul>
+<p><strong>Five takeaways</strong>
+1. Derive everything from tasks: tasks, then spec, then code, tests and evaluators. Consistency, coverage and testability come from that ordering.
+2. Correctness only matters where the policy goes, so test the task paths and not the whole site.
+3. Partial-credit evaluators turn flat GRPO groups into signal (4.4x more usable tasks), at the price of shaping bias.
+4. Environment quality, not task count, drives transfer (Claude-Code sites give about 0).
+5. Web RL teaches transferable <em>habits</em> (persist, finish the flow, avoid loops), so it helps GUI-heavy desktop apps most and knowledge-heavy apps (Calc) least.</p>
+<hr />
+<h2>Errata and verification notes</h2>
+<p>Checked against arXiv 2601.04126 <strong>v3</strong> (30 Jun 2026; adds MobileWorld and App. C.4 and renumbers figures, so the ablation figure is Fig. 7 and the discriminative-task figure is Fig. 8), the ACL 2026 Anthology PDF (2026.acl-long.1313), the authors' repo, project page and dataset card, and the Online-Mind2Web and OSWorld sources.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Where</th>
+<th>What the chapter/paper/slide says</th>
+<th>Verified value and source (URL)</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1</td>
+<td>Math Step 12, ablations table, cheat sheet</td>
+<td>Sec. 4.6 text: removing TCTDD costs "5.0 points" and gives "80.6%"; Table 6: 82.6 ± 1.4</td>
+<td>The text still says 5.0 / 80.6% in v2, v3 and the ACL version. Table 6 (82.6 ± 1.4), the ablation <strong>figure</strong> (bar labelled 82.6) and the reported $t = 2.82$ all agree on 82.6, a 3.0-point drop. https://arxiv.org/html/2601.04126v3 (ablation-webgenbench.png), https://aclanthology.org/2026.acl-long.1313.pdf</td>
+<td>Paper typo (paper-supported value stated: 82.6)</td>
+</tr>
+<tr>
+<td>E2</td>
+<td>Paper results, WebGen-Bench</td>
+<td>Table 1 baselines (Bolt.diy 67.0, Claude-Code 74.3, Codex 81.2) vs Table 5 (67.1, 75.8, 80.8)</td>
+<td>The mismatch persists in v3 and the ACL version. The text cites 75.8 for Claude-Code, and the project page cites 74.3. The likely cause is that Table 5 reports separate three-run means with std; this is not stated. https://arxiv.org/html/2601.04126v3 , https://infiniteweb-ai.github.io</td>
+<td>Could not verify (paper inconsistency persists)</td>
+</tr>
+<tr>
+<td>E3</td>
+<td>Math, scale arithmetic</td>
+<td>"600 tasks" (8-10 tasks/site, so about 60-75 sites) vs "600 websites in approximately 125 minutes"</td>
+<td>Unchanged in v3/ACL. The project page shows both "600 tasks" (training) and "600 Websites" (generation), without linking them. The released HF dataset holds 626 websites ("600+"), which supports 600 websites having been generated. One task per site would reconcile the two, but no source says so. https://infiniteweb-ai.github.io , https://huggingface.co/datasets/WhiteFlamesCN/InfiniteWeb-Dataset</td>
+<td>Could not verify</td>
+</tr>
+<tr>
+<td>E4</td>
+<td>Paper results, App. C.4</td>
+<td>12.6 pages per InfiniteWeb site vs configured maximum of 12 pages</td>
+<td>Both numbers stand in v3 (App. B config: "maximum 12 pages per website"; App. C.4: "4.9 vs. 12.6 pages per website"). The released dataset card reports about 16 HTML pages per website (10,199 HTML files over 626 sites), so "pages" likely counts generated HTML files beyond the 12 planned task pages. The repo README lists <code>max_pages</code> without a default. https://huggingface.co/datasets/WhiteFlamesCN/InfiniteWeb-Dataset , https://github.com/microsoft/FIVE-UI-Evol/tree/main/InfiniteWeb</td>
+<td>Could not verify</td>
+</tr>
+<tr>
+<td>E5</td>
+<td>Math Step 11, Q7, M6</td>
+<td>OSWorld-Verified domain counts "inferred": 46/26/47/47/23/93/24/15/17/23 = 361</td>
+<td>The official OSWorld repo's <code>test_nogdrive.json</code> (no Google-Drive tasks) has Multi-Apps 93 (101 minus 8 GDrive), GIMP 26, Calc 47, Impress 47, Writer 23, OS 24, Thunderbird 15, VLC 17, VS Code 23, and Chrome <strong>45</strong> today (total 360; <code>test_all.json</code> has 368). With Chrome 46 or 45 the weighted means differ by at most 0.03 (base 24.56 vs 24.57; +600 31.30 vs 31.28), so the micro-average explanation holds. https://github.com/xlang-ai/OSWorld/tree/main/evaluation_examples</td>
+<td>Confirmed online (Chrome now 45 in the repo)</td>
+</tr>
+<tr>
+<td>E6</td>
+<td>Math Step 11, Online-Mind2Web</td>
+<td>Benchmark split "about 83/143/74" (check paper)</td>
+<td>The Online-Mind2Web paper states "83 easy tasks, 143 medium tasks and 74 hard tasks" out of 300 (easy ≤5 human steps, medium 6-10, hard ≥11). Weighting Table 7 by this split gives 23.29 / 25.65 / 27.65 / 28.99 vs the reported 23.0 / 25.3 / 27.3 / 28.7, a consistent +0.3 pp. So InfiniteWeb probably evaluated a slightly different subset (e.g. with expired tasks dropped); this is not stated. https://arxiv.org/abs/2504.01382 , https://huggingface.co/datasets/osunlp/Online-Mind2Web</td>
+<td>Confirmed online (split); residual gap could not be verified</td>
+</tr>
+<tr>
+<td>E7</td>
+<td>Paper results, WebGen-Bench overall; Step 4 reward; Table 3 "Score"</td>
+<td>Overall formula, binary-reward definition, Table 3 task set and partial credit marked "check paper"</td>
+<td>v3 wording is unchanged on these points, and the repo and project page do not clarify them.</td>
+<td>Could not verify</td>
+</tr>
+<tr>
+<td>E8</td>
+<td>Limitations paragraph</td>
+<td>Extra limits (no login/roles, "calm world", same LLM writes tests and evaluator)</td>
+<td>The v3 Limitations section names only single-website scope, mobile evaluation and generation cost. The extra items are the slides' or our own critique, not paper claims. https://arxiv.org/html/2601.04126v3</td>
+<td>Could not verify (not in paper; kept as labelled critique)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Links worth bookmarking</strong></p>
+<ul>
+<li>Paper (v3; ACL 2026 Main): https://arxiv.org/abs/2601.04126 and https://aclanthology.org/2026.acl-long.1313/</li>
+<li>Code (Microsoft, InfiniteWeb subfolder): https://github.com/microsoft/FIVE-UI-Evol</li>
+<li>Project page with generated websites: https://infiniteweb-ai.github.io</li>
+<li>Dataset (626 generated websites): https://huggingface.co/datasets/WhiteFlamesCN/InfiniteWeb-Dataset</li>
+</ul><div class="pager"><a href="53-agent-world-model.html">&larr; Agent World Model</a><a href="06-atlas-self-improvement-multiagent.html">Walkthrough of Stage 6-7 readings (read first) &rarr;</a></div></main><script defer src="widgets.js"></script><script defer src="katex/katex.min.js"></script><script defer src="katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>

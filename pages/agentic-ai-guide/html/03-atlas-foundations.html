@@ -1,0 +1,274 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Paper Atlas, Stage 1: Foundations (Transformer, BERT, LoRA, Quantization, MiniLLM, Nucleus Sampling)</title><link rel=stylesheet href="katex/katex.min.css"><style>body{margin:0;font:16px/1.65 Georgia,serif;color:#1d1d1f;display:flex}nav{width:290px;min-width:290px;height:100vh;position:sticky;top:0;overflow:auto;background:#f4f5f8;padding:16px;box-sizing:border-box;font:14px/1.4 system-ui}nav a{display:block;padding:6px 8px;color:#333;text-decoration:none;border-radius:6px}nav a:hover{background:#e2e6ef}main{max-width:860px;padding:24px 40px 80px}h1{border-bottom:3px solid #3b5bdb;padding-bottom:6px}h2{margin-top:2em;color:#3b5bdb}h3{color:#364fc7}code{background:#eef;padding:1px 4px;border-radius:3px}pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px}table{border-collapse:collapse}td,th{border:1px solid #ccd;padding:4px 10px}blockquote{border-left:4px solid #3b5bdb;background:#eef2ff;margin:1em 0;padding:4px 16px}details{background:#fff8e1;border:1px solid #f0d58a;border-radius:6px;padding:6px 14px;margin:10px 0}summary{cursor:pointer;font-weight:600}svg{max-width:100%;height:auto;display:block;margin:12px auto}.katex-display{overflow-x:auto;overflow-y:hidden}div.refs{background:#eef7ee;border:1px solid #b5dbb5;border-radius:8px;padding:8px 14px;font:14px/1.5 system-ui;margin:10px 0 18px}nav .grp{font:700 11px system-ui;letter-spacing:.06em;color:#3b5bdb;margin:14px 8px 2px;text-transform:uppercase}nav a .n{display:inline-block;min-width:22px;color:#889;font-size:12px}nav a.cur{background:#3b5bdb;color:#fff}nav a.cur .n{color:#cfd8ff}nav a.home{font-weight:600}.crumb{font:13px system-ui;color:#667;margin-bottom:6px}.pager{display:flex;justify-content:space-between;gap:12px;font:14px system-ui;margin:14px 0}.pager a{color:#3b5bdb;text-decoration:none;border:1px solid #cdd5f5;border-radius:6px;padding:6px 10px}.toc h2{margin-top:1.4em}.toc li{margin:4px 0}section.warmup{background:#fffbea;border:2px solid #f2c94c;border-radius:10px;padding:6px 20px 14px;margin:14px 0}section.warmup h3{color:#8a6100;margin-top:.4em}.wtag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#8a6100;margin:10px 0 0}.deeptag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#3b5bdb;border-top:3px solid #3b5bdb;padding-top:6px;margin:26px 0 4px}@media print{nav{display:none}}</style><body><nav><a class=home href=index.html><b>CS G569 Guide</b> &middot; contents</a><div class="grp">START HERE: how to use this guide</div><a href="00-roadmap.html"><span class="n">1</span>Roadmap: the story and the study loop</a><a href="02-study-references.html"><span class="n">2</span>Educative sections to read first</a><div class="grp">STAGE 0: Math you need</div><a href="01-math-prereqs.html"><span class="n">3</span>Math toolkit (softmax, KL, policy gradient, SVD, Adam)</a><div class="grp">STAGE 1: Build, shrink, adapt, decode a model</div><a class="cur" href="03-atlas-foundations.html"><span class="n">4</span>Walkthrough of the 6 papers (read first)</a><a href="10-transformer.html"><span class="n">5</span>Transformer</a><a href="11-bert.html"><span class="n">6</span>BERT and Jev-like decision models</a><a href="12-lora-peft.html"><span class="n">7</span>LoRA / PEFT</a><a href="13-quantization.html"><span class="n">8</span>Quantization</a><a href="14-minillm-distillation.html"><span class="n">9</span>MiniLLM distillation</a><a href="15-decoding-sampling.html"><span class="n">10</span>Decoding and nucleus sampling</a><div class="grp">STAGE 2: Measure it (Indic evaluation)</div><a href="04-atlas-evals-and-rl.html"><span class="n">11</span>Walkthrough of Stage 2-3 readings (read first)</a><a href="20-indicxtreme.html"><span class="n">12</span>IndicXTREME</a><a href="21-indicgenbench.html"><span class="n">13</span>IndicGenBench</a><div class="grp">STAGE 3: Improve it with reward (RL for LLMs)</div><a href="30-rl-rlhf-rlvr-grpo.html"><span class="n">14</span>RL, RLHF, RLVR, GRPO (Ch.6 notebook)</a><a href="31-deepseekmath.html"><span class="n">15</span>DeepSeekMath</a><a href="32-deepseek-r1.html"><span class="n">16</span>DeepSeek-R1</a><div class="grp">STAGE 4: Make it act (agentic RL)</div><a href="05-atlas-agentic-rl-environments.html"><span class="n">17</span>Walkthrough of Stage 4-5 readings (read first)</a><a href="40-agentic-rl.html"><span class="n">18</span>Agentic RL: Wolfe blog + Kimi-Researcher</a><div class="grp">STAGE 5: Give it worlds to learn in (RL environments)</div><a href="50-reasoning-gym.html"><span class="n">19</span>Reasoning Gym</a><a href="51-swe-gym.html"><span class="n">20</span>SWE-Gym</a><a href="52-multiturn-tooluse-art-e.html"><span class="n">21</span>Multi-turn tool use + ART-E</a><a href="53-agent-world-model.html"><span class="n">22</span>Agent World Model</a><a href="54-infiniteweb.html"><span class="n">23</span>InfiniteWeb</a><div class="grp">STAGE 6: Let it improve itself</div><a href="06-atlas-self-improvement-multiagent.html"><span class="n">24</span>Walkthrough of Stage 6-7 readings (read first)</a><a href="60-gepa.html"><span class="n">25</span>GEPA</a><a href="61-darwin-godel-machine.html"><span class="n">26</span>Darwin Godel Machine</a><a href="62-meta-harness.html"><span class="n">27</span>Meta-Harness</a><div class="grp">STAGE 7: Many agents together</div><a href="70-s3-multiagent.html"><span class="n">28</span>s3: cooperative multi-agent RL</a><div class="grp">FINAL: exam drill</div><a href="98-cross-paper.html"><span class="n">29</span>Cross-paper comparisons</a><a href="97-slide-errata.html"><span class="n">30</span>Errata: slide mistakes and paper typos</a><a href="99-cheatsheet.html"><span class="n">31</span>Cheat sheet (1 page, 2 sides)</a></nav><main><div class="pager"><a href="01-math-prereqs.html">&larr; Math toolkit (softmax, KL, policy gradient, SVD, Adam)</a><a href="10-transformer.html">Transformer &rarr;</a></div><div class="crumb">STAGE 1: Build, shrink, adapt, decode a model &middot; step 4 of 31</div><h1>Paper Atlas, Stage 1: Foundations (Transformer, BERT, LoRA, Quantization, MiniLLM, Nucleus Sampling)</h1>
+<blockquote>
+<p>This is the friendly front door to the first six readings. Each entry tells you <strong>why</strong> the paper matters, <strong>how</strong> it works in order, and <strong>where</strong> in the printed paper to look.
+The full math, derivations and worked numbers live in the chapters: <a href="10-transformer.html">10 Transformer</a>, <a href="11-bert.html">11 BERT</a>, <a href="12-lora-peft.html">12 LoRA/PEFT</a>, <a href="13-quantization.html">13 Quantization</a>, <a href="14-minillm-distillation.html">14 MiniLLM</a>, <a href="15-decoding-sampling.html">15 Decoding</a>.
+Page numbers refer to the local PDF copies in <code>papers/</code>. Every number below was checked against the paper text; anything not checked is marked "(check paper)".</p>
+</blockquote>
+<hr />
+<h2>Reading order and why</h2>
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Reading</th>
+<th>Why it sits here</th>
+<th>What you carry forward</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Attention Is All You Need (2017)</td>
+<td>Every other reading in the course is built on the Transformer block. You cannot understand BERT, LoRA's $W_q, W_v$, or decoding without it.</td>
+<td>Q/K/V attention, multi-head, masking, the residual stream, encoder vs decoder.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>BERT (2018)</td>
+<td>Shows what you get from the <strong>encoder half</strong> alone, plus the "pre-train once, fine-tune per task" recipe that LoRA later makes cheap.</td>
+<td>Masked LM, [CLS] token, bidirectional vs left-to-right, fine-tuning.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>LoRA (2021)</td>
+<td>Once models are huge, full fine-tuning (the BERT recipe) is too expensive. LoRA is the cheapest way to adapt one.</td>
+<td>Low-rank update $\Delta W = BA$, frozen base, mergeable adapters.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>A Visual Guide to Quantization (blog, 2024)</td>
+<td>LoRA cuts <strong>training</strong> cost; quantization cuts <strong>storage and inference</strong> cost of the same weights. Pairs with LoRA (QLoRA).</td>
+<td>Bits-to-memory arithmetic, absmax / zero-point, PTQ vs QAT, GPTQ, GGUF, BitNet.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>MiniLLM (2023)</td>
+<td>The third way to shrink a model: train a small student from a big teacher. Also your first contact with KL direction and policy gradients, which return in RLHF/GRPO.</td>
+<td>Forward vs reverse KL, on-policy training, exposure bias.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>The Curious Case of Neural Text Degeneration (2019/2020)</td>
+<td>Last step of the pipeline: given a trained model, how do you turn probabilities into text? Short, readable, and the "unreliable tail" idea reappears in RL sampling.</td>
+<td>Greedy/beam vs sampling, temperature, top-k, top-p (nucleus).</td>
+</tr>
+</tbody>
+</table>
+<p>Tip: reading 6 needs only reading 1. If decoding feels urgent, you can read it right after the Transformer.</p>
+<hr />
+<h3>1. Attention Is All You Need</h3>
+<p><strong>Links:</strong> <a href="https://arxiv.org/abs/1706.03762">Paper abstract</a> · <a href="https://arxiv.org/pdf/1706.03762">PDF</a> · <a href="../../papers/01_Attention_Is_All_You_Need.pdf">Local copy</a> · <a href="https://kudhru.github.io/m26-agentic-ai-cm/transformers-slides.html">Course slides</a> · <a href="https://www.educative.io/courses/llm-bootcamp/scaled-dot-product-attention">Educative: Scaled Dot-Product Attention [direct]</a> · <a href="https://www.educative.io/courses/llm-bootcamp/multi-head-attention-and-transformer-blocks">Educative: Multi-Head Attention and Transformer Blocks [direct]</a> · <a href="https://www.educative.io/courses/google-bert/learning-position-with-positional-encoding">Educative: Learning Position with Positional Encoding [direct]</a> · <a href="https://www.educative.io/courses/google-bert/masked-multi-head-attention">Educative: Masked Multi-Head Attention [direct]</a></p>
+<p><strong>In one sentence.</strong> Replace recurrence entirely with attention, so every word can look at every other word in one step and the whole sentence is processed in parallel.</p>
+<p><strong>The problem it solves (story).</strong> In 2017, translation models were RNNs (recurrent neural networks): they read a sentence one word at a time, passing a hidden "memory" vector along. Word 50 could only learn about word 1 through 49 hand-offs, and information leaked at each one. Worse, step 50 cannot start before step 49 finishes, so GPUs sat idle. Attention had already been bolted onto RNNs as a helper. This paper asks: what if attention is the only mechanism? The answer was a model that trained faster and translated better.</p>
+<p><strong>You should already know:</strong> matrix multiplication, softmax, what a word embedding is (a learned vector per token), and the idea of encoder-decoder translation. See <a href="01-math-prereqs.html">Stage 0: Math Toolkit</a>.</p>
+<p><strong>How it works, step by step.</strong>
+1. <strong>Embed and add position.</strong> Each token becomes a 512-d vector; a sine/cosine <em>positional encoding</em> is added. Why: attention by itself ignores word order.
+2. <strong>Make queries, keys, values.</strong> Each token is projected three ways: a query ("what am I looking for?"), a key ("what do I offer?"), a value ("what I hand over"). Why: separates matching from content.
+3. <strong>Scaled dot-product attention.</strong> Score = query · key, divided by $\sqrt{d_k}$, softmaxed into weights, then a weighted sum of values (Eq. 1). Why: the scaling stops large dot products from saturating the softmax (footnote 4).
+4. <strong>Multi-head.</strong> Do step 3 eight times in parallel with smaller (64-d) projections, concatenate, project back. Why: one head averages everything into one view; eight heads can track different relations.
+5. <strong>Feed-forward per token.</strong> A two-layer MLP (512 → 2048 → 512, ReLU) applied to each position separately. Why: attention mixes <em>between</em> tokens; the MLP processes <em>within</em> a token (the slides' "residual stream" picture).
+6. <strong>Residual + LayerNorm, stacked 6 times.</strong> Each sub-layer output is <code>LayerNorm(x + Sublayer(x))</code>. Why: keeps gradients flowing through a deep stack.
+7. <strong>Decoder with a mask and cross-attention.</strong> The decoder masks future positions (sets them to −∞ before softmax) and also attends to the encoder output. Why: when generating word <em>i</em>, it must not peek at word <em>i+1</em>.</p>
+<p><strong>Read the paper in this order.</strong>
+- Section 3.1 + Figure 1 (p.3): the full architecture diagram; trace encoder, decoder, the three attention uses.
+- Section 3.2.1 + Figure 2 + footnote 4 (p.4): Eq. 1 and the variance argument for $\sqrt{d_k}$.
+- Sections 3.2.2-3.2.3 (p.5): multi-head equations and the three places attention is used (encoder self, decoder masked self, encoder-decoder).
+- Section 3.5 + Table 1 (p.6): positional encoding formula; compare self-attention O(n²·d) vs recurrent O(n·d²) and path length O(1) vs O(n).
+- Section 5 (p.7): training setup (warmup schedule Eq. 3, dropout, label smoothing).
+- Table 2 (p.8) and Table 3 (p.9): headline BLEU and the ablations (heads, $d_k$, size, learned vs sinusoidal positions).
+- Figures 3-5 (p.13-15): attention heads doing long-distance links and anaphora ("its").</p>
+<p><strong>Numbers &amp; figures worth remembering.</strong>
+- Base model: N = 6 layers, $d_{model}$ = 512, h = 8 heads, $d_k = d_v$ = 64, $d_{ff}$ = 2048, about 65M parameters; big model 213M (Table 3).
+- WMT14 EN-DE: 28.4 BLEU (big), more than 2 BLEU over previous best including ensembles; base model 27.3 (Table 2).
+- WMT14 EN-FR: 41.8 BLEU in Table 2 and the abstract (Section 6.1 text says 41.0; the paper is inconsistent, quote Table 2).
+- Cost: base model 100K steps in 12 hours, big model 3.5 days, both on 8 P100 GPUs.
+- Single-head attention is 0.9 BLEU worse than the best setting; too many heads also hurts (Table 3 rows A).
+- Learned positional embeddings give nearly identical results to sinusoids (Table 3 row E).
+- Training tricks: warmup_steps = 4000, dropout 0.1, label smoothing 0.1 (hurts perplexity, helps BLEU).</p>
+<p><strong>How it connects.</strong> Builds on: RNN encoder-decoder translation and additive (Bahdanau) attention. Unlocks: BERT (encoder only), GPT-style decoders (decoder only), LoRA (adapts $W_q, W_v$), quantization (shrinks these linear layers), MiniLLM and nucleus sampling (both operate on a Transformer LM's next-token distribution).</p>
+<p><strong>Likely exam hooks.</strong>
+- Why divide by $\sqrt{d_k}$? What happens to softmax gradients if you don't, and why does it get worse as $d_k$ grows?
+- Compare self-attention and recurrence on complexity per layer, sequential operations and maximum path length (Table 1). When is self-attention <em>more</em> expensive?
+- What if you removed the positional encoding? Or removed the decoder mask at training time?</p>
+<hr />
+<h3>2. BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding</h3>
+<p><strong>Links:</strong> <a href="https://arxiv.org/abs/1810.04805">Paper abstract</a> · <a href="https://arxiv.org/pdf/1810.04805">PDF</a> · <a href="../../papers/02_BERT.pdf">Local copy</a> · <a href="https://kudhru.github.io/m26-agentic-ai-cm/bert-and-jev/bert-in-depth.pdf">Course slides: BERT in depth</a> · <a href="https://kudhru.github.io/m26-agentic-ai-cm/bert-and-jev/bert-gpt-and-von.pdf">Course slides: BERT, GPT and Von</a> · <a href="https://www.educative.io/courses/google-bert/configurations-of-bert">Educative: Configurations of BERT [direct]</a> · <a href="https://www.educative.io/courses/google-bert/masked-language-modeling">Educative: Masked Language Modeling [direct]</a> · <a href="https://www.educative.io/courses/google-bert/next-sentence-prediction">Educative: Next Sentence Prediction [direct]</a> · <a href="https://www.educative.io/courses/google-bert/fine-tuning-bert-for-downstream-tasks">Educative: Fine-Tuning BERT for Downstream Tasks [direct]</a></p>
+<p><strong>In one sentence.</strong> Pre-train a Transformer <em>encoder</em> on raw text by hiding words and asking it to fill them in using context from both sides, then fine-tune the same network with one tiny extra layer for each task.</p>
+<p><strong>The problem it solves (story).</strong> Before BERT, pre-trained language models read text in one direction only. OpenAI GPT read left-to-right; ELMo glued together a left-to-right and a right-to-left model, but only shallowly. For understanding tasks such as question answering, the word after a blank matters as much as the word before it. You cannot simply train a normal language model to look both ways, because each word would "see itself" through the layers and the task becomes trivial. BERT's trick is to mask words out and predict only those, which makes deep two-way reading possible.</p>
+<p><strong>You should already know:</strong> reading 1 (the encoder stack and self-attention), softmax cross-entropy, and the idea of transfer learning (train on a big task, reuse on a small one). See <a href="10-transformer.html">Chapter 10</a>.</p>
+<p><strong>How it works, step by step.</strong>
+1. <strong>Build the input.</strong> <code>[CLS] sentence A [SEP] sentence B [SEP]</code>, tokenized with a 30,000-token WordPiece vocabulary. Each token's vector = token embedding + segment (A or B) embedding + position embedding (Figure 2). Why: one format serves single sentences and sentence pairs.
+2. <strong>Run a bidirectional encoder.</strong> 12 or 24 Transformer encoder layers with no causal mask. Why: every token sees the whole input.
+3. <strong>Task 1, Masked LM.</strong> Pick 15% of tokens; of those, replace 80% with <code>[MASK]</code>, 10% with a random token, 10% left unchanged; predict the original token. Why: the 80/10/10 split reduces the mismatch that <code>[MASK]</code> never appears at fine-tuning time.
+4. <strong>Task 2, Next Sentence Prediction (NSP).</strong> 50% of the time B really follows A, 50% it is random; the <code>[CLS]</code> output predicts IsNext/NotNext. Why: QA and inference tasks depend on how two sentences relate.
+5. <strong>Pre-train once.</strong> BooksCorpus + English Wikipedia, about 4 days on TPU pods. Why: the expensive part is shared by every task.
+6. <strong>Fine-tune per task.</strong> Add one output layer (on <code>[CLS]</code> for classification, on each token for tagging or span prediction) and train all weights for a few epochs. Why: about an hour on one Cloud TPU per task (Section 4, slides).
+7. <strong>Or use it frozen.</strong> Extract hidden states as features (Section 5.3). Why: useful when you cannot fine-tune.</p>
+<p><strong>Read the paper in this order.</strong>
+- Section 1 (p.1-2): the unidirectional limitation and the two pre-training tasks.
+- Figure 1 + Section 3 (p.3): pre-train vs fine-tune picture, BERT-Base vs BERT-Large sizes.
+- Section 3.1 (p.4): masked LM, the 80/10/10 rule, NSP.
+- Figure 2 (p.5): the three embeddings summed per token.
+- Table 1 (p.6) + Sections 4.2-4.4 (p.6-7): GLUE, SQuAD v1.1/v2.0, SWAG results.
+- Table 5 (p.8): ablation, what removing NSP or bidirectionality costs.
+- Table 6 (p.8) and Table 7 (p.9): bigger is better; feature-based vs fine-tuning on NER.
+- Appendix A.1 (p.12), A.2 (p.13), Figure 3 (p.13): worked masking examples, pre-training hyperparameters, BERT vs GPT vs ELMo diagram.</p>
+<p><strong>Numbers &amp; figures worth remembering.</strong>
+- BERT-Base: L = 12, H = 768, A = 12, 110M params (sized to match GPT). BERT-Large: L = 24, H = 1024, A = 16, 340M.
+- Data: BooksCorpus 800M words + Wikipedia 2,500M words.
+- Pre-training: batch 256 sequences × 512 tokens, 1,000,000 steps (about 40 epochs over 3.3B words); length 128 for 90% of steps, 512 for the last 10%; 4 days each.
+- Headline: GLUE 80.5 (+7.7 points), MultiNLI 86.7% (+4.6), SQuAD v1.1 test F1 93.2, SQuAD v2.0 test F1 83.1.
+- Table 5: a left-to-right model without NSP drops MRPC from 86.7 to 77.5 and SQuAD F1 from 88.5 to 77.8.
+- NSP accuracy reaches 97-98% (footnote 5).
+- Feature-based (concat last four layers) NER dev F1 96.1, only 0.3 behind fine-tuning (96.4).</p>
+<p><strong>How it connects.</strong> Builds on: reading 1 (encoder), ELMo and OpenAI GPT (Figure 3). Unlocks: LoRA (cheap versions of BERT-style fine-tuning; LoRA's own experiments use RoBERTa and DeBERTa, BERT descendants), the course's decision-model line (BERT/ModernBERT to Von in the second slide deck), and the Indic benchmarks (multilingual encoders).</p>
+<p><strong>Likely exam hooks.</strong>
+- Why can't a standard language model be trained bidirectionally, and how does masking fix it? Why the 80/10/10 split instead of always <code>[MASK]</code>?
+- Compare BERT and GPT: same size, different attention mask. Which is better for classification, which for generation, and why?
+- Using Table 5, argue which matters more for SQuAD: NSP or bidirectionality.</p>
+<hr />
+<h3>3. LoRA: Low-Rank Adaptation of Large Language Models</h3>
+<p><strong>Links:</strong> <a href="https://arxiv.org/abs/2106.09685">Paper abstract</a> · <a href="https://arxiv.org/pdf/2106.09685">PDF</a> · <a href="../../papers/03_LoRA.pdf">Local copy</a> · <a href="https://kudhru.github.io/m26-agentic-ai-cm/peft-slides.pdf">Course slides</a> · <a href="https://www.educative.io/courses/llm-bootcamp/lora-low-rank-adaptation">Educative: LoRA: Low-Rank Adaptation [direct]</a> · <a href="https://www.educative.io/courses/lora-fine-tuning/low-rank-adaptation-lora">Educative: Low-Rank Adaptation (LoRA) [direct]</a> · <a href="https://www.educative.io/courses/applied-ai-engineer/parameter-efficient-fine-tuning-peft">Educative: Parameter-Efficient Fine-Tuning (PEFT) [background]</a></p>
+<p><strong>In one sentence.</strong> Freeze the pre-trained weights and learn only a small low-rank correction $\Delta W = BA$ beside them, which can be merged back in so inference costs nothing extra.</p>
+<p><strong>The problem it solves (story).</strong> BERT's recipe fine-tunes every weight. For GPT-3 175B that means a full 350GB copy of the model per task, and training memory of about 1.2TB because Adam stores extra state for every weight. Earlier cheap alternatives had costs: adapter layers add extra sequential layers, so inference slows down (Table 1), and prefix tuning eats into the usable sequence length. LoRA's bet: the <em>change</em> a task needs is simple, so it has low "intrinsic rank". If so, you can represent it with two thin matrices.</p>
+<p><strong>You should already know:</strong> reading 1 (where $W_q, W_k, W_v, W_o$ live), matrix rank (number of independent rows; see the PEFT slides' row-reduction example), and fine-tuning from reading 2.</p>
+<p><strong>How it works, step by step.</strong>
+1. <strong>Pick weight matrices to adapt.</strong> Usually the attention projections $W_q$ and $W_v$; the MLP stays frozen (Section 4.2). Why: Section 7.1 shows this pair gives the best result for a fixed budget.
+2. <strong>Freeze $W_0$.</strong> It gets no gradients and needs no optimizer state. Why: this is where the memory saving comes from.
+3. <strong>Add $B$ ($d \times r$) and $A$ ($r \times k$), with r tiny (1 to 8).</strong> Forward pass: $h = W_0x + BAx$ (Eq. 3), with $BAx$ scaled by $\alpha/r$. Why: $r(d+k)$ numbers instead of $d \cdot k$.
+4. <strong>Initialize so training starts at the pre-trained model.</strong> $A$ random Gaussian, $B$ zero, so $BA = 0$ at step 0. Why: no initial disturbance.
+5. <strong>Train only A and B</strong> on the task data. Why: about 10,000× fewer trainable parameters on GPT-3.
+6. <strong>Merge for deployment.</strong> Store $W = W_0 + BA$; to switch tasks, subtract $BA$ and add another. Why: no extra latency, unlike adapters.
+7. <strong>Check that low rank suffices.</strong> Sections 7.2-7.3 compare r = 8 and r = 64 subspaces and find the top directions overlap. Why: evidence for the low intrinsic rank hypothesis.</p>
+<p><strong>Read the paper in this order.</strong>
+- Section 1 + Figure 1 (p.1): the picture of frozen W beside A and B.
+- Section 3 + Table 1 (p.3-4): why adapters add latency, why prefix tuning is hard to optimize.
+- Section 4.1 (p.4): Eq. 3, initialization, $\alpha/r$ scaling, "no additional inference latency".
+- Section 4.2 (p.5): which matrices; practical benefits (1.2TB → 350GB, 350GB → 35MB).
+- Table 4 + Figure 2 (p.8): GPT-3 175B, LoRA vs full fine-tuning, BitFit, prefix methods, adapters.
+- Section 7.1 + Table 5 (p.10): which weights to adapt with an 18M budget.
+- Section 7.2 + Table 6 (p.10): even r = 1 works.
+- Section 7.3 + Table 7 (p.11-12): $\Delta W$ amplifies directions <em>not</em> emphasized in W.</p>
+<p><strong>Numbers &amp; figures worth remembering.</strong>
+- vs GPT-3 175B fine-tuned with Adam: about 10,000× fewer trainable params and 3× less GPU memory (abstract).
+- Training VRAM 1.2TB → 350GB; checkpoint 350GB → 35MB (r = 4, $W_q, W_v$); 25% training speedup.
+- 100 task models: about 354GB with LoRA vs about 35TB with full copies (footnote 4).
+- Table 4: LoRA with 4.7M params gets WikiSQL 73.4 / MNLI 91.7, vs full fine-tuning (175,255.8M) 73.8 / 89.5.
+- Table 5 (18M budget): $W_q, W_v$ at r = 4 gives 73.7 / 91.3; $W_q$ alone at r = 8 gives 70.4 / 91.0.
+- Table 6: $W_q, W_v$ at r = 1 already reaches WikiSQL 73.4.
+- Amplification factor about 21.5 for r = 4 (Section 7.3).
+- Slides' worked example: one 4096×4096 matrix at r = 8 trains 65,536 instead of 16,777,216 numbers (256× fewer).</p>
+<p><strong>How it connects.</strong> Builds on: reading 1 (attention matrices), reading 2 (fine-tuning), adapters and prefix tuning. Unlocks: QLoRA (LoRA on a quantized base, reading 4), cheap fine-tuning of students and RL policies later in the course.</p>
+<p><strong>Likely exam hooks.</strong>
+- Why is B initialized to zero and A random, and what would go wrong if both were zero? If both were random?
+- Why does LoRA add no inference latency while adapters do? Is there any setting where LoRA <em>does</em> cost latency (for example, serving many tasks in one batch without merging)?
+- Using Table 5, argue whether it is better to adapt one matrix at high rank or several matrices at low rank.</p>
+<hr />
+<h3>4. A Visual Guide to Quantization (Maarten Grootendorst, blog)</h3>
+<p><strong>Links:</strong> <a href="https://www.maartengrootendorst.com/blog/quantization/">Blog post</a> · PDF: none (blog post) · <a href="../../web/quantization.html">Local copy</a> · <a href="https://kudhru.github.io/m26-agentic-ai-cm/model-quantization/quantization-slides.pdf">Course slides</a> · <a href="https://www.educative.io/courses/lora-fine-tuning/quantization-reducing-the-model-size">Educative: Quantization: Reducing the Model Size [direct]</a> · <a href="https://www.educative.io/courses/lora-fine-tuning/hands-on-quantization">Educative: Hands-On Quantization [background]</a> · <a href="https://www.educative.io/courses/llm-bootcamp/qlora-quantized-low-rank-adaptation">Educative: QLoRA: Quantized Low-Rank Adaptation [background]</a></p>
+<p><strong>In one sentence.</strong> Store each weight (and sometimes each activation) with fewer bits, by mapping the real-valued range onto a small integer grid, and use smart tricks to keep the rounding error from hurting the model.</p>
+<p><strong>The problem it solves (story).</strong> A 70-billion-parameter model in 32-bit floats needs 280GB just to load, more than any consumer GPU. Every halving of bits halves the memory. But fewer bits means coarser values, like repainting a photo with only 8 colours: the shape survives, the fine shading does not. The guide walks from how floats are stored, to simple rounding schemes, to the methods people actually download from HuggingFace (GPTQ, GGUF), to 1-bit and 1.58-bit models.</p>
+<p><strong>You should already know:</strong> binary numbers, the idea of a linear layer (weights × activations) from reading 1, and why GPU memory matters (reading 3's motivation).</p>
+<p><strong>How it works, step by step.</strong>
+1. <strong>Count bytes.</strong> Memory = (bits per value ÷ 8) × number of parameters. Why: tells you whether a model fits.
+2. <strong>Choose a float format.</strong> FP32 (1+8+23 bits), FP16 (1+5+10), BF16 (1+8+7). Why: exponent bits set the range, mantissa bits set the precision; BF16 keeps FP32's range.
+3. <strong>Symmetric (absmax) quantization to INT8.</strong> Scale $s = 127/\alpha$ where α = largest |x|; store round(s·x). Why: zero stays exactly zero, simple to undo.
+4. <strong>Asymmetric (zero-point) quantization.</strong> Map [min, max] onto [−128, 127] with a scale and an integer zero-point z. Why: uses the full grid when data is not centred on zero.
+5. <strong>Clip and calibrate.</strong> Pick a narrower range (by percentile, MSE, or KL) so one outlier does not crush everything else to 0. Why: trades a big error on outliers for small errors on the rest.
+6. <strong>Post-training quantization (PTQ).</strong> Weights are quantized once; activations either dynamically (s, z computed per layer at run time) or statically (from a calibration set). Why: dynamic is more accurate, static is faster.
+7. <strong>Go to 4 bits.</strong> GPTQ quantizes a layer one weight at a time and pushes each weight's error onto not-yet-quantized weights, weighted by the inverse Hessian; GGUF uses blocks within super-blocks, quantizing even the scales, and can offload layers to CPU.
+8. <strong>Train with quantization in mind.</strong> QAT inserts "fake quant" (quantize then dequantize) during training to find wide minima; BitNet uses weights in {−1, 1}; BitNet 1.58b uses {−1, 0, 1}, so matrix multiplication becomes additions.</p>
+<p><strong>Read the post in this order</strong> (the blog has no page numbers; use its Part headings).
+- Part 1, "How to Represent Numerical Values" and "Memory Constraints": sign/exponent/mantissa, dynamic range vs precision, the 280GB example.
+- Part 2, "Common Data Types": FP16 vs BF16 vs INT8.
+- Part 2, "Symmetric Quantization" and "Asymmetric Quantization": the formulas and the worked vector (slides redo it with all numbers).
+- Part 2, "Range Mapping and Clipping" and "Calibration": outliers; weights vs activations.
+- Part 3, "Post-Training Quantization": dynamic vs static.
+- Part 3, "The Realm of 4-bit Quantization": GPTQ, then GGUF.
+- Part 4, "Quantization Aware Training", then "The Era of 1-bit LLMs: BitNet" and "All Large Language Models are in 1.58 Bits".</p>
+<p><strong>Numbers &amp; figures worth remembering.</strong>
+- 70B params: 280GB in FP32, 140GB in FP16/BF16 (slides), 70GB in INT8 (same formula).
+- Symmetric example (slides): x = [5.47, 3.08, −7.59, 0, −1.95, −4.57, 10.8], α = 10.8, s = 127/10.8 ≈ 11.76; 3.08 → 36 (the blog notes 3.02 also lands on 36, so the two become indistinguishable).
+- Asymmetric example: range [−7.59, 10.8], s = 255/18.39 ≈ 13.86, z = −23.
+- Clipping to [−5, 5] gives s = 127/5 = 25.4.
+- Restricted INT8 range [−127, 127] for symmetric; full [−128, 127] for asymmetric.
+- Going below 4 bits with GPTQ/GGUF-style methods is typically not advised (blog).
+- BitNet's gap to FP16 shrinks with size but only closes for large models (&gt;30B parameters, per the blog); 1.58 bits = log₂3 for three values.</p>
+<p><strong>How it connects.</strong> Builds on: reading 1 (linear layers hold most weights), reading 3 (the memory problem). Unlocks: QLoRA (4-bit base + LoRA adapters), running students from reading 5 on small hardware, and cheap local inference for agents later.</p>
+<p><strong>Likely exam hooks.</strong>
+- Given a vector, compute absmax and zero-point INT8 codes and the dequantization error. Which scheme wins for all-positive data (for example, post-ReLU activations), and why?
+- Why are activations harder to quantize than weights? Compare dynamic and static quantization on accuracy and speed.
+- Why does adding 0 (BitNet 1.58b) both improve quality and remove multiplications?</p>
+<hr />
+<h3>5. MiniLLM: On-Policy Distillation of Large Language Models</h3>
+<p><strong>Links:</strong> <a href="https://arxiv.org/abs/2306.08543">Paper abstract</a> · <a href="https://arxiv.org/pdf/2306.08543">PDF</a> · <a href="../../papers/04_MiniLLM.pdf">Local copy</a> · <a href="https://kudhru.github.io/m26-agentic-ai-cm/knowledge-distillation/minillm-slides.pdf">Course slides</a> · <a href="https://www.educative.io/courses/llm-bootcamp/transfer-learning-and-knowledge-distillation">Educative: Transfer Learning and Knowledge Distillation [background]</a> · <a href="https://www.educative.io/courses/google-bert/knowledge-distillation">Educative: Knowledge Distillation [background]</a></p>
+<p><strong>In one sentence.</strong> Train a small "student" language model to imitate a big "teacher" by minimizing the <em>reverse</em> KL divergence on text the student generates itself, so the student focuses on the teacher's main answers instead of spreading itself thin.</p>
+<p><strong>The problem it solves (story).</strong> Knowledge distillation (KD) means training a small model on a big model's output probabilities instead of only on the correct labels. Standard KD minimizes forward KL, KL[p‖q], which punishes the student for missing <em>any</em> part of the teacher's distribution. For classification with a few labels that is fine. For open-ended text the teacher has many plausible answers (modes), and a small student cannot cover them all. Forced to try, it puts probability on "void" regions between them and produces text the teacher would never write. MiniLLM flips the KL direction so the student picks the modes it can do well.</p>
+<p><strong>You should already know:</strong> KL divergence and cross-entropy, sampling from a language model (reading 6 helps), and the basic policy-gradient idea (gradient of an expectation over samples). See <a href="01-math-prereqs.html">Stage 0: Math Toolkit</a> and <a href="14-minillm-distillation.html">Chapter 14</a>.</p>
+<p><strong>How it works, step by step.</strong>
+1. <strong>Start the student with supervised fine-tuning</strong> on the task data (databricks-dolly-15K), keeping the lowest-loss checkpoint. Why: a sensible starting policy.
+2. <strong>Swap the objective to reverse KL</strong>, KL[q‖p] (Eq. 1). Why: reverse KL is mode-seeking (Figure 2 toy: one Gaussian fitting a mixture).
+3. <strong>Sample from the student (on-policy).</strong> The expectation is over y ~ q, so the gradient comes from the policy gradient theorem (Eq. 2), with per-token "reward" log p/q. Why: the student is trained on the kind of text it will actually produce, reducing exposure bias.
+4. <strong>Single-step decomposition.</strong> Split the gradient into an exact one-step term (sum over the vocabulary) plus a long-horizon term (Eq. 3). Why: lower variance, faster convergence.
+5. <strong>Teacher-mixed sampling.</strong> Sample from α·p + (1−α)·q with α = 0.2, correcting with importance weights (Eqs. 4-5). Why: stops the student "reward hacking" with repeated phrases the teacher happens to score highly.
+6. <strong>Length normalization.</strong> Average the long-horizon reward over remaining length (Eq. 6). Why: without it the student learns to output short or empty answers.
+7. <strong>Add a pre-training LM loss and clip updates</strong> (Algorithm 1, p.5). Why: keeps general ability; stabilizes training, PPO-style.</p>
+<p><strong>Read the paper in this order.</strong>
+- Figure 2 + Section 1 (p.2): forward vs reverse KL intuition.
+- Figure 3 (p.3): sequence-level KD vs MiniLLM pipeline.
+- Section 2.1 (p.3): Eq. 1, mode-seeking.
+- Section 2.2 (p.3-4): Eq. 2 gradient, then the three fixes (Eqs. 3-6) and the final Eq. 7.
+- Section 2.3 + Algorithm 1 (p.4-5): full training loop.
+- Section 3.1 (p.5-6): models, data, metrics (Rouge-L, GPT-4 feedback, human eval).
+- Table 1 (p.7): main results across GPT-2, OPT, LLaMA.
+- Section 3.3, Figure 6, Table 2, Table 4 (p.8-9): exposure bias, calibration, ablation of the three fixes.</p>
+<p><strong>Numbers &amp; figures worth remembering.</strong>
+- Student sizes 120M to 13B parameters across GPT-2, OPT and LLaMA; teachers GPT-2-1.5B, OPT-13B, LLaMA-13B (plus GPT-J in the appendix).
+- Training data: about 12.5K Dolly examples after 1K validation / 0.5K test split; α = 0.2.
+- Table 1, GPT-2 120M on DollyEval GPT-4 score: MiniLLM 44.7 vs KD 40.3 vs SFT 38.6 (teacher 58.4).
+- Table 1, LLaMA-7B student: MiniLLM 76.4 vs KD 73.7 (teacher 13B: 79.0).
+- Table 4 ablation (validation Rouge-L): full 27.4; without length norm 17.4; without teacher-mixed 22.3; without single-step 27.0.
+- Table 2 calibration (ECE on SST2, lower is better): MiniLLM 0.099, KD 0.191, SeqKD 0.243, teacher 0.025.
+- Exposure-bias error stops accumulating beyond about 150 tokens for MiniLLM (Figure 6).</p>
+<p><strong>How it connects.</strong> Builds on: reading 1 (Transformer LMs), reading 6 (sampling from a model), classic KD (Hinton et al.). Unlocks: RLHF/GRPO chapters (same policy-gradient, importance-weight and clipping machinery), and reverse-KL penalties toward a reference model in RL.</p>
+<p><strong>Likely exam hooks.</strong>
+- Explain mode-covering (forward KL) vs mode-seeking (reverse KL) with the two-bump example. Why does the difference vanish for short-answer prompts (Figure 7 discussion)?
+- Why does training on the student's own samples reduce exposure bias? What new problem does it create, and which fix addresses it?
+- What would happen without length normalization (use Table 4)?</p>
+<hr />
+<h3>6. The Curious Case of Neural Text Degeneration (Nucleus Sampling)</h3>
+<p><strong>Links:</strong> <a href="https://arxiv.org/abs/1904.09751">Paper abstract</a> · <a href="https://arxiv.org/pdf/1904.09751">PDF</a> · <a href="../../papers/05_Nucleus_Sampling_Neural_Text_Degeneration.pdf">Local copy</a> · <a href="https://kudhru.github.io/m26-agentic-ai-cm/decoding-sampling/decoding-sampling-slides.pdf">Course slides</a> · Educative: no matching course (use the paper + slides)</p>
+<p><strong>In one sentence.</strong> Picking the most probable text produces bland loops and pure random sampling produces gibberish; instead, at every step sample only from the smallest set of tokens that covers probability p (the "nucleus").</p>
+<p><strong>The problem it solves (story).</strong> A language model outputs a probability for every next token. <em>Decoding</em> is the rule that turns those probabilities into actual words. The natural guess is "take the most likely words" (greedy or beam search). With GPT-2 Large this gives text that repeats itself endlessly (Figure 1). Sampling straight from the full distribution goes the other way: it wanders into nonsense, because tens of thousands of individually unlikely tokens add up to a big "unreliable tail". Top-k sampling cuts the tail at a fixed count k, but the right k changes from step to step. The paper's fix is to cut at a fixed probability mass instead.</p>
+<p><strong>You should already know:</strong> softmax and logits, how a decoder generates one token at a time (reading 1), perplexity, and the beam search idea. See <a href="15-decoding-sampling.html">Chapter 15</a>.</p>
+<p><strong>How it works, step by step.</strong>
+1. <strong>See that humans are not maximal.</strong> Human text has per-token probabilities that vary a lot; beam search text stays at high probability (Figure 2). Why: maximizing likelihood is the wrong target for open-ended text.
+2. <strong>See the repetition trap.</strong> Each time a phrase repeats, the model assigns it higher probability again (Figure 4). Why: greedy and beam search lock into loops.
+3. <strong>Sort the next-token distribution</strong> from most to least probable.
+4. <strong>Take the smallest prefix whose probabilities sum to at least p</strong> (Eq. 2). This is the nucleus V(p). Why: when the model is confident it holds few tokens; when unsure, many.
+5. <strong>Renormalize</strong> inside the nucleus by dividing by its total mass p′; everything else gets 0 (Eq. 3).
+6. <strong>Sample</strong> the next token and repeat. Why: keeps diversity while removing the tail.
+7. <strong>Compare against baselines.</strong> Temperature (Eq. 4) only reshapes, it never removes the tail; top-k fails because some contexts are flat and others peaked (Figure 5).</p>
+<p><strong>Read the paper in this order.</strong>
+- Figure 1 (p.1) and Figure 2 (p.2): beam search loops vs pure sampling gibberish; human vs beam probabilities.
+- Section 2.2 (p.3): open-ended vs directed generation (why beam is fine for translation).
+- Section 3.1 (p.4): the nucleus definition, Eqs. 2-3.
+- Figures 4-5 + Section 3.2 (p.5): repetition feedback loop; flat vs peaked distributions break fixed k.
+- Section 3.3 (p.6): temperature, Eq. 4.
+- Section 4.1 + Table 1 (p.6-7): setup and the main results table.
+- Section 4.3 (p.7): why natural language does not maximize probability.
+- Sections 5.1-5.3 and 6 (p.7-10): Zipf, Self-BLEU, repetition, HUSE human evaluation.</p>
+<p><strong>Numbers &amp; figures worth remembering.</strong>
+- Model: GPT-2 Large (762M parameters); 5,000 passages, up to 200 tokens each.
+- Perplexity (Table 1): human 12.38; nucleus p = 0.95 gets 13.13 (closest); greedy 1.50; beam b = 16 1.48; pure sampling 22.73.
+- Repetition %: human 0.28, nucleus 0.36, greedy 73.66, beam 28.94.
+- HUSE (higher is better): nucleus 0.97 (best), top-k = 640 0.94, top-k = 40 0.19, pure sampling 0.67.
+- The nucleus typically holds between one and a thousand candidates (Section 1).
+- Figure 1 uses beam size 32; with b ≥ 64 the models degenerate further (check paper, Figure 1 caption).</p>
+<p><strong>How it connects.</strong> Builds on: reading 1 (autoregressive decoder and softmax). Unlocks: every generation setting later in the course; MiniLLM (reading 5) samples with temperature 1 and fights the same repetition "reward hacking"; RL chapters sample rollouts with temperature and top-p.</p>
+<p><strong>Likely exam hooks.</strong>
+- Why does top-k with a fixed k fail on both flat and peaked distributions, and how does top-p adapt? Give a small numeric example.
+- Why can a lower-perplexity (more probable) text be <em>worse</em>? Use Table 1 and Section 4.3.
+- What happens to nucleus sampling as p → 0 and p → 1? Which classic methods do these limits become?</p>
+<hr />
+<p><strong>Unverified or flagged items:</strong> (a) the Attention paper reports EN-FR as 41.8 in Table 2/abstract but 41.0 in Section 6.1 text; (b) the exact "b ≥ 64" degeneration detail in the nucleus paper's Figure 1 caption is truncated in the extracted text; (c) BERT's "about an hour on one Cloud TPU" fine-tuning figure comes from Section 4 and the slides ("at most 1 hour").</p><div class="pager"><a href="01-math-prereqs.html">&larr; Math toolkit (softmax, KL, policy gradient, SVD, Adam)</a><a href="10-transformer.html">Transformer &rarr;</a></div></main><script defer src="widgets.js"></script><script defer src="katex/katex.min.js"></script><script defer src="katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>

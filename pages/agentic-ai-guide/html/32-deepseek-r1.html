@@ -1,0 +1,1312 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>DeepSeek-R1: Reasoning from Pure Reinforcement Learning</title><link rel=stylesheet href="katex/katex.min.css"><style>body{margin:0;font:16px/1.65 Georgia,serif;color:#1d1d1f;display:flex}nav{width:290px;min-width:290px;height:100vh;position:sticky;top:0;overflow:auto;background:#f4f5f8;padding:16px;box-sizing:border-box;font:14px/1.4 system-ui}nav a{display:block;padding:6px 8px;color:#333;text-decoration:none;border-radius:6px}nav a:hover{background:#e2e6ef}main{max-width:860px;padding:24px 40px 80px}h1{border-bottom:3px solid #3b5bdb;padding-bottom:6px}h2{margin-top:2em;color:#3b5bdb}h3{color:#364fc7}code{background:#eef;padding:1px 4px;border-radius:3px}pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px}table{border-collapse:collapse}td,th{border:1px solid #ccd;padding:4px 10px}blockquote{border-left:4px solid #3b5bdb;background:#eef2ff;margin:1em 0;padding:4px 16px}details{background:#fff8e1;border:1px solid #f0d58a;border-radius:6px;padding:6px 14px;margin:10px 0}summary{cursor:pointer;font-weight:600}svg{max-width:100%;height:auto;display:block;margin:12px auto}.katex-display{overflow-x:auto;overflow-y:hidden}div.refs{background:#eef7ee;border:1px solid #b5dbb5;border-radius:8px;padding:8px 14px;font:14px/1.5 system-ui;margin:10px 0 18px}nav .grp{font:700 11px system-ui;letter-spacing:.06em;color:#3b5bdb;margin:14px 8px 2px;text-transform:uppercase}nav a .n{display:inline-block;min-width:22px;color:#889;font-size:12px}nav a.cur{background:#3b5bdb;color:#fff}nav a.cur .n{color:#cfd8ff}nav a.home{font-weight:600}.crumb{font:13px system-ui;color:#667;margin-bottom:6px}.pager{display:flex;justify-content:space-between;gap:12px;font:14px system-ui;margin:14px 0}.pager a{color:#3b5bdb;text-decoration:none;border:1px solid #cdd5f5;border-radius:6px;padding:6px 10px}.toc h2{margin-top:1.4em}.toc li{margin:4px 0}section.warmup{background:#fffbea;border:2px solid #f2c94c;border-radius:10px;padding:6px 20px 14px;margin:14px 0}section.warmup h3{color:#8a6100;margin-top:.4em}.wtag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#8a6100;margin:10px 0 0}.deeptag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#3b5bdb;border-top:3px solid #3b5bdb;padding-top:6px;margin:26px 0 4px}@media print{nav{display:none}}</style><body><nav><a class=home href=index.html><b>CS G569 Guide</b> &middot; contents</a><div class="grp">START HERE: how to use this guide</div><a href="00-roadmap.html"><span class="n">1</span>Roadmap: the story and the study loop</a><a href="02-study-references.html"><span class="n">2</span>Educative sections to read first</a><div class="grp">STAGE 0: Math you need</div><a href="01-math-prereqs.html"><span class="n">3</span>Math toolkit (softmax, KL, policy gradient, SVD, Adam)</a><div class="grp">STAGE 1: Build, shrink, adapt, decode a model</div><a href="03-atlas-foundations.html"><span class="n">4</span>Walkthrough of the 6 papers (read first)</a><a href="10-transformer.html"><span class="n">5</span>Transformer</a><a href="11-bert.html"><span class="n">6</span>BERT and Jev-like decision models</a><a href="12-lora-peft.html"><span class="n">7</span>LoRA / PEFT</a><a href="13-quantization.html"><span class="n">8</span>Quantization</a><a href="14-minillm-distillation.html"><span class="n">9</span>MiniLLM distillation</a><a href="15-decoding-sampling.html"><span class="n">10</span>Decoding and nucleus sampling</a><div class="grp">STAGE 2: Measure it (Indic evaluation)</div><a href="04-atlas-evals-and-rl.html"><span class="n">11</span>Walkthrough of Stage 2-3 readings (read first)</a><a href="20-indicxtreme.html"><span class="n">12</span>IndicXTREME</a><a href="21-indicgenbench.html"><span class="n">13</span>IndicGenBench</a><div class="grp">STAGE 3: Improve it with reward (RL for LLMs)</div><a href="30-rl-rlhf-rlvr-grpo.html"><span class="n">14</span>RL, RLHF, RLVR, GRPO (Ch.6 notebook)</a><a href="31-deepseekmath.html"><span class="n">15</span>DeepSeekMath</a><a class="cur" href="32-deepseek-r1.html"><span class="n">16</span>DeepSeek-R1</a><div class="grp">STAGE 4: Make it act (agentic RL)</div><a href="05-atlas-agentic-rl-environments.html"><span class="n">17</span>Walkthrough of Stage 4-5 readings (read first)</a><a href="40-agentic-rl.html"><span class="n">18</span>Agentic RL: Wolfe blog + Kimi-Researcher</a><div class="grp">STAGE 5: Give it worlds to learn in (RL environments)</div><a href="50-reasoning-gym.html"><span class="n">19</span>Reasoning Gym</a><a href="51-swe-gym.html"><span class="n">20</span>SWE-Gym</a><a href="52-multiturn-tooluse-art-e.html"><span class="n">21</span>Multi-turn tool use + ART-E</a><a href="53-agent-world-model.html"><span class="n">22</span>Agent World Model</a><a href="54-infiniteweb.html"><span class="n">23</span>InfiniteWeb</a><div class="grp">STAGE 6: Let it improve itself</div><a href="06-atlas-self-improvement-multiagent.html"><span class="n">24</span>Walkthrough of Stage 6-7 readings (read first)</a><a href="60-gepa.html"><span class="n">25</span>GEPA</a><a href="61-darwin-godel-machine.html"><span class="n">26</span>Darwin Godel Machine</a><a href="62-meta-harness.html"><span class="n">27</span>Meta-Harness</a><div class="grp">STAGE 7: Many agents together</div><a href="70-s3-multiagent.html"><span class="n">28</span>s3: cooperative multi-agent RL</a><div class="grp">FINAL: exam drill</div><a href="98-cross-paper.html"><span class="n">29</span>Cross-paper comparisons</a><a href="97-slide-errata.html"><span class="n">30</span>Errata: slide mistakes and paper typos</a><a href="99-cheatsheet.html"><span class="n">31</span>Cheat sheet (1 page, 2 sides)</a></nav><main><div class="pager"><a href="31-deepseekmath.html">&larr; DeepSeekMath</a><a href="05-atlas-agentic-rl-environments.html">Walkthrough of Stage 4-5 readings (read first) &rarr;</a></div><div class="crumb">STAGE 3: Improve it with reward (RL for LLMs) &middot; step 16 of 31</div><h1>DeepSeek-R1: Reasoning from Pure Reinforcement Learning</h1><div class="refs"><b>Read alongside:</b> <a href="https://arxiv.org/abs/2501.12948">Paper (arXiv)</a> &middot; <a href="../../papers/09_DeepSeek-R1.pdf">PDF copy</a> &middot; <a href="https://kudhru.github.io/m26-agentic-ai-cm/deepseek-r1/deepseek-r1-slides.pdf">Class slides</a> &middot; <a href="04-atlas-evals-and-rl.html">Plain-language walkthrough (Paper Atlas)</a> &middot; <a href="02-study-references.html">Educative sections</a></div><section class="warmup"><div class="wtag">100-level warm-up: read this first</div><h3>100-level warm-up: can a model learn to think just by being marked right or wrong?</h3>
+<p><strong>The problem in one story.</strong> A student has read a whole library but has never seen a worked olympiad solution. You give hard problems. For each one they write 16 attempts, and you mark each only right or wrong, never commenting on the working. Attempts that beat the student's own average get repeated, and the rest fade. After many rounds the student writes longer scratch work and starts checking itself ("wait, let me re-check"), because that is what gets marked right. DeepSeek-R1-Zero is this experiment.</p>
+<p><strong>Words you need first.</strong>
+- <strong>base model</strong> = a pretrained model with no instruction or reasoning training.
+- <strong>chain of thought (CoT)</strong> = written-out reasoning before the final answer.
+- <strong>rule-based reward</strong> = a program checks the answer (is the boxed answer correct?), with no learned judge.
+- <strong>rollout</strong> = one sampled attempt at a question.
+- <strong>group (G)</strong> = the rollouts for one question (16 in R1).
+- <strong>advantage</strong> = how far an attempt's reward is above or below the group average, in standard deviations.
+- <strong>pass@1</strong> = the share of questions solved by one sample.
+- <strong>majority vote (cons@16)</strong> = the most common answer among 16 samples.
+- <strong>distillation</strong> = fine-tuning a small model on a bigger model's outputs.</p>
+<p><strong>The idea in small steps.</strong>
+1. <strong>Reward with two rules.</strong> Reward = accuracy (1 if the final answer is right) + format (1 if reasoning sits in the think tags). Why: both can be checked by code. No reward model is needed.
+2. <strong>Sample a group of 16 per question.</strong> Why: siblings supply the baseline.
+3. <strong>Turn rewards into advantages.</strong> $A_i=(r_i-\text{mean})/\text{std}$. Example: rewards 2,1,1,0 have mean 1, so the advantages are $+1.22,0,0,-1.22$ (sample std 0.8165). The two middle attempts, which fail in opposite ways, get zero.
+4. <strong>Learn only from mixed groups.</strong> If all 16 tie, every advantage is 0 and there is no gradient. If a question is too easy or too hard, it teaches nothing.
+5. <strong>Length and checking grow by themselves.</strong> Why: if longer thinking makes answers right more often, the update raises the chance of thinking longer. Nobody rewards length directly. Result on AIME 2024: pass@1 goes from 15.6% to 77.9%, and 86.7% with majority voting over 16.
+6. <strong>Fix the mess with a four-stage recipe.</strong> R1-Zero mixes languages and is hard to read. R1 adds a small readable cold-start SFT, reasoning RL, rejection sampling plus SFT on about 800k samples, and a final RL stage.
+7. <strong>Pass it down by distillation.</strong> Plain SFT on R1's 800k outputs gives a 32B model 72.6% on AIME 2024. RL from scratch on the same 32B base gives 47.0%.</p>
+<p><strong>Picture it.</strong></p>
+<p><svg viewBox="0 0 760 210" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="14">
+<defs><marker id="w32" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+<rect x="10" y="60" width="120" height="60" rx="8" fill="#e7ecff" stroke="#3b5bdb"/><text x="70" y="95" text-anchor="middle">Question</text>
+<rect x="170" y="60" width="140" height="60" rx="8" fill="#e6f7ea" stroke="#2b8a3e"/><text x="240" y="85" text-anchor="middle">16 attempts</text><text x="240" y="105" text-anchor="middle">(rollouts)</text>
+<rect x="350" y="60" width="140" height="60" rx="8" fill="#f3e8ff" stroke="#7048e8"/><text x="420" y="85" text-anchor="middle">Rule check:</text><text x="420" y="105" text-anchor="middle">answer + format</text>
+<rect x="530" y="60" width="150" height="60" rx="8" fill="#ffe3e3" stroke="#c92a2a"/><text x="605" y="85" text-anchor="middle">Compare to</text><text x="605" y="105" text-anchor="middle">group average</text>
+<line x1="130" y1="90" x2="168" y2="90" stroke="#333" stroke-width="2" marker-end="url(#w32)"/>
+<line x1="310" y1="90" x2="348" y2="90" stroke="#333" stroke-width="2" marker-end="url(#w32)"/>
+<line x1="490" y1="90" x2="528" y2="90" stroke="#333" stroke-width="2" marker-end="url(#w32)"/>
+<path d="M605,120 C605,185 240,185 240,122" fill="none" stroke="#333" stroke-width="2" marker-end="url(#w32)"/>
+<text x="420" y="180" text-anchor="middle" font-size="13">update model: repeat attempts above average</text>
+</svg></p>
+<p><strong>Try it yourself.</strong> First the zero-signal calculator, then pass@k.</p>
+<div class="widget" data-w="zero-signal"></div>
+
+<p>What to try: set group size 16 and slide the success rate p toward 0 or 1. The chance of a useless group, all right or all wrong, rises sharply at the extremes and is tiny near p = 0.5. Then raise the group size and watch it fall.</p>
+<div class="widget" data-w="passk"></div>
+
+<p>What to try: compare pass@k (at least one sample right) with majority vote as k grows. That gap is why the paper reports both pass@1 and majority-vote numbers.</p>
+<p><strong>Check yourself.</strong></p>
+<ol>
+<li>Where does R1-Zero's reward come from?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>Rules: a check of the final answer plus a check for the think-tag format. There is no neural reward model.</p>
+</details>
+<ol start="2">
+<li>What if every one of the 16 rollouts is correct and tagged?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>All rewards tie, so every advantage is 0 and the question gives no policy gradient.</p>
+</details>
+<ol start="3">
+<li>With success rate p = 0.9 and G = 16, about how likely is an all-correct group?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>$0.9^{16}\approx0.185$, about 18.5% (the all-wrong chance $0.1^{16}$ is negligible).</p>
+</details>
+<p><strong>Where to go next.</strong> In the deep chapter, read "Intuition first" (the toy table), then "The math, step by step" Steps 1 and 2 (reward and advantage) and Step 5 (why length grows). Caution: the paper does not say whether std is population or sample, and R1's GRPO uses a sequence-level ratio, unlike DeepSeekMath.</p></section><div class="deeptag">Deep chapter starts here: the full math and the paper details</div>
+<blockquote>
+<p><strong>One-line idea.</strong> Run GRPO on a strong base model with nothing but a rule-checked reward (is the boxed answer right? are the <code>&lt;think&gt;</code> tags there?). Long, self-correcting chains of thought appear without anyone demonstrating them (R1-Zero). A four-stage SFT/RL pipeline then makes that reasoning readable and general (R1), and plain SFT on R1's outputs passes it down to small dense models (R1-Distill).</p>
+<p><strong>Citation.</strong> DeepSeek-AI (core contributors include Daya Guo, Dejian Yang, Peiyi Wang, Junxiao Song, Zhihong Shao, Zhibin Gou, Runxin Xu and others). <em>DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning.</em> arXiv:2501.12948. Our text is v2 (4 Jan 2026), which follows the journal version: <em>Nature</em> 645, 633-638 (2025), doi:10.1038/s41586-025-09422-z (Errata E1). The main text is Secs. 1-6. The "Supplementary" sections A-J (GRPO vs PPO, data recipe, hyper-parameters, reward hacking, self-evolution analysis, safety, distillation, unsuccessful attempts) are where most exam-relevant detail lives.</p>
+<p><strong>Where it sits.</strong> The RL foundations chapter (RLHF, RLVR) showed that a reward can replace labels, and that a <em>verifiable</em> reward (RLVR) removes the learned reward model. The GRPO (DeepSeekMath) chapter removed the value network by using group-relative advantages. Neither answered the big question: <strong>can RL alone, starting from a base model with no SFT on reasoning traces, produce o1-level reasoning?</strong> R1 says yes, given a large enough base model, a reliable verifier and enough compute. It also shows where pure RL breaks: readability, language mixing, open-ended tasks, reward hacking with learned rewards. Next comes agentic RL. Once "RL against a verifier" works for single-turn maths, the same recipe is pushed to multi-turn tool use and environments (ReTool, SWE-Gym, Reasoning Gym). Those are exactly the paper's own stated limitations: no tool use, weak software engineering.</p>
+</blockquote>
+<hr />
+<h2>Intuition first</h2>
+<h3>The story</h3>
+<p>Picture a student who has read a whole library (the pretrained base model, DeepSeek-V3-Base, 671B parameters in total, 37B active per token). Nobody has ever shown them a worked olympiad solution in the "think out loud, check yourself, backtrack" style. You give them hard problems. For each one they write 16 attempts, and you mark each attempt only right or wrong. You never comment on the working. Attempts that beat the student's own average for that problem get reinforced, and attempts below it get discouraged.</p>
+<p>Over thousands of rounds the student finds out for themselves that:</p>
+<ol>
+<li><strong>Writing more helps.</strong> Longer scratch work raises the chance of reaching the right answer on hard problems, so long attempts beat the group average more often and get reinforced. Average response length rises steadily, to several thousand tokens (Fig. 1b).</li>
+<li><strong>Checking helps.</strong> Attempts that say "wait, let me re-check" and catch an error are right more often. So reflective words ("wait", "verify", "mistake", ...) become 5-7 times more frequent (Supp. C.2). The paper's "aha moment" (Table 2) is the model writing <em>"Wait, wait. Wait. That's an aha moment I can flag here."</em> and then restarting its algebra.</li>
+</ol>
+<p>That is <strong>DeepSeek-R1-Zero</strong>: AIME 2024 pass@1 goes from 15.6% to 77.9%, and 86.7% with majority voting over 16 samples (Sec. 2.3).</p>
+<p>The student's notebook is a mess, though. It switches between English and Chinese, it is hard to read, and it is no good at writing poems or answering open questions. <strong>DeepSeek-R1</strong> fixes this with a "school curriculum". First, a short course on neat handwriting (cold-start SFT on a few thousand readable long-CoT examples). Then intensive practice with right/wrong marking plus a bonus for staying in one language (reasoning RL). Then a big revision set of its own best answers plus general-skills material (rejection sampling + SFT on about 800k samples). Last, a short finishing course judged by human-preference reward models (final RL).</p>
+<p>Finally, <strong>distillation</strong>. Small models (1.5B to 70B) are simply fine-tuned on R1's 800k answers. A 32B model trained this way scores 72.6% on AIME 2024. The same 32B base trained with R1-Zero-style RL for more than 10k steps scores only 47.0% (Table 16).</p>
+<h3>A motivating toy example</h3>
+<p>Take one AIME-style question with ground truth 12. GRPO samples $G=4$ responses:</p>
+<table>
+<thead>
+<tr>
+<th>rollout</th>
+<th>final answer</th>
+<th><code>&lt;think&gt;</code> tags?</th>
+<th>$r_\text{acc}$</th>
+<th>$r_\text{format}$</th>
+<th>$r$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>12</td>
+<td>yes</td>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr>
+<td>2</td>
+<td>12</td>
+<td>no</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>3</td>
+<td>7</td>
+<td>yes</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>4</td>
+<td>9</td>
+<td>no</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>The group mean is 1, so rollout 1 is pushed up, rollout 4 is pushed down, and rollouts 2 and 3 get <strong>zero</strong> advantage. They fail in opposite ways, but in this batch they are indistinguishable (worked in the math section). If all four had been correct and tagged, every advantage would be $0/0$. In practice that means no gradient from this question. <strong>Learning only happens on questions the model sometimes solves.</strong> This is why the paper stresses "hard reasoning questions" as one of three ingredients (Sec. 6).</p>
+<hr />
+<h2>Visual map</h2>
+<h3>1. The R1-Zero training loop (Sec. 2, Supp. A.3, B.1)</h3>
+<p><svg viewBox="0 0 860 400" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="13">
+<defs><marker id="ar1" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#444"/></marker></defs>
+<rect x="15" y="30" width="170" height="80" rx="8" fill="#e7ecff" stroke="#3b5bdb"/>
+<text x="100" y="55" text-anchor="middle" font-weight="bold">Prompt q</text>
+<text x="100" y="75" text-anchor="middle">math / code / STEM</text>
+<text x="100" y="93" text-anchor="middle">/ logic (Table 4)</text>
+<rect x="15" y="150" width="170" height="90" rx="8" fill="#fff9db" stroke="#e8890c"/>
+<text x="100" y="172" text-anchor="middle" font-weight="bold">Template (Table 1)</text>
+<text x="100" y="192" text-anchor="middle">think ... /think</text>
+<text x="100" y="210" text-anchor="middle">answer ... /answer</text>
+<text x="100" y="228" text-anchor="middle">no content hints</text>
+<rect x="250" y="80" width="170" height="110" rx="8" fill="#e6f7ea" stroke="#2b8a3e"/>
+<text x="335" y="105" text-anchor="middle" font-weight="bold">Policy pi_theta_old</text>
+<text x="335" y="125" text-anchor="middle">(V3-Base at step 0)</text>
+<text x="335" y="145" text-anchor="middle">sample G = 16 outputs</text>
+<text x="335" y="165" text-anchor="middle">temp 1.0, up to 32k/65k</text>
+<rect x="480" y="30" width="170" height="70" rx="8" fill="#f3e8ff" stroke="#7048e8"/>
+<text x="565" y="55" text-anchor="middle" font-weight="bold">Accuracy rule</text>
+<text x="565" y="75" text-anchor="middle">boxed answer = truth?</text>
+<text x="565" y="91" text-anchor="middle">code passes tests?</text>
+<rect x="480" y="120" width="170" height="60" rx="8" fill="#f3e8ff" stroke="#7048e8"/>
+<text x="565" y="145" text-anchor="middle" font-weight="bold">Format rule</text>
+<text x="565" y="165" text-anchor="middle">think tags present?</text>
+<rect x="690" y="70" width="155" height="90" rx="8" fill="#ffe3e3" stroke="#c92a2a"/>
+<text x="767" y="95" text-anchor="middle" font-weight="bold">Group advantage</text>
+<text x="767" y="117" text-anchor="middle">r_i = acc + format</text>
+<text x="767" y="137" text-anchor="middle">A_i = (r_i - mean)/std</text>
+<rect x="420" y="270" width="300" height="90" rx="8" fill="#e7ecff" stroke="#3b5bdb"/>
+<text x="570" y="295" text-anchor="middle" font-weight="bold">GRPO update (Eq. 1)</text>
+<text x="570" y="315" text-anchor="middle">clipped sequence ratio x A_i</text>
+<text x="570" y="335" text-anchor="middle">minus beta KL(pi_theta, pi_ref), beta = 0.001</text>
+<text x="570" y="352" text-anchor="middle">16 minibatches, 1 inner epoch</text>
+<rect x="60" y="290" width="230" height="60" rx="8" fill="#f1f3f5" stroke="#868e96"/>
+<text x="175" y="315" text-anchor="middle" font-weight="bold">Reference pi_ref</text>
+<text x="175" y="335" text-anchor="middle">reset to policy every 400 steps</text>
+<g stroke="#444" fill="none" stroke-width="1.5" marker-end="url(#ar1)">
+<path d="M185,70 L248,110"/><path d="M185,195 L248,160"/>
+<path d="M420,115 L478,70"/><path d="M420,150 L478,150"/>
+<path d="M650,65 L688,100"/><path d="M650,150 L688,130"/>
+<path d="M767,160 L700,268"/>
+<path d="M420,315 L335,192"/>
+<path d="M290,320 L418,320"/>
+</g>
+<text x="395" y="250" fill="#444">new weights</text>
+<text x="745" y="225" fill="#444">A_i per output</text>
+<text x="430" y="385" fill="#666">no value model, no neural reward model, no SFT: 10,400 steps, 32 questions x 16 samples = 512 per step</text>
+</svg></p>
+<h3>2. The four-stage R1 pipeline (Fig. 2) and the distillation branch (Supp. F)</h3>
+<p><svg viewBox="0 0 880 470" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="13">
+<defs><marker id="ar2" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#444"/></marker></defs>
+<rect x="10" y="20" width="150" height="50" rx="8" fill="#f1f3f5" stroke="#868e96"/>
+<text x="85" y="50" text-anchor="middle" font-weight="bold">DeepSeek-V3-Base</text>
+<rect x="210" y="20" width="160" height="50" rx="8" fill="#e6f7ea" stroke="#2b8a3e"/>
+<text x="290" y="42" text-anchor="middle" font-weight="bold">R1-Zero</text>
+<text x="290" y="60" text-anchor="middle">pure RL, acc + format</text>
+<rect x="420" y="10" width="200" height="70" rx="8" fill="#fff9db" stroke="#e8890c"/>
+<text x="520" y="32" text-anchor="middle" font-weight="bold">Cold-start data</text>
+<text x="520" y="50" text-anchor="middle">thousands of long CoT</text>
+<text x="520" y="68" text-anchor="middle">filter + V3 refine + humans</text>
+<rect x="10" y="130" width="190" height="70" rx="8" fill="#e7ecff" stroke="#3b5bdb"/>
+<text x="105" y="152" text-anchor="middle" font-weight="bold">Stage 1: SFT</text>
+<text x="105" y="170" text-anchor="middle">V3-Base on cold start</text>
+<text x="105" y="188" text-anchor="middle">gives R1 Dev1</text>
+<rect x="240" y="130" width="200" height="70" rx="8" fill="#e6f7ea" stroke="#2b8a3e"/>
+<text x="340" y="152" text-anchor="middle" font-weight="bold">Stage 2: reasoning RL</text>
+<text x="340" y="170" text-anchor="middle">rule reward + language</text>
+<text x="340" y="188" text-anchor="middle">consistency: R1 Dev2</text>
+<rect x="480" y="120" width="200" height="90" rx="8" fill="#fff9db" stroke="#e8890c"/>
+<text x="580" y="142" text-anchor="middle" font-weight="bold">Rejection sampling</text>
+<text x="580" y="160" text-anchor="middle">about 600k reasoning (Dev2)</text>
+<text x="580" y="178" text-anchor="middle">+ about 200k non-reasoning</text>
+<text x="580" y="196" text-anchor="middle">(V3 SFT pipeline)</text>
+<rect x="240" y="260" width="200" height="70" rx="8" fill="#e7ecff" stroke="#3b5bdb"/>
+<text x="340" y="282" text-anchor="middle" font-weight="bold">Stage 3: SFT</text>
+<text x="340" y="300" text-anchor="middle">V3-Base (fresh) on 800k</text>
+<text x="340" y="318" text-anchor="middle">gives R1 Dev3</text>
+<rect x="480" y="260" width="220" height="80" rx="8" fill="#e6f7ea" stroke="#2b8a3e"/>
+<text x="590" y="282" text-anchor="middle" font-weight="bold">Stage 4: all-scenario RL</text>
+<text x="590" y="300" text-anchor="middle">rule reward + helpful RM</text>
+<text x="590" y="318" text-anchor="middle">+ safety RM; 1,700 steps,</text>
+<text x="590" y="334" text-anchor="middle">general data only last 400</text>
+<rect x="740" y="270" width="125" height="60" rx="8" fill="#ffe3e3" stroke="#c92a2a"/>
+<text x="802" y="297" text-anchor="middle" font-weight="bold">DeepSeek-R1</text>
+<text x="802" y="315" text-anchor="middle">temp 0.7 in RL</text>
+<rect x="560" y="390" width="305" height="65" rx="8" fill="#f3e8ff" stroke="#7048e8"/>
+<text x="712" y="413" text-anchor="middle" font-weight="bold">Distillation (SFT only, no RL)</text>
+<text x="712" y="432" text-anchor="middle">800k R1-generated samples into</text>
+<text x="712" y="448" text-anchor="middle">Qwen2.5 1.5B/7B/14B/32B, Llama 8B/70B</text>
+<g stroke="#444" fill="none" stroke-width="1.5" marker-end="url(#ar2)">
+<path d="M160,45 L208,45"/><path d="M370,45 L418,45"/>
+<path d="M85,70 L95,128"/><path d="M470,80 L180,128"/>
+<path d="M200,165 L238,165"/><path d="M440,165 L478,165"/>
+<path d="M560,210 L420,258"/><path d="M440,295 L478,295"/><path d="M700,300 L738,300"/>
+<path d="M802,330 L760,388"/>
+</g>
+<text x="250" y="105" fill="#444">R1-Zero samples, cleaned</text>
+<text x="15" y="370" fill="#666">Each stage fixes the previous one's gap: Dev1 readability, Dev2 reasoning, Dev3 breadth, R1 preference alignment.</text>
+<text x="15" y="390" fill="#666">Stage 1 and Stage 3 both start from V3-Base (the Fig. 2 diagram), not from the previous checkpoint.</text>
+</svg></p>
+<h3>3. Where GRPO differs from PPO, and why it matters for long CoT (Supp. A.3, Fig. 3)</h3>
+<p><svg viewBox="0 0 860 300" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="13">
+<defs><marker id="ar3" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#444"/></marker></defs>
+<text x="200" y="22" text-anchor="middle" font-weight="bold" font-size="15">PPO</text>
+<text x="640" y="22" text-anchor="middle" font-weight="bold" font-size="15">GRPO (R1)</text>
+<rect x="20" y="40" width="110" height="40" rx="6" fill="#e6f7ea" stroke="#2b8a3e"/><text x="75" y="65" text-anchor="middle">policy: o</text>
+<rect x="160" y="40" width="110" height="40" rx="6" fill="#f3e8ff" stroke="#7048e8"/><text x="215" y="65" text-anchor="middle">reward r</text>
+<rect x="160" y="100" width="110" height="40" rx="6" fill="#ffe3e3" stroke="#c92a2a"/><text x="215" y="125" text-anchor="middle">value model v</text>
+<rect x="300" y="70" width="100" height="40" rx="6" fill="#e7ecff" stroke="#3b5bdb"/><text x="350" y="95" text-anchor="middle">GAE: A_t</text>
+<text x="20" y="175">KL is a per-token dense reward:</text>
+<text x="20" y="195">return = r - beta x SUM_t KL_t</text>
+<text x="20" y="215">longer answer = more KL penalty</text>
+<text x="20" y="235">value model must predict final reward</text>
+<text x="20" y="255">from a partial CoT that may later be revised</text>
+<rect x="460" y="40" width="110" height="40" rx="6" fill="#e6f7ea" stroke="#2b8a3e"/><text x="515" y="65" text-anchor="middle">o_1 ... o_G</text>
+<rect x="600" y="40" width="110" height="40" rx="6" fill="#f3e8ff" stroke="#7048e8"/><text x="655" y="65" text-anchor="middle">r_1 ... r_G</text>
+<rect x="740" y="40" width="110" height="40" rx="6" fill="#e7ecff" stroke="#3b5bdb"/><text x="795" y="65" text-anchor="middle">group z-score</text>
+<text x="460" y="175">KL is a separate loss term (k3 estimator)</text>
+<text x="460" y="195">reference reset every 400 steps</text>
+<text x="460" y="215">no learned critic: nothing to mis-predict</text>
+<text x="460" y="235">no lambda to tune (PPO needed lambda = 1.0</text>
+<text x="460" y="255">to approach GRPO on MATH, Fig. 4)</text>
+<g stroke="#444" fill="none" stroke-width="1.5" marker-end="url(#ar3)">
+<path d="M130,60 L158,60"/><path d="M270,60 L298,85"/><path d="M270,120 L298,98"/>
+<path d="M570,60 L598,60"/><path d="M710,60 L738,60"/>
+</g>
+<line x1="430" y1="10" x2="430" y2="280" stroke="#ccc"/>
+</svg></p>
+<h3>4. Distill vs RL on the same 32B base (Table 16)</h3>
+<p><svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="12">
+<text x="380" y="20" text-anchor="middle" font-size="14" font-weight="bold">Qwen2.5-32B base: RL from scratch (Zero) vs distilled from R1 (scores in %)</text>
+<line x1="60" y1="250" x2="740" y2="250" stroke="#444"/>
+<line x1="60" y1="40" x2="60" y2="250" stroke="#444"/>
+<text x="52" y="254" text-anchor="end">0</text><text x="52" y="152" text-anchor="end">50</text><text x="52" y="52" text-anchor="end">100</text>
+<line x1="60" y1="150" x2="740" y2="150" stroke="#eee"/><line x1="60" y1="50" x2="740" y2="50" stroke="#eee"/>
+<rect x="85" y="156" width="40" height="94" fill="#adb5bd"/><text x="105" y="151" text-anchor="middle">47.0</text>
+<rect x="130" y="104.8" width="40" height="145.2" fill="#3b5bdb"/><text x="150" y="100" text-anchor="middle">72.6</text>
+<text x="128" y="270" text-anchor="middle">AIME pass@1</text>
+<rect x="215" y="130" width="40" height="120" fill="#adb5bd"/><text x="235" y="125" text-anchor="middle">60.0</text>
+<rect x="260" y="83.4" width="40" height="166.6" fill="#3b5bdb"/><text x="280" y="79" text-anchor="middle">83.3</text>
+<text x="258" y="270" text-anchor="middle">AIME cons@64</text>
+<rect x="345" y="66.8" width="40" height="183.2" fill="#adb5bd"/><text x="365" y="62" text-anchor="middle">91.6</text>
+<rect x="390" y="61.4" width="40" height="188.6" fill="#3b5bdb"/><text x="410" y="57" text-anchor="middle">94.3</text>
+<text x="388" y="270" text-anchor="middle">MATH-500</text>
+<rect x="475" y="140" width="40" height="110" fill="#adb5bd"/><text x="495" y="135" text-anchor="middle">55.0</text>
+<rect x="520" y="125.8" width="40" height="124.2" fill="#3b5bdb"/><text x="540" y="121" text-anchor="middle">62.1</text>
+<text x="518" y="270" text-anchor="middle">GPQA Diamond</text>
+<rect x="605" y="169.6" width="40" height="80.4" fill="#adb5bd"/><text x="625" y="165" text-anchor="middle">40.2</text>
+<rect x="650" y="135.6" width="40" height="114.4" fill="#3b5bdb"/><text x="670" y="131" text-anchor="middle">57.2</text>
+<text x="648" y="270" text-anchor="middle">LiveCodeBench</text>
+<rect x="250" y="282" width="14" height="12" fill="#adb5bd"/><text x="270" y="292">Qwen2.5-32B-Zero (RL, more than 10k steps)</text>
+<rect x="520" y="282" width="14" height="12" fill="#3b5bdb"/><text x="540" y="292">R1-Distill-Qwen-32B (SFT only)</text>
+</svg></p>
+<hr />
+<h2>The math, step by step</h2>
+<p>Notation used throughout (shapes in brackets):</p>
+<ul>
+<li>$q$: a prompt (token sequence). $o_i$: the $i$-th sampled output, a token sequence $o_{i,1},\dots,o_{i,|o_i|}$, with $|o_i|$ up to 32,768 (later 65,536) tokens.</li>
+<li>$G$: group size (16 in every R1 run). $\{o_i\}_{i=1}^G$ [G sequences] are sampled from $\pi_{\theta_\text{old}}(\cdot\mid q)$.</li>
+<li>$\pi_\theta(o\mid q)=\prod_{t}\pi_\theta(o_t\mid q,o_{\lt t})$: sequence probability (scalar). $\pi_{\theta_\text{old}}$: the policy that generated the rollout. $\pi_\text{ref}$: the KL anchor, reset to the current policy every 400 steps.</li>
+<li>$r_i\in\mathbb{R}$: scalar reward of $o_i$. $\mathbf r=(r_1,\dots,r_G)$ [G]. $A_i$: scalar advantage, the same for every token of $o_i$.</li>
+<li>$\varepsilon$: clip range. $\beta$: KL coefficient (0.001).</li>
+</ul>
+<h3>Step 1: rule-based reward (Sec. 2.2, Eq. 4)</h3>
+<p>$$
+r_i \;=\; \underbrace{\mathbb 1[\text{final answer of }o_i\text{ is correct}]}_{\text{Reward}_\text{acc}\in\{0,1\}} \;+\; \underbrace{\mathbb 1[o_i\text{ wraps reasoning in }\texttt{&lt;think>}\dots\texttt{&lt;/think>}]}_{\text{Reward}_\text{format}\in\{0,1\}}
+$$</p>
+<p>The paper says the two are "combined with the same weight". Correctness is checked by rules. In maths the answer must be in a fixed format (a box) and is compared with the reference, using sympy for expressions (Supp. B.3.2, Table 32). In code, a compiler runs the predefined test cases. STEM and logic are multiple-choice or have automatically checkable answers, so the reward is binary (Supp. B.3.1). Proofs are excluded "because it is difficult to determine their correctness".</p>
+<p>This is RLVR exactly as in the RL foundations chapter: the reward is a deterministic program, not a network.</p>
+<h3>Step 2: group-relative advantage (Eq. 3)</h3>
+<p>$$
+A_i=\frac{r_i-\operatorname{mean}(\mathbf r)}{\operatorname{std}(\mathbf r)}.
+$$</p>
+<p><strong>Properties</strong> (each one matters for an exam question):</p>
+<ol>
+<li><strong>Zero sum.</strong> $\sum_i A_i=\frac{\sum_i r_i - G\bar r}{s}=0$. Within a group, half the "push" is up and half is down.</li>
+<li><strong>Unit scale.</strong> With the population std ($\text{ddof}=0$), $\frac1G\sum A_i^2=1$. With the sample std ($\text{ddof}=1$) it is $(G-1)/G$. The paper does not say which convention it uses; the course slides use the sample std. The <em>direction</em> of every update is the same either way. Only the overall step size changes.</li>
+<li><strong>Affine invariance.</strong> If $r_i\mapsto a r_i+b$ with $a>0$, then $A_i$ is unchanged. Consequence: in R1-Zero, only the <em>relative</em> weight of format against accuracy matters, not their absolute scale.</li>
+<li><strong>Degenerate groups.</strong> If all $r_i$ are equal (all correct and tagged, or all wrong and untagged), the numerator is $0$ for every $i$. Implementations add a small $\epsilon$ to the denominator, so $A_i=0$ and the question contributes no policy gradient. It still contributes the KL term.</li>
+</ol>
+<p><strong>Worked example (computed in code).</strong> The toy group $\mathbf r=(2,1,1,0)$: mean $1$, sample std $0.8165$, so $A=(+1.2247,0,0,-1.2247)$. With population std $0.7071$, $A=(+1.4142,0,0,-1.4142)$.</p>
+<p>A larger group, $G=8$, with 3 correct+tagged, 4 wrong+tagged and 1 wrong+untagged: $\mathbf r=(2,2,2,1,1,1,1,0)$, mean $1.25$, population std $0.6614$, so $A=(1.134,1.134,1.134,-0.378,-0.378,-0.378,-0.378,-1.890)$. Check: $\sum A_i=0$ and $\overline{A^2}=1.000$. The untagged wrong answer is punished hardest, five times more than a tagged wrong answer. Once most outputs carry tags, the format term mostly separates "wrong and untagged" from "wrong and tagged".</p>
+<h3>Step 3: the GRPO objective with a <em>sequence-level</em> ratio (Eq. 1)</h3>
+<p>$$
+\mathcal J_\text{GRPO}(\theta)=\mathbb E_{q\sim P(Q),\,\{o_i\}\sim\pi_{\theta_\text{old}}(\cdot\mid q)}\;\frac1G\sum_{i=1}^G\Big(\min\big(\rho_i A_i,\;\operatorname{clip}(\rho_i,1-\varepsilon,1+\varepsilon)A_i\big)-\beta\,\mathbb D_\text{KL}(\pi_\theta\Vert\pi_\text{ref})\Big),\qquad \rho_i=\frac{\pi_\theta(o_i\mid q)}{\pi_{\theta_\text{old}}(o_i\mid q)}.
+$$</p>
+<p>Compare this with the GRPO (DeepSeekMath) chapter. There the ratio is <strong>per token</strong> and averaged over $|o_i|$. In R1's Eq. 1 it is written per <strong>sequence</strong>, $\pi_\theta(o_i\mid q)$ R1's GRPO therefore differs from DeepSeekMath's (sequence-level ratio, Eq. 1; $\varepsilon=10$, Sec. 3.2.1; see Errata E2). Since $\log\rho_i=\sum_t\log\frac{\pi_\theta(o_{i,t}\mid\cdot)}{\pi_{\theta_\text{old}}(o_{i,t}\mid\cdot)}$, small per-token drifts <strong>add up over thousands of tokens</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>length $L$</th>
+<th>mean per-token log-ratio $\delta$</th>
+<th>$\rho=e^{L\delta}$</th>
+<th>clipped at $\varepsilon=0.2$?</th>
+<th>clipped at $\varepsilon=10$?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>500</td>
+<td>0.0001</td>
+<td>1.051</td>
+<td>no</td>
+<td>no</td>
+</tr>
+<tr>
+<td>2,000</td>
+<td>0.0001</td>
+<td>1.221</td>
+<td>yes</td>
+<td>no</td>
+</tr>
+<tr>
+<td>8,000</td>
+<td>0.0001</td>
+<td>2.226</td>
+<td>yes</td>
+<td>no</td>
+</tr>
+<tr>
+<td>8,000</td>
+<td>0.0005</td>
+<td>54.6</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>20,000</td>
+<td>0.0005</td>
+<td>22,026</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table>
+<p>This explains a surprising hyper-parameter. For R1's first RL stage the paper sets the <strong>GRPO clip ratio $\varepsilon=10$</strong> (Sec. 3.2.1), and comments that "a lower value can lead to the truncation of gradients for a significant number of tokens … while a higher value may cause instability". With PPO's usual $\varepsilon=0.2$, nearly every long sequence would sit in the clipped region and give zero gradient (the author contribution list also credits a "large PPO clipping strategy"). Whether R1-Zero also used $\varepsilon=10$ is not stated (Errata E3).</p>
+<p><strong>Gradient of the surrogate.</strong> When unclipped, $\nabla_\theta(\rho_iA_i)=\rho_iA_i\nabla_\theta\log\pi_\theta(o_i\mid q)=\rho_iA_i\sum_t\nabla_\theta\log\pi_\theta(o_{i,t}\mid q,o_{i,\lt t})$. Every token of a good response is pushed up by the same amount. This is REINFORCE with a group baseline (Math prereqs chapter, policy gradient theorem plus baselines), with an importance weight $\rho_i$ because each rollout of 8,192 outputs is split into 16 minibatches. After the first minibatch, $\theta\neq\theta_\text{old}$.</p>
+<h3>Step 4: the KL term (Eq. 2), and why it is not a length tax</h3>
+<p>$$
+\mathbb D_\text{KL}(\pi_\theta\Vert\pi_\text{ref})\approx \frac{\pi_\text{ref}(o_i\mid q)}{\pi_\theta(o_i\mid q)}-\log\frac{\pi_\text{ref}(o_i\mid q)}{\pi_\theta(o_i\mid q)}-1 \;=\; x-\log x-1,\quad x=\frac{\pi_\text{ref}}{\pi_\theta}.
+$$</p>
+<p>This is Schulman's "k3" estimator. It has two useful properties, proved in the next section: it is always $\ge0$, and its expectation under $\pi_\theta$ is exactly $\mathrm{KL}(\pi_\theta\Vert\pi_\text{ref})$. Code check on a 3-way categorical with $\pi_\theta=(0.5,0.3,0.2)$ and $\pi_\text{ref}=(0.4,0.4,0.2)$: true KL $=0.02527$ and $\mathbb E[k3]=0.02527$. Single-sample values: $\log\pi_\theta=-1.0,\log\pi_\text{ref}=-1.2$ gives $x=0.8187$, $k3=0.0187$ (while the naive $k1=\log\pi_\theta-\log\pi_\text{ref}=0.2$). And $\log\pi_\text{ref}=-0.5$ gives $x=1.6487$, $k3=0.1487$ (naive $k1=-0.5$, a <em>negative</em> "KL" sample).</p>
+<p><strong>PPO vs GRPO placement (Supp. A.3).</strong> In RLHF-style PPO, the KL is a <strong>dense per-token reward</strong>, $r_t=-\beta\log\frac{\pi_\theta(o_t\mid\cdot)}{\pi_\text{ref}(o_t\mid\cdot)}$, plus the task reward at the end. The return therefore contains $-\beta\sum_{t=1}^{L}\mathrm{KL}_t$, which grows <strong>linearly in $L$</strong>. With $\beta=0.001$ and a typical $0.01$ nats/token, the penalty is $0.01$ at $L=1{,}000$ and $0.1$ at $L=10{,}000$. That is a systematic push toward short answers, exactly against the behaviour R1-Zero needs. The paper: PPO's approach "may implicitly penalize the length of the response". GRPO puts KL as a separate loss term instead, and R1 also <strong>resets $\pi_\text{ref}$ every 400 steps</strong>, so the anchor follows the policy over a 10,400-step run.</p>
+<h3>Step 5: why response length grows, as a 2-arm policy-gradient calculation</h3>
+<p>Model the policy's choice as "short" vs "long" reasoning, with $\pi_L=\sigma(z)$. Suppose a long attempt is correct with probability $p_L=0.6$ and a short one with $p_S=0.3$, and the reward is $r=\mathbb 1[\text{correct}]$. With a mean baseline, the policy gradient on $z$ is</p>
+<p>$$
+\nabla_z J=\mathbb E\big[(r-\bar r)\nabla_z\log\pi(a)\big]=\pi_L(1-\pi_L)(p_L-p_S).
+$$</p>
+<p>Derivation: $\nabla_z\log\pi_L=1-\pi_L$ and $\nabla_z\log\pi_S=-\pi_L$. Then $\mathbb E[r\nabla\log\pi]=\pi_L p_L(1-\pi_L)-(1-\pi_L)p_S\pi_L$, and the baseline term has zero expectation (score-zero lemma). At $\pi_L=0.5$ this is $0.25\times0.3=0.075>0$. <strong>Whenever longer thinking raises accuracy, the gradient raises the probability of thinking longer.</strong> Nobody rewards length directly. In a simulated GRPO run of this bandit ($G=16$, step size 0.5, z-scored advantages), $\pi_L$ goes $0.50\to0.69\to0.81\to0.90\to0.93$ at steps $0,10,20,40,59$. The same argument applies to "reflect/verify" behaviours: they are reinforced because they correlate with correctness. Fig. 1(b) shows the large-scale version, and the 8.2k-step jump in length and accuracy happens exactly when the maximum length is raised from 32,768 to 65,536 (Sec. 2.1). Once the cap is lifted, long <em>correct</em> responses are no longer cut off before the answer, so they start earning reward.</p>
+<h3>Step 6: language-consistency reward and the full R1 reward (Eqs. 7-10)</h3>
+<p>$$
+\text{Reward}_\text{language}=\frac{\text{Num}(\text{Words}_\text{target})}{\text{Num}(\text{Words})}\in[0,1],
+$$</p>
+<p>computed over the CoT. A CoT with 45 of 50 words in the target language scores $0.90$; one with 33 of 60 scores $0.55$. In the reasoning-RL stage it is "directly added to the final reward". The final RL stage (Eqs. 8-10) uses</p>
+<p>$$
+\text{Reward}=\underbrace{\text{Reward}_\text{rule}}_{\text{reasoning prompts}}+\underbrace{\text{Reward}_\text{reward\_model}+\text{Reward}_\text{format}}_{\text{general prompts}}+\text{Reward}_\text{language}.
+$$</p>
+<p>$\text{Reward}_\text{reward\_model}$ is either the helpful RM (Eq. 5, pairwise, judged on the <strong>final summary only</strong>) or the safety RM (Eq. 6, point-wise, judged on <strong>the whole response including the CoT</strong>). Which one is decided by the dataset the general query belongs to.</p>
+<h3>Step 7: rejection sampling is RL with a 0/1 weight</h3>
+<p>Stage 3 samples several responses per prompt from Dev2 and keeps only correct ones. Correctness is checked by rule, or by DeepSeek-V3 as a generative judge comparing with the ground truth (Listing 4). Mixed-language, long-paragraph and code-block CoTs are filtered out. Then SFT runs on the survivors. The expected SFT gradient on accepted samples is</p>
+<p>$$
+\nabla\,\mathbb E_{o\sim\pi_\text{Dev2}}\big[\mathbb 1[o\text{ accepted}]\log\pi_\theta(o\mid q)\big]=\mathbb E_{o\sim\pi_\text{Dev2}}\big[\mathbb 1[o\text{ accepted}]\nabla\log\pi_\theta(o\mid q)\big].
+$$</p>
+<p>At $\theta=\theta_\text{Dev2}$ this is REINFORCE with reward $\mathbb 1[\text{accepted}]$ and no baseline: one large off-policy step of "expert iteration" (STaR-style, cited in Supp. H.3). Two practical differences from online RL: it can mix in data that has <strong>no verifier</strong> (the 200k non-reasoning samples), and it is applied to a <strong>fresh V3-Base</strong> (Fig. 2), not on top of Dev2.</p>
+<h3>Step 8: distillation is sequence-level KD (forward KL)</h3>
+<p>R1-Distill models are SFT'd on 800k R1-generated samples (Supp. F). Maximising $\mathbb E_{o\sim\pi_\text{R1}}\log\pi_\text{student}(o\mid q)$ minimises the forward $\mathrm{KL}(\pi_\text{R1}\Vert\pi_\text{student})$ up to a constant. This is the "sequence-level KD" baseline from the MiniLLM distillation chapter. MiniLLM argued for reverse KL, but R1 shows that plain forward-KL SFT is already very strong when the teacher's samples are long, verified reasoning traces.</p>
+<h3>Step 9: evaluation metrics: pass@1, pass@k, cons@k (Supp. D.1)</h3>
+<p>The paper avoids greedy decoding for long-output models ("higher repetition rates and significant variability across checkpoints"). Instead, for each question it samples $k$ responses at temperature $0.6$ and top-$p$ $0.95$ ($k=64$ for AIME and GPQA, 16 for MATH and Codeforces, 8 for LiveCodeBench) and reports</p>
+<p>$$
+\text{pass@1}=\frac1k\sum_{i=1}^k p_i,\qquad p_i=\mathbb 1[\text{response }i\text{ correct}],
+$$</p>
+<p>averaged over questions. This is an unbiased estimate of the per-sample accuracy with lower variance than one sample. <strong>cons@k</strong> (majority vote / self-consistency) takes the most frequent final answer among $k$ samples and scores it 0/1. <strong>pass@k</strong> scores 1 if <em>any</em> of the $k$ is correct. Its unbiased estimator from $n$ samples with $c$ correct is $1-\binom{n-c}{k}/\binom nk$.</p>
+<p><strong>Ordering.</strong> For each question, cons@k $\le$ pass@k (if the majority answer is right, at least one sample is right). pass@1 can be above or below cons@k. Worked toy example (5 questions × 8 samples, computed in code):</p>
+<table>
+<thead>
+<tr>
+<th>Q</th>
+<th>truth</th>
+<th>correct / 8</th>
+<th>pass@1</th>
+<th>majority answer</th>
+<th>cons@8</th>
+<th>pass@8</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>7</td>
+<td>6</td>
+<td>0.750</td>
+<td>7</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>2</td>
+<td>12</td>
+<td>3</td>
+<td>0.375</td>
+<td>12 (wrongs scattered)</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>3</td>
+<td>0</td>
+<td>2</td>
+<td>0.250</td>
+<td>1 (wrong answer repeated 6×)</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>4</td>
+<td>44</td>
+<td>8</td>
+<td>1.000</td>
+<td>44</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>5</td>
+<td>9</td>
+<td>1</td>
+<td>0.125</td>
+<td>tie among singletons, broken to 3</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td><strong>avg</strong></td>
+<td></td>
+<td></td>
+<td><strong>0.500</strong></td>
+<td></td>
+<td><strong>0.600</strong></td>
+<td><strong>1.000</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Question 2 shows majority voting helping at only 37.5% per-sample accuracy, because wrong answers scatter. Question 3 shows it hurting, because one wrong answer is systematic.</p>
+<p><strong>Majority-voting probability.</strong> If the correct answer has per-sample probability $p$ and there is a single competing wrong answer, $\Pr[\text{cons@}k\text{ correct}]=\Pr[\text{Bin}(k,p)>k/2]$ (ties count ½). Exact values from code:</p>
+<table>
+<thead>
+<tr>
+<th>$p$</th>
+<th>$k=1$</th>
+<th>$k=5$</th>
+<th>$k=16$</th>
+<th>$k=64$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.30</td>
+<td>0.300</td>
+<td>0.163</td>
+<td>0.050</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td>0.45</td>
+<td>0.450</td>
+<td>0.407</td>
+<td>0.347</td>
+<td>0.212</td>
+</tr>
+<tr>
+<td>0.55</td>
+<td>0.550</td>
+<td>0.593</td>
+<td>0.654</td>
+<td>0.788</td>
+</tr>
+<tr>
+<td>0.60</td>
+<td>0.600</td>
+<td>0.683</td>
+<td>0.787</td>
+<td>0.946</td>
+</tr>
+<tr>
+<td>0.70</td>
+<td>0.700</td>
+<td>0.837</td>
+<td>0.950</td>
+<td>1.000</td>
+</tr>
+</tbody>
+</table>
+<p>When the wrong mass is <strong>scattered</strong> over $m$ distinct answers, the correct answer only needs a plurality. Monte Carlo with 200k trials (±0.002): $p=0.3,m=7$ gives $0.30\to0.69\to0.98$ for $k=1,16,64$. $p=0.25,m=10$ gives $0.25\to0.63\to0.97$. But $p=0.3$ against a single wrong answer at $0.7$ gives $0.30\to0.05\to0.00$. And with $p=0.35$ against one dominant wrong answer at 0.45 (rest scattered): $0.35\to0.33\to0.18$. AIME answers are integers 0-999, so wrong answers tend to scatter. That is why R1-Zero's cons@16 (86.7%) is well above its pass@1 (77.9%).</p>
+<hr />
+<h2>Why it works: proofs &amp; intuitions</h2>
+<h3>W1. The k3 estimator is non-negative and unbiased</h3>
+<p><em>Non-negativity.</em> Let $f(x)=x-\log x-1$ for $x>0$. Then $f'(x)=1-1/x$, which is zero at $x=1$, and $f''(x)=1/x^2>0$. So $f$ is convex with minimum $f(1)=0$, and $f(x)\ge0$. Each sample's KL estimate is therefore never negative, unlike $k1=\log\pi_\theta-\log\pi_\text{ref}$, which is negative whenever $\pi_\text{ref}>\pi_\theta$ on that sample.</p>
+<p><em>Unbiasedness under $o\sim\pi_\theta$.</em> $\mathbb E_{\pi_\theta}\big[\tfrac{\pi_\text{ref}}{\pi_\theta}\big]=\sum_o\pi_\text{ref}(o)=1$. So $\mathbb E[k3]=1-\mathbb E_{\pi_\theta}[\log\tfrac{\pi_\text{ref}}{\pi_\theta}]-1=\mathbb E_{\pi_\theta}[\log\tfrac{\pi_\theta}{\pi_\text{ref}}]=\mathrm{KL}(\pi_\theta\Vert\pi_\text{ref})$. $\blacksquare$ (Strictly, the samples come from $\pi_{\theta_\text{old}}$, so this holds exactly only on the first minibatch. With one inner epoch the mismatch is small.)</p>
+<h3>W2. Why the value network was dropped: GAE with sparse terminal reward</h3>
+<p>PPO's GAE advantage at token $t$ is $\hat A_t=\sum_{l\ge0}(\gamma\lambda)^l\delta_{t+l}$, with $\delta_t=r_t+\gamma V(s_{t+1})-V(s_t)$. With $\gamma=1$ and only a terminal reward $R$ at step $T$, the direct contribution of $R$ to $\hat A_t$ is weighted by $\lambda^{T-t}$. Code: $0.95^{100}=0.006$, $0.95^{1000}=5\times10^{-23}$, $0.95^{10000}\approx10^{-223}$. For a 10k-token CoT, early tokens see <strong>none</strong> of the real reward. They learn only from the critic's guesses $V(s)$. The critic has to predict the final correctness from a partial chain that the model may later "revise or contradict" (Supp. A.3), which is very hard. Setting $\lambda=1$ removes the decay: $\hat A_t=R-V(s_t)$, a Monte Carlo return minus a baseline. That is why PPO with $\lambda=1.0$ "nears" GRPO on MATH while the default $\lambda=0.95$ is "considerably worse" (Fig. 4, DeepSeek-Coder-V2-Lite, 16B MoE with 2.4B active). GRPO is effectively the $\lambda=1$ Monte Carlo estimator with the critic replaced by a group mean. It needs no extra network of policy size and no $\lambda$ to tune.</p>
+<h3>W3. Why rule-based rewards, not neural reward models (Sec. 2.2; Supp. B.5; G.2)</h3>
+<p>Goodhart's law in RL form: the policy is optimised against the reward model's <em>errors</em> as hard as against its signal. Over $10^4$ steps with $\sim\!5\times10^6$ sampled sequences ($10{,}400\times512$), any systematic bias in a learned RM will be found. The paper gives three reasons: (i) neural RMs (outcome- or process-based) are "susceptible to reward hacking during large-scale RL", (ii) retraining them costs substantial compute, (iii) they complicate the pipeline. A rule cannot be argued with: a wrong boxed integer gets 0 however fluent the text.</p>
+<p>The direct evidence is <strong>Fig. 6</strong>. Training with the helpful RM, the reward score keeps climbing (about 3.0 to 5.0 on the axis) while CodeForces test pass@1 falls (from about 0.36 down toward 0.28) after a few hundred steps. That is why general-preference data enter <strong>only in the final 400 of 1,700 steps</strong> of stage 4. For tasks without a rule, the conclusion (Sec. 6) is: use human-annotated SFT data and "only conduct RL for hundreds of steps".</p>
+<h3>W4. Why skip SFT for R1-Zero, and why add it back for R1</h3>
+<p><em>Hypothesis (Sec. 1, Supp. A.2):</em> human reasoning traces "often omit critical reasoning components such as explicit reflection and verification", and SFT on them limits exploration to human-like patterns, so performance is "capped by the human-provided exemplars". Removing SFT lets the model's own successful patterns be amplified. Evidence that this worked: R1-Zero reaches 77.9% AIME pass@1 against an average human competitor score of 37.8% (Fig. 10), with emergent reflection (Supp. C.2).</p>
+<p><em>Why add cold start anyway:</em> the motivation is "primarily product-driven" (Supp. B.3.2): readable first-person CoT, one language, a summary. It also gives RL a better starting actor. The trade-off shows in Table 3: Dev1 <em>loses</em> reasoning (AIME 77.9 to 59.0, CNMO 88.1 to 58.0) "due to the limited size of the cold-start dataset", but gains instruction following (IF-Eval 46.6 to 71.7, ArenaHard 53.6 to 77.0). RL in stage 2 then wins the reasoning back (AIME 74.0).</p>
+<h3>W5. Why the base model's size matters: RL reweights, it does not invent</h3>
+<p>GRPO only changes probabilities of outputs the policy already samples. A question with group accuracy 0 contributes no gradient (Step 2, property 4). So RL can only improve on questions where the base model's pass@16 is above zero. Its effect is to move pass@k mass into pass@1. The paper's G.1 finding fits this: 7B dense and 16B MoE bases "consistently failed to yield meaningful improvements" on AIME and drifted into repetition as responses lengthened. Gains appeared only with 32B dense, 230B MoE and 671B MoE bases. The pretraining corpus also contains a lot of maths/code reasoning text, possibly including OpenAI-generated answers found on the web (Supp. A.1). This "equips the model with the capability to generate plausible solution candidates, from which RL can effectively identify and optimize high-quality outputs".</p>
+<h3>W6. Why distillation beats RL on small models (Supp. F.1)</h3>
+<p>Same Qwen2.5-32B base: RL for more than 10k steps gives 47.0% AIME pass@1, while SFT on R1 traces gives 72.6% (+25.6 points). Explanation via W5: a small base rarely samples a full correct long-CoT solution to hard problems, so many groups are all-zero and give no signal. RL must also <em>discover</em> reflection by chance. The teacher has already done that discovery (with a 671B base and roughly 147K H800 GPU-hours), and SFT gives a dense, token-level signal on every token of a verified trace. The paper's two conclusions: (1) distillation is "economical and effective" for small models; (2) "advancing beyond the boundaries of human intelligence may still require more powerful base models and larger-scale RL". Distillation copies the teacher; it cannot exceed it.</p>
+<h3>W7. Why PRM and MCTS failed here (Supp. G.2)</h3>
+<p><em>PRM</em> (scores each intermediate step). Three problems. (1) A "fine-grain step" is hard to define in general reasoning. (2) Judging whether a step is correct is hard: model annotation is unreliable and human annotation does not scale. (3) Any model-based PRM invites reward hacking and must be retrained. PRMs remain useful for reranking top-N or guided search, but in this paper's experiments the gains did not justify the overhead during large-scale RL.</p>
+<p><em>MCTS</em> (AlphaGo/AlphaZero style: split answers into tagged steps, search guided by a value model, then train actor and value on the results). Two problems. (1) The token search space is exponentially larger than a board game's. Capping the children per node leads to local optima. (2) Search quality depends on a fine-grained value model, which is "inherently difficult" to train here (the same critic problem as W2). So AlphaGo's self-improvement loop, where better value leads to better search, then better data, then better value, did not get going. MCTS still helps at inference with a pre-trained value model.</p>
+<p><em>Common thread:</em> every failure involves a <strong>learned intermediate judge</strong> (step reward or value). The working recipe uses only an outcome verifier plus group statistics.</p>
+<h3>W8. Limiting cases of GRPO as used in R1</h3>
+<ul>
+<li>$G=1$: std undefined and $A=0$. There is no baseline, so the method breaks. Large $G$ (16) gives a better baseline and more chance that a hard question has at least one success. If per-sample success is $p=0.05$, $\Pr[\text{some success in 16}]=1-0.95^{16}\approx0.56$.</li>
+<li>$\beta\to0$: no anchor and possible drift. Because the reference is reset every 400 steps anyway, KL here limits drift <em>per 400-step window</em>, not from the base.</li>
+<li>Format weight $\gg$ accuracy weight: the policy can farm format reward. The RL foundations chapter (Raschka, Ch. 7) reports a small-model run that degraded after about 100 steps with an equally weighted format reward (Errata E11). In R1 the weights are equal, and once nearly all outputs are tagged the format term is near-constant within a group, so by property 3 it stops mattering.</li>
+<li>Temperature: rollouts at 1.0 for exploration in R1-Zero and stage-1 RL; 0.7 in stage 4 because "higher temperatures in this stage lead to incoherent generation" (links to the Decoding and sampling chapter: temperature changes the training data distribution).</li>
+</ul>
+<h3>W9. Why majority voting helps a reasoning model, and why it does not rescue GPT-4o</h3>
+<p>From Step 9, cons@k $\to1$ when the correct answer is the per-question mode, and $\to0$ when a wrong answer is. R1's single chains already search internally (reflect, backtrack), so its per-question mode is usually correct, and voting adds 79.8 to 86.7 on AIME 2024. GPT-4o's samples are short and independent with no self-correction, so voting over 64 only moves it from 9.3 to 13.4, "still dramatically lower than DeepSeek-R1's 79.8%" (Supp. E.4). Voting cannot create a correct mode where none exists. pass@64 for R1 is 90.0%, an upper bound on what any selector over those 64 samples could reach.</p>
+<hr />
+<h2>What the paper actually did</h2>
+<h3>Setup and hyper-parameters</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value (source)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base model</td>
+<td>DeepSeek-V3-Base: MoE, 671B total, 37B active, 14.8T tokens, mostly Chinese+English (Supp. A.1)</td>
+</tr>
+<tr>
+<td>R1-Zero RL</td>
+<td>lr 3e-6, KL $\beta=0.001$, rollout temperature 1.0, $G=16$, max length 32,768 then 65,536 after step 8.2k, 10,400 steps (1.6 epochs), 32 questions/step, batch 512, $\pi_\text{ref}$ reset every 400 steps, 8,192 outputs per rollout split into 16 minibatches, 1 inner epoch (Sec. 2.1)</td>
+</tr>
+<tr>
+<td>R1 stage-2 RL (first RL)</td>
+<td>same as R1-Zero but $\varepsilon=10$, max length 32,768, + language-consistency reward (Sec. 3.2.1)</td>
+</tr>
+<tr>
+<td>R1 stage-4 RL (second RL)</td>
+<td>as above but temperature 0.7, 1,700 steps, general data + preference RMs only in final 400 steps (Sec. 3.2.2)</td>
+</tr>
+<tr>
+<td>SFT (cold start and 800k)</td>
+<td>V3-Base, 2-3 epochs, cosine lr 5e-5 to 5e-6, context 32,768, batch 128 (Supp. B.4.2; Errata E4)</td>
+</tr>
+<tr>
+<td>Helpful RM</td>
+<td>66k preference pairs judged 4× by DeepSeek-V3 with positions swapped, keep pairs with score gap $\Delta>1$, chosen and rejected length-balanced; same architecture as R1 + reward head; batch 256, lr 6e-6, 1 epoch (Sec. 3.1)</td>
+</tr>
+<tr>
+<td>Safety RM</td>
+<td>106k prompts labelled safe/unsafe, point-wise loss (Sec. 3.1)</td>
+</tr>
+<tr>
+<td>RL prompts</td>
+<td>Math 26K, Code 17K (+8k bug-fix), STEM 22K, Logic 15K, General 66K (incl. 12k harmlessness) (Table 4)</td>
+</tr>
+<tr>
+<td>SFT data</td>
+<td>Math 395,285; Code 211,129; STEM 10,124; Logic 10,395; General 177,812; total 804,745; average 5,355 tokens (Table 5)</td>
+</tr>
+<tr>
+<td>Distillation</td>
+<td>2-3 epochs on the 800k, cosine to 1/10 of initial lr, batch 64; lr from 1e-4 (Qwen-Math-1.5B) down to 2e-5 (Llama-3.3-70B-Instruct) (Table 6)</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>R1-Zero 101K H800 GPU-h ($202K), SFT data 5K ($10K), R1 41K ($82K), total 147K ($294K) at $2/GPU-h; 64×8 H800, about 198 h for R1-Zero and about 80 h for R1 (Supp. B.4.4, Table 7; Errata E7)</td>
+</tr>
+</tbody>
+</table>
+<p>Arithmetic checks (code): $512\text{ GPUs}\times198\text{ h}=101{,}376\approx101$K. $512\times80=40{,}960\approx41$K. $8192/16=512$ outputs per minibatch, i.e. 32 questions × 16, so each rollout gives 16 gradient steps and the run has $10{,}400/16=650$ rollouts. Table 5's rows give about 627k reasoning + 178k general samples, against the text's rounded "about 600k + 200k" (Errata E5). One thing the paper does not reconcile: $10{,}400\times32/1.6=208{,}000$ question-presentations per epoch, more than the 80k reasoning prompts in Table 4 (Errata E6).</p>
+<p>Evaluation: max 32,768 output tokens; zero-shot prompts (few-shot CoT "may hurt"); pass@1 via $k$ samples at T = 0.6, top-p 0.95. Decontamination: 10-gram filtering of pre-training text (about six million maths texts removed), and maths SFT/RL prompts only from pre-2023 competitions. The authors admit n-gram filtering cannot catch paraphrases (Supp. D.1).</p>
+<h3>R1-Zero results (Sec. 2.3, Fig. 1, 8, 9, 10)</h3>
+<ul>
+<li>AIME 2024 pass@1: <strong>15.6% to 77.9%</strong>; cons@16 <strong>86.7%</strong>; average human competitor 37.8%.</li>
+<li>Codeforces percentile 80.4 (human average 50.0); GPQA Diamond 75.8 (PhD experts with web access 81.2) (Fig. 10).</li>
+<li>MATH by difficulty (Fig. 8): levels 1-3 sit at 0.90-0.95 early; level 4 rises from about 0.78 to 0.95, level 5 from about 0.55 to 0.90. <em>What it proves:</em> RL gains come from hard problems. The same pattern holds per stage on LiveCodeBench (Table 14: Hard goes 17.09 (Zero) to 23.21 to 30.36 to 33.16 to 34.44 (R1), while Easy is about 98-100 throughout).</li>
+<li>Reflective words rise 5-7×. "wait" is almost absent early, occasional at steps 4,000-7,000, and spikes after 8,000 (Fig. 9). <em>What it proves:</em> behaviours appear in distinct phases. They are not a slow drift.</li>
+<li>Problems: poor readability, English/Chinese mixing, weak on writing/open QA (IF-Eval 46.6, AlpacaEval 24.7, Aider 12.2).</li>
+</ul>
+<h3>R1 stage-by-stage (Table 3), the pipeline's main ablation</h3>
+<table>
+<thead>
+<tr>
+<th>Benchmark</th>
+<th>R1-Zero</th>
+<th>Dev1</th>
+<th>Dev2</th>
+<th>Dev3</th>
+<th>R1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MMLU-Pro (EM)</td>
+<td>68.9</td>
+<td>74.1</td>
+<td>83.8</td>
+<td>83.1</td>
+<td>84.0</td>
+</tr>
+<tr>
+<td>IF-Eval (Prompt Strict)</td>
+<td>46.6</td>
+<td>71.7</td>
+<td>72.0</td>
+<td>78.1</td>
+<td>83.3</td>
+</tr>
+<tr>
+<td>GPQA Diamond</td>
+<td>75.8</td>
+<td>66.1</td>
+<td>70.7</td>
+<td>71.2</td>
+<td>71.5</td>
+</tr>
+<tr>
+<td>SimpleQA</td>
+<td>30.3</td>
+<td>17.8</td>
+<td>28.2</td>
+<td>24.9</td>
+<td>30.1</td>
+</tr>
+<tr>
+<td>AlpacaEval2.0 (LC)</td>
+<td>24.7</td>
+<td>50.1</td>
+<td>55.8</td>
+<td>62.1</td>
+<td>87.6</td>
+</tr>
+<tr>
+<td>ArenaHard</td>
+<td>53.6</td>
+<td>77.0</td>
+<td>73.2</td>
+<td>75.6</td>
+<td>92.3</td>
+</tr>
+<tr>
+<td>LiveCodeBench</td>
+<td>50.0</td>
+<td>57.5</td>
+<td>63.5</td>
+<td>64.6</td>
+<td>65.9</td>
+</tr>
+<tr>
+<td>Codeforces rating</td>
+<td>1444</td>
+<td>1534</td>
+<td>1687</td>
+<td>1746</td>
+<td>2029</td>
+</tr>
+<tr>
+<td>SWE Verified</td>
+<td>43.2</td>
+<td>39.6</td>
+<td>44.6</td>
+<td>45.6</td>
+<td>49.2</td>
+</tr>
+<tr>
+<td>Aider-Polyglot</td>
+<td>12.2</td>
+<td>6.7</td>
+<td>25.6</td>
+<td>44.8</td>
+<td>53.3</td>
+</tr>
+<tr>
+<td>AIME 2024</td>
+<td>77.9</td>
+<td>59.0</td>
+<td>74.0</td>
+<td>78.1</td>
+<td>79.8</td>
+</tr>
+<tr>
+<td>MATH-500</td>
+<td>95.9</td>
+<td>94.2</td>
+<td>95.9</td>
+<td>95.4</td>
+<td>97.3</td>
+</tr>
+<tr>
+<td>CNMO 2024</td>
+<td>88.1</td>
+<td>58.0</td>
+<td>73.9</td>
+<td>77.3</td>
+<td>78.8</td>
+</tr>
+<tr>
+<td>C-Eval</td>
+<td>92.8</td>
+<td>85.7</td>
+<td>91.9</td>
+<td>86.4</td>
+<td>91.8</td>
+</tr>
+</tbody>
+</table>
+<p>What each column proves:
+- <strong>Zero to Dev1:</strong> cold-start SFT buys instruction following and readability (IF-Eval +25.1, ArenaHard +23.4) at a cost in reasoning (AIME −18.9, CNMO −30.1). <em>Exam angle:</em> "why does SFT on good data lower AIME?" The data set is small (thousands), and imitation pulls the model away from its RL-found strategies.
+- <strong>Dev1 to Dev2:</strong> reasoning RL recovers reasoning (AIME +15.0, MMLU-Pro +9.7, Codeforces +153 rating) but barely moves preference benchmarks (ArenaHard actually 77.0 to 73.2). Reasoning RL does not equal alignment.
+- <strong>Dev2 to Dev3:</strong> the 800k SFT with non-reasoning and software-engineering data lifts AlpacaEval (55.8 to 62.1) and Aider (25.6 to 44.8).
+- <strong>Dev3 to R1:</strong> final RL with preference RMs gives AlpacaEval +25.5 and ArenaHard +16.7 points (the paper's "25%" and "17%"), with small gains in maths/code. That is consistent with most reasoning-RL having been done earlier.
+- Note R1-Zero still has the best GPQA (75.8) and CNMO (88.1). The readable pipeline is not uniformly better.</p>
+<h3>R1 vs other models (Table 8, selected)</h3>
+<table>
+<thead>
+<tr>
+<th>Benchmark</th>
+<th>Claude-3.5-Sonnet</th>
+<th>GPT-4o</th>
+<th>DeepSeek-V3</th>
+<th>o1-mini</th>
+<th>o1-1217</th>
+<th><strong>R1</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MMLU</td>
+<td>88.3</td>
+<td>87.2</td>
+<td>88.5</td>
+<td>85.2</td>
+<td>91.8</td>
+<td>90.8</td>
+</tr>
+<tr>
+<td>MMLU-Pro</td>
+<td>78.0</td>
+<td>72.6</td>
+<td>75.9</td>
+<td>80.3</td>
+<td>-</td>
+<td>84.0</td>
+</tr>
+<tr>
+<td>GPQA Diamond</td>
+<td>65.0</td>
+<td>49.9</td>
+<td>59.1</td>
+<td>60.0</td>
+<td>75.7</td>
+<td>71.5</td>
+</tr>
+<tr>
+<td>SimpleQA</td>
+<td>28.4</td>
+<td>38.2</td>
+<td>24.9</td>
+<td>7.0</td>
+<td>47.0</td>
+<td>30.1</td>
+</tr>
+<tr>
+<td>IF-Eval</td>
+<td>86.5</td>
+<td>84.3</td>
+<td>86.1</td>
+<td>84.8</td>
+<td>-</td>
+<td>83.3</td>
+</tr>
+<tr>
+<td>AlpacaEval2.0</td>
+<td>52.0</td>
+<td>51.1</td>
+<td>70.0</td>
+<td>57.8</td>
+<td>-</td>
+<td>87.6</td>
+</tr>
+<tr>
+<td>ArenaHard</td>
+<td>85.2</td>
+<td>80.4</td>
+<td>85.5</td>
+<td>92.0</td>
+<td>-</td>
+<td>92.3</td>
+</tr>
+<tr>
+<td>LiveCodeBench</td>
+<td>38.9</td>
+<td>32.9</td>
+<td>36.2</td>
+<td>53.8</td>
+<td>63.4</td>
+<td>65.9</td>
+</tr>
+<tr>
+<td>Codeforces pct / rating</td>
+<td>20.3 / 717</td>
+<td>23.6 / 759</td>
+<td>58.7 / 1134</td>
+<td>93.4 / 1820</td>
+<td>96.6 / 2061</td>
+<td>96.3 / 2029</td>
+</tr>
+<tr>
+<td>SWE Verified</td>
+<td>50.8</td>
+<td>38.8</td>
+<td>42.0</td>
+<td>41.6</td>
+<td>48.9</td>
+<td>49.2</td>
+</tr>
+<tr>
+<td>Aider-Polyglot</td>
+<td>45.3</td>
+<td>16.0</td>
+<td>49.6</td>
+<td>32.9</td>
+<td>61.7</td>
+<td>53.3</td>
+</tr>
+<tr>
+<td>AIME 2024</td>
+<td>16.0</td>
+<td>9.3</td>
+<td>39.2</td>
+<td>63.6</td>
+<td>79.2</td>
+<td>79.8</td>
+</tr>
+<tr>
+<td>MATH-500</td>
+<td>78.3</td>
+<td>74.6</td>
+<td>90.2</td>
+<td>90.0</td>
+<td>96.4</td>
+<td>97.3</td>
+</tr>
+<tr>
+<td>CNMO 2024</td>
+<td>13.1</td>
+<td>10.8</td>
+<td>43.2</td>
+<td>67.6</td>
+<td>-</td>
+<td>78.8</td>
+</tr>
+</tbody>
+</table>
+<p>Reading: R1 is about level with o1-1217 on maths and algorithmic code, behind it on Aider (engineering) and GPQA, and behind V3 on IF-Eval and C-SimpleQA (63.7 vs 68.0). Compared with V3, which shares the base: AIME 39.2 to 79.8 and LiveCodeBench 36.2 to 65.9 (Table 12). V3-Base itself scores MMLU-Pro 64.4 and IF-Eval 58.6. Fresh test sets (Table 13): AIME 2025 pass@1 75% (o1 80%); AMC 12 2024 score 143.7/150; USAMO index $143.7+10\times11.3=256.7>251.5$ (qualifying), against o1 261.0 and human participants 123.7. On 366 problems from 2024 contests R1 gets 61.8% using an average of 8,793 thinking tokens. It uses under 7,000 tokens on easy problems and over 18,000 on the hardest. GPT-4o gets 24.7% with 711 tokens (Supp. E.4, Fig. 18). By category it is strongest on number theory and algebra and weakest on geometry and combinatorics (Fig. 17).</p>
+<p>ChatbotArena (style control, 24 Jan 2025): R1 tied for 1st with o1 and Gemini-Exp-1206 (Fig. 11).</p>
+<h3>Distillation (Table 15)</h3>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>AIME pass@1</th>
+<th>AIME cons@64</th>
+<th>MATH-500</th>
+<th>GPQA</th>
+<th>LiveCodeBench</th>
+<th>CF rating</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GPT-4o-0513</td>
+<td>9.3</td>
+<td>13.4</td>
+<td>74.6</td>
+<td>49.9</td>
+<td>32.9</td>
+<td>759</td>
+</tr>
+<tr>
+<td>Claude-3.5-Sonnet-1022</td>
+<td>16.0</td>
+<td>26.7</td>
+<td>78.3</td>
+<td>65.0</td>
+<td>38.9</td>
+<td>717</td>
+</tr>
+<tr>
+<td>R1-Distill-Qwen-1.5B</td>
+<td>28.9</td>
+<td>52.7</td>
+<td>83.9</td>
+<td>33.8</td>
+<td>16.9</td>
+<td>954</td>
+</tr>
+<tr>
+<td>R1-Distill-Qwen-7B</td>
+<td>55.5</td>
+<td>83.3</td>
+<td>92.8</td>
+<td>49.1</td>
+<td>37.6</td>
+<td>1189</td>
+</tr>
+<tr>
+<td>R1-Distill-Qwen-14B</td>
+<td>69.7</td>
+<td>80.0</td>
+<td>93.9</td>
+<td>59.1</td>
+<td>53.1</td>
+<td>1481</td>
+</tr>
+<tr>
+<td>R1-Distill-Qwen-32B</td>
+<td>72.6</td>
+<td>83.3</td>
+<td>94.3</td>
+<td>62.1</td>
+<td>57.2</td>
+<td>1691</td>
+</tr>
+<tr>
+<td>R1-Distill-Llama-8B</td>
+<td>50.4</td>
+<td>80.0</td>
+<td>89.1</td>
+<td>49.0</td>
+<td>39.6</td>
+<td>1205</td>
+</tr>
+<tr>
+<td>R1-Distill-Llama-70B</td>
+<td>70.0</td>
+<td>86.7</td>
+<td>94.5</td>
+<td>65.2</td>
+<td>57.5</td>
+<td>1633</td>
+</tr>
+</tbody>
+</table>
+<p><em>What it proves:</em> reasoning ability transfers by SFT alone. The 1.5B model beats GPT-4o and Claude-3.5 on maths (AIME, MATH), though <strong>not</strong> on GPQA (33.8) or LiveCodeBench (16.9). Knowledge-heavy and code tasks need capacity. Performance mostly grows with size. (cons@64 is not monotone: 7B 83.3 &gt; 14B 80.0, so treat a single cons@64 number on 30 AIME questions as noisy; each question is 3.3 points.) The bases matter too: the 1.5B and 7B use Qwen2.5-<em>Math</em> bases, and the 70B uses an <em>Instruct</em> model (Table 6).</p>
+<h3>Distill vs RL (Table 16, 17)</h3>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>AIME pass@1</th>
+<th>AIME cons@64</th>
+<th>MATH-500</th>
+<th>GPQA</th>
+<th>LCB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>QwQ-32B-Preview (see Errata E10)</td>
+<td>50.0</td>
+<td>60.0</td>
+<td>90.6</td>
+<td>54.5</td>
+<td>41.9</td>
+</tr>
+<tr>
+<td>Qwen2.5-32B-Zero (RL)</td>
+<td>47.0</td>
+<td>60.0</td>
+<td>91.6</td>
+<td>55.0</td>
+<td>40.2</td>
+</tr>
+<tr>
+<td>R1-Distill-Qwen-32B</td>
+<td>72.6</td>
+<td>83.3</td>
+<td>94.3</td>
+<td>62.1</td>
+<td>57.2</td>
+</tr>
+</tbody>
+</table>
+<p>Large-scale RL on a 32B base reaches QwQ-32B-Preview level. Distillation is much better on every column. Table 17 is a control against "the base already saw o1-style traces": Qwen2-Math-7B (released August 2024, before o1) trained by RL for about 10k steps reaches AIME 2024 22.3% and AIME 2025 18.1%, against 7.9% / 4.6% for Qwen2-Math-7B-Instruct and 9.3% for GPT-4o. <em>What it proves:</em> RL from a base produces reasoning gains even without contamination by reasoning-model data. Small-model RL still trails distillation.</p>
+<h3>Other ablations and what each proves</h3>
+<table>
+<thead>
+<tr>
+<th>Ablation</th>
+<th>Result</th>
+<th>Proves</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Language-consistency reward (Supp. B.6, Fig. 7, on R1-Distill-Qwen-7B with cold start)</td>
+<td>without LC, consistency decays over steps; with LC it stays stable; maths comparable, slight coding drop</td>
+<td>readability can be bought for a small accuracy cost; mixing is an RL drift and not inherent</td>
+</tr>
+<tr>
+<td>PPO vs GRPO (Fig. 4)</td>
+<td>PPO with $\lambda=0.95$ much worse; $\lambda=1.0$ near GRPO</td>
+<td>the critic/GAE bias is the problem (W2); GRPO is simpler and cheaper, not more powerful in principle</td>
+</tr>
+<tr>
+<td>Helpful-RM training length (Fig. 6)</td>
+<td>reward up, CodeForces pass@1 down</td>
+<td>reward hacking is real; justifies the 400-step cap</td>
+</tr>
+<tr>
+<td>Base size (Supp. G.1)</td>
+<td>7B dense / 16B MoE fail; 32B, 230B, 671B succeed</td>
+<td>pure RL needs capacity</td>
+</tr>
+<tr>
+<td>Max length 32k to 65k at step 8.2k (Sec. 2.1)</td>
+<td>jump in accuracy and length</td>
+<td>truncation was capping reward for long correct chains</td>
+</tr>
+</tbody>
+</table>
+<h3>Safety (Supp. D.3, brief)</h3>
+<p>Table 9 average safety score: R1 95.0 with the risk-control system (85.9 without), against GPT-4o 92.2, o1 93.6 and Claude-3.7 94.6. The weak spot is HarmBench (89.3 with, 35.0 without), largely intellectual-property requests such as song lyrics. Jailbreak (Table 11): the bare model's unsafe ratio goes 25.2% to 85.9% under jailbreak templates; with risk control it is 8.5% to 4.3%. Over 50 languages, R1 scores 85.9% with risk control and 74.2% without. The authors conclude intrinsic safety is "moderate" (comparable to GPT-4o), and advise anyone deploying the open weights to add a similar risk-control layer.</p>
+<h3>Limitations the authors state (Sec. 6)</h3>
+<ol>
+<li>Weak structured output; <strong>no tool use</strong> (search, calculator).</li>
+<li><strong>Token inefficiency:</strong> overthinking on simple questions.</li>
+<li><strong>Language mixing</strong> for languages other than Chinese and English, traced to the base's language mix.</li>
+<li><strong>Prompt sensitivity:</strong> few-shot prompting consistently <em>hurts</em>; use zero-shot with a stated output format.</li>
+<li><strong>Software engineering:</strong> long evaluation times kept large-scale RL off SWE tasks, so there is little gain over V3.</li>
+<li><strong>Reward hacking / unverifiable tasks:</strong> pure RL needs a reliable reward; for writing etc. they fall back to SFT plus short RL.</li>
+<li>Mostly single-turn SFT data, which may limit multi-turn ability (Supp. B.3.3).</li>
+<li>Reasoning style is partly "DeepSeek-engineered heuristics" (first-person "I", from cold start). It may "elicit unwarranted trust" and is not evidence of human-like intelligence (Supp. B.3.2).</li>
+</ol>
+<hr />
+<h2>Examiner questions</h2>
+<h3>Reasoning questions</h3>
+<p><strong>Q1. Why did DeepSeek deliberately skip SFT before RL for R1-Zero? What evidence supports the choice, and what did it cost?</strong></p>
+<details>
+<summary>Solution</summary>
+<p><em>Claim:</em> SFT on human traces constrains exploration to human-like reasoning and caps performance at the exemplars. Human traces also often omit explicit reflection/verification (Sec. 1, Supp. A.2). <em>Mechanism:</em> with only an outcome reward, any pattern that raises correctness (longer chains, "wait", checking) is amplified by the policy gradient (Step 5), whether or not humans write that way. <em>Evidence:</em> AIME pass@1 15.6 to 77.9 (cons@16 86.7) with zero reasoning demonstrations; reflective words up 5-7×; the "aha moment". <em>Cost:</em> poor readability, language mixing, and weak general ability (IF-Eval 46.6, AlpacaEval 24.7, Aider 12.2). Hence R1's pipeline, which reintroduces a small SFT stage.</p>
+</details>
+<p><strong>Q2. Why are neural reward models avoided for reasoning but used in the last stage? How is their damage limited?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>For reasoning, a rule verifier exists and cannot be gamed by fluent but wrong text. Over 10k steps a learned RM's systematic errors would be exploited (Goodhart), and retraining RMs is expensive (Sec. 2.2). For helpfulness and harmlessness no rule exists, so RMs are unavoidable. Damage control: (1) general data and preference rewards only in the <strong>last 400 of 1,700 steps</strong> (Sec. 3.2.2), because Fig. 6 shows reward rising while CodeForces pass@1 falls with longer RM training; (2) the helpful RM sees only the final summary, so it does not reshape the reasoning; (3) the RM data is debiased: 4 position-swapped judgments, keep $\Delta>1$, length-balanced pairs. The reasoning prompts in the same batches still use rule rewards.</p>
+</details>
+<p><strong>Q3. Dev1 has <em>lower</em> AIME than R1-Zero (59.0 vs 77.9) even though it was trained on "better" data. Explain, and explain why the pipeline is still worth it.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Dev1 is V3-Base SFT'd on only thousands of cold-start examples. It never went through 10k steps of RL. So it is compared with a model that had massive outcome-based optimisation, and the small SFT set cannot teach the full RL-discovered skill (the paper: "due to the limited size of the cold-start dataset"). What Dev1 buys is format and readability (IF-Eval 46.6 to 71.7, ArenaHard 53.6 to 77.0) and a better RL starting point. Stage-2 RL recovers AIME to 74.0, stage-3 SFT to 78.1, and final R1 reaches 79.8 with much better general scores (AlpacaEval 87.6 vs 24.7). The pipeline trades a small amount of peak reasoning (R1-Zero is still best on GPQA and CNMO) for usability.</p>
+</details>
+<p><strong>Q4. What if the language-consistency reward were removed? And what if it were multiplied into the accuracy reward instead of added?</strong></p>
+<details>
+<summary>Solution</summary>
+<p><em>Removed:</em> Fig. 7 (on the 7B distill model) shows consistency gradually deteriorating during RL, so we would get R1-Zero-like mixing (the V3 base is mostly Chinese+English, and switching languages costs nothing under a pure accuracy reward). Maths accuracy would be about the same and coding slightly higher.
+<em>Multiplied</em> ($r=r_\text{acc}\cdot r_\text{lang}$): a correct but mixed CoT would get partial credit, and a wrong one would get 0 regardless of language. Language would then only matter on correct answers, similar to the "conditional format reward" fix in the RL foundations slides. It would remove any incentive to write clean-language <em>wrong</em> answers. It would also scale down the accuracy signal for mixed-but-correct responses, possibly slowing reasoning learning. The paper uses the additive form and accepts a "slight degradation".</p>
+</details>
+<p><strong>Q5. Compare GRPO-as-used-in-R1 with PPO. Give two reasons the paper prefers GRPO, and say when PPO would be just as good.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>(1) <strong>No value model.</strong> It saves a policy-sized network. More importantly, it avoids having to predict final correctness from a partial long CoT that may later be revised (Supp. A.3; W2). (2) <strong>KL placement.</strong> PPO's per-token KL reward accumulates with length and implicitly penalises long answers. GRPO puts KL in the loss (k3 estimator), and R1 resets $\pi_\text{ref}$ every 400 steps. (3) Fewer hyper-parameters: PPO is sensitive to GAE $\lambda$. <em>PPO is as good</em> when tuned with $\lambda=1.0$, which makes GAE a Monte Carlo return minus baseline: Fig. 4 shows it "nearing" GRPO on MATH. So the gain is practicality and cost, not a fundamentally higher ceiling.</p>
+</details>
+<p><strong>Q6. Distillation into Qwen-32B beats RL on Qwen-32B by 25.6 AIME points. Does this mean RL is unnecessary?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>No. The distillation data <em>came from</em> an RL-trained teacher. Someone had to discover the long-CoT behaviours with RL on a large base (671B; small bases failed, Supp. G.1). Distillation is cheap transfer of a discovered skill: dense token-level supervision on verified traces, against sparse 0/1 rewards that are often all-zero for a weak model on hard questions. The paper concludes: distillation is economical for small models, but going beyond current limits "may still require more powerful base models and larger-scale RL". Also, the distilled models got <em>no</em> RL; the authors say adding RL "could substantially boost" them. So the best small-model recipe is probably distill, then RL.</p>
+</details>
+<p><strong>Q7. Critique: "R1-Zero's 'aha moment' proves the model learned to reason like a human."</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Over-claim. (1) It is one cherry-picked intermediate sample (Table 2). The quantitative evidence is word counts (Fig. 9), a proxy for reflection, not proof of correct self-verification. (2) "Wait" spikes after step 8,000, about where the length cap was raised (8.2k), so emergence is tied to training-budget choices. (3) The base was pre-trained on web data including maths reasoning, possibly some OpenAI-generated answers (Supp. A.1). RL may be <em>amplifying</em> latent patterns, not inventing them (W5). Table 17's pre-o1 Qwen2-Math-7B control partly addresses this. (4) The authors themselves warn that R1's vivid first-person style reflects "DeepSeek-engineered heuristics" and can "elicit unwarranted trust" (Supp. B.3.2). A fair statement: outcome RL reliably increases reflective, longer reasoning that correlates with accuracy.</p>
+</details>
+<p><strong>Q8. Why did PRMs and MCTS fail here, when they seem like the "obvious" way to give denser signal? What is the common cause?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>PRM: steps are ill-defined; step correctness is hard to label (model labels unreliable, human labels unscalable); a model-based PRM gets reward-hacked and needs retraining. MCTS: the token-level search space explodes, and capping branching gives local optima; it needs a fine-grained value model, which is hard to train, so the AlphaZero self-improvement loop never gets going. <em>Common cause:</em> both rely on a <strong>learned judge of partial solutions</strong>, and that judge is the weakest, most hackable part. R1's success comes from judging only final outcomes with rules and taking the baseline from group statistics. Both still help at <em>inference</em> (reranking, guided search) with a fixed pre-trained judge.</p>
+</details>
+<p><strong>Q9. The paper reports pass@1 averaged over $k$ samples at T = 0.6 rather than greedy decoding. Why? What would go wrong comparing R1's cons@64 to another model's pass@1?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Greedy decoding of long reasoning outputs gives "higher repetition rates and significant variability across checkpoints" (Supp. D.1), the degeneration problem from the Decoding and sampling chapter. Averaging $k$ samples gives an unbiased, lower-variance estimate of per-sample accuracy. Comparing cons@64 against pass@1 is unfair. Majority voting uses 64× the compute, and when wrong answers scatter it can add many points (R1 79.8 to 86.7; R1-Zero 77.9 to 86.7 with cons@16). Compare like with like, ideally at matched total tokens (the paper's GPT-4o majority-vote comparison does this).</p>
+</details>
+<h3>Math problems</h3>
+<p><strong>M1. GRPO advantages with three reward terms.</strong> In stage-2 RL, a group of $G=4$ responses has (accuracy, format, language-fraction) = (1,1,0.90), (1,1,0.55), (0,1,1.00), (0,0,0.80). Total reward is the sum (Eq. 4 plus Eq. 7, added). Compute the advantages (population std). Which response does the language term affect most?</p>
+<details>
+<summary>Solution</summary>
+<p>Rewards: $r=(2.90,\,2.55,\,2.00,\,0.80)$. Code:</p>
+<pre><code class="language-python">import numpy as np
+r=np.array([1+1+.90, 1+1+.55, 0+1+1.0, 0+0+.80])
+A=(r-r.mean())/r.std()          # ddof=0
+print(r.mean(), r.std(), A)
+# 2.0625 0.7964 [ 1.0516  0.6121 -0.0785 -1.5853]
+</code></pre>
+<p>Mean $2.0625$, std $0.7964$, $A=(+1.052,\,+0.612,\,-0.078,\,-1.585)$. The two correct responses differ only in language purity (0.90 vs 0.55), and that alone gives a 0.44 gap in advantage: the language term separates <em>correct</em> answers by readability. The wrong but purely monolingual response (#3) lands almost exactly at the mean, so it is barely penalised. That is a side effect of additive shaping: a perfect-language wrong answer gets 1.0 (format) + 1.0 (language) = 2.0, as much as "correct with no format and no language".</p>
+</details>
+<p><strong>M2. Zero-signal probability.</strong> A question has per-sample success probability $p$. With $G=16$, what is the probability the whole group gets the same accuracy reward (no accuracy signal) for $p=0.02,\,0.2,\,0.5,\,0.95$? What does this imply for curriculum design?</p>
+<details>
+<summary>Solution</summary>
+<p>$\Pr[\text{no signal}]=p^{16}+(1-p)^{16}$.</p>
+<pre><code class="language-python">for p in (0.02,0.2,0.5,0.95): print(p, p**16+(1-p)**16)
+# 0.02 0.7238   0.2 0.02815   0.5 3.05e-05   0.95 0.4401
+</code></pre>
+<p>$p=0.02$: 72.4% of the time no signal. $p=0.2$: 2.8%. $p=0.5$: about 0.003%. $p=0.95$: 44.0%. Questions that are too hard or too easy waste rollouts. Training is most efficient on questions the current policy solves sometimes, so prompt difficulty should track the policy. This is also why weak small bases (low $p$ everywhere) learn so little from pure RL (W5, W6).</p>
+</details>
+<p><strong>M3. cons@k vs pass@1 for a whole benchmark.</strong> A 30-question test: 18 questions have per-sample accuracy 0.9 (wrongs scattered), 6 have 0.4 with wrong answers scattered over 6 distinct values, 3 have 0.35 against one dominant wrong answer at 0.45 (rest scattered over 4 values), and 3 have 0. Compute the expected pass@1 and estimate cons@16 by simulation.</p>
+<details>
+<summary>Solution</summary>
+<p>pass@1 $=(18\cdot0.9+6\cdot0.4+3\cdot0.35+0)/30=(16.2+2.4+1.05)/30=0.655$.</p>
+<pre><code class="language-python">import numpy as np
+rng=np.random.default_rng(0)
+def plur(probs,k,N=200000):
+    d=rng.multinomial(k,np.array(probs),size=N); b=d.max(1)
+    t=(d==b[:,None]).sum(1); return np.mean(np.where(d[:,0]==b,1/t,0))
+a=plur([0.9,0.1],16)                       # scattered wrongs: lumping them is conservative
+b=plur([0.4]+[0.6/6]*6,16)
+c=plur([0.35,0.45]+[0.05]*4,16)
+print(a,b,c,(18*a+6*b+3*c)/30)
+</code></pre>
+<p>Gives $a\approx1.000$, $b\approx0.877$, $c\approx0.327$, so cons@16 $\approx(18\cdot1.000+6\cdot0.877+3\cdot0.327)/30\approx0.808$. Majority voting adds about 15 points. The scattered-wrong questions (0.4 to 0.88) supply nearly all the gain; the dominated ones lose (0.35 to 0.33); the impossible ones stay at 0. This is the mechanism behind R1-Zero's 77.9 to 86.7 and R1's 79.8 to 86.7. (Exact simulated values shift by about 0.01 with the seed.)</p>
+</details>
+<p><strong>M4. Unbiased pass@k.</strong> On one AIME question you draw $n=64$ samples and $c=5$ are correct. Compute pass@1, pass@8 and pass@64 estimates. Then explain how R1's pass@64 (90.0%) can exceed its cons@64 / majority-vote figure (86.7%).</p>
+<details>
+<summary>Solution</summary>
+<p>$\widehat{\text{pass@}k}=1-\binom{n-c}{k}/\binom nk$. Code: pass@1 $=5/64=0.0781$, pass@8 $=0.499$, pass@64 $=1.0$. A question with only 5/64 correct is "solved" under pass@64 but almost surely lost under majority vote (unless all 59 wrong answers are distinct singletons and ties break in its favour). pass@k counts <em>any</em> hit, cons@k needs the <em>mode</em>. So per question cons@k $\le$ pass@k, and the gap (90.0 vs 86.7) is the set of questions where R1 can find the answer but not consistently. A perfect verifier or reranker could close it; voting cannot.</p>
+</details>
+<p><strong>M5. Training budget arithmetic.</strong> Using Sec. 2.1 and Table 7: (a) how many sampled responses does R1-Zero generate in total? (b) Check the GPU-hour figure. (c) If an average response is 10k tokens, roughly how many tokens are generated?</p>
+<details>
+<summary>Solution</summary>
+<p>(a) $10{,}400\text{ steps}\times512=5{,}324{,}800$ responses. Equivalently 650 rollouts × 8,192. (b) $64\times8=512$ H800 GPUs × 198 h $=101{,}376\approx101$K GPU-h, at 2 USD per GPU-hour gives $202$K USD, which matches Table 7. (c) $5.32\times10^6\times10^4\approx5.3\times10^{10}$ tokens, i.e. about 53B generated tokens (an order-of-magnitude estimate; the true length grows during training per Fig. 1b, so check paper for the exact curve). This shows why rollout generation (vLLM, MTP self-speculative decoding, Supp. B.1) dominates RL infrastructure.</p>
+</details>
+<p><strong>M6. Sequence-level clipping.</strong> A 6,000-token response has mean per-token log-ratio $\delta=2\times10^{-4}$ against $\pi_{\theta_\text{old}}$, and advantage $A=+1$. Compute $\rho$. Is the gradient through this sample zero under $\varepsilon=0.2$? Under $\varepsilon=10$?</p>
+<details>
+<summary>Solution</summary>
+<p>$\rho=e^{6000\times0.0002}=e^{1.2}=3.32$. With $A>0$, the clipped objective is $\min(\rho A,\,(1+\varepsilon)A)$. For $\varepsilon=0.2$: $\min(3.32,1.2)=1.2$, a constant, so the <strong>gradient is zero</strong> and this good response teaches nothing more. For $\varepsilon=10$: $\min(3.32,11)=3.32$, unclipped, and the gradient is $3.32\,\nabla\log\pi_\theta(o\mid q)$. This is the paper's point that a low clip value "can lead to the truncation of gradients for a significant number of tokens". The price of $\varepsilon=10$ is that large ratios pass through, the "instability" side of the trade-off.</p>
+</details>
+<p><strong>M7. Majority-vote thresholds.</strong> For a single competing wrong answer, what is the smallest per-sample accuracy $p$ for which cons@16 beats pass@1 (i.e. $\Pr[\text{Bin}(16,p)>8]+\tfrac12\Pr[=8]>p$)?</p>
+<details>
+<summary>Solution</summary>
+<pre><code class="language-python">from math import comb
+def cons(p,k=16):
+    return sum(comb(k,j)*p**j*(1-p)**(k-j)*(1 if 2*j&gt;k else .5 if 2*j==k else 0) for j in range(k+1))
+import numpy as np
+ps=np.linspace(0.01,0.99,9801); print(ps[[cons(p)&gt;p for p in ps].index(True)])
+# -&gt; 0.5 (cons(p) &gt; p exactly for p &gt; 0.5; at p = 0.5 both equal 0.5)
+</code></pre>
+<p>By symmetry $\text{cons}(0.5)=0.5$, and $\text{cons}(p)>p$ for all $p>0.5$ and $\text{cons}(p)\lt p$ for $p\lt0.5$ (from the table in Step 9: 0.45 gives 0.347, 0.55 gives 0.654). With a binary competitor, voting helps exactly when the model is right more often than not (a Condorcet jury theorem). Scattered wrong answers lower the threshold well below 0.5 (Step 9: $p=0.25$ with 10 wrong values still gives 0.63 at $k=16$).</p>
+</details>
+<hr />
+<h2>Cheat-sheet lines</h2>
+<ul>
+<li><strong>R1-Zero reward:</strong> $r=\mathbb 1[\text{correct}]+\mathbb 1[\texttt{&lt;think>}\text{ format}]$, equal weights, no neural RM (Eq. 4).</li>
+<li><strong>Advantage:</strong> $A_i=(r_i-\bar r)/\text{std}(\mathbf r)$, so $\sum A_i=0$; invariant to $ar+b$; all-equal group gives no signal; $\Pr[\text{no signal}]=p^G+(1-p)^G$.</li>
+<li><strong>GRPO in R1:</strong> $\frac1G\sum_i\min(\rho_iA_i,\text{clip}(\rho_i,1\pm\varepsilon)A_i)-\beta\,\mathrm{KL}$, with sequence-level $\rho_i=\pi_\theta(o_i\mid q)/\pi_\text{old}(o_i\mid q)$, $\varepsilon=10$ (R1 stage 1), $\beta=0.001$, $G=16$, $\pi_\text{ref}$ reset every 400 steps.</li>
+<li><strong>k3 KL:</strong> $x-\log x-1$, $x=\pi_\text{ref}/\pi_\theta$; always $\ge0$, unbiased for $\mathrm{KL}(\pi_\theta\Vert\pi_\text{ref})$. PPO's per-token KL reward penalises length.</li>
+<li><strong>Language reward:</strong> fraction of target-language words in the CoT; added; slight accuracy cost (Fig. 7).</li>
+<li><strong>Final reward:</strong> rule (reasoning) + RM + format (general) + language. Helpful RM on summary only, safety RM on everything; general data only in the last 400 of 1,700 steps (Fig. 6 reward hacking).</li>
+<li><strong>Pipeline:</strong> V3-Base, then cold-start SFT (thousands) gives Dev1, then reasoning RL + LC gives Dev2, then rejection sampling (about 600k reasoning + 200k non-reasoning; Table 5: 804,745) and SFT of a fresh V3-Base gives Dev3, then all-scenario RL gives R1.</li>
+<li><strong>Metrics:</strong> pass@1 $=\frac1k\sum p_i$ (T = 0.6, top-p 0.95, $k=64$ AIME); pass@k $=1-\binom{n-c}{k}/\binom nk$; per question cons@k $\le$ pass@k; binary vote helps iff $p>0.5$.</li>
+<li><strong>Numbers:</strong> R1-Zero AIME 15.6 to 77.9 (cons@16 86.7). R1 AIME 79.8 (maj 86.7, pass@64 90.0), MATH-500 97.3, Codeforces 2029 / 96.3 pct, GPQA 71.5, AlpacaEval 87.6, ArenaHard 92.3. Distill-Qwen-32B 72.6 vs Qwen2.5-32B-Zero 47.0. Cost 147K H800-h ($294K).</li>
+</ul>
+<p><strong>Five takeaways</strong>
+1. Hard prompts + a reliable verifier + RL compute on a <em>large</em> base are enough to produce long, reflective CoT without demonstrations. Length grows because it raises accuracy, not because length is rewarded.
+2. Use rule rewards wherever possible. Learned rewards (outcome RMs, PRMs, value models) get hacked or are too hard to train; keep RM-based RL short.
+3. GRPO beats PPO here for practical reasons: no critic that must predict outcomes of long, self-revising chains, no length-penalising dense KL, no $\lambda$ tuning.
+4. Pure RL gives capability, SFT gives readability and breadth. R1's four stages alternate them, and each stage's benchmark jump shows what it buys (Table 3).
+5. Distillation transfers the discovered skill far more cheaply than re-running RL on a small model, but cannot exceed the teacher. Remaining limits: tool use, SWE, token efficiency, language mixing, prompt sensitivity.</p>
+<h2>Errata and verification notes</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Where</th>
+<th>What the chapter/paper/slide says</th>
+<th>Verified value and source (URL)</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1</td>
+<td>Citation</td>
+<td>arXiv v2 (4 Jan 2026) follows the Nature version; volume/pages unknown</td>
+<td>arXiv: v1 22 Jan 2025, v2 4 Jan 2026 (latest), journal-ref <em>Nature</em> 645, 633-638 (2025). Crossref: issue 8081, online 17 Sep 2025, title "DeepSeek-R1 incentivizes reasoning in LLMs through reinforcement learning". (The nature.com page redirected to a login and could not be read automatically, so Nature-version table numbers were checked via arXiv v2 only.) https://arxiv.org/abs/2501.12948 , https://doi.org/10.1038/s41586-025-09422-z</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E2</td>
+<td>Math Step 3</td>
+<td>R1's GRPO uses a sequence-level ratio $\pi_\theta(o_i\mid q)/\pi_{\theta_{old}}(o_i\mid q)$ with $\varepsilon=10$, unlike DeepSeekMath's per-token ratio. Slide headline: "GRPO, unchanged from DeepSeekMath"</td>
+<td>v2 Eq. 1 is written with $\pi_\theta(o_i\mid q)$ (no token index, no $1/\lvert o_i\rvert$); Sec. 3.2.1: "the GRPO clip ratio ε to 10", and a lower value "can lead to the truncation of gradients for a significant number of tokens". The book's ch07 notebook tabulates the same token vs sequence distinction. https://arxiv.org/abs/2501.12948 , https://github.com/rasbt/reasoning-from-scratch/blob/main/ch07/01_main-chapter-code/ch07_main.ipynb</td>
+<td>Confirmed online; slide headline is a slide error (not used)</td>
+</tr>
+<tr>
+<td>E3</td>
+<td>Math Step 3</td>
+<td>Whether R1-Zero also used $\varepsilon=10$</td>
+<td>Sec. 2.1 lists R1-Zero's lr 3e-6, KL 0.001, temperature 1, 16 samples, 10,400 steps, 400-step reference reset, 8,192 outputs in 16 minibatches, but no clip ratio; B.4.1 (R1-Zero-Qwen-32B) also omits it. Only Sec. 3.2.1 (R1 stage 1) gives 10. https://arxiv.org/abs/2501.12948</td>
+<td>Could not verify (not stated in v2)</td>
+</tr>
+<tr>
+<td>E4</td>
+<td>Hyper-parameter table, SFT row</td>
+<td>Paper 2-3 epochs; slide says 800K SFT for "2 epochs"</td>
+<td>Supp. B.4.2: cold-start and second-stage SFT "for 2-3 epochs", lr 5e-5 to 5e-6, context 32,768, batch 128; B.4.3: distillation also 2-3 epochs on the 800k. https://arxiv.org/abs/2501.12948</td>
+<td>Slide error (not used)</td>
+</tr>
+<tr>
+<td>E5</td>
+<td>Arithmetic checks</td>
+<td>Text: "about 600k" reasoning + "approximately 200k" non-reasoning</td>
+<td>Table 5: Math 395,285 + Code 211,129 + STEM 10,124 + Logic 10,395 = 626,933; General 177,812; Total 804,745. The text's figures are rounded. https://arxiv.org/abs/2501.12948</td>
+<td>Paper typo (rounding; paper-supported values 627k + 178k = 805k)</td>
+</tr>
+<tr>
+<td>E6</td>
+<td>Arithmetic checks</td>
+<td>$10{,}400\times32/1.6=208$k presentations per epoch vs 80k reasoning prompts in Table 4 (26K+17K+22K+15K)</td>
+<td>Both numbers confirmed in v2 (Sec. 2.1; Table 4). The paper does not say which prompt set R1-Zero used, so the gap stays unexplained. https://arxiv.org/abs/2501.12948</td>
+<td>Could not verify (paper does not reconcile)</td>
+</tr>
+<tr>
+<td>E7</td>
+<td>Cost row</td>
+<td>R1 stage took "about 80 h"</td>
+<td>Supp. B.4.4 says "about 4 days, or roughly 80 hours" (4 days would be 96 h). Table 7's 41K GPU-h matches $512\times80=40{,}960$, so 80 h is the paper-supported value; costs 101K / 5K / 41K / 147K GPU-h and \$202K / \$10K / \$82K / \$294K confirmed. https://arxiv.org/abs/2501.12948</td>
+<td>Paper typo (internal; 80 h supported by Table 7)</td>
+</tr>
+<tr>
+<td>E8</td>
+<td>Intuition; R1-Zero results; voting</td>
+<td>R1-Zero AIME pass@1 15.6% to 77.9%, cons@16 86.7%; R1 79.8% to 86.7% with majority voting</td>
+<td>Sec. 2.3 and Fig. 1 (curve labelled <code>r1-zero-cons@16</code>); Supp. E.4: R1 Pass@64 90.0%, majority voting "from 79.8% to 86.7%". The repo/HF card evaluate pass@1 with temperature 0.6, top-p 0.95, 64 samples per query. https://arxiv.org/abs/2501.12948 , https://huggingface.co/deepseek-ai/DeepSeek-R1</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E9</td>
+<td>Intuition; Q7</td>
+<td>"Aha moment" is Table 2, an intermediate R1-Zero sample; reflective words rise 5-7x; "wait" spikes after step 8000</td>
+<td>Table 2 caption and the quoted line "Wait, wait. Wait. That's an aha moment I can flag here." are in v2; Supp. C.2: reflective words rise "5- to 7-fold", "wait" shows "significant spikes after step 8000". https://arxiv.org/abs/2501.12948</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E10</td>
+<td>Distillation tables 15/16</td>
+<td>QwQ-32B-Preview AIME pass@1 = 50.0</td>
+<td>v2 Table 16 prints 50.0, but the official GitHub README and HF model card (from v1) print 44.0 for QwQ-32B-Preview with the other cells identical (60.0 / 90.6 / 54.5 / 41.9 / 1316). All six R1-Distill rows (e.g. Qwen-32B 72.6 / 83.3 / 94.3 / 62.1 / 57.2 / 1691) and Qwen2.5-32B-Zero (47.0 / 60.0 / 91.6 / 55.0 / 40.2) match v2 and the README. https://arxiv.org/abs/2501.12948 , https://github.com/deepseek-ai/DeepSeek-R1</td>
+<td>Paper typo / source inconsistency (v2 value 50.0 kept; README says 44.0)</td>
+</tr>
+<tr>
+<td>E11</td>
+<td>Proofs, format-reward weighting</td>
+<td>Over-weighted format reward collapses after about 100 steps</td>
+<td>This is not an R1 result. It comes from Raschka's ch07 notebook (Qwen3-0.6B reasoning variant, Sec. 7.6.2): the model "becomes worse after the first 100 steps", with shorter responses; suggested fixes are weight 0.1 or a conditional format reward. https://github.com/rasbt/reasoning-from-scratch/blob/main/ch07/01_main-chapter-code/ch07_main.ipynb</td>
+<td>Confirmed online (source re-attributed)</td>
+</tr>
+<tr>
+<td>E12</td>
+<td>Hyper-parameters, distillation</td>
+<td>Distillation bases and learning rates</td>
+<td>Table 6: Qwen2.5-Math-1.5B 1e-4, Qwen2.5-Math-7B 8e-5, Qwen2.5-14B 7e-5, Qwen2.5-32B 6e-5, Llama-3.1-8B 5e-5, Llama-3.3-70B-Instruct 2e-5; batch 64, cosine to 1/10. https://arxiv.org/abs/2501.12948</td>
+<td>Confirmed online</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Links worth bookmarking.</strong>
+- Paper (v2, with supplementary A-J): https://arxiv.org/abs/2501.12948 · Nature version: https://doi.org/10.1038/s41586-025-09422-z
+- Official repo (distilled models, eval settings, usage recommendations): https://github.com/deepseek-ai/DeepSeek-R1
+- Model card: https://huggingface.co/deepseek-ai/DeepSeek-R1</p><div class="pager"><a href="31-deepseekmath.html">&larr; DeepSeekMath</a><a href="05-atlas-agentic-rl-environments.html">Walkthrough of Stage 4-5 readings (read first) &rarr;</a></div></main><script defer src="widgets.js"></script><script defer src="katex/katex.min.js"></script><script defer src="katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>

@@ -1,0 +1,183 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Study References: What to Know First, and Where to Read More (Educative, section by section)</title><link rel=stylesheet href="katex/katex.min.css"><style>body{margin:0;font:16px/1.65 Georgia,serif;color:#1d1d1f;display:flex}nav{width:290px;min-width:290px;height:100vh;position:sticky;top:0;overflow:auto;background:#f4f5f8;padding:16px;box-sizing:border-box;font:14px/1.4 system-ui}nav a{display:block;padding:6px 8px;color:#333;text-decoration:none;border-radius:6px}nav a:hover{background:#e2e6ef}main{max-width:860px;padding:24px 40px 80px}h1{border-bottom:3px solid #3b5bdb;padding-bottom:6px}h2{margin-top:2em;color:#3b5bdb}h3{color:#364fc7}code{background:#eef;padding:1px 4px;border-radius:3px}pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px}table{border-collapse:collapse}td,th{border:1px solid #ccd;padding:4px 10px}blockquote{border-left:4px solid #3b5bdb;background:#eef2ff;margin:1em 0;padding:4px 16px}details{background:#fff8e1;border:1px solid #f0d58a;border-radius:6px;padding:6px 14px;margin:10px 0}summary{cursor:pointer;font-weight:600}svg{max-width:100%;height:auto;display:block;margin:12px auto}.katex-display{overflow-x:auto;overflow-y:hidden}div.refs{background:#eef7ee;border:1px solid #b5dbb5;border-radius:8px;padding:8px 14px;font:14px/1.5 system-ui;margin:10px 0 18px}nav .grp{font:700 11px system-ui;letter-spacing:.06em;color:#3b5bdb;margin:14px 8px 2px;text-transform:uppercase}nav a .n{display:inline-block;min-width:22px;color:#889;font-size:12px}nav a.cur{background:#3b5bdb;color:#fff}nav a.cur .n{color:#cfd8ff}nav a.home{font-weight:600}.crumb{font:13px system-ui;color:#667;margin-bottom:6px}.pager{display:flex;justify-content:space-between;gap:12px;font:14px system-ui;margin:14px 0}.pager a{color:#3b5bdb;text-decoration:none;border:1px solid #cdd5f5;border-radius:6px;padding:6px 10px}.toc h2{margin-top:1.4em}.toc li{margin:4px 0}section.warmup{background:#fffbea;border:2px solid #f2c94c;border-radius:10px;padding:6px 20px 14px;margin:14px 0}section.warmup h3{color:#8a6100;margin-top:.4em}.wtag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#8a6100;margin:10px 0 0}.deeptag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#3b5bdb;border-top:3px solid #3b5bdb;padding-top:6px;margin:26px 0 4px}@media print{nav{display:none}}</style><body><nav><a class=home href=index.html><b>CS G569 Guide</b> &middot; contents</a><div class="grp">START HERE: how to use this guide</div><a href="00-roadmap.html"><span class="n">1</span>Roadmap: the story and the study loop</a><a class="cur" href="02-study-references.html"><span class="n">2</span>Educative sections to read first</a><div class="grp">STAGE 0: Math you need</div><a href="01-math-prereqs.html"><span class="n">3</span>Math toolkit (softmax, KL, policy gradient, SVD, Adam)</a><div class="grp">STAGE 1: Build, shrink, adapt, decode a model</div><a href="03-atlas-foundations.html"><span class="n">4</span>Walkthrough of the 6 papers (read first)</a><a href="10-transformer.html"><span class="n">5</span>Transformer</a><a href="11-bert.html"><span class="n">6</span>BERT and Jev-like decision models</a><a href="12-lora-peft.html"><span class="n">7</span>LoRA / PEFT</a><a href="13-quantization.html"><span class="n">8</span>Quantization</a><a href="14-minillm-distillation.html"><span class="n">9</span>MiniLLM distillation</a><a href="15-decoding-sampling.html"><span class="n">10</span>Decoding and nucleus sampling</a><div class="grp">STAGE 2: Measure it (Indic evaluation)</div><a href="04-atlas-evals-and-rl.html"><span class="n">11</span>Walkthrough of Stage 2-3 readings (read first)</a><a href="20-indicxtreme.html"><span class="n">12</span>IndicXTREME</a><a href="21-indicgenbench.html"><span class="n">13</span>IndicGenBench</a><div class="grp">STAGE 3: Improve it with reward (RL for LLMs)</div><a href="30-rl-rlhf-rlvr-grpo.html"><span class="n">14</span>RL, RLHF, RLVR, GRPO (Ch.6 notebook)</a><a href="31-deepseekmath.html"><span class="n">15</span>DeepSeekMath</a><a href="32-deepseek-r1.html"><span class="n">16</span>DeepSeek-R1</a><div class="grp">STAGE 4: Make it act (agentic RL)</div><a href="05-atlas-agentic-rl-environments.html"><span class="n">17</span>Walkthrough of Stage 4-5 readings (read first)</a><a href="40-agentic-rl.html"><span class="n">18</span>Agentic RL: Wolfe blog + Kimi-Researcher</a><div class="grp">STAGE 5: Give it worlds to learn in (RL environments)</div><a href="50-reasoning-gym.html"><span class="n">19</span>Reasoning Gym</a><a href="51-swe-gym.html"><span class="n">20</span>SWE-Gym</a><a href="52-multiturn-tooluse-art-e.html"><span class="n">21</span>Multi-turn tool use + ART-E</a><a href="53-agent-world-model.html"><span class="n">22</span>Agent World Model</a><a href="54-infiniteweb.html"><span class="n">23</span>InfiniteWeb</a><div class="grp">STAGE 6: Let it improve itself</div><a href="06-atlas-self-improvement-multiagent.html"><span class="n">24</span>Walkthrough of Stage 6-7 readings (read first)</a><a href="60-gepa.html"><span class="n">25</span>GEPA</a><a href="61-darwin-godel-machine.html"><span class="n">26</span>Darwin Godel Machine</a><a href="62-meta-harness.html"><span class="n">27</span>Meta-Harness</a><div class="grp">STAGE 7: Many agents together</div><a href="70-s3-multiagent.html"><span class="n">28</span>s3: cooperative multi-agent RL</a><div class="grp">FINAL: exam drill</div><a href="98-cross-paper.html"><span class="n">29</span>Cross-paper comparisons</a><a href="97-slide-errata.html"><span class="n">30</span>Errata: slide mistakes and paper typos</a><a href="99-cheatsheet.html"><span class="n">31</span>Cheat sheet (1 page, 2 sides)</a></nav><main><div class="pager"><a href="00-roadmap.html">&larr; Roadmap: the story and the study loop</a><a href="01-math-prereqs.html">Math toolkit (softmax, KL, policy gradient, SVD, Adam) &rarr;</a></div><div class="crumb">START HERE: how to use this guide &middot; step 2 of 31</div><h1>Study References: What to Know First, and Where to Read More (Educative, section by section)</h1>
+<blockquote>
+<p>Source: the Educative catalogue file you gave me (1,019 courses, scraped 2026-11-14). Every link below is copied from it. <strong>I have not opened any of these lessons</strong>, so I judged relevance from the lesson titles only. Treat them as supporting reading, never as a replacement for the papers.
+Tags: <strong>[direct]</strong> the lesson covers the same idea as the paper; <strong>[background]</strong> it gives prerequisites or a gentler first pass.</p>
+</blockquote>
+<h2>0. Honest gap report (read this first)</h2>
+<p>Educative has <strong>no course on reinforcement learning, GRPO, RL environments, agentic RL, or self-improving agents.</strong> For the RL and environment stages (Stages 3-5) your sources are the papers, the slides and the Chapter 6 notebook. The nearest Educative material is listed in sections 5-7 below, and it is only background.</p>
+<h2>1. What you need to be able to do (the prerequisite checklist)</h2>
+<p>Tick these before the stage that uses them. Each one is derived in <a href="01-math-prereqs.html">Stage 0: The Math Toolkit</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Skill</th>
+<th>First needed in</th>
+<th>Educative background</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gradient descent, backprop, learning rate, Adam</td>
+<td>Transformer, LoRA, every RL chapter</td>
+<td>see §2</td>
+</tr>
+<tr>
+<td>Softmax, cross-entropy, KL divergence</td>
+<td>Transformer, MiniLLM, decoding, GRPO</td>
+<td>see §2</td>
+</tr>
+<tr>
+<td>Matrix multiplication, rank, SVD</td>
+<td>Attention, <strong>LoRA</strong></td>
+<td>see §2</td>
+</tr>
+<tr>
+<td>Expectation, variance, importance sampling</td>
+<td>MiniLLM, GRPO, R1</td>
+<td>none on Educative: use Stage 0 chapter</td>
+</tr>
+<tr>
+<td>Policy gradient / REINFORCE</td>
+<td>MiniLLM, RLHF, GRPO</td>
+<td>none on Educative: use Stage 0 chapter</td>
+</tr>
+<tr>
+<td>PyTorch basics (tensors, autograd)</td>
+<td>Chapter 6 notebook</td>
+<td>see §2</td>
+</tr>
+</tbody>
+</table>
+<h2>2. Stage 0: math and deep-learning basics</h2>
+<ul>
+<li><strong>Gradient descent, loss, autograd, optimizer</strong> (PyTorch, hands-on) [background]</li>
+<li><a href="https://www.educative.io/courses/deep-learning-pytorch-fundamentals/gradient-descent">Gradient Descent</a></li>
+<li><a href="https://www.educative.io/courses/deep-learning-pytorch-fundamentals/step-3-compute-the-gradients">Step 3 - Compute the Gradients</a></li>
+<li><a href="https://www.educative.io/courses/deep-learning-pytorch-fundamentals/autograd">Autograd</a></li>
+<li><a href="https://www.educative.io/courses/deep-learning-pytorch-fundamentals/optimizer">Optimizer</a> and <a href="https://www.educative.io/courses/deep-learning-pytorch-fundamentals/loss">Loss</a></li>
+<li><strong>Backprop and optimizers</strong> [background]: <a href="https://www.educative.io/courses/intro-deep-learning/backpropagation-algorithm">Backpropagation Algorithm</a>, <a href="https://www.educative.io/courses/intro-deep-learning/popular-optimization-algorithms">Popular Optimization Algorithms</a></li>
+<li><strong>Adam, momentum</strong> [direct for Adam in Stage 0]: <a href="https://www.educative.io/courses/optimization-for-machine-learning-with-numpy-and-scipy/adaptive-moment-estimation-adam">Adaptive Moment Estimation (Adam)</a>, <a href="https://www.educative.io/courses/optimization-for-machine-learning-with-numpy-and-scipy/root-mean-square-propagation-rmsprop">RMSProp</a>, <a href="https://www.educative.io/courses/optimization-for-machine-learning-with-numpy-and-scipy/minibatch-gradient-descent">Minibatch Gradient Descent</a></li>
+<li><strong>Gradients of matrices</strong> [background for the linear-layer gradient]: <a href="https://www.educative.io/courses/optimization-for-machine-learning-with-numpy-and-scipy/gradients-of-matrices">Gradients of Matrices</a>, <a href="https://www.educative.io/courses/optimization-for-machine-learning-with-numpy-and-scipy/partial-derivatives-and-gradients">Partial Derivatives and Gradients</a></li>
+<li><strong>Matrix multiplication, rank, SVD</strong> [direct for LoRA's low-rank idea]: <a href="https://www.educative.io/courses/linear-algebra-for-data-science-using-python/matrix-multiplication">Matrix Multiplication</a>, <a href="https://www.educative.io/courses/linear-algebra-for-data-science-using-python/rank-of-a-matrix">Rank of a Matrix</a>, <a href="https://www.educative.io/courses/linear-algebra-for-data-science-using-python/singular-value-decomposition-svd">Singular Value Decomposition: SVD</a></li>
+<li><strong>Language-model loss</strong> [background]: <a href="https://www.educative.io/courses/natural-language-processing-ml/calculating-loss">Calculating Loss</a>, <a href="https://www.educative.io/courses/natural-language-processing-ml/language-model">Language Model</a></li>
+</ul>
+<h2>3. Stage 1: foundations</h2>
+<table>
+<thead>
+<tr>
+<th>Reading</th>
+<th>Educative sections</th>
+<th>Tag</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Attention Is All You Need</strong></td>
+<td><a href="https://www.educative.io/courses/intro-deep-learning/attention">Attention</a> → <a href="https://www.educative.io/courses/intro-deep-learning/self-attention">Self-Attention</a> → <a href="https://www.educative.io/courses/intro-deep-learning/multi-head-self-attention">Multi-Head Self-Attention</a> → <a href="https://www.educative.io/courses/intro-deep-learning/the-transformers-encoder">The Transformer's Encoder</a> → <a href="https://www.educative.io/courses/intro-deep-learning/the-transformers-decoder">The Transformer's Decoder</a></td>
+<td>direct</td>
+</tr>
+<tr>
+<td></td>
+<td><a href="https://www.educative.io/courses/llm-bootcamp/scaled-dot-product-attention">Scaled Dot-Product Attention</a>, <a href="https://www.educative.io/courses/llm-bootcamp/word-and-positional-embeddings">Word and Positional Embeddings</a>, <a href="https://www.educative.io/courses/llm-bootcamp/multi-head-attention-and-transformer-blocks">Multi-Head Attention and Transformer Blocks</a></td>
+<td>direct</td>
+</tr>
+<tr>
+<td></td>
+<td><a href="https://www.educative.io/courses/google-bert/learning-position-with-positional-encoding">Learning Position with Positional Encoding</a>, <a href="https://www.educative.io/courses/google-bert/masked-multi-head-attention">Masked Multi-Head Attention</a>, <a href="https://www.educative.io/courses/google-bert/encoder-feedforward-and-add-and-norm-component">Encoder: Feedforward and Add and Norm Component</a></td>
+<td>direct</td>
+</tr>
+<tr>
+<td></td>
+<td><a href="https://www.educative.io/courses/essentials-of-large-language-models-a-beginners-journey/multi-head-attention-gqa-and-mqa">Multi-Head Attention, GQA, and MQA</a> (KV-cache questions)</td>
+<td>background</td>
+</tr>
+<tr>
+<td><strong>BERT</strong></td>
+<td><a href="https://www.educative.io/courses/google-bert/working-of-bert">Working of BERT</a> → <a href="https://www.educative.io/courses/google-bert/configurations-of-bert">Configurations of BERT</a> → <a href="https://www.educative.io/courses/google-bert/masked-language-modeling">Masked Language Modeling</a> → <a href="https://www.educative.io/courses/google-bert/next-sentence-prediction">Next Sentence Prediction</a> → <a href="https://www.educative.io/courses/google-bert/pre-training-procedure">Pre-Training Procedure</a></td>
+<td>direct</td>
+</tr>
+<tr>
+<td></td>
+<td><a href="https://www.educative.io/courses/google-bert/fine-tuning-bert-for-downstream-tasks">Fine-Tuning BERT for Downstream Tasks</a>, <a href="https://www.educative.io/courses/google-bert/question-answering">Question-Answering</a>, <a href="https://www.educative.io/courses/google-bert/named-entity-recognition">Named Entity Recognition</a>, <a href="https://www.educative.io/courses/google-bert/natural-language-inference">Natural Language Inference</a></td>
+<td>direct</td>
+</tr>
+<tr>
+<td></td>
+<td><a href="https://www.educative.io/courses/google-bert/the-wordpiece-tokenizer">The WordPiece Tokenizer</a>, <a href="https://www.educative.io/courses/google-bert/byte-pair-encoding">Byte Pair Encoding</a></td>
+<td>background</td>
+</tr>
+<tr>
+<td><strong>LoRA</strong></td>
+<td><a href="https://www.educative.io/courses/lora-fine-tuning/low-rank-adaptation-lora">Low-Rank Adaptation (LoRA)</a> → <a href="https://www.educative.io/courses/lora-fine-tuning/hands-on-lora">Hands-On LoRA</a></td>
+<td>direct</td>
+</tr>
+<tr>
+<td></td>
+<td><a href="https://www.educative.io/courses/llm-bootcamp/lora-low-rank-adaptation">LoRA: Low-Rank Adaptation</a>, <a href="https://www.educative.io/courses/applied-ai-engineer/parameter-efficient-fine-tuning-peft">Parameter-Efficient Fine-Tuning (PEFT)</a>, <a href="https://www.educative.io/courses/lora-fine-tuning/what-is-fine-tuning">What Is Fine-Tuning?</a>, <a href="https://www.educative.io/courses/lora-fine-tuning/types-of-fine-tuning">Types of Fine-Tuning</a></td>
+<td>direct / background</td>
+</tr>
+<tr>
+<td><strong>Quantization</strong></td>
+<td><a href="https://www.educative.io/courses/lora-fine-tuning/quantization-reducing-the-model-size">Quantization: Reducing the Model Size</a> → <a href="https://www.educative.io/courses/lora-fine-tuning/hands-on-quantization">Hands-On Quantization</a></td>
+<td>direct</td>
+</tr>
+<tr>
+<td></td>
+<td><a href="https://www.educative.io/courses/lora-fine-tuning/quantized-low-rank-adaptation-qlora">Quantized Low-Rank Adaptation (QLoRA)</a>, <a href="https://www.educative.io/courses/llm-bootcamp/qlora-quantized-low-rank-adaptation">QLoRA: Quantized Low-Rank Adaptation</a></td>
+<td>background</td>
+</tr>
+<tr>
+<td><strong>MiniLLM (distillation)</strong></td>
+<td><a href="https://www.educative.io/courses/google-bert/knowledge-distillation">Knowledge Distillation</a> → <a href="https://www.educative.io/courses/google-bert/training-the-student-network">Training the Student Network</a> → <a href="https://www.educative.io/courses/google-bert/distilbert">DistilBERT</a> → <a href="https://www.educative.io/courses/google-bert/tinybert">TinyBERT</a></td>
+<td>direct (classic KD; MiniLLM's reverse-KL is <strong>not</strong> covered)</td>
+</tr>
+<tr>
+<td></td>
+<td><a href="https://www.educative.io/courses/llm-bootcamp/transfer-learning-and-knowledge-distillation">Transfer Learning and Knowledge Distillation</a></td>
+<td>background</td>
+</tr>
+<tr>
+<td><strong>Decoding / sampling</strong></td>
+<td><a href="https://www.educative.io/courses/essentials-of-large-language-models-a-beginners-journey/the-output-layer-and-final-prediction">The Output Layer and Final Prediction</a>, <a href="https://www.educative.io/courses/essentials-of-large-language-models-a-beginners-journey/the-life-of-a-prompt-end-to-end">The Life of a Prompt (End to End)</a></td>
+<td>background (I did not find a lesson titled top-p or temperature)</td>
+</tr>
+</tbody>
+</table>
+<h2>4. Stage 2: multilingual and Indic evaluation</h2>
+<ul>
+<li><strong>IndicXTREME</strong> (multilingual encoder models, cross-lingual transfer):</li>
+<li><a href="https://www.educative.io/courses/google-bert/understanding-multilingual-bert">Understanding Multilingual BERT</a> → <a href="https://www.educative.io/courses/google-bert/how-multilingual-is-multilingual-bert">How Multilingual is Multilingual BERT?</a> → <a href="https://www.educative.io/courses/google-bert/m-bert-generalization">M-BERT Generalization</a> → <a href="https://www.educative.io/courses/google-bert/the-cross-lingual-language-model-xlm">The Cross-Lingual Language Model (XLM)</a> → <a href="https://www.educative.io/courses/google-bert/the-xlm-r-model">The XLM-R Model</a> [direct]</li>
+<li><a href="https://www.educative.io/courses/google-bert/effect-of-code-switching-and-transliteration">Effect of Code-Switching and Transliteration</a> [direct: matters for Indic scripts]</li>
+<li><strong>IndicGenBench</strong> (generation evaluation, metrics):</li>
+<li><a href="https://www.educative.io/courses/llm-bootcamp/common-llm-evaluation-tasks-and-benchmark-datasets">Common LLM Evaluation Tasks and Benchmark Datasets</a>, <a href="https://www.educative.io/courses/llm-bootcamp/bleu-rouge-and-meteor">BLEU, ROUGE, and METEOR</a>, <a href="https://www.educative.io/courses/llm-bootcamp/why-evaluating-llms-is-hard">Why Evaluating LLMs Is Hard</a> [background]</li>
+<li><a href="https://www.educative.io/courses/google-bert/rouge-evaluation-metrics">ROUGE Evaluation Metrics</a>, <a href="https://www.educative.io/courses/llm-evaluation/why-similarity-metrics-fail-for-llm-evaluation">Why Similarity Metrics Fail for LLM Evaluation</a> [background]</li>
+<li>chrF, token-F1 and exact match have no dedicated lesson in this catalogue. Use the paper chapters.</li>
+</ul>
+<h2>5. Stage 3: RL for LLMs (weakest coverage)</h2>
+<ul>
+<li><strong>RLHF idea in one lesson:</strong> <a href="https://www.educative.io/courses/llm-bootcamp/types-of-fine-tuning-supervised-instruction-and-rlhf">Types of Fine-Tuning: Supervised, Instruction, and RLHF</a>, <a href="https://www.educative.io/courses/essentials-of-large-language-models-a-beginners-journey/from-raw-text-to-helpful-assistant">From Raw Text to Helpful Assistant</a> [background only]</li>
+<li><strong>DeepSeek-R1 overview:</strong> <a href="https://www.educative.io/courses/deepseek-guide/architecture-of-deepseek-r1">Architecture of DeepSeek-R1</a> → <a href="https://www.educative.io/courses/deepseek-guide/making-distilled-models-from-deepseek-r1">Making Distilled Models from DeepSeek-R1</a> → <a href="https://www.educative.io/courses/deepseek-guide/comparison-of-deepseek-with-other-ai-models">Comparison of DeepSeek with Other AI Models</a> [background; a product-level overview, so check anything it says against the R1 paper]</li>
+<li><strong>GRPO, PPO, policy gradient, RLVR, DeepSeekMath:</strong> no Educative lesson. Use the slides, the Chapter 6 notebook and the papers.</li>
+</ul>
+<h2>6. Stages 4-5: agents, tool use, environments</h2>
+<ul>
+<li><strong>What an agent loop is</strong> [background]: <a href="https://www.educative.io/courses/llm-bootcamp/what-is-an-llm-agent">What Is an LLM Agent?</a>, <a href="https://www.educative.io/courses/llm-bootcamp/agent-components-tools-toolkits-and-memory">Agent Components: Tools, Toolkits, and Memory</a>, <a href="https://www.educative.io/courses/llm-bootcamp/react-self-ask-and-structured-chat-agents">ReAct, Self-Ask, and Structured Chat Agents</a>, <a href="https://www.educative.io/courses/agentic-system-design-crash-course/agent-architecture-and-control-loops">Agent Architecture and Control Loops</a></li>
+<li><strong>Multi-turn tool use / function calling</strong> (Bespoke, ART-E): <a href="https://www.educative.io/courses/applied-ai-engineer/function-calling-and-tool-use">Function Calling and Tool Use</a>, <a href="https://www.educative.io/courses/llm-bootcamp/json-and-openai-function-calling-agents">JSON and OpenAI Function-Calling Agents</a>, <a href="https://www.educative.io/courses/essentials-of-large-language-models-a-beginners-journey/taking-action-with-tools-and-function-calling">Taking Action with Tools and Function Calling</a> [background]</li>
+<li><strong>Evaluating agents</strong> (how to judge rollouts): <a href="https://www.educative.io/courses/llm-evaluation/how-to-evaluate-agentic-workflows">How to Evaluate Agentic Workflows</a>, <a href="https://www.educative.io/courses/llm-evaluation/how-to-evaluate-multi-turn-llm-conversations">How to Evaluate Multi-Turn LLM Conversations</a> [background]</li>
+<li><strong>Email search / retrieval flavour of ART-E:</strong> <a href="https://www.educative.io/courses/applied-ai-engineer/embeddings-and-vector-similarity-fundamentals">Embeddings and Vector Similarity Fundamentals</a> [background]</li>
+<li><strong>Reasoning Gym, SWE-Gym, Agent World Model, InfiniteWeb, Kimi-Researcher, Wolfe's blog:</strong> no matching lesson.</li>
+</ul>
+<h2>7. Stages 6-7: self-improvement and multi-agent</h2>
+<ul>
+<li><strong>Reward design by an LLM with evolutionary search and reflection</strong> (the closest thing to GEPA/DGM-style loops): <a href="https://www.educative.io/courses/agentic-ai-systems/eureka-automating-reward-design-with-coding-llms">Eureka: Automating Reward Design with Coding LLMs</a> → <a href="https://www.educative.io/courses/agentic-ai-systems/eurekas-evolutionary-search-for-iterative-improvement">Eureka's Evolutionary Search for Iterative Improvement</a> → <a href="https://www.educative.io/courses/agentic-ai-systems/eurekas-reward-reflection-mechanism">Eureka's Reward Reflection Mechanism</a> [background: a different paper, but the same generate-evaluate-reflect-select loop]</li>
+<li><strong>Self-improving agent design exercise:</strong> <a href="https://www.educative.io/courses/agentic-ai-systems/thought-exercise-designing-a-self-improving-web-agent">Thought Exercise: Designing a Self-Improving Web Agent</a> [background]</li>
+<li><strong>Evaluator-optimizer loop (a pattern GEPA resembles):</strong> <a href="https://www.educative.io/courses/agentic-design-patterns/evaluator-optimizer-pattern">Evaluator Optimizer Pattern</a> [background]</li>
+<li><strong>Multi-agent (s³):</strong> <a href="https://www.educative.io/courses/agentic-design-patterns/orchestrator-worker-pattern">Orchestrator-Worker Pattern</a>, <a href="https://www.educative.io/courses/llm-bootcamp/building-a-multi-agent-pipeline">Building a Multi-Agent Pipeline</a>, <a href="https://www.educative.io/courses/build-ai-agents-and-multi-agent-systems-with-crewai/building-hierarchical-agent-structures-for-scalability">Building Hierarchical Agent Structures for Scalability</a> [background: orchestration, not cooperative multi-agent RL]</li>
+<li><strong>GEPA, DGM, Meta-Harness, s³ training:</strong> no matching lesson.</li>
+</ul>
+<h2>8. Suggested use</h2>
+<ol>
+<li>Before a chapter, do the <strong>[direct]</strong> lessons for that reading in the order shown (30-60 min each stage).</li>
+<li>Skim <strong>[background]</strong> only if the chapter's first section feels fast.</li>
+<li>Everything the exam asks about the papers comes from the papers and slides, so spend most time there. The <a href="03-atlas-foundations.html">Paper Atlas</a> tells you what to read in each paper and in which order.</li>
+</ol><div class="pager"><a href="00-roadmap.html">&larr; Roadmap: the story and the study loop</a><a href="01-math-prereqs.html">Math toolkit (softmax, KL, policy gradient, SVD, Adam) &rarr;</a></div></main><script defer src="widgets.js"></script><script defer src="katex/katex.min.js"></script><script defer src="katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>

@@ -1,0 +1,1071 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Model Quantization</title><link rel=stylesheet href="katex/katex.min.css"><style>body{margin:0;font:16px/1.65 Georgia,serif;color:#1d1d1f;display:flex}nav{width:290px;min-width:290px;height:100vh;position:sticky;top:0;overflow:auto;background:#f4f5f8;padding:16px;box-sizing:border-box;font:14px/1.4 system-ui}nav a{display:block;padding:6px 8px;color:#333;text-decoration:none;border-radius:6px}nav a:hover{background:#e2e6ef}main{max-width:860px;padding:24px 40px 80px}h1{border-bottom:3px solid #3b5bdb;padding-bottom:6px}h2{margin-top:2em;color:#3b5bdb}h3{color:#364fc7}code{background:#eef;padding:1px 4px;border-radius:3px}pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px}table{border-collapse:collapse}td,th{border:1px solid #ccd;padding:4px 10px}blockquote{border-left:4px solid #3b5bdb;background:#eef2ff;margin:1em 0;padding:4px 16px}details{background:#fff8e1;border:1px solid #f0d58a;border-radius:6px;padding:6px 14px;margin:10px 0}summary{cursor:pointer;font-weight:600}svg{max-width:100%;height:auto;display:block;margin:12px auto}.katex-display{overflow-x:auto;overflow-y:hidden}div.refs{background:#eef7ee;border:1px solid #b5dbb5;border-radius:8px;padding:8px 14px;font:14px/1.5 system-ui;margin:10px 0 18px}nav .grp{font:700 11px system-ui;letter-spacing:.06em;color:#3b5bdb;margin:14px 8px 2px;text-transform:uppercase}nav a .n{display:inline-block;min-width:22px;color:#889;font-size:12px}nav a.cur{background:#3b5bdb;color:#fff}nav a.cur .n{color:#cfd8ff}nav a.home{font-weight:600}.crumb{font:13px system-ui;color:#667;margin-bottom:6px}.pager{display:flex;justify-content:space-between;gap:12px;font:14px system-ui;margin:14px 0}.pager a{color:#3b5bdb;text-decoration:none;border:1px solid #cdd5f5;border-radius:6px;padding:6px 10px}.toc h2{margin-top:1.4em}.toc li{margin:4px 0}section.warmup{background:#fffbea;border:2px solid #f2c94c;border-radius:10px;padding:6px 20px 14px;margin:14px 0}section.warmup h3{color:#8a6100;margin-top:.4em}.wtag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#8a6100;margin:10px 0 0}.deeptag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#3b5bdb;border-top:3px solid #3b5bdb;padding-top:6px;margin:26px 0 4px}@media print{nav{display:none}}</style><body><nav><a class=home href=index.html><b>CS G569 Guide</b> &middot; contents</a><div class="grp">START HERE: how to use this guide</div><a href="00-roadmap.html"><span class="n">1</span>Roadmap: the story and the study loop</a><a href="02-study-references.html"><span class="n">2</span>Educative sections to read first</a><div class="grp">STAGE 0: Math you need</div><a href="01-math-prereqs.html"><span class="n">3</span>Math toolkit (softmax, KL, policy gradient, SVD, Adam)</a><div class="grp">STAGE 1: Build, shrink, adapt, decode a model</div><a href="03-atlas-foundations.html"><span class="n">4</span>Walkthrough of the 6 papers (read first)</a><a href="10-transformer.html"><span class="n">5</span>Transformer</a><a href="11-bert.html"><span class="n">6</span>BERT and Jev-like decision models</a><a href="12-lora-peft.html"><span class="n">7</span>LoRA / PEFT</a><a class="cur" href="13-quantization.html"><span class="n">8</span>Quantization</a><a href="14-minillm-distillation.html"><span class="n">9</span>MiniLLM distillation</a><a href="15-decoding-sampling.html"><span class="n">10</span>Decoding and nucleus sampling</a><div class="grp">STAGE 2: Measure it (Indic evaluation)</div><a href="04-atlas-evals-and-rl.html"><span class="n">11</span>Walkthrough of Stage 2-3 readings (read first)</a><a href="20-indicxtreme.html"><span class="n">12</span>IndicXTREME</a><a href="21-indicgenbench.html"><span class="n">13</span>IndicGenBench</a><div class="grp">STAGE 3: Improve it with reward (RL for LLMs)</div><a href="30-rl-rlhf-rlvr-grpo.html"><span class="n">14</span>RL, RLHF, RLVR, GRPO (Ch.6 notebook)</a><a href="31-deepseekmath.html"><span class="n">15</span>DeepSeekMath</a><a href="32-deepseek-r1.html"><span class="n">16</span>DeepSeek-R1</a><div class="grp">STAGE 4: Make it act (agentic RL)</div><a href="05-atlas-agentic-rl-environments.html"><span class="n">17</span>Walkthrough of Stage 4-5 readings (read first)</a><a href="40-agentic-rl.html"><span class="n">18</span>Agentic RL: Wolfe blog + Kimi-Researcher</a><div class="grp">STAGE 5: Give it worlds to learn in (RL environments)</div><a href="50-reasoning-gym.html"><span class="n">19</span>Reasoning Gym</a><a href="51-swe-gym.html"><span class="n">20</span>SWE-Gym</a><a href="52-multiturn-tooluse-art-e.html"><span class="n">21</span>Multi-turn tool use + ART-E</a><a href="53-agent-world-model.html"><span class="n">22</span>Agent World Model</a><a href="54-infiniteweb.html"><span class="n">23</span>InfiniteWeb</a><div class="grp">STAGE 6: Let it improve itself</div><a href="06-atlas-self-improvement-multiagent.html"><span class="n">24</span>Walkthrough of Stage 6-7 readings (read first)</a><a href="60-gepa.html"><span class="n">25</span>GEPA</a><a href="61-darwin-godel-machine.html"><span class="n">26</span>Darwin Godel Machine</a><a href="62-meta-harness.html"><span class="n">27</span>Meta-Harness</a><div class="grp">STAGE 7: Many agents together</div><a href="70-s3-multiagent.html"><span class="n">28</span>s3: cooperative multi-agent RL</a><div class="grp">FINAL: exam drill</div><a href="98-cross-paper.html"><span class="n">29</span>Cross-paper comparisons</a><a href="97-slide-errata.html"><span class="n">30</span>Errata: slide mistakes and paper typos</a><a href="99-cheatsheet.html"><span class="n">31</span>Cheat sheet (1 page, 2 sides)</a></nav><main><div class="pager"><a href="12-lora-peft.html">&larr; LoRA / PEFT</a><a href="14-minillm-distillation.html">MiniLLM distillation &rarr;</a></div><div class="crumb">STAGE 1: Build, shrink, adapt, decode a model &middot; step 8 of 31</div><h1>Model Quantization</h1><div class="refs"><b>Read alongside:</b> <a href="https://www.maartengrootendorst.com/blog/quantization/">Blog (assigned reading)</a> &middot; <a href="../../web/quantization.html">Saved copy</a> &middot; <a href="https://kudhru.github.io/m26-agentic-ai-cm/model-quantization/quantization-slides.pdf">Class slides</a> &middot; <a href="03-atlas-foundations.html">Plain-language walkthrough (Paper Atlas)</a> &middot; <a href="02-study-references.html">Educative sections</a></div><section class="warmup"><div class="wtag">100-level warm-up: read this first</div><h3>100-level warm-up: storing a model with fewer bits</h3>
+<p><strong>The problem in one story.</strong> You own a huge photo album, and your bookshelf is too small. You could buy a bigger shelf, or you could print every photo smaller and in fewer colours. The photos still look like photos. Only the fine shading is gone. A neural network is the album. Each weight is a photo, and each one takes up shelf space (GPU memory). Quantization is the "print it smaller" option. You keep the same model and write each number with fewer bits, so it fits on a smaller shelf.</p>
+<p><strong>Words you need first</strong></p>
+<ul>
+<li><strong>parameter / weight</strong> = one number inside the model (a model with 70 billion of them has 70 billion numbers to store).</li>
+<li><strong>bit</strong> = one on/off switch. Eight bits make one byte.</li>
+<li><strong>FP32, FP16, BF16</strong> = ways to store a decimal number using 32, 16 or 16 bits (FP32 is 4 bytes per number, FP16 is 2).</li>
+<li><strong>INT8</strong> = a whole number from -128 to 127, stored in 8 bits (only 256 possible values).</li>
+<li><strong>scale ($s$)</strong> = the stretch factor that maps real numbers onto the integer grid (if the biggest number is 10.8, the scale is 127 divided by 10.8).</li>
+<li><strong>zero point ($z$)</strong> = a shift that slides the grid so that real 0.0 lands on a whole number.</li>
+<li><strong>quantization error</strong> = how far a number moves after you round it and convert it back (3.08 comes back as 3.06).</li>
+<li><strong>outlier</strong> = one number far bigger than all the others (a 256 among numbers near 1).</li>
+<li><strong>PTQ / QAT</strong> = quantize after training (PTQ) or train with the rounding already in the loop (QAT).</li>
+</ul>
+<p><strong>The idea in 6 small steps</strong></p>
+<ol>
+<li><strong>Count the memory.</strong> Memory in bytes is bits divided by 8, times the number of parameters. This tells you why we care: a 70-billion-parameter model is 280 GB in FP32, 140 GB in FP16, 70 GB in INT8 and about 35 GB at 4 bits. Halving the bits halves the memory.</li>
+<li><strong>Fewer bits means fewer allowed values.</strong> INT8 has only $2^8=256$ codes. At 4 bits there are just 16. So every real number must be snapped to the nearest allowed code.</li>
+<li><strong>Pick a scale so the grid fits the data (absmax).</strong> Find the biggest absolute value $\alpha$, then stretch $[-\alpha,\alpha]$ to cover $[-127,127]$. In symbols, $s=127/\alpha$. Example: $\alpha=10.8$, so $s=127/10.8=11.759$.</li>
+<li><strong>Round, then convert back.</strong> The code is round($s \cdot x$), and the recovered value is code divided by $s$. Example: $x=3.08$ gives $3.08\times 11.759=36.22$, which rounds to 36, which comes back as $36/11.759=3.0614$. The error is 0.019. The error can never exceed half a step, $1/(2s)$.</li>
+<li><strong>Shift the grid if the data is lopsided (zero point).</strong> If your numbers run from -7.59 to 10.8, the symmetric grid wastes codes on the empty negative side. A zero point slides the grid so all 256 codes are used, and real 0.0 still maps to a whole number.</li>
+<li><strong>Guard against outliers.</strong> One huge value stretches the grid so far that every normal value rounds to code 0. The fixes in the chapter are clipping the range, using one scale per small block of weights, and smarter 4-bit methods.</li>
+</ol>
+<p><strong>Picture it</strong></p>
+<p><svg viewBox="0 0 640 170" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <defs><marker id="wq1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#555"/></marker></defs>
+  <text x="10" y="22" font-weight="bold">Real numbers snap to a coarse grid</text>
+  <line x1="30" y1="60" x2="610" y2="60" stroke="#333" stroke-width="2"/>
+  <text x="4" y="48">real</text>
+  <circle cx="300" cy="60" r="6" fill="#1c64d6"/><circle cx="352" cy="60" r="6" fill="#1c64d6"/>
+  <text x="270" y="42">3.02</text><text x="340" y="42">3.08</text>
+  <line x1="30" y1="120" x2="610" y2="120" stroke="#333" stroke-width="2"/>
+  <text x="4" y="108">INT8</text>
+  <g stroke="#333" stroke-width="2"><line x1="240" y1="110" x2="240" y2="130"/><line x1="326" y1="110" x2="326" y2="130"/><line x1="412" y1="110" x2="412" y2="130"/></g>
+  <text x="222" y="150">35</text><text x="308" y="150">36</text><text x="394" y="150">37</text>
+  <g stroke="#e07b00" marker-end="url(#wq1)"><line x1="300" y1="68" x2="324" y2="112"/><line x1="352" y1="68" x2="330" y2="112"/></g>
+  <text x="440" y="100" font-size="13" fill="#e07b00">both land on code 36</text>
+  <text x="440" y="120" font-size="13" fill="#e07b00">(3.02 and 3.08 now look the same)</text>
+</svg></p>
+<p>The picture shows the whole cost of quantization. Two nearby numbers become one. That small loss is the error. If the loss is small enough, the network's outputs barely change.</p>
+<p><strong>Try it yourself</strong></p>
+<div class="widget" data-w="quant"></div>
+
+<p>What to try: slide the bit-width down from 8 to 4 and watch the error grow. Then switch between absmax and zero-point on lopsided data and see which one wastes fewer codes.</p>
+<div class="widget" data-w="mem-calc"></div>
+
+<p>What to try: set the parameter count to 70 billion and flip the bytes per parameter from 4 down to 0.5. Watch the weight memory fall from 280 GB to about 35 GB.</p>
+<p><strong>Check yourself</strong></p>
+<ol>
+<li>What does the scale $s$ do, and what sets its value in absmax quantization?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>It stretches the data range onto the integer grid. It is $127/\alpha$ for INT8, where $\alpha$ is the largest absolute value in the tensor.</p>
+</details>
+<ol start="2">
+<li>What if one weight is 256 and all the others are below 1? What happens to the normal weights at INT8 absmax?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>The scale becomes $127/256=0.496$, so every normal value times $s$ is below 0.5 and rounds to code 0. All information in those weights is lost. Clipping the range or using per-block scales avoids this.</p>
+</details>
+<ol start="3">
+<li>How much memory do the weights of a 70-billion-parameter model need at INT8?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>INT8 is 8 bits, which is 1 byte per parameter. So $70\times10^9\times 1=70$ GB.</p>
+</details>
+<p><strong>Where to go next.</strong> In the deep chapter, read "Intuition first" again, then "2. Symmetric (absmax) quantization" and "3. Asymmetric (zero-point) quantization" in "The math, step by step". Leave GPTQ, NF4 and BitNet for a second pass.</p></section><div class="deeptag">Deep chapter starts here: the full math and the paper details</div>
+<blockquote>
+<p><strong>One-line idea.</strong> Store and multiply each weight (and, where it pays, each activation) with fewer bits by snapping it to a coarse, evenly spaced grid. A real-valued scale $s$, and optionally an integer zero point $z$, describe where that grid sits. The aim is that the network's <em>outputs</em> barely move.</p>
+<p><strong>Sources.</strong> Maarten Grootendorst, <em>A Visual Guide to Quantization</em> (blog, July 22, 2024; the assigned reading). Dhruv Kumar, <em>Model Quantization</em> lecture slides (BITS Pilani; what was covered in class). Methods named along the way: GPTQ (Frantar et al., 2022, arXiv:2210.17323), LLM.int8() (Dettmers et al., 2022, arXiv:2208.07339), BitNet (Wang et al., 2023, arXiv:2310.11453), BitNet b1.58 (Ma et al., 2024, arXiv:2402.17764), QLoRA (Dettmers et al., 2023, arXiv:2305.14314), GGUF / llama.cpp k-quants (Gerganov et al.).</p>
+<p><strong>Where it sits.</strong> The LoRA / PEFT chapter made <em>fine-tuning</em> cheap by training a few low-rank parameters, but the frozen base model still has to sit in GPU memory at 16 bits. Knowledge distillation (the MiniLLM chapter) shrinks a model by training a smaller student, which costs a training run. Quantization attacks the remaining cost directly: the bytes per parameter of the model you already have, often with no retraining at all. Combining it with LoRA gives QLoRA, which fine-tunes a 4-bit frozen base with 16-bit adapters.</p>
+</blockquote>
+<hr />
+<h2>Intuition first</h2>
+<p>A 70-billion-parameter model stored in FP32 needs $70\times10^9 \times 4$ bytes $=280$ GB just to hold the weights. That is more than any single GPU has (the blog and slides both open with this number). Every parameter costs exactly its bit-width, so halving the bits halves the memory. FP32 to FP16 gives 140 GB, INT8 gives 70 GB, and 4-bit gives about 35 GB.</p>
+<p>The catch: fewer bits means fewer distinct values. INT8 has only $2^8=256$ codes. <strong>Quantization</strong> is the rule for deciding <em>which real number each code stands for</em>. The simplest rule (absmax) works like this:</p>
+<ol>
+<li>Find the largest magnitude in the tensor, $\alpha$.</li>
+<li>Stretch $[-\alpha,\alpha]$ so it exactly covers the integer range $[-127,127]$.</li>
+<li>Round every value to the nearest integer.</li>
+</ol>
+<p>The blog's image analogy: repaint a photo with only 8 colours. The cookies are still clearly cookies; only fine gradations are lost.</p>
+<p><strong>Toy example (computed in code, used throughout this chapter).</strong> Take $x = [5.47,\ 3.08,\ -7.59,\ 0,\ -1.95,\ -4.57,\ 10.8]$.</p>
+<ul>
+<li>$\alpha = 10.8$, so the scale is $s = 127/10.8 = 11.759$.</li>
+<li>$3.08 \mapsto \text{round}(36.22)=36$, which dequantizes to $36/11.759 = 3.0614$.</li>
+<li>The blog's neighbouring value $3.02$ <em>also</em> maps to $36$. After the round trip, the two values can no longer be told apart. That loss is the <strong>quantization error</strong>.</li>
+</ul>
+<p>Two things can go wrong, and the rest of the chapter is about them:</p>
+<ul>
+<li><strong>Outliers.</strong> One huge value (say $256$) makes $\alpha$ huge, the grid spacing huge, and every normal value collapses to code $0$.</li>
+<li><strong>Too few bits.</strong> At 4 bits there are only 16 codes. Naive rounding then hurts enough that you need smarter tools: per-block scales, an error-compensating method (GPTQ), a non-uniform grid (NF4), or training with the rounding in the loop (QAT).</li>
+</ul>
+<hr />
+<h2>Visual map</h2>
+<p><strong>Figure 1: bit layouts.</strong> A float spends its bits on sign, exponent and mantissa. The exponent bits decide the <em>range</em> and the mantissa bits decide the <em>precision</em>. INT8 has neither field, only 256 evenly spaced codes.</p>
+<p><svg viewBox="0 0 720 300" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <text x="10" y="20" font-size="15" font-weight="bold">Bit layouts (1 box = 1 bit, drawn at 20 px per bit)</text>
+  <text x="10" y="58">FP32</text>
+  <rect x="70" y="40" width="20" height="28" fill="#ffd6d6" stroke="#333"/>
+  <rect x="90" y="40" width="160" height="28" fill="#cfe3ff" stroke="#333"/>
+  <rect x="250" y="40" width="460" height="28" fill="#d9f2d0" stroke="#333"/>
+  <text x="74" y="59">S</text><text x="130" y="59">exponent 8</text><text x="420" y="59">mantissa 23</text>
+  <text x="70" y="85" font-size="12">bias 127, max 3.40e38, min normal 1.18e-38, gap at 1 = 2^-23 = 1.19e-7 (about 7 decimal digits)</text>
+  <text x="10" y="123">FP16</text>
+  <rect x="70" y="105" width="20" height="28" fill="#ffd6d6" stroke="#333"/>
+  <rect x="90" y="105" width="100" height="28" fill="#cfe3ff" stroke="#333"/>
+  <rect x="190" y="105" width="200" height="28" fill="#d9f2d0" stroke="#333"/>
+  <text x="74" y="124">S</text><text x="105" y="124">exp 5</text><text x="240" y="124">mantissa 10</text>
+  <text x="70" y="150" font-size="12">bias 15, max 65504, min normal 6.10e-5, gap at 1 = 2^-10 = 9.8e-4 (about 3 digits)</text>
+  <text x="10" y="188">BF16</text>
+  <rect x="70" y="170" width="20" height="28" fill="#ffd6d6" stroke="#333"/>
+  <rect x="90" y="170" width="160" height="28" fill="#cfe3ff" stroke="#333"/>
+  <rect x="250" y="170" width="140" height="28" fill="#d9f2d0" stroke="#333"/>
+  <text x="74" y="189">S</text><text x="130" y="189">exponent 8</text><text x="280" y="189">mantissa 7</text>
+  <text x="70" y="215" font-size="12">bias 127, max 3.39e38 (FP32 range), gap at 1 = 2^-7 = 7.8e-3 (about 2 digits) = top half of an FP32</text>
+  <text x="10" y="253">INT8</text>
+  <rect x="70" y="235" width="160" height="28" fill="#fff0c2" stroke="#333"/>
+  <text x="95" y="254">8-bit two's complement</text>
+  <text x="70" y="281" font-size="12">256 evenly spaced codes [-128, 127]; no exponent, no mantissa; the scale s supplies the "decimal point"</text>
+</svg></p>
+<p><strong>Figure 2: the number line before and after quantization.</strong> Panel A is symmetric absmax and Panel B is asymmetric zero-point, both applied to the toy vector. Every tick position is the computed value.</p>
+<p><svg viewBox="0 0 720 520" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#555"/></marker></defs>
+  <text x="10" y="18" font-size="15" font-weight="bold">A. Symmetric (absmax): [-10.8, 10.8] maps to [-127, 127], s = 11.76</text>
+  <line x1="80" y1="50" x2="640" y2="50" stroke="#333" stroke-width="2"/>
+  <text x="10" y="54">FP32</text>
+  <text x="70" y="40" font-size="12">-10.8</text><text x="350" y="40" font-size="12">0</text><text x="625" y="40" font-size="12">10.8</text>
+  <g fill="#1c64d6"><circle cx="163.2" cy="50" r="5"/><circle cx="241.5" cy="50" r="5"/><circle cx="309.4" cy="50" r="5"/><circle cx="360" cy="50" r="5"/><circle cx="439.9" cy="50" r="5"/><circle cx="501.8" cy="50" r="5"/><circle cx="640" cy="50" r="5"/></g>
+  <g stroke="#555" marker-end="url(#ar)"><line x1="163.2" y1="56" x2="163.8" y2="112"/><line x1="241.5" y1="56" x2="240.9" y2="112"/><line x1="309.4" y1="56" x2="309.3" y2="112"/><line x1="360" y1="56" x2="360" y2="112"/><line x1="439.9" y1="56" x2="439.4" y2="112"/><line x1="501.8" y1="56" x2="501.1" y2="112"/><line x1="640" y1="56" x2="640" y2="112"/></g>
+  <rect x="80" y="114" width="82" height="12" fill="#f3b3b3"/>
+  <line x1="80" y1="120" x2="640" y2="120" stroke="#333" stroke-width="2"/>
+  <text x="10" y="124">INT8</text>
+  <g font-size="12"><text x="150" y="142">-89</text><text x="228" y="142">-54</text><text x="296" y="142">-23</text><text x="356" y="142">0</text><text x="430" y="142">36</text><text x="492" y="142">64</text><text x="628" y="142">127</text></g>
+  <text x="80" y="160" font-size="12" fill="#b03030">codes -127 to -90 never used (data minimum is -7.59): wasted resolution</text>
+  <text x="80" y="176" font-size="12">0.0 maps to code 0 exactly; data min/max sit at unequal distances from 0</text>
+
+  <text x="10" y="215" font-size="15" font-weight="bold">B. Asymmetric (zero-point): [-7.59, 10.8] maps to [-128, 127], s = 13.87, z = -23</text>
+  <line x1="80" y1="245" x2="640" y2="245" stroke="#333" stroke-width="2"/>
+  <text x="10" y="249">FP32</text>
+  <text x="65" y="235" font-size="12">-7.59</text><text x="306" y="235" font-size="12">0</text><text x="625" y="235" font-size="12">10.8</text>
+  <g fill="#1c64d6"><circle cx="80" cy="245" r="5"/><circle cx="171.8" cy="245" r="5"/><circle cx="252" cy="245" r="5"/><circle cx="311.1" cy="245" r="5"/><circle cx="404.9" cy="245" r="5"/><circle cx="477.7" cy="245" r="5"/><circle cx="640" cy="245" r="5"/></g>
+  <g stroke="#555" marker-end="url(#ar)"><line x1="80" y1="251" x2="80" y2="307"/><line x1="171.8" y1="251" x2="172.2" y2="307"/><line x1="252" y1="251" x2="251.3" y2="307"/><line x1="311.1" y1="251" x2="310.6" y2="307"/><line x1="404.9" y1="251" x2="405" y2="307"/><line x1="477.7" y1="251" x2="477.5" y2="307"/><line x1="640" y1="251" x2="640" y2="307"/></g>
+  <line x1="80" y1="315" x2="640" y2="315" stroke="#333" stroke-width="2"/>
+  <text x="10" y="319">INT8</text>
+  <g font-size="12"><text x="66" y="337">-128</text><text x="160" y="337">-86</text><text x="240" y="337">-50</text><text x="296" y="337" fill="#b03030" font-weight="bold">-23=z</text><text x="396" y="337">20</text><text x="468" y="337">53</text><text x="628" y="337">127</text></g>
+  <text x="80" y="356" font-size="12">all 256 codes span the data; real 0.0 lands on code z = -23 (shifted origin)</text>
+
+  <text x="10" y="395" font-size="15" font-weight="bold">C. Zoom on the absmax grid near 3: why 3.02 and 3.08 become indistinguishable</text>
+  <line x1="100" y1="440" x2="620" y2="440" stroke="#333" stroke-width="2"/>
+  <g stroke="#333" stroke-width="2"><line x1="160.1" y1="430" x2="160.1" y2="450"/><line x1="353.3" y1="430" x2="353.3" y2="450"/><line x1="546.6" y1="430" x2="546.6" y2="450"/></g>
+  <g stroke="#999" stroke-dasharray="4,3"><line x1="256.7" y1="420" x2="256.7" y2="470"/><line x1="449.8" y1="420" x2="449.8" y2="470"/></g>
+  <g font-size="12"><text x="125" y="468">35: 2.976</text><text x="318" y="468">36: 3.061</text><text x="512" y="468">37: 3.146</text>
+  <text x="215" y="485" fill="#777">boundary 3.019</text><text x="410" y="485" fill="#777">boundary 3.104</text></g>
+  <g fill="#e07b00"><circle cx="259.1" cy="440" r="5"/><circle cx="395.5" cy="440" r="5"/></g>
+  <text x="250" y="425" font-size="12" fill="#e07b00">3.02</text><text x="385" y="425" font-size="12" fill="#e07b00">3.08</text>
+  <path d="M259,434 Q300,405 350,432" fill="none" stroke="#e07b00" marker-end="url(#ar)"/>
+  <path d="M395,434 Q375,412 357,432" fill="none" stroke="#e07b00" marker-end="url(#ar)"/>
+  <text x="100" y="508" font-size="12">both round to code 36, then dequantize to 3.0614: errors 0.041 and 0.019 (at most half a step = 1/(2s) = 0.0425)</text>
+</svg></p>
+<p><strong>Figure 3: where each technique sits.</strong> The blog's taxonomy is PTQ (quantize after training) versus QAT (train with the quantizer in the loop). Inside PTQ, activations are calibrated either dynamically or statically.</p>
+<p><svg viewBox="0 0 720 360" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <defs><marker id="a3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#444"/></marker></defs>
+  <rect x="270" y="10" width="180" height="40" rx="8" fill="#eef2ff" stroke="#3b5bdb"/>
+  <text x="300" y="35">Trained FP16/BF16 model</text>
+  <line x1="330" y1="50" x2="170" y2="90" stroke="#444" marker-end="url(#a3)"/>
+  <line x1="390" y1="50" x2="550" y2="90" stroke="#444" marker-end="url(#a3)"/>
+  <text x="165" y="70" font-size="12">no retraining</text><text x="480" y="70" font-size="12">(re)train with rounding</text>
+  <rect x="20" y="92" width="320" height="250" rx="8" fill="#f7f7f7" stroke="#666"/>
+  <text x="30" y="112" font-weight="bold">Post-Training Quantization (PTQ)</text>
+  <text x="30" y="136">Weights (static, known): measure range once</text>
+  <text x="40" y="154" font-size="12">absmax / zero-point; per-tensor, -channel, -block</text>
+  <text x="40" y="170" font-size="12">calibrate clip: percentile, MSE search, KL</text>
+  <text x="40" y="186" font-size="12">4-bit: GPTQ (Hessian error feedback), GGUF k-quants,</text>
+  <text x="40" y="202" font-size="12">NF4 (bitsandbytes / QLoRA)</text>
+  <text x="30" y="228">Activations (input-dependent):</text>
+  <rect x="35" y="238" width="140" height="92" rx="6" fill="#fff" stroke="#999"/>
+  <text x="45" y="256" font-weight="bold">Dynamic</text>
+  <text x="45" y="274" font-size="12">s, z from this input,</text><text x="45" y="290" font-size="12">every layer, every call</text><text x="45" y="306" font-size="12">no calib. data</text><text x="45" y="322" font-size="12">more accurate, slower</text>
+  <rect x="185" y="238" width="145" height="92" rx="6" fill="#fff" stroke="#999"/>
+  <text x="195" y="256" font-weight="bold">Static</text>
+  <text x="195" y="274" font-size="12">s, z fixed offline from</text><text x="195" y="290" font-size="12">a calibration dataset</text><text x="195" y="306" font-size="12">no runtime stats</text><text x="195" y="322" font-size="12">faster, less robust</text>
+  <rect x="380" y="92" width="320" height="250" rx="8" fill="#f7f7f7" stroke="#666"/>
+  <text x="390" y="112" font-weight="bold">Quantization-Aware Training (QAT)</text>
+  <text x="390" y="136" font-size="12">forward: W -> quantize -> dequantize ("fake quant")</text>
+  <text x="390" y="154" font-size="12">backward: straight-through estimator (dq/dw = 1</text>
+  <text x="390" y="170" font-size="12">inside the clip range)</text>
+  <text x="390" y="194" font-size="12">steers SGD toward wide minima that survive rounding</text>
+  <text x="390" y="222" font-weight="bold">Extreme QAT: BitNet</text>
+  <text x="390" y="242" font-size="12">BitLinear: 1-bit weights (sign of w - mean), INT8 acts</text>
+  <text x="390" y="262" font-size="12">b1.58: ternary {-1, 0, 1}, absmean scaling,</text>
+  <text x="390" y="278" font-size="12">matmul becomes add / subtract / skip</text>
+  <text x="390" y="306" font-weight="bold">Hybrid: QLoRA</text>
+  <text x="390" y="326" font-size="12">frozen NF4 base + trainable BF16 LoRA adapters</text>
+</svg></p>
+<p><strong>Figure 4: the straight-through estimator.</strong> The forward pass uses the rounded weight. The backward pass pretends rounding was the identity inside $[-\alpha,\alpha]$.</p>
+<p><svg viewBox="0 0 720 230" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <defs><marker id="a4" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1c64d6"/></marker><marker id="a5" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#c0392b"/></marker></defs>
+  <rect x="20" y="60" width="130" height="50" rx="6" fill="#eef2ff" stroke="#3b5bdb"/><text x="35" y="90">FP32 master w</text>
+  <rect x="210" y="60" width="150" height="50" rx="6" fill="#fff0c2" stroke="#b8860b"/><text x="222" y="82">fake quant</text><text x="222" y="100" font-size="12">s*round(clip(w)/s)</text>
+  <rect x="420" y="60" width="120" height="50" rx="6" fill="#eef2ff" stroke="#3b5bdb"/><text x="440" y="90">layer y = q x</text>
+  <rect x="600" y="60" width="100" height="50" rx="6" fill="#eef2ff" stroke="#3b5bdb"/><text x="625" y="90">loss L</text>
+  <g stroke="#1c64d6" stroke-width="2" marker-end="url(#a4)"><line x1="150" y1="75" x2="208" y2="75"/><line x1="360" y1="75" x2="418" y2="75"/><line x1="540" y1="75" x2="598" y2="75"/></g>
+  <text x="380" y="50" fill="#1c64d6">forward: q(w)</text>
+  <g stroke="#c0392b" stroke-width="2" marker-end="url(#a5)"><line x1="598" y1="100" x2="542" y2="100"/><line x1="418" y1="100" x2="362" y2="100"/><line x1="208" y1="100" x2="152" y2="100"/></g>
+  <text x="545" y="130" fill="#c0392b">dL/dq</text>
+  <text x="160" y="150" fill="#c0392b">backward: dL/dw := dL/dq * 1[|w| &lt;= alpha]</text>
+  <text x="160" y="172" font-size="12">true derivative of round() is 0 almost everywhere, which would freeze training;</text>
+  <text x="160" y="190" font-size="12">STE copies the gradient through instead (it is the exact gradient of the expected</text>
+  <text x="160" y="208" font-size="12">quantizer under stochastic rounding: see the proof below)</text>
+</svg></p>
+<hr />
+<h2>The math, step by step</h2>
+<h3>1. Floating point: sign, exponent, mantissa (slides, Part 1)</h3>
+<p>A format with $e$ exponent bits and $m$ mantissa bits stores a sign bit $S\in\{0,1\}$, an unsigned exponent field $E\in\{0,\dots,2^e-1\}$ and mantissa bits $F_1,\dots,F_m$. For a <strong>normal</strong> number ($0&lt;E&lt;2^e-1$):</p>
+<p>$$
+\text{value} = (-1)^S \times 2^{E-\text{bias}} \times \Big(1 + \sum_{k=1}^{m} F_k\, 2^{-k}\Big), \qquad \text{bias} = 2^{e-1}-1 .
+$$</p>
+<p>The leading 1 is <em>implicit</em>: it is never stored. The bias lets an unsigned field encode negative powers of two.</p>
+<p><strong>Reserved exponents.</strong>
+- $E = 2^e-1$ (all ones) encodes $\pm\infty$ / NaN.
+- $E=0$ encodes zero and the <strong>subnormals</strong>: $(-1)^S\, 2^{1-\text{bias}}\, (0.F)$. The implicit 1 is dropped and the exponent freezes at its smallest normal value, which gives "gradual underflow".</p>
+<p><strong>Range.</strong> The largest usable exponent is $E=2^e-2$ and the largest mantissa is $1.11\ldots1_2 = 2-2^{-m}$:</p>
+<p>$$
+\max = (2-2^{-m})\cdot 2^{(2^e-2)-\text{bias}},\qquad \min_{\text{normal}} = 2^{1-\text{bias}},\qquad \min_{\text{subnormal}} = 2^{1-\text{bias}-m}.
+$$</p>
+<p><strong>Precision.</strong> Between $2^p$ and $2^{p+1}$ the representable values are evenly spaced, with gap $2^{p-m}$. So the gap at 1 is $\varepsilon = 2^{-m}$, and the worst-case <em>relative</em> rounding error is $2^{-(m+1)}$. With the implicit bit there are $m+1$ significant bits, i.e. about $(m+1)\log_{10}2$ decimal digits: 7.2 for FP32, 3.3 for FP16 and 2.4 for BF16.</p>
+<p>Computed for each format (code):</p>
+<table>
+<thead>
+<tr>
+<th>Format</th>
+<th>S+E+M</th>
+<th>bias</th>
+<th>max</th>
+<th>min normal</th>
+<th>min subnormal</th>
+<th>gap at 1 ($2^{-m}$)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FP32</td>
+<td>1+8+23</td>
+<td>127</td>
+<td>$3.4028\times10^{38}$</td>
+<td>$1.1755\times10^{-38}$</td>
+<td>$1.40\times10^{-45}$</td>
+<td>$1.19\times10^{-7}$</td>
+</tr>
+<tr>
+<td>FP16</td>
+<td>1+5+10</td>
+<td>15</td>
+<td>$65504$</td>
+<td>$6.1035\times10^{-5}$</td>
+<td>$5.96\times10^{-8}$</td>
+<td>$9.77\times10^{-4}$</td>
+</tr>
+<tr>
+<td>BF16</td>
+<td>1+8+7</td>
+<td>127</td>
+<td>$3.3895\times10^{38}$</td>
+<td>$1.1755\times10^{-38}$</td>
+<td>$9.18\times10^{-41}$</td>
+<td>$7.81\times10^{-3}$</td>
+</tr>
+<tr>
+<td>INT8</td>
+<td>sign + 7 (two's compl.)</td>
+<td>n/a</td>
+<td>127</td>
+<td>step 1 everywhere</td>
+<td>n/a</td>
+<td>1 (uniform)</td>
+</tr>
+</tbody>
+</table>
+<p>The max/min columns match the slide table exactly.</p>
+<p><strong>Range is set by the exponent, precision by the mantissa.</strong> BF16 and FP32 share 8 exponent bits, so their ranges are essentially equal. Their max values differ only through the factor $(2-2^{-m})$, which lies in $[1,2)$ and so can move the max by less than a factor of 2. FP16 has 3 fewer exponent bits, so its max exponent is $2^{15}$ instead of $2^{127}$: a factor of $2^{112}$, which is the slides' point. Precision runs the other way: FP16 has 10 mantissa bits and BF16 only 7.</p>
+<p><strong>Worked decode (slides).</strong> FP16 bits <code>0 10000 1001001000</code>:
+- $S=0$.
+- $E=16$, so $2^{16-15}=2$.
+- $F = 2^{-1}+2^{-4}+2^{-7} = 0.5703125$.
+- Value $= 2\times1.5703125 = 3.140625$.</p>
+<p>This is the FP16 encoding of $\pi$, with error $9.68\times10^{-4}$. Rounding $\pi$ to FP32 gives $3.1415927410$, with error $8.7\times10^{-8}$. BF16 with round-to-nearest-even also gives $3.140625$ for $\pi$, a coincidence of this particular value. For $1/3$ the two 16-bit formats differ: BF16 gives $0.333984$ and FP16 gives $0.333252$.</p>
+<p><strong>FP16 max, bit by bit (slides).</strong> Bits <code>0 11110 1111111111</code> decode as $2^{30-15}\times(1+1023/1024) = 65504$.</p>
+<p><strong>Overflow and underflow (computed).</strong>
+- $75505 > 65504$, so in FP16 it overflows to $+\infty$.
+- $1.8\times10^{-42}$ is below FP16's subnormal floor $5.96\times10^{-8}$, so it underflows to $0.0$. FP32 represents it, as an FP32 subnormal.
+- FP16's gap at 1000 is $0.5$ (so $1000.3\to1000.5$) and its gap near 60000 is $32$.</p>
+<p>Absolute precision degrades as magnitude grows. This is why large activations are dangerous in FP16 and why BF16 became the default training dtype.</p>
+<p><strong>Memory per parameter (blog/slides).</strong></p>
+<p>$$
+\text{memory (bytes)} = \frac{n_\text{bits}}{8}\times n_\text{params}.
+$$</p>
+<h3>2. Symmetric (absmax) quantization: deriving $s$</h3>
+<p>Notation (the slides and blog use the "multiply" convention):
+- $x\in\mathbb R$ is an original value in a tensor $X$.
+- $b$ is the number of <strong>bits</strong> (see Errata E1).
+- $L=2^{b-1}-1$ is the largest code of the restricted signed range: 127 for INT8, 7 for INT4.
+- $\alpha=\max|X|$.
+- $s$ is the real scale, in codes per unit.</p>
+<blockquote>
+<p>Convention warning. PyTorch and most papers write $x \approx \Delta\,(q-z)$ with step $\Delta = 1/s$. The blog writes $q=\text{round}(s\,x)$. They are the same thing with $s=1/\Delta$.</p>
+</blockquote>
+<p><strong>Derivation.</strong> We want a <em>linear</em> map $q = s\,x$ (no offset), so that $0\mapsto0$. We also want the extreme value $\pm\alpha$ to land exactly on the extreme code $\pm L$. Then $s\alpha = L$, which gives</p>
+<p>$$
+s = \frac{2^{b-1}-1}{\alpha},\qquad x_q = \text{round}(s\,x),\qquad \hat x = \frac{x_q}{s}.
+$$</p>
+<p>The <em>restricted</em> range $[-127,127]$ gives up code $-128$ so that $\pm\alpha$ map to codes of equal magnitude: mirror symmetry (slides: "why $-127$ here but $-128$ there").</p>
+<p><strong>Error bound.</strong> For $|x|\le\alpha$, rounding moves $s x$ by at most $1/2$. So</p>
+<p>$$
+|x-\hat x| = \frac{|s x - \text{round}(s x)|}{s} \le \frac{1}{2s} = \frac{\alpha}{2(2^{b-1}-1)} .
+$$</p>
+<p>The step $\Delta=1/s$ grows linearly with $\alpha$. This one line explains the outlier problem.</p>
+<p><strong>Full round trip (computed; matches the slides' tables).</strong> $\alpha=10.8$ and $s=11.7593$:</p>
+<table>
+<thead>
+<tr>
+<th>$x$</th>
+<th>$s x$</th>
+<th>$x_q$</th>
+<th>$\hat x = x_q/s$</th>
+<th>$\lvert x-\hat x\rvert$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5.47</td>
+<td>64.323</td>
+<td>64</td>
+<td>5.4425</td>
+<td>0.0275</td>
+</tr>
+<tr>
+<td>3.08</td>
+<td>36.219</td>
+<td>36</td>
+<td>3.0614</td>
+<td>0.0186</td>
+</tr>
+<tr>
+<td>-7.59</td>
+<td>-89.253</td>
+<td>-89</td>
+<td>-7.5685</td>
+<td>0.0215</td>
+</tr>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>-1.95</td>
+<td>-22.931</td>
+<td>-23</td>
+<td>-1.9559</td>
+<td>0.0059</td>
+</tr>
+<tr>
+<td>-4.57</td>
+<td>-53.740</td>
+<td>-54</td>
+<td>-4.5921</td>
+<td>0.0221</td>
+</tr>
+<tr>
+<td>10.8</td>
+<td>127.000</td>
+<td>127</td>
+<td>10.8000</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>The max error is $0.0275$, below the bound $1/(2s)=0.0425$, and the MSE is $2.98\times10^{-4}$.</p>
+<h3>3. Asymmetric (zero-point) quantization: deriving $s$ and $z$</h3>
+<p>Let $\beta=\min X$ and $\alpha=\max X$. Use the full signed range $[-2^{b-1},\,2^{b-1}-1]$, which has $2^b$ codes and $2^b-1$ gaps. Now allow an offset: $q = s x + z$.</p>
+<p><em>Step 1, the scale fixes the width.</em> The interval width $\alpha-\beta$ must stretch to $2^b-1$ gaps:</p>
+<p>$$
+s(\alpha-\beta) = 2^b-1 \;\Rightarrow\; s = \frac{2^b-1}{\alpha-\beta}.
+$$</p>
+<p><em>Step 2, the zero point slides the interval into place.</em> Demand $\beta\mapsto -2^{b-1}$, so $s\beta + z = -2^{b-1}$, which gives $z = -2^{b-1} - s\beta$. Rounding makes $z$ an integer:</p>
+<p>$$
+z = \text{round}(-s\beta) - 2^{b-1},\qquad x_q = \text{clamp}\big(\text{round}(s x + z),\,-2^{b-1},\,2^{b-1}-1\big),\qquad \hat x = \frac{x_q - z}{s}.
+$$</p>
+<p>Then $\alpha$ lands on the ceiling automatically: $s\alpha+z = s(\alpha-\beta) + (s\beta+z) = (2^b-1) - 2^{b-1} = 2^{b-1}-1$, up to the rounding of $z$. Setting $x=0$ gives $x_q=z$. Real zero is stored exactly as the integer $z$, hence the name <strong>zero point</strong>.</p>
+<p>Why insist that $z$ is an integer? Zeros are everywhere: padding, ReLU outputs, masked entries. If $0$ were not exactly representable, every padded zero would carry a systematic bias.</p>
+<p><strong>Round trip (computed).</strong> $\beta=-7.59$ and $\alpha=10.8$. Then $s=255/18.39=13.8662$, $-s\beta=105.245$, and $z = 105-128=-23$:</p>
+<table>
+<thead>
+<tr>
+<th>$x$</th>
+<th>$s x+z$</th>
+<th>$x_q$</th>
+<th>$\hat x$</th>
+<th>error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5.47</td>
+<td>52.848</td>
+<td>53</td>
+<td>5.4809</td>
+<td>0.0109</td>
+</tr>
+<tr>
+<td>3.08</td>
+<td>19.708</td>
+<td>20</td>
+<td>3.1011</td>
+<td>0.0211</td>
+</tr>
+<tr>
+<td>-7.59</td>
+<td>-128.245</td>
+<td>-128 (clamped)</td>
+<td>-7.5724</td>
+<td>0.0176</td>
+</tr>
+<tr>
+<td>0</td>
+<td>-23.000</td>
+<td>-23</td>
+<td>0.0000</td>
+<td>0</td>
+</tr>
+<tr>
+<td>-1.95</td>
+<td>-50.039</td>
+<td>-50</td>
+<td>-1.9472</td>
+<td>0.0028</td>
+</tr>
+<tr>
+<td>-4.57</td>
+<td>-86.369</td>
+<td>-86</td>
+<td>-4.5434</td>
+<td>0.0266</td>
+</tr>
+<tr>
+<td>10.8</td>
+<td>126.755</td>
+<td>127</td>
+<td>10.8176</td>
+<td>0.0176</td>
+</tr>
+</tbody>
+</table>
+<p>The step is $1/s = 0.0721$, against $0.0850$ for symmetric, and the MSE is $2.72\times10^{-4}$, against $2.98\times10^{-4}$. Asymmetric gains because no codes are wasted. The rounding of $z$ shifted the whole grid by $0.245$ codes, which is why $-7.59$ needs clamping. Clamping is mandatory in real code.</p>
+<p><strong>Slide examples for $z$ (computed).</strong>
+- Mixed-sign $[-2,6]$: $s=31.875$, $z=-64$, and $\beta\mapsto-127.75\to-128$.
+- All-positive $[10,20]$: $s=25.5$, $z=\text{round}(-255)-128=-383$. $z$ lies far outside $[-128,127]$, and that is fine. Real zero never occurs in the tensor, so $z$ is just an offset in the formula and never a stored code. (In practice $z$ is stored in a wider type.)</p>
+<p><strong>Integer matmul with zero points.</strong> For one dot product $y=\sum_k x_k w_k$, write $x_k = (q^x_k - z_x)/s_x$ and $w_k = (q^w_k - z_w)/s_w$. Then</p>
+<p>$$
+s_x s_w\, y = \sum_k (q^x_k - z_x)(q^w_k - z_w) = \underbrace{\sum_k q^x_k q^w_k}_{\text{INT8}\times\text{INT8}\to\text{INT32}} - z_w\sum_k q^x_k - z_x\sum_k q^w_k + n\,z_x z_w .
+$$</p>
+<p>The term $z_x\sum_k q^w_k$ can be precomputed offline. The term $z_w\sum_k q^x_k$ depends on the input and costs extra work on every call. That is why weights are usually quantized <strong>symmetrically</strong> ($z_w=0$) while activations may be asymmetric. (A numeric check of this identity on random integers gives $-8=-8$.)</p>
+<h3>4. The outlier problem and clipping</h3>
+<p><strong>Computed example.</strong> $x=[0.42,-0.73,0.15,0.88,-0.31,256]$.
+- Absmax: $s=127/256=0.496$. Every normal value has $|s x|&lt;0.44$, so every one rounds to $0$. The MSE on the five normal values is $0.320$: all information destroyed.
+- Clip to $[-5,5]$: $s=25.4$, giving codes $[11,-19,4,22,-8,127]$ and dequantized values $[0.433,-0.748,0.158,0.866,-0.315,5.0]$. The normal-value MSE falls to $1.54\times10^{-4}$, a $2000\times$ improvement. The outlier's error rises to $251$.</p>
+<p><strong>The clipping trade-off as an optimisation.</strong> Clip to $[-c,c]$ with $L$ positive codes, so the step is $\Delta=c/L$. Then</p>
+<p>$$
+\text{MSE}(c) = \underbrace{\mathbb E\big[(|x|-c)^2\,\mathbb 1_{|x|>c}\big]}_{\text{clipping error}\ \downarrow\ \text{in } c} + \underbrace{\approx \frac{\Delta^2}{12} = \frac{c^2}{12L^2}}_{\text{rounding error}\ \uparrow\ \text{in } c}.
+$$</p>
+<p>The $\Delta^2/12$ term is proved in the next section. For $x\sim\text{Laplace}(0,1)$, the tail term is $2\int_c^\infty (x-c)^2\,\tfrac12 e^{-x}\,dx = 2e^{-c}$. Setting the derivative of $2e^{-c}+c^2/(12L^2)$ to zero gives $2e^{-c}=c/(6L^2)$.</p>
+<p>Solving numerically (code):
+- INT4 ($L=7$): $c^*=4.81$.
+- INT8 ($L=127$): $c^*=9.88$.</p>
+<p>An empirical MSE search on 5,000 Laplace samples found best INT4 clip $=0.55\times\max|x| = 4.81$, matching the model. That clip sits at the 99.0th percentile of $|x|$ and gives 58.3% lower MSE than the full range. At INT8 the best clip was 98% of the max, a reduction of only 0.4%. The slides' run on a different sample reports somewhat different numbers (see Errata E9). The conclusion is the same: <strong>the lower the bit-width, the more calibration matters</strong>.</p>
+<h3>5. Granularity: per-tensor, per-channel, per-block</h3>
+<p>One $(s,z)$ for the whole tensor (<strong>per-tensor</strong>) means the row with the largest values sets everybody's step. Two finer options:
+- <strong>Per-channel</strong>: one scale per output row of $W$.
+- <strong>Per-block / group</strong>: one scale per contiguous group of $B$ weights. GGUF, NF4 and GPTQ all use groups.</p>
+<p><strong>Why per-output-channel is free in a matmul.</strong> Take $Y = X W^\top$ with $W\in\mathbb R^{d_\text{out}\times d_\text{in}}$, row $j$ quantized with scale $s_j$, and $X$ with scale $s_x$. Then $Y_{ij} = \frac{1}{s_x s_j}\sum_k q^x_{ik}q^w_{jk}$. The scale factors <em>out of the sum</em>, so you apply it once per output column after the integer accumulation. A scale per <em>input</em> channel $k$ would sit inside the sum and break the pure-integer accumulation. The same argument justifies per-token (per-row) scales for $X$. LLM.int8() calls this combination <em>vector-wise</em> quantization.</p>
+<p><strong>Computed example (4 rows with magnitudes $\times0.05,0.1,1,4$).</strong> Row absmax values are $[0.065, 0.233, 1.37, 4.04]$.
+- INT4 per-tensor: every value in row 0 rounds to code 0. Total MSE $0.0191$.
+- INT4 per-channel: total MSE $0.00935$, and rows 0 and 1 become essentially exact.</p>
+<p><strong>Block size trade-off (computed, INT4 on 4,096 heavy-tailed $t_3$ weights).</strong></p>
+<table>
+<thead>
+<tr>
+<th>block size $B$</th>
+<th>MSE</th>
+<th>scale overhead (FP16 scale)</th>
+<th>(FP32 scale)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4096 (per-tensor)</td>
+<td>$3.03\times10^{-4}$</td>
+<td>0.004 bits/w</td>
+<td>0.008</td>
+</tr>
+<tr>
+<td>256</td>
+<td>$1.00\times10^{-4}$</td>
+<td>0.0625</td>
+<td>0.125</td>
+</tr>
+<tr>
+<td>64</td>
+<td>$3.96\times10^{-5}$</td>
+<td>0.25</td>
+<td>0.5</td>
+</tr>
+</tbody>
+</table>
+<p>Smaller blocks confine each outlier's damage to $B$ weights, but each scale costs $16/B$ or $32/B$ extra bits per weight. This overhead is exactly what GGUF's and QLoRA's "quantize the scales too" tricks attack.</p>
+<h3>6. Calibration: static vs dynamic (blog Part 3; slides)</h3>
+<ul>
+<li><strong>Weights</strong> are fixed after training, so their range is measured once. To pick the clip, the blog lists percentile, MSE minimisation and KL-divergence minimisation. KL is TensorRT-style: histogram the original values as $P$, simulate quantizing to get $Q_c$, and choose $\arg\min_c D_{KL}(P\|Q_c)$.</li>
+<li>Biases are few (millions versus billions of weights), so they stay in higher precision. The blog says INT16.</li>
+<li><strong>Activations</strong> change with every input:</li>
+<li><em>Dynamic</em>: compute $\alpha,\beta\Rightarrow s,z$ freshly, per layer, per forward pass. No calibration data is needed and the range always matches the real input, at the cost of extra runtime work.</li>
+<li><em>Static</em>: run a calibration set offline, record the activation ranges, and freeze $s,z$. This is cheaper at inference but only as good as how representative the calibration data is.</li>
+<li>The blog's verdict: dynamic tends to be a bit more accurate, static is faster.</li>
+</ul>
+<p><strong>What is actually saved (slides' worked trace, verified).</strong> Take an activation $X\in\mathbb R^{128\times4096}$ and a weight $W\in\mathbb R^{4096\times4096}$:
+- $X$ is 2.10 MB in FP32 and 0.52 MB in INT8.
+- $W$ is 67.1 MB in FP32 and 16.78 MB in INT8.
+- The bytes read into the matmul are $17.30$ MB instead of $69.21$ MB: a <strong>75%</strong> cut.</p>
+<p>The INT32 accumulator then has to be divided by the joint scale. Slide example: $Y=12614/4032.25 = 3.128$. Two reasons this cannot be skipped:
+1. Nonlinearities (GELU, softmax, LayerNorm, residual adds) need real units.
+2. The next layer's dynamic quantization must measure $\max|Y|$ in real units.</p>
+<h3>7. GPTQ (blog Part 3; slides)</h3>
+<p><strong>Objective.</strong> For one linear layer with weights $W\in\mathbb R^{d_\text{out}\times d_\text{in}}$ and calibration inputs $X\in\mathbb R^{d_\text{in}\times n}$, choose the quantized weights $\hat W$ to minimise the <em>output</em> error:</p>
+<p>$$
+\min_{\hat W} \|WX-\hat W X\|_F^2 = \sum_{\text{rows } r} (w_r-\hat w_r)^\top \underbrace{(XX^\top)}_{H}\,(w_r-\hat w_r).
+$$</p>
+<p>Each row's loss is a quadratic form with the <strong>same</strong> Hessian $H = XX^\top$, plus $\lambda I$ damping in practice. $H$ depends only on the calibration activations, so $H^{-1}$ is computed once per layer. (Strictly, the Hessian of the per-row loss is $2XX^\top$; the 2 cancels everywhere.)</p>
+<p><strong>Derivation of the update (OBS / Lagrange).</strong> Suppose weight $q$ is rounded, giving error $e = w_q - \hat w_q$. We want to change the whole row by $-\delta$ ($w\leftarrow w-\delta$) with $\delta_q = e$, so that $w_q$ lands exactly on $\hat w_q$, while the loss increases as little as possible. Minimise $\tfrac12\delta^\top H\delta$ subject to $\mathbf e_q^\top\delta = e$:</p>
+<p>$$
+\mathcal L = \tfrac12\delta^\top H\delta - \lambda(\mathbf e_q^\top\delta - e),\qquad \nabla_\delta: H\delta = \lambda\mathbf e_q \Rightarrow \delta = \lambda H^{-1}\mathbf e_q .
+$$</p>
+<p>The constraint gives $\lambda [H^{-1}]_{qq} = e$, so</p>
+<p>$$
+\boxed{\ \delta = \frac{e}{[H^{-1}]_{qq}}\,H^{-1}_{:,q},\qquad \Delta\text{loss} = \tfrac12\delta^\top H\delta = \frac{e^2}{2\,[H^{-1}]_{qq}}\ }
+$$</p>
+<p><strong>Checks.</strong>
+- $\delta_q = e$ as required.
+- A <em>small</em> $[H^{-1}]_{qq}$ means a <em>large</em> loss increase. This is the blog's "lower values in the inverse Hessian indicate more important weights".
+- The other weights $j\neq q$ shift by $e\,[H^{-1}]_{jq}/[H^{-1}]_{qq}$, in proportion to how correlated input $j$ is with input $q$.</p>
+<p><strong>Slide toy (computed).</strong> Row $w=[0.42,0.30,0.50]$ on the INT4-like grid $\text{round}(14w)/14$:
+- $0.42\to0.4286$, so $e=-0.00857$.
+- With $[H^{-1}]_{11}=0.1268$ and $[H^{-1}]_{21}=-0.0504$ from the slides: $w_2 \leftarrow 0.30 - (-0.00857/0.1268)(-0.0504) = 0.2966$.
+- The slides then show the final row $[0.4286, 0.2857, 0.5000]$, the same as naive rounding. In a 3-weight row the compensations are too small to push anything across a rounding boundary.</p>
+<p><strong>A 2-weight example where compensation matters (my construction, computed).</strong>
+- Inputs: $X=\begin{bmatrix}1&amp;0.9&amp;1.1&amp;0.8\\0.9&amp;1&amp;1&amp;0.9\end{bmatrix}$, two strongly correlated features, so $H=\begin{bmatrix}3.66&amp;3.62\\3.62&amp;3.62\end{bmatrix}$ and $H^{-1}=\begin{bmatrix}25&amp;-25\\-25&amp;25.28\end{bmatrix}$.
+- Weights $w=[0.37,0.10]$ on a grid of step $0.25$.
+- <em>Naive</em>: $\hat w=[0.25,0]$, output error $e^\top He = 0.1758$.
+- <em>GPTQ</em>: $q_1=0.25$ and $e_1=0.12$. Then $w_2\leftarrow 0.10 - 0.12\cdot(-25/25)=0.22$, which rounds to $q_2=0.25$. Output error $=0.00383$, which is <strong>46$\times$ smaller</strong>.
+- The squared <em>weight</em> error went <em>up</em>, from $0.0244$ to $0.0369$.
+- The true outputs are $[0.46,0.433,0.507,0.386]$. GPTQ reproduces them as $[0.475,0.475,0.525,0.425]$, while naive gives $[0.25,0.225,0.275,0.2]$.</p>
+<p>In the 2×2 case $[H^{-1}]_{21}/[H^{-1}]_{11} = -H_{12}/H_{22}$. That is exactly the least-squares best move of $w_2$ with $w_1$ held fixed, a nice sanity check.</p>
+<p><strong>At scale (computed).</strong> A 64-weight row, INT4, inputs with correlation 0.8. GPTQ cut $e^\top He$ by 96.8%, while raw weight MSE rose from $1.07\times10^{-4}$ to $1.55\times10^{-4}$. The slides' experiment, with weaker correlation, reports a smaller cut (see Errata E9). Same lesson: GPTQ optimises what the layer <em>computes</em>, not how close the weights look.</p>
+<p><strong>Efficiency tricks (slides; the blog names them).</strong>
+- After quantizing column $q$, drop it from $H^{-1}$ with the rank-1 update $H^{-1}\leftarrow H^{-1} - H^{-1}_{:,q}H^{-1}_{q,:}/[H^{-1}]_{qq}$.
+- Use the <strong>same column order for every row</strong>, so one inverse serves the whole matrix. This is the speed-up over OBQ, which needs a separate $O(d_\text{col}^3)$ elimination per row, $O(d_\text{row}d_\text{col}^3)$ in total, against GPTQ's $O(\max\{d_\text{row}d_\text{col}^2,d_\text{col}^3\})$ (see Errata E8).
+- Use a Cholesky factorisation of $H^{-1}$, "lazy batching" of column updates, and a damping term on $H$.
+- GPTQ is described as asymmetric and layer-by-layer.</p>
+<h3>8. GGUF k-quants (blog; slides)</h3>
+<p>Weights are split into <strong>super-blocks</strong>, each holding several <strong>sub-blocks</strong>:
+- Each sub-block gets its own absmax-style scale $s_\text{sub}$ (plus a minimum $m$ for some types).
+- The sub-block scales are themselves <strong>quantized</strong> with the super-block's own scale $s_\text{super}$, which is stored at higher precision.
+- The motivation is the Section 5 overhead: you get fine granularity without paying 16 bits per small block.</p>
+<p>Bits-per-weight accounting (from the llama.cpp block layouts, 256-weight super-blocks; see Errata E2):</p>
+<table>
+<thead>
+<tr>
+<th>type</th>
+<th>layout</th>
+<th>bits/weight</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q4_K</td>
+<td>256×4-bit + 8 sub-blocks × (6-bit scale + 6-bit min) + FP16 $d$ + FP16 $d_\text{min}$</td>
+<td>$(1024+96+32)/256 = \mathbf{4.5}$ (slides state 4.5)</td>
+</tr>
+<tr>
+<td>Q6_K</td>
+<td>256×6-bit + 16 × 8-bit scales + FP16 $d$</td>
+<td>$1680/256=6.5625$</td>
+</tr>
+<tr>
+<td>Q2_K</td>
+<td>256×2-bit + 16 × (4-bit scale + 4-bit min) + 2×FP16</td>
+<td>$672/256=2.625$</td>
+</tr>
+<tr>
+<td>Q4_0 (legacy)</td>
+<td>32×4-bit + one FP16 scale</td>
+<td>$4.5$</td>
+</tr>
+</tbody>
+</table>
+<p>The blog's framing: GPTQ targets <em>full-GPU</em> inference. GGUF lets you <strong>offload layers to the CPU</strong> when VRAM is short.</p>
+<h3>9. NF4, double quantization, QLoRA (bitsandbytes)</h3>
+<p>The blog mentions QLoRA only as further reading, and the slides mention QLoRA's double quantization while explaining GGUF. The details below come from the QLoRA paper (see Errata E4 to E6).</p>
+<p><strong>NormalFloat-4.</strong> Pretrained weights are roughly $\mathcal N(0,\sigma^2)$. Normalising each block by its absmax maps it into $[-1,1]$. A <em>uniform</em> 16-level grid then wastes levels in the tails, where few weights live. NF4 instead places the levels at <strong>quantiles of the standard normal</strong>, so each level carries roughly equal probability mass. That is the information-theoretically sensible choice for a known distribution.</p>
+<p>To have an exact zero <em>and</em> hit $\pm1$, it uses 8 positive quantiles, 7 negative quantiles and 0, then normalises by the max. The quantiles are taken between probability $0.5$ and an offset $p=\tfrac12\big[(1-\tfrac1{30})+(1-\tfrac1{32})\big]=0.96771$. Computed, and identical to the bitsandbytes table to $10^{-6}$:</p>
+<p>$$
+\text{NF4} = \{-1,\,-0.6962,\,-0.5251,\,-0.3949,\,-0.2844,\,-0.1848,\,-0.0911,\,0,\,0.0796,\,0.1609,\,0.2461,\,0.3379,\,0.4407,\,0.5626,\,0.7230,\,1\}.
+$$</p>
+<p>The levels are dense near 0 and sparse near $\pm1$. On Gaussian blocks of 64 (computed), NF4 MSE was $0.0084$ against $0.0115$ for INT4 absmax.</p>
+<p><strong>NF4 round trip (computed).</strong> Block $[0.12,-0.40,0.05,0.80,-0.21,0.33,-0.02,0.60]$:
+- absmax $c=0.8$, normalised values $[0.15,-0.5,0.0625,1,-0.2625,0.4125,-0.025,0.75]$.
+- Nearest NF4 indices $[9,2,8,15,4,12,7,14]$.
+- Dequantized $[0.1287,-0.4201,0.0637,0.8,-0.2276,0.3526,0,0.5784]$, max error $0.0226$.</p>
+<p><strong>Double quantization (QLoRA).</strong> One FP32 absmax per 64 weights costs $32/64=0.5$ bits/weight. Quantizing those constants to 8 bits, with one FP32 second-level constant per 256 blocks, costs $8/64 + 32/(64\cdot256) = 0.127$ bits/weight. This is the same idea as GGUF's quantized sub-block scales.</p>
+<p><strong>QLoRA forward.</strong> $Y = X\,\text{dequant}(W^\text{NF4}) + X L_1 L_2$:
+- the frozen base is NF4, dequantized to BF16 on the fly;
+- the LoRA matrices $L_1,L_2$ are BF16 and are the only trainable parameters;
+- gradients flow <em>through</em> the frozen quantized weights into the adapters.</p>
+<p>The paper also adds paged optimizers and reports fine-tuning a 65B model on a single 48 GB GPU (see Errata E5). Computed: $65\times10^9\times4.127/8 = 33.5$ GB of weights, against 130 GB in FP16.</p>
+<h3>10. Activation outliers and LLM.int8()</h3>
+<p>The blog lists LLM.int8() only as further reading, and the slides cite it in the reading list. What follows is checked against the paper (see Errata E3).</p>
+<p>At scale, a few <em>hidden dimensions</em> of the activations carry values far larger than the rest. They appear in the same feature columns across tokens and become systematic beyond roughly 6.7B parameters. Per-tensor INT8 activation quantization then fails exactly as in Section 4. LLM.int8() handles it in two parts:</p>
+<ol>
+<li><strong>Vector-wise quantization</strong>: a per-row (token) scale for $X$ and a per-column scale for $W$. By the Section 5 argument, both factor out of the integer sum.</li>
+<li><strong>Mixed-precision decomposition</strong>: feature dimensions with any $|x|\ge 6$ (the paper's threshold) are split off and multiplied in FP16. Everything else goes through INT8:</li>
+</ol>
+<p>$$
+Y = X_{:,O}\,W_{O,:}^{\text{(fp16)}} + \text{dequant}\big(Q(X_{:,\bar O})\,Q(W_{\bar O,:})\big),
+$$</p>
+<p>where $O$ is the small set of outlier columns. Because $|O|$ is tiny, almost all FLOPs stay INT8 while the outliers keep full precision.</p>
+<h3>11. QAT and BitNet (blog Part 4; slides)</h3>
+<p><strong>Fake quantization.</strong> During training, $\tilde w = \text{dequant}(\text{quant}(w))$ is used in the forward pass and an FP32 master copy is updated. The slides add that the quantization parameters ($s,\alpha,\beta,z$) can be learned too (see Errata E10).</p>
+<p><strong>BitNet.</strong>
+- BitLinear replaces Linear. The input is layer-normalised and absmax-quantized to INT8.
+- Weights become $\text{Sign}(w-\bar w)$, i.e. centred on their mean then binarised. The blog notes that weights are stored in INT8 during training.
+- $\beta = \text{mean}|w|$ is tracked for the rescale, and the output is dequantized with both scales: the slides write $Y\cdot\alpha\beta/2^{b-1}$.
+- Note that this $\beta$ is <em>not</em> the zero-point $\beta$.</p>
+<p><strong>BitNet b1.58.</strong>
+- Weights are ternary $\{-1,0,1\}$ via absmean: $\text{round}(w/\text{mean}|w|)$, clipped to $[-1,1]$. That is $\log_2 3 = 1.585$ bits.
+- Every product $w_k x_k$ becomes $+x_k$, $-x_k$ or nothing, so the matmul needs no multiplications.
+- Weights equal to 0 act as feature filtering.</p>
+<hr />
+<h2>Why it works: proofs &amp; intuitions</h2>
+<h3>P1. Rounding error is about uniform: variance $\Delta^2/12$</h3>
+<p>Assume the values are spread over many grid cells with a smooth density, so the position within a cell is about uniform. Then the error is $e\sim U(-\Delta/2,\Delta/2)$ and</p>
+<p>$$
+\mathbb E[e]=0,\qquad \mathbb E[e^2]=\frac1\Delta\int_{-\Delta/2}^{\Delta/2} e^2\,de = \frac{1}{\Delta}\cdot\frac{2}{3}\Big(\frac\Delta2\Big)^3 = \frac{\Delta^2}{12}.
+$$</p>
+<p>Checked in code on $U(-1,1)$ data with absmax 1:
+- INT8: $\Delta=1/127$, empirical variance $5.178\times10^{-6}$ against $\Delta^2/12=5.167\times10^{-6}$.
+- INT4: $1.696\times10^{-3}$ against $1.701\times10^{-3}$.</p>
+<p><strong>Corollary, 6 dB per bit.</strong> $\Delta\propto 2^{-b}$, so one extra bit divides the noise power by 4, i.e. $10\log_{10}4 = 6.02$ dB more signal-to-quantization-noise. Measured: 48.1 dB at INT8 and 22.9 dB at INT4, a difference of 25.2 dB $\approx 4\times6.02$ (the restricted range makes it inexact). This is why the move from 8 to 4 bits is so much harder than from 16 to 8: the noise power goes up about $256\times$.</p>
+<h3>P2. Why asymmetric beats symmetric on skewed data, and when it doesn't</h3>
+<p>Symmetric uses step $2\max(|\beta|,|\alpha|)/(2L)$ and asymmetric uses step $(\alpha-\beta)/(2^b-1)$. Since $\alpha-\beta\le 2\max(|\alpha|,|\beta|)$, asymmetric's step is never larger (ignoring the one-code difference). The two are equal only when $\beta=-\alpha$.</p>
+<p>On ReLU outputs $[0,3.1]$ (computed), symmetric INT8 has step $0.0244$ and wastes the whole negative half. Asymmetric has step $0.0122$, half as large. The costs of asymmetric:
+- the extra zero-point cross terms in integer matmul (Section 3);
+- the stored $z$;
+- at low bits, rounding $z$ can push an endpoint out of range, so a value gets clamped. See math problem M2.</p>
+<h3>P3. The straight-through estimator: why it is not just a hack</h3>
+<p>The quantizer $Q(w)=\Delta\,\text{round}(w/\Delta)$ is piecewise constant, so $Q'(w)=0$ almost everywhere. Its derivative is undefined at the jumps. Backpropagating the true derivative gives $\partial L/\partial w = 0$, and training would freeze.</p>
+<p>The STE sets</p>
+<p>$$
+\frac{\partial L}{\partial w} := \frac{\partial L}{\partial Q}\cdot \mathbb 1[\,|w|\le\alpha\,].
+$$</p>
+<p><strong>Claim.</strong> Under stochastic rounding, the STE gradient is the <em>exact</em> gradient of the expected quantized forward pass, to first order in $\Delta$.</p>
+<p><strong>Proof.</strong>
+1. Stochastic rounding: for $w\in[k\Delta,(k+1)\Delta)$, let $p=(w-k\Delta)/\Delta$. Round up with probability $p$ and down with probability $1-p$.
+2. Then $\mathbb E[Q(w)] = (1-p)k\Delta + p(k+1)\Delta = k\Delta + p\Delta = w$. The expected quantizer is the identity, so $\frac{d}{dw}\mathbb E[Q(w)]=1$. (Code check: $w=0.33$ with $\Delta=0.25$ gives $\mathbb E[Q]=0.33$.)
+3. For a smooth loss, expand around the quantized point: $L(Q(w)) \approx L(w) + L'(w)(Q(w)-w) + \tfrac12L''(w)(Q(w)-w)^2$. Taking expectations, the linear term vanishes because $\mathbb E[Q(w)-w]=0$. So $\mathbb E[L(Q(w))] = L(w) + O(\Delta^2)$, and its gradient is $L'(w)+O(\Delta^2)$, i.e. the gradient evaluated as if $Q$ were the identity.
+4. The STE evaluates $L'$ at $Q(w)$ instead of $w$. The two differ by $L''\cdot(Q(w)-w) = O(\Delta)$. So the STE gradient is $L'(w)+O(\Delta)$.
+5. Outside $[-\alpha,\alpha]$, clipping makes $Q$ constant even in expectation, so the correct derivative there is $0$. Hence the indicator. $\blacksquare$</p>
+<p><strong>Where the $O(\Delta)$ error shows (computed).</strong> Minimise $(Q(w)-0.37)^2$ with $\Delta=0.25$ and learning rate 0.1, starting at $w=0.9$. The quantized value goes $1.00\to0.75\to0.75\to0.50\ldots$. The latent $w$ keeps drifting down while $Q(w)$ is stuck at 0.5 for 10 steps, until $w$ crosses the boundary $0.375$ and $Q=0.25$, with loss falling from 0.0169 to 0.0144. The FP32 master weight <em>accumulates</em> small gradients that individually are too small to flip a rounding decision. That is exactly why QAT keeps an FP32 copy. Near the optimum, the latent weight can oscillate across a boundary, which is a known STE artefact.</p>
+<h3>P4. Why QAT finds "wide" minima (blog)</h3>
+<p>Let $\delta=Q(w)-w$ be the rounding perturbation, with $\|\delta\|\lesssim\Delta\sqrt d/2$. Then</p>
+<p>$$
+L(w+\delta)\approx L(w) + \tfrac12\delta^\top\nabla^2L(w)\,\delta .
+$$</p>
+<p>(The gradient term vanishes at a minimum.) The quantized loss is the FP loss plus a curvature penalty.
+- A <em>narrow</em> minimum (large Hessian eigenvalues) has a large penalty.
+- A <em>wide</em> one has a small penalty.
+- PTQ ignores the penalty and may land in a narrow minimum. QAT trains on $L(Q(w))$, so in effect it minimises $L+\tfrac12\delta^\top\nabla^2L\,\delta$ and prefers wide basins.</p>
+<p>This is why, as the blog puts it, PTQ can have lower FP32 loss while QAT has lower INT4 loss. The same quadratic form, with $H=XX^\top$ for a single layer, is what GPTQ minimises. GPTQ is the post-hoc, one-layer version of the same idea.</p>
+<h3>P5. Why GPTQ beats round-to-nearest</h3>
+<p>Rounding each weight to the nearest value minimises $\|e\|^2$, i.e. it implicitly assumes $H=I$, which means uncorrelated inputs. Real activations are strongly correlated, so $H$ has large off-diagonal entries.</p>
+<p>The OBS update solves the <em>exact</em> constrained problem for one weight at a time. Each step is optimal given everything already fixed, so the greedy sequence never does worse than leaving the remaining weights alone. Errors along directions where $H$ is small (directions the output barely notices) are tolerated, and errors along high-curvature directions are cancelled by moving correlated weights. The 2-weight example made this concrete: compensation moved $w_2$ across a boundary and cut output error $46\times$.</p>
+<h3>P6. Limiting cases worth knowing</h3>
+<ul>
+<li>$b\to\infty$: $\Delta\to0$ and quantization becomes the identity.</li>
+<li>One value per block ($B=1$): exact, but the overhead is a full scale per weight, so no saving.</li>
+<li>All weights equal: absmax gives a perfect fit, while asymmetric has $\alpha=\beta$ and $s=\infty$, which is degenerate and needs a guard.</li>
+<li>Ternary weights with absmean (b1.58): dividing by the <em>mean</em> instead of the max makes most weights round to 0, so the quantizer also sparsifies.</li>
+<li>A static range from unrepresentative calibration data: activations outside $[\beta,\alpha]$ are clipped every time.</li>
+</ul>
+<hr />
+<h2>What the paper actually did</h2>
+<p>This chapter's sources are a tutorial blog and lecture slides, not a single experimental paper. Here is what each presents, and every number either states.</p>
+<p><strong>Blog (Grootendorst, 2024), structure and claims.</strong>
+- <em>Part 1</em>: IEEE-754 sign/exponent/mantissa. Dynamic range versus precision. Memory = bits/8 × params. A 70B model in FP32 needs 280 GB, plus context-dependent extras (KV cache) noted.
+- <em>Part 2</em>: FP16, BF16 ("truncated FP32", wider range than FP16, used in deep learning) and INT8. Absmax symmetric quantization with the restricted range $[-127,127]$. Zero-point asymmetric quantization on $[-7.59,10.8]$. Outliers and clipping to $[-5,5]$. Calibration for weights (percentile, MSE, KL) versus activations. Biases kept at higher precision such as INT16. A Llama 3 file is about 20 GB.
+- <em>Part 3</em>: PTQ. Dynamic versus static activation quantization (dynamic "a bit more accurate", static faster). 4-bit methods: GPTQ (asymmetric, layer-wise, inverse-Hessian-weighted error redistribution; tricks are damping, lazy batching, Cholesky) and GGUF (super/sub-blocks, quantized sub-block scales, CPU offload). It advises against going below 4 bits with these methods.
+- <em>Part 4</em>: QAT with fake quant and wide versus narrow minima. BitNet: 1-bit weights, INT8 activations, and the gap to FP16 shrinks with model size but only for large models (&gt;30B parameters, per the blog). BitNet b1.58: ternary weights, absmean, addition-only matmul.
+- <em>Further reading</em>: LLM.int8(), QLoRA, Transformer Math 101.</p>
+<p><strong>Slides (class), what they add or verify.</strong>
+- Full float decode examples and subnormals. Overflow of 75505 and underflow of $1.8\times10^{-42}$ in FP16.
+- 70B memory: 280 / 140 / 70 GB.
+- The derivation of $z$ as "scale first, then slide", with examples $[-2,6]\to z=-64$ and $[10,20]\to z=-383$.
+- An MSE clip search on INT4 Laplace data: best clip 50% of max, MSE 0.055 against 0.156 for the full range, a 65% reduction (slide numbers; see Errata E9). At INT8 the search barely helps. KL calibration is the same search with a different loss.
+- Dynamic quantization data movement: a 75% cut for one matmul. Dequant example $12614/4032.25=3.128$.
+- GPTQ: $H=XX^\top+\lambda I$, the compensation formula, a 3-weight toy, and the column-wise shared-$H^{-1}$ trick versus OBQ. At 64 weights the output error drops $151.4\to71.8$ (52.6%) while weight MSE rises $0.00067\to0.00137$ (slide numbers; see Errata E9).
+- GGUF Q4_K = 4.5 bits/weight.
+- BitNet / b1.58 formulas.</p>
+<p><strong>Ablation-style lessons in the sources, and what each proves.</strong>
+- <em>Clip search, INT4 vs INT8</em>: calibration matters more as bits fall, because rounding noise $\propto c^2/L^2$ dominates when $L$ is small.
+- <em>GPTQ, output vs weight error</em>: the right objective is the layer's output under real activation statistics ($H$), not weight fidelity.
+- <em>Clipping $[-5,5]$</em>: trading the error on a few outliers for precision on the bulk is worth it, until the outliers matter (LLM.int8()'s motivation).
+- <em>Static vs dynamic</em>: the accuracy versus latency trade-off comes from where $s,z$ are computed.</p>
+<p><strong>Limitations stated or implied.</strong>
+- Below 4 bits, PTQ degrades. The blog does not advise it.
+- Static calibration depends on representative data.
+- Integer arithmetic is not always faster on every piece of hardware (blog).
+- 1-bit BitNet lags FP16 at small scale.
+- GGUF details change frequently (blog: "updated frequently").</p>
+<hr />
+<h2>Examiner questions</h2>
+<h3>Reasoning questions</h3>
+<p><strong>R1.</strong> BF16 and FP16 both use 16 bits. Why is BF16 the default <em>training</em> dtype while FP16 often needs loss scaling?</p>
+<details>
+<summary>Solution</summary>
+<p>Range is set by exponent bits. BF16 has 8, exactly like FP32, so its max is about $3.39\times10^{38}$ and its min normal is $1.18\times10^{-38}$. FP16 has 5, so its max is $65504$ and its min normal is $6.1\times10^{-5}$.</p>
+<p>Training produces large activations and tiny gradients. In FP16, the gradients underflow to 0 (anything below $5.96\times10^{-8}$ becomes 0, as $1.8\times10^{-42}$ did) and big values overflow to $\infty$ (75505 → inf). Loss scaling multiplies the loss so that gradients move up into FP16's range.</p>
+<p>BF16 pays for its range with precision: gap at 1 of $2^{-7}=0.0078$ against $2^{-10}$ for FP16. SGD noise is far larger than that, so training tolerates it, whereas a NaN or zero gradient is fatal. Casting FP32 to BF16 is also just keeping the top 16 bits (plus rounding).</p>
+</details>
+<p><strong>R2.</strong> Why does one outlier hurt absmax quantization so badly, and why does clipping fix it? When would clipping be the wrong call?</p>
+<details>
+<summary>Solution</summary>
+<p>The step is $\Delta=\alpha/L$, set by the single largest value. With $\alpha=256$ and $L=127$, $\Delta=2.02$, so every value with $|x|&lt;1.01$ rounds to 0 (computed: all five normal values became 0, MSE 0.32).</p>
+<p>Clipping to $c=5$ shrinks $\Delta$ to $0.039$. The normal values get distinct codes (MSE $1.5\times10^{-4}$) and the outlier saturates at 5, with error 251. Clipping minimises total MSE when outliers are rare <em>and</em> unimportant.</p>
+<p>It is the wrong call when the outliers carry the signal. LLM.int8()'s observation is exactly that: large-magnitude activation features at scale are essential, and zeroing or saturating them breaks the model. There you keep the outliers in FP16 (mixed-precision decomposition) or use finer granularity instead of clipping.</p>
+</details>
+<p><strong>R3.</strong> Compare dynamic and static activation quantization. Which would you pick for (a) a batch-1 chatbot on a CPU and (b) a high-throughput server on hardware with fixed INT8 kernels? Why?</p>
+<details>
+<summary>Solution</summary>
+<p><strong>Dynamic</strong> measures $\alpha,\beta$ per layer per input, so the range always fits and no calibration set is needed, at the cost of a reduction (min/max) and scale computation at every layer. <strong>Static</strong> freezes $s,z$ from a calibration run, so there is zero runtime overhead and the scales can be fused into kernels, but inputs that are not represented in the calibration set get clipped or wasted.</p>
+<p>(a) Batch-1 on CPU: the computation is memory-bound and the per-layer min/max is cheap relative to the weight reads. Dynamic is a good choice for robustness and no calibration (it is the classic choice for CPU LSTM/BERT inference).</p>
+<p>(b) High throughput with fused kernels: static, because the scales are constants the compiler can fold in. Use a representative calibration set and possibly percentile or KL clipping.</p>
+<p>The blog's summary is that dynamic is "a bit more accurate", static faster.</p>
+</details>
+<p><strong>R4.</strong> GPTQ ends up with <em>larger</em> average weight error than round-to-nearest, yet a better model. Explain, and say what $H$ measures.</p>
+<details>
+<summary>Solution</summary>
+<p>The model's behaviour depends on the layer <em>output</em> $WX$, not on $W$ itself. The output error for row $r$ is $e_r^\top H e_r$ with $H=XX^\top$, the second-moment matrix of the calibration inputs. $H$ measures which weight-space directions the inputs actually excite.</p>
+<p>Round-to-nearest minimises $\|e\|^2$, i.e. it treats $H=I$. GPTQ minimises $e^\top He$, so it deliberately pushes error into directions that $H$ says are invisible (low curvature, or cancelling between correlated inputs). In my 2-weight example, weight squared error rose from 0.0244 to 0.0369 but output error fell from 0.176 to 0.0038. The slides' 64-weight example shows the same thing: output error $-52.6\%$ while weight MSE roughly doubles.</p>
+</details>
+<p><strong>R5.</strong> Why can a per-output-channel weight scale be applied for free in an INT8 matmul, but a per-input-channel scale cannot? How does LLM.int8() exploit this?</p>
+<details>
+<summary>Solution</summary>
+<p>$Y_{ij}=\sum_k X_{ik}W_{jk}$. With scale $s_j$ for row $j$ of $W$ and $t_i$ for row $i$ of $X$, $Y_{ij} = \frac{1}{t_i s_j}\sum_k q^x_{ik}q^w_{jk}$. The scales do not depend on the summation index $k$, so they factor out. You run a pure INT32 accumulation and rescale once with an outer product of the scale vectors.</p>
+<p>A scale per input channel $k$ would vary inside the sum, so you could not accumulate integers directly. You would need to rescale each term, which defeats the integer kernel.</p>
+<p>LLM.int8() uses exactly this "vector-wise" pair: a per-token scale for $X$ and a per-output-column scale for $W$. The outlier <em>input</em> features, which vary along $k$ and so cannot be fixed by a scale, are handled by pulling those columns out into an FP16 matmul.</p>
+</details>
+<p><strong>R6.</strong> The STE uses a gradient that is mathematically wrong (round has zero derivative). Justify it, and describe a failure mode.</p>
+<details>
+<summary>Solution</summary>
+<p><strong>Justification</strong> (proof P3). Under stochastic rounding $\mathbb E[Q(w)]=w$, so the expected quantized network has derivative exactly 1 through $Q$ (inside the clip range). The STE gradient differs from the gradient of $\mathbb E[L(Q(w))]$ by $O(\Delta)$. The true derivative, 0 almost everywhere, carries no information about which direction would eventually flip a rounding decision helpfully. The STE does, and the FP32 latent weight integrates these signals until a boundary is crossed.</p>
+<p><strong>Failure modes:</strong>
+- Bias of order $O(\Delta)$, which is large at 1 to 2 bits.
+- The latent weight can oscillate across a rounding boundary near the optimum (the toy showed $Q$ stuck at 0.5 for many steps, then flipping to 0.25).
+- Outside the clip range the gradient is 0, so clipped weights can get stuck. That is why learnable clip ranges are used.</p>
+</details>
+<p><strong>R7.</strong> What-if: you quantize to INT4 using asymmetric quantization, but your data is symmetric around 0. Is anything gained? Anything lost?</p>
+<details>
+<summary>Solution</summary>
+<p>If $\beta=-\alpha$, asymmetric gives $s=15/(2\alpha)$, against $7/\alpha$ for restricted symmetric. That is about 7% finer, because asymmetric also uses code $-8$.</p>
+<p>The losses:
+- the stored $z$;
+- the input-dependent cross term $z_w\sum q^x$ in integer matmul;
+- rounding $z$ can misalign the grid so an endpoint overshoots and is clamped. M2 shows a case where asymmetric INT4 has <em>higher</em> MSE ($0.00396$ vs $0.00277$) for this reason.</p>
+<p>For weights, which are about symmetric, symmetric is the standard choice.</p>
+</details>
+<p><strong>R8.</strong> Compare GPTQ, GGUF and NF4 (bitsandbytes) as 4-bit schemes: what each optimises and where each runs.</p>
+<details>
+<summary>Solution</summary>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>GPTQ</th>
+<th>GGUF k-quants</th>
+<th>NF4 (bitsandbytes / QLoRA)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Needs calibration data?</td>
+<td>Yes ($H=XX^\top$)</td>
+<td>No (optional importance matrix, per blog)</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Grid</td>
+<td>uniform (asymmetric), per group</td>
+<td>uniform per sub-block, quantized scales and mins</td>
+<td>non-uniform normal quantiles, per 64-block absmax</td>
+</tr>
+<tr>
+<td>Objective</td>
+<td>minimise layer output error with Hessian error feedback</td>
+<td>minimise per-block reconstruction with cheap scale storage</td>
+<td>match the Gaussian weight distribution</td>
+</tr>
+<tr>
+<td>Typical runtime</td>
+<td>full model on GPU</td>
+<td>CPU or CPU+GPU offload (llama.cpp)</td>
+<td>GPU; base for QLoRA fine-tuning</td>
+</tr>
+<tr>
+<td>Bits/weight</td>
+<td>~4 plus group scales</td>
+<td>e.g. Q4_K = 4.5</td>
+<td>4 + 0.127 with double quant</td>
+</tr>
+</tbody>
+</table>
+<p>GPTQ is the only one of the three that uses activation statistics. NF4's selling point is being data-free and pairing with LoRA training.</p>
+</details>
+<p><strong>R9.</strong> Why does BitNet b1.58 add the value 0, and why is the matmul then multiplication-free? What does "1.58" mean?</p>
+<details>
+<summary>Solution</summary>
+<p>With $w\in\{-1,0,1\}$, each term $w_kx_k$ is $+x_k$, $-x_k$ or skipped, so a dot product is a signed sum: additions only. Zero also allows <strong>feature filtering</strong>: a weight can ignore an input, which binary $\pm1$ weights cannot (they must add or subtract every input).</p>
+<p>The information content of a ternary symbol is $\log_23\approx1.585$ bits. Absmean scaling (divide by $\text{mean}|w|$, round, clip to $[-1,1]$) pushes small weights to 0, which makes the matrix sparse.</p>
+</details>
+<h3>Math problems</h3>
+<p><strong>M1. Float decode.</strong> Decode the FP16 patterns (a) <code>0 01110 0100000000</code> and (b) <code>1 10010 1010000000</code>. (c) What is the gap between consecutive FP16 values near 2048, and what does $2049$ round to?</p>
+<details>
+<summary>Solution</summary>
+<p>(a) $S=0$ and $E=14$, so $2^{14-15}=0.5$. $F=2^{-2}=0.25$. Value $=0.5\times1.25=\mathbf{0.625}$.</p>
+<p>(b) $S=1$ and $E=18$, so $2^{3}=8$. $F=2^{-1}+2^{-3}=0.625$. Value $=-8\times1.625=\mathbf{-13}$.</p>
+<p>(c) $2048=2^{11}$, so the gap is $2^{11-10}=2$. $2049$ is exactly halfway between 2048 and 2050, and round-half-to-even picks the even mantissa, <strong>2048</strong> (code-verified). For comparison, BF16's gap at 2048 is $2^{11-7}=16$.</p>
+</details>
+<p><strong>M2. INT4 symmetric vs asymmetric.</strong> Quantize $x=[-1.1,0.3,0.75,2.4]$ to (a) restricted symmetric INT4 ($[-7,7]$) and (b) asymmetric INT4 ($[-8,7]$). Give codes, dequantized values, errors and MSE. Explain the surprise.</p>
+<details>
+<summary>Solution</summary>
+<p>(a) $\alpha=2.4$ and $s=7/2.4=2.9167$.
+- $s x = [-3.208, 0.875, 2.1875, 7]$, so the codes are $[-3,1,2,7]$.
+- $\hat x=[-1.0286,0.3429,0.6857,2.4]$.
+- Errors $[-0.0714,-0.0429,0.0643,0]$, MSE $\mathbf{0.00277}$.</p>
+<p>(b) $s=15/(2.4-(-1.1))=4.2857$. $-s\beta=4.714$, which rounds to 5, so $z=5-8=-3$.
+- $sx+z=[-7.714,-1.714,0.214,7.286]$, so the codes are $[-8,-2,0,7]$. The last one is clamped from 7.29.
+- $\hat x=(q-z)/s=[-1.1667,0.2333,0.7,2.3333]$.
+- Errors $[0.0667,0.0667,0.05,0.0667]$, MSE $\mathbf{0.00396}$.</p>
+<p><strong>Surprise:</strong> asymmetric is <em>worse</em> here. Rounding $z$ from $-3.286$ to $-3$ shifted the grid by 0.286 codes, so neither endpoint lands on the grid. With only 16 levels each code is $0.233$ wide, and the misalignment costs more than the extra range saves. (All numbers code-verified.)</p>
+</details>
+<p><strong>M3. Asymmetric INT8 derivation.</strong> Activations after ReLU lie in $[0,3.1]$. (a) Derive $s$ and $z$ for signed asymmetric INT8 and quantize $[0,0.5,1.7,3.1]$. (b) Compare the step size to symmetric absmax INT8.</p>
+<details>
+<summary>Solution</summary>
+<p>(a) $s = 255/(3.1-0)=82.258$ and $z=\text{round}(-s\cdot0)-128=-128$.
+- Codes: $\text{round}(s x - 128) = [-128,-87,12,127]$.
+- Dequantized: $(q+128)/s=[0,0.4984,1.7020,3.1]$.</p>
+<p>(b) Symmetric: $s=127/3.1=40.97$, with codes $[0,20,70,127]$ and dequantized $[0,0.4882,1.7087,3.1]$. The steps are $1/40.97=0.0244$ for symmetric against $1/82.26=0.0122$ for asymmetric. Asymmetric's step is half as large, because symmetric spends all 127 negative codes on a range where no value ever appears.</p>
+</details>
+<p><strong>M4. Error bound and SQNR.</strong> A weight tensor has $\alpha=0.8$. (a) Give the worst-case absolute rounding error for absmax INT8 and INT4. (b) Assuming uniform error, give the error variance in each case and how many dB of SQNR are lost going from 8 to 4 bits.</p>
+<details>
+<summary>Solution</summary>
+<p>(a) The bound is $\alpha/(2L)$:
+- INT8: $0.8/254=\mathbf{0.00315}$.
+- INT4: $0.8/14=\mathbf{0.0571}$.</p>
+<p>(b) $\Delta=\alpha/L$:
+- INT8: $\Delta=0.0063$, so $\Delta^2/12=3.31\times10^{-6}$.
+- INT4: $\Delta=0.1143$, so $\Delta^2/12=1.09\times10^{-3}$.</p>
+<p>The noise power ratio is $(127/7)^2=329$, i.e. $10\log_{10}329 = 25.2$ dB lost. That is close to $4\times6.02=24.1$ dB; the extra comes from the restricted range ($2^{b-1}-1$ instead of $2^{b-1}$). It matches the simulation (48.1 dB to 22.9 dB).</p>
+</details>
+<p><strong>M5. Memory for a 7B model.</strong> (a) Weight memory at FP32, FP16/BF16, INT8, INT4, NF4 with double quantization, and GGUF Q4_K. (b) A Llama-2-7B-shaped model has 32 layers and $d_\text{model}=4096$ (multi-head attention, no GQA). Compute the FP16 KV cache per token, for a 4096-token context at batch 1 and batch 8, and with an INT8 KV cache. (c) Will INT4 weights plus a batch-8, 4096-token FP16 KV cache fit on a 24 GB GPU?</p>
+<details>
+<summary>Solution</summary>
+<p>(a) Memory $= P\cdot b/8$ with $P=7\times10^9$:</p>
+<table>
+<thead>
+<tr>
+<th>precision</th>
+<th>bits/w</th>
+<th>GB (10^9 B)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FP32</td>
+<td>32</td>
+<td>28.0</td>
+</tr>
+<tr>
+<td>FP16/BF16</td>
+<td>16</td>
+<td>14.0 (13.04 GiB)</td>
+</tr>
+<tr>
+<td>INT8</td>
+<td>8</td>
+<td>7.0</td>
+</tr>
+<tr>
+<td>INT4</td>
+<td>4</td>
+<td>3.5</td>
+</tr>
+<tr>
+<td>NF4 + DQ</td>
+<td>4.127</td>
+<td>3.61</td>
+</tr>
+<tr>
+<td>Q4_K</td>
+<td>4.5</td>
+<td>3.94</td>
+</tr>
+</tbody>
+</table>
+<p>(b) The KV cache stores K and V (factor 2) per layer, per token, of size $d_\text{model}$:</p>
+<p>$$
+2\cdot L\cdot d_\text{model}\cdot \text{bytes} = 2\cdot32\cdot4096\cdot2 = 524{,}288\ \text{B} = 0.5\ \text{MiB/token}.
+$$</p>
+<ul>
+<li>$T=4096$, $B=1$: $2.0$ GiB.</li>
+<li>$B=8$: $16.0$ GiB.</li>
+<li>An INT8 KV cache halves these to 1 and 8 GiB.</li>
+<li>General formula: $2\,L\,n_{kv}\,d_\text{head}\,T\,B\,\text{bytes}$. With GQA (8 KV heads of dimension 128, 32 layers, 32k context, FP16) it is 4.0 GiB.</li>
+</ul>
+<p>(c) $3.5\ \text{GB}\approx3.26$ GiB of weights plus $16$ GiB of KV cache is about $19.3$ GiB before activations and runtime overhead. It fits in 24 GB, but barely. Note that at long context or large batch the <strong>KV cache, not the weights, dominates</strong>, which is why KV-cache quantization matters. (All numbers code-verified.)</p>
+</details>
+<p><strong>M6. GPTQ update by hand.</strong> One row $w=[0.37,0.10]$ on grid step $0.25$, with $H=\begin{bmatrix}3.66&amp;3.62\\3.62&amp;3.62\end{bmatrix}$. (a) Compute $H^{-1}$. (b) Quantize $w_1$, compute $e$, the update to $w_2$, and the final quantized row. (c) Compare $e^\top He$ against round-to-nearest. (d) Give the loss increase predicted by $e_1^2/(2[H^{-1}]_{11})$ for step 1.</p>
+<details>
+<summary>Solution</summary>
+<p>(a) $\det H = 3.66\cdot3.62 - 3.62^2 = 3.62\cdot0.04 = 0.1448$. So $H^{-1} = \frac{1}{0.1448}\begin{bmatrix}3.62&amp;-3.62\\-3.62&amp;3.66\end{bmatrix} = \begin{bmatrix}25&amp;-25\\-25&amp;25.276\end{bmatrix}$.</p>
+<p>(b) $\hat w_1=0.25$ and $e_1=0.12$. The update is $w_2\leftarrow w_2 - e_1[H^{-1}]_{21}/[H^{-1}]_{11} = 0.10-0.12(-1)=0.22$, which rounds to $0.25$. The final row is $[0.25,0.25]$.</p>
+<p>(c) Round-to-nearest gives $[0.25,0]$ with $e=[0.12,0.10]$ and $e^\top He = 0.1758$. GPTQ gives $e=[0.12,-0.15]$ and $e^\top He=0.00383$. That is $46\times$ lower, even though $\|e\|^2$ rose from 0.0244 to 0.0369.</p>
+<p>(d) $0.12^2/(2\cdot25) = 2.88\times10^{-4}$ in the $\tfrac12 e^\top He$ convention, i.e. $5.76\times10^{-4}$ for $e^\top He$. This is the loss <em>if $w_2$ could move continuously</em> (to exactly $0.22$). Rounding $w_2$ adds the rest. Check: with $e=[0.12,-0.12]$, $e^\top He = 0.0144\cdot(3.66-2\cdot3.62+3.62)=0.0144\cdot0.04 = 5.76\times10^{-4}$. ✓</p>
+</details>
+<p><strong>M7. Block overhead and double quantization.</strong> (a) A 13B model uses INT4 with block size 64 and one FP16 scale per block. Give bits/weight and total GB. (b) For NF4 with block size 64, compare the overhead of FP32 absmax constants against double quantization (8-bit constants, one FP32 per 256 blocks).</p>
+<details>
+<summary>Solution</summary>
+<p>(a) $4 + 16/64 = 4.25$ bits/w, and $13\times10^9\times4.25/8 = 6.91$ GB, against 6.5 GB without scales.</p>
+<p>(b) Plain: $32/64=0.5$ bits/w. DQ: $8/64 + 32/(64\cdot256)=0.125+0.00195=0.127$ bits/w. The saving is $0.373$ bits/w, i.e. $0.373\times65\times10^9/8\approx 3.0$ GB on a 65B model (the QLoRA paper states "approximately 3 GB for a 65B model"; see Errata E6).</p>
+</details>
+<p><strong>M8. Clip optimisation.</strong> For $x\sim\text{Laplace}(0,1)$ and symmetric INT4 ($L=7$) with clip $c$, model MSE$(c)=2e^{-c}+c^2/(12L^2)$. (a) Derive the stationarity condition. (b) Show that $c=4.81$ satisfies it approximately, and compare the MSE to $c=8.75$ (the sample max).</p>
+<details>
+<summary>Solution</summary>
+<p>(a) $\frac{d}{dc}$: $-2e^{-c} + \frac{c}{6L^2}=0$, so $2e^{-c} = c/294$.</p>
+<p>(b) At $c=4.81$: LHS $=2e^{-4.81}=0.01630$ and RHS $=4.81/294=0.01636$. ✓</p>
+<p>MSE$(4.81) = 0.01630 + 23.14/588 = 0.01630+0.03935=0.0556$. MSE$(8.75)=2e^{-8.75}+76.5/588 = 0.0003+0.1301=0.1305$. Optimal clipping more than halves the error, matching the empirical 58% reduction. For INT8 the same condition gives $c^*=9.88$, beyond the sample max, so you would not clip: as the slides say, the search "barely helps" at INT8.</p>
+</details>
+<hr />
+<h2>Cheat-sheet lines</h2>
+<p><strong>Formulas</strong>
+- Float: $(-1)^S 2^{E-\text{bias}}(1+\sum F_k2^{-k})$, bias $=2^{e-1}-1$. Max $=(2-2^{-m})2^{2^e-2-\text{bias}}$, min normal $=2^{1-\text{bias}}$, gap at 1 $=2^{-m}$.
+- FP32 1/8/23: $3.4\times10^{38}$, $\varepsilon=1.2\times10^{-7}$. FP16 1/5/10: max 65504, min normal $6.1\times10^{-5}$, $\varepsilon=9.8\times10^{-4}$. BF16 1/8/7: FP32 range, $\varepsilon=7.8\times10^{-3}$.
+- Memory $=\frac{\text{bits}}{8}\times P$. 7B: 28 / 14 / 7 / 3.5 GB (FP32 / 16 / 8 / 4). 70B: 280 / 140 / 70 / 35.
+- KV cache $=2\,L\,n_{kv}\,d_h\,T\,B\,\text{bytes}$. Llama-2-7B FP16: 0.5 MiB/token, 2 GiB at 4k.
+- Absmax: $s=\frac{2^{b-1}-1}{\alpha}$, $q=\text{round}(sx)$, $\hat x=q/s$, $|x-\hat x|\le\frac{1}{2s}$.
+- Zero-point: $s=\frac{2^b-1}{\alpha-\beta}$, $z=\text{round}(-s\beta)-2^{b-1}$, $q=\text{clamp}(\text{round}(sx+z))$, $\hat x=(q-z)/s$.
+- Int matmul: $s_xs_w y=\sum q^xq^w - z_w\sum q^x - z_x\sum q^w + n z_xz_w$, so use $z_w=0$ for weights.
+- Rounding noise $\Delta^2/12$. +1 bit = 6.02 dB. 8 to 4 bits = noise $\times256$.
+- Clip MSE $=$ tail$(c) + c^2/(12L^2)$. Laplace INT4: $c^*\approx4.8$.
+- GPTQ: $H=XX^\top+\lambda I$. $\delta=\frac{e}{[H^{-1}]_{qq}}H^{-1}_{:,q}$. $\Delta L=\frac{e^2}{2[H^{-1}]_{qq}}$.
+- STE: $\partial L/\partial w=\partial L/\partial Q\cdot\mathbb 1[|w|\le\alpha]$, justified by $\mathbb E_\text{stoch}[Q(w)]=w$.
+- Bits/w: Q4_K 4.5, Q6_K 6.56, NF4+DQ 4.127 (scale overhead $0.5\to0.127$).
+- b1.58: $w_q=\text{RoundClip}(w/\text{mean}|w|,-1,1)$, $\log_23=1.58$.</p>
+<p><strong>Takeaways</strong>
+1. Exponent bits buy range, mantissa bits buy precision. BF16 = FP32 range at FP16 size, hence the training default.
+2. The step is $\alpha/L$: one outlier sets everyone's resolution. Fight it with clipping/calibration, finer granularity (per-channel or per-block), or by isolating the outliers (LLM.int8()).
+3. Symmetric for weights (cheap integer matmul, exact zero). Asymmetric for skewed activations (no wasted codes). At 4 bits, rounding $z$ can hurt.
+4. Minimise <em>output</em> error, not weight error: GPTQ's Hessian-weighted error feedback and QAT's wide minima are the same quadratic-curvature idea.
+5. PTQ is cheap and data-light. QAT/BitNet trains through fake quant with the STE and wins at very low bits. QLoRA = NF4 frozen base + BF16 LoRA adapters.</p>
+<hr />
+<h2>Errata and verification notes</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Where</th>
+<th>What the chapter/paper/slide says</th>
+<th>Verified value and source (URL)</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1</td>
+<td>Math §2, notation</td>
+<td>Blog defines $b$ as "the number of bytes that we want to quantize to (8)"</td>
+<td>The live blog post (22 Jul 2024) still says "bytes"; the value 8 and the surrounding text make clear it means bits. https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-quantization</td>
+<td>Paper typo (blog typo; bits is correct)</td>
+</tr>
+<tr>
+<td>E2</td>
+<td>GGUF bits/weight table</td>
+<td>Q4_K 4.5, Q6_K 6.5625, Q2_K 2.625 bits/weight</td>
+<td>llama.cpp <code>ggml-common.h</code> comments: block_q2_K "Effectively 2.625 bits per weight", block_q4_K "4.5", block_q6_K "6.5625"; struct layouts match the table. https://github.com/ggml-org/llama.cpp/blob/master/ggml/src/ggml-common.h</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E3</td>
+<td>§10 LLM.int8()</td>
+<td>Outlier threshold $|x|\ge6$; outliers systematic beyond about 6.7B</td>
+<td>Paper: "we find that α = 6.0 is sufficient"; "At around 6.7B parameters, a phase shift occurs, and all transformer layers and 75% of all sequence dimensions are affected", with outliers in only about 6 feature dimensions. NeurIPS 2022. https://arxiv.org/abs/2208.07339</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E4</td>
+<td>§9 NF4 constants</td>
+<td>16 NF4 levels (…, 0.0796, …, 0.7230, 1)</td>
+<td>QLoRA App. E lists the exact values, e.g. 0.07958029955625534 and 0.7229568362236023; the chapter's 4-decimal roundings match. https://arxiv.org/abs/2305.14314</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E5</td>
+<td>§9 QLoRA</td>
+<td>65B fine-tuned on a single 48 GB GPU</td>
+<td>Abstract: "enough to finetune a 65B parameter model on a single 48GB GPU"; memory falls from &gt;780 GB to &lt;48 GB. https://arxiv.org/abs/2305.14314</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E6</td>
+<td>§9 double quant; exercise M7(b)</td>
+<td>0.5 to 0.127 bits/param, about 3 GB on 65B</td>
+<td>Paper: "from 32/64 = 0.5 bits, to 8/64 + 32/(64·256) = 0.127 bits, a reduction of 0.373 bits per parameter"; intro: "approximately 3 GB for a 65B model" (FP8 second-level, blocksize 256). https://arxiv.org/abs/2305.14314</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E7</td>
+<td>Sources line</td>
+<td>GPTQ 2022</td>
+<td>Published as a conference paper at ICLR 2023 (arXiv 2210.17323). https://arxiv.org/abs/2210.17323</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E8</td>
+<td>GPTQ, shared column order</td>
+<td>Slides: OBQ needs a separate elimination per row</td>
+<td>GPTQ Sec. 4 ("Arbitrary Order Insight"): updating $H^{-1}$ once per column instead of once per weight cuts $O(d_\text{row}d_\text{col}^3)$ to $O(\max\{d_\text{row}d_\text{col}^2,d_\text{col}^3\})$. https://arxiv.org/abs/2210.17323</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E9</td>
+<td>Clip search §4 and GPTQ toy</td>
+<td>Slides: INT4 Laplace best clip 50% of max, 99.2th pct, 65% MSE cut; GPTQ toy output error 151.4→71.8, weight MSE 0.00067→0.00137</td>
+<td>These are random-sample class experiments with no published source; the chapter's own computed runs (55% clip, 58.3%; 96.8%) are used in the main text.</td>
+<td>Could not verify</td>
+</tr>
+<tr>
+<td>E10</td>
+<td>QAT</td>
+<td>Slides: QAT can learn $s,z$ (and clip range) too</td>
+<td>Not checked against a primary source in this pass.</td>
+<td>Could not verify</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Links worth bookmarking.</strong>
+- Assigned blog: https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-quantization
+- llama.cpp k-quant block layouts: https://github.com/ggml-org/llama.cpp/blob/master/ggml/src/ggml-common.h
+- QLoRA: https://arxiv.org/abs/2305.14314 · LLM.int8(): https://arxiv.org/abs/2208.07339 · GPTQ: https://arxiv.org/abs/2210.17323</p><div class="pager"><a href="12-lora-peft.html">&larr; LoRA / PEFT</a><a href="14-minillm-distillation.html">MiniLLM distillation &rarr;</a></div></main><script defer src="widgets.js"></script><script defer src="katex/katex.min.js"></script><script defer src="katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>

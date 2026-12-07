@@ -1,0 +1,92 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Roadmap: how the 23 readings (plus the BERT-to-Jev slides) connect</title><link rel=stylesheet href="katex/katex.min.css"><style>body{margin:0;font:16px/1.65 Georgia,serif;color:#1d1d1f;display:flex}nav{width:290px;min-width:290px;height:100vh;position:sticky;top:0;overflow:auto;background:#f4f5f8;padding:16px;box-sizing:border-box;font:14px/1.4 system-ui}nav a{display:block;padding:6px 8px;color:#333;text-decoration:none;border-radius:6px}nav a:hover{background:#e2e6ef}main{max-width:860px;padding:24px 40px 80px}h1{border-bottom:3px solid #3b5bdb;padding-bottom:6px}h2{margin-top:2em;color:#3b5bdb}h3{color:#364fc7}code{background:#eef;padding:1px 4px;border-radius:3px}pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px}table{border-collapse:collapse}td,th{border:1px solid #ccd;padding:4px 10px}blockquote{border-left:4px solid #3b5bdb;background:#eef2ff;margin:1em 0;padding:4px 16px}details{background:#fff8e1;border:1px solid #f0d58a;border-radius:6px;padding:6px 14px;margin:10px 0}summary{cursor:pointer;font-weight:600}svg{max-width:100%;height:auto;display:block;margin:12px auto}.katex-display{overflow-x:auto;overflow-y:hidden}div.refs{background:#eef7ee;border:1px solid #b5dbb5;border-radius:8px;padding:8px 14px;font:14px/1.5 system-ui;margin:10px 0 18px}nav .grp{font:700 11px system-ui;letter-spacing:.06em;color:#3b5bdb;margin:14px 8px 2px;text-transform:uppercase}nav a .n{display:inline-block;min-width:22px;color:#889;font-size:12px}nav a.cur{background:#3b5bdb;color:#fff}nav a.cur .n{color:#cfd8ff}nav a.home{font-weight:600}.crumb{font:13px system-ui;color:#667;margin-bottom:6px}.pager{display:flex;justify-content:space-between;gap:12px;font:14px system-ui;margin:14px 0}.pager a{color:#3b5bdb;text-decoration:none;border:1px solid #cdd5f5;border-radius:6px;padding:6px 10px}.toc h2{margin-top:1.4em}.toc li{margin:4px 0}section.warmup{background:#fffbea;border:2px solid #f2c94c;border-radius:10px;padding:6px 20px 14px;margin:14px 0}section.warmup h3{color:#8a6100;margin-top:.4em}.wtag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#8a6100;margin:10px 0 0}.deeptag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#3b5bdb;border-top:3px solid #3b5bdb;padding-top:6px;margin:26px 0 4px}@media print{nav{display:none}}</style><body><nav><a class=home href=index.html><b>CS G569 Guide</b> &middot; contents</a><div class="grp">START HERE: how to use this guide</div><a class="cur" href="00-roadmap.html"><span class="n">1</span>Roadmap: the story and the study loop</a><a href="02-study-references.html"><span class="n">2</span>Educative sections to read first</a><div class="grp">STAGE 0: Math you need</div><a href="01-math-prereqs.html"><span class="n">3</span>Math toolkit (softmax, KL, policy gradient, SVD, Adam)</a><div class="grp">STAGE 1: Build, shrink, adapt, decode a model</div><a href="03-atlas-foundations.html"><span class="n">4</span>Walkthrough of the 6 papers (read first)</a><a href="10-transformer.html"><span class="n">5</span>Transformer</a><a href="11-bert.html"><span class="n">6</span>BERT and Jev-like decision models</a><a href="12-lora-peft.html"><span class="n">7</span>LoRA / PEFT</a><a href="13-quantization.html"><span class="n">8</span>Quantization</a><a href="14-minillm-distillation.html"><span class="n">9</span>MiniLLM distillation</a><a href="15-decoding-sampling.html"><span class="n">10</span>Decoding and nucleus sampling</a><div class="grp">STAGE 2: Measure it (Indic evaluation)</div><a href="04-atlas-evals-and-rl.html"><span class="n">11</span>Walkthrough of Stage 2-3 readings (read first)</a><a href="20-indicxtreme.html"><span class="n">12</span>IndicXTREME</a><a href="21-indicgenbench.html"><span class="n">13</span>IndicGenBench</a><div class="grp">STAGE 3: Improve it with reward (RL for LLMs)</div><a href="30-rl-rlhf-rlvr-grpo.html"><span class="n">14</span>RL, RLHF, RLVR, GRPO (Ch.6 notebook)</a><a href="31-deepseekmath.html"><span class="n">15</span>DeepSeekMath</a><a href="32-deepseek-r1.html"><span class="n">16</span>DeepSeek-R1</a><div class="grp">STAGE 4: Make it act (agentic RL)</div><a href="05-atlas-agentic-rl-environments.html"><span class="n">17</span>Walkthrough of Stage 4-5 readings (read first)</a><a href="40-agentic-rl.html"><span class="n">18</span>Agentic RL: Wolfe blog + Kimi-Researcher</a><div class="grp">STAGE 5: Give it worlds to learn in (RL environments)</div><a href="50-reasoning-gym.html"><span class="n">19</span>Reasoning Gym</a><a href="51-swe-gym.html"><span class="n">20</span>SWE-Gym</a><a href="52-multiturn-tooluse-art-e.html"><span class="n">21</span>Multi-turn tool use + ART-E</a><a href="53-agent-world-model.html"><span class="n">22</span>Agent World Model</a><a href="54-infiniteweb.html"><span class="n">23</span>InfiniteWeb</a><div class="grp">STAGE 6: Let it improve itself</div><a href="06-atlas-self-improvement-multiagent.html"><span class="n">24</span>Walkthrough of Stage 6-7 readings (read first)</a><a href="60-gepa.html"><span class="n">25</span>GEPA</a><a href="61-darwin-godel-machine.html"><span class="n">26</span>Darwin Godel Machine</a><a href="62-meta-harness.html"><span class="n">27</span>Meta-Harness</a><div class="grp">STAGE 7: Many agents together</div><a href="70-s3-multiagent.html"><span class="n">28</span>s3: cooperative multi-agent RL</a><div class="grp">FINAL: exam drill</div><a href="98-cross-paper.html"><span class="n">29</span>Cross-paper comparisons</a><a href="97-slide-errata.html"><span class="n">30</span>Errata: slide mistakes and paper typos</a><a href="99-cheatsheet.html"><span class="n">31</span>Cheat sheet (1 page, 2 sides)</a></nav><main><div class="pager"><span></span><a href="02-study-references.html">Educative sections to read first &rarr;</a></div><div class="crumb">START HERE: how to use this guide &middot; step 1 of 31</div><h1>Roadmap: how the 23 readings (plus the BERT-to-Jev slides) connect</h1>
+<blockquote>
+<p>Read this first. It shows the order, why that order, and how to study each chapter.</p>
+<p><strong>Written:</strong> every stage (0 to 7), the cross-paper comparisons and a 2-sided cheat sheet. Each chapter has a 100-level warm-up at the top, interactive widgets, and an errata and verification section at the end.</p>
+<p><strong>Three front doors for every reading:</strong> (1) the <em>Paper Atlas</em> gives a plain-language, step-by-step walkthrough with links for all 23 readings: <a href="03-atlas-foundations.html">Foundations</a>, <a href="04-atlas-evals-and-rl.html">Evals and RL</a>, <a href="05-atlas-agentic-rl-environments.html">Agentic RL and environments</a>, <a href="06-atlas-self-improvement-multiagent.html">Self-improvement and multi-agent</a>. (2) <a href="02-study-references.html">Study references</a> lists the Educative sections to read first. (3) The deep chapters (10-32) hold the full derivations.</p>
+</blockquote>
+<h2>The one-sentence story of the course</h2>
+<p><strong>Build a model (Transformer, BERT) → adapt/shrink/decode it cheaply (LoRA, quantization, distillation, sampling) → measure it (Indic benchmarks) → improve it with reward instead of labels (RLHF → RLVR → GRPO → R1) → make it act over many turns (agentic RL) → feed it environments that give rewards (Reasoning Gym, SWE-Gym, ...) → let the agent improve itself (GEPA, DGM, Meta-Harness) → let many agents cooperate (s³).</strong></p>
+<p>Every later stage uses a tool from an earlier one. When you are stuck, the cause is almost always a gap two chapters back.</p>
+<h2>Source reliability (how to treat conflicts)</h2>
+<p>The <strong>papers (arXiv/ACL) are the authority.</strong> The class slides are AI-generated and can contain mistakes: use them for examples and intuition, not as proof. Where a slide disagrees with its paper, the chapters use the paper's value and mark the slide claim <em>unverified, not used</em>; numbers found only in slides are marked <em>slide-only (unverified)</em>. Papers also contain typos, and where one contradicts itself the chapters say so and show which value the tables support.</p>
+<h2>Dependency graph</h2>
+<p><svg viewBox="0 0 820 430" xmlns="http://www.w3.org/2000/svg" font-family="system-ui" font-size="13">
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#555"/></marker></defs>
+<g stroke="#555" fill="none" marker-end="url(#a)">
+<path d="M110,62 L110,98"/><path d="M110,142 L110,178"/><path d="M200,200 L268,200"/><path d="M410,200 L478,200"/><path d="M620,200 L688,200"/>
+<path d="M110,222 L110,258"/><path d="M200,282 L268,282"/><path d="M410,282 L478,282"/><path d="M620,282 L688,282"/>
+<path d="M330,362 L330,330" /><path d="M550,362 L550,330"/>
+</g>
+<g stroke="#3b5bdb" fill="#e7ecff">
+<rect x="20" y="20" width="180" height="42" rx="8"/><rect x="20" y="100" width="180" height="42" rx="8"/><rect x="20" y="180" width="180" height="42" rx="8"/>
+<rect x="270" y="180" width="140" height="42" rx="8" fill="#fff4e0" stroke="#e8890c"/><rect x="480" y="180" width="140" height="42" rx="8" fill="#fff4e0" stroke="#e8890c"/><rect x="690" y="180" width="120" height="42" rx="8" fill="#fff4e0" stroke="#e8890c"/>
+<rect x="20" y="260" width="180" height="42" rx="8" fill="#e6f7ea" stroke="#2b8a3e"/><rect x="270" y="260" width="140" height="42" rx="8" fill="#e6f7ea" stroke="#2b8a3e"/><rect x="480" y="260" width="140" height="42" rx="8" fill="#e6f7ea" stroke="#2b8a3e"/><rect x="690" y="260" width="120" height="42" rx="8" fill="#e6f7ea" stroke="#2b8a3e"/>
+<rect x="230" y="364" width="200" height="42" rx="8" fill="#f3e8ff" stroke="#7048e8"/><rect x="450" y="364" width="200" height="42" rx="8" fill="#f3e8ff" stroke="#7048e8"/>
+</g>
+<g text-anchor="middle" fill="#222">
+<text x="110" y="45">0 Math toolkit</text><text x="110" y="125">1a Transformer</text><text x="110" y="205">1b BERT</text>
+<text x="340" y="205">1c LoRA / PEFT</text><text x="550" y="205">1d Quantization</text><text x="750" y="205">1e MiniLLM KD</text>
+<text x="110" y="285">1f Decoding/sampling</text><text x="340" y="285">2 Indic evals</text><text x="550" y="285">3 RL: RLHF-GRPO-R1</text><text x="750" y="285">4 Agentic RL</text>
+<text x="330" y="391">5 RL environments</text><text x="550" y="391">6 Self-improvement / 7 s³</text>
+</g>
+<text x="410" y="425" text-anchor="middle" fill="#666">(blue = foundations, orange = efficiency toolkit, green = RL and agents, purple = environments and beyond)</text>
+</svg></p>
+<h2>Why this order</h2>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>You need it because</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Math toolkit</td>
+<td>softmax, KL, expectations and the policy-gradient proof appear in MiniLLM, GRPO, R1 and s³</td>
+</tr>
+<tr>
+<td>Transformer → BERT</td>
+<td>every later model is a Transformer; BERT shows the encoder half and leads to decision models</td>
+</tr>
+<tr>
+<td>LoRA, quantization, KD</td>
+<td>the three ways to make a model cheap; RL fine-tuning in later stages leans on LoRA and on KL (MiniLLM's reverse KL reappears as the RL KL penalty)</td>
+</tr>
+<tr>
+<td>Decoding</td>
+<td>RL rollouts are <em>samples</em>; temperature and top-p change the data the policy learns from</td>
+</tr>
+<tr>
+<td>Indic benchmarks</td>
+<td>how evaluation is designed (metrics, tasks, low-resource languages)</td>
+</tr>
+<tr>
+<td>RL chain</td>
+<td>RLHF (learned reward) → RLVR (checkable reward) → GRPO (no value net) → R1 (pure RL gives reasoning)</td>
+</tr>
+<tr>
+<td>Environments</td>
+<td>RL needs somewhere to get rewards; each paper is a different answer to "who writes the environment?"</td>
+</tr>
+<tr>
+<td>Self-improvement</td>
+<td>after RL on weights: improve prompts (GEPA), code (DGM), whole harness (Meta-Harness)</td>
+</tr>
+</tbody>
+</table>
+<h2>How to study each chapter (the loop that works for visual + proof learners)</h2>
+<ol>
+<li><strong>Intuition + Visual map first (10 min).</strong> Cover the math and redraw the diagram from memory.</li>
+<li><strong>Derive on paper (30-40 min).</strong> Close the guide after each derivation and redo it. If you can't, reread only that step.</li>
+<li><strong>Reproduce the worked numeric example</strong> with your own numbers. Exams are numeric; the algebra alone is not enough.</li>
+<li><strong>Open the original paper</strong> to the equation numbers cited and find the same result. You may bring printouts: mark the key equations, tables and figure numbers so you can find them fast.</li>
+<li><strong>Do the Examiner questions cold</strong>, then check solutions. For "why" questions, answer in 3 sentences: claim, mechanism, evidence from the paper.</li>
+<li><strong>Copy cheat-sheet lines</strong> into a running sheet; at the end cut to one page (two sides).</li>
+</ol>
+<p>Suggested pacing (adjust to your exam date): Stage 0-1: 4 days · Stage 2: 1 day · Stage 3: 4 days · Stage 4-5: 3 days · Stage 6-7: 3 days · drill + mid-sem redo: 3 days.</p>
+<h2>Three question types to expect (and how the chapters train them)</h2>
+<ul>
+<li><strong>Math</strong>: compute attention, LoRA parameters, quantization error, KL, nucleus cutoff, GRPO advantage. → <em>Math problems</em> in every chapter.</li>
+<li><strong>Paper reasoning</strong>: "why did the authors do X", "what would happen without Y", "which ablation shows Z". → <em>What the paper actually did</em> + <em>Examiner questions</em>.</li>
+<li><strong>Cross-paper</strong>: "compare GRPO and PPO", "GEPA vs RL", "DGM vs Meta-Harness". → <em>Cross-paper comparisons</em> chapter (written at the end).</li>
+</ul><div class="pager"><span></span><a href="02-study-references.html">Educative sections to read first &rarr;</a></div></main><script defer src="widgets.js"></script><script defer src="katex/katex.min.js"></script><script defer src="katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>

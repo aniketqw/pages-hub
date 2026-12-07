@@ -1,0 +1,1204 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>DeepSeekMath: a Web-Mined Math Corpus, and GRPO</title><link rel=stylesheet href="katex/katex.min.css"><style>body{margin:0;font:16px/1.65 Georgia,serif;color:#1d1d1f;display:flex}nav{width:290px;min-width:290px;height:100vh;position:sticky;top:0;overflow:auto;background:#f4f5f8;padding:16px;box-sizing:border-box;font:14px/1.4 system-ui}nav a{display:block;padding:6px 8px;color:#333;text-decoration:none;border-radius:6px}nav a:hover{background:#e2e6ef}main{max-width:860px;padding:24px 40px 80px}h1{border-bottom:3px solid #3b5bdb;padding-bottom:6px}h2{margin-top:2em;color:#3b5bdb}h3{color:#364fc7}code{background:#eef;padding:1px 4px;border-radius:3px}pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px}table{border-collapse:collapse}td,th{border:1px solid #ccd;padding:4px 10px}blockquote{border-left:4px solid #3b5bdb;background:#eef2ff;margin:1em 0;padding:4px 16px}details{background:#fff8e1;border:1px solid #f0d58a;border-radius:6px;padding:6px 14px;margin:10px 0}summary{cursor:pointer;font-weight:600}svg{max-width:100%;height:auto;display:block;margin:12px auto}.katex-display{overflow-x:auto;overflow-y:hidden}div.refs{background:#eef7ee;border:1px solid #b5dbb5;border-radius:8px;padding:8px 14px;font:14px/1.5 system-ui;margin:10px 0 18px}nav .grp{font:700 11px system-ui;letter-spacing:.06em;color:#3b5bdb;margin:14px 8px 2px;text-transform:uppercase}nav a .n{display:inline-block;min-width:22px;color:#889;font-size:12px}nav a.cur{background:#3b5bdb;color:#fff}nav a.cur .n{color:#cfd8ff}nav a.home{font-weight:600}.crumb{font:13px system-ui;color:#667;margin-bottom:6px}.pager{display:flex;justify-content:space-between;gap:12px;font:14px system-ui;margin:14px 0}.pager a{color:#3b5bdb;text-decoration:none;border:1px solid #cdd5f5;border-radius:6px;padding:6px 10px}.toc h2{margin-top:1.4em}.toc li{margin:4px 0}section.warmup{background:#fffbea;border:2px solid #f2c94c;border-radius:10px;padding:6px 20px 14px;margin:14px 0}section.warmup h3{color:#8a6100;margin-top:.4em}.wtag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#8a6100;margin:10px 0 0}.deeptag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#3b5bdb;border-top:3px solid #3b5bdb;padding-top:6px;margin:26px 0 4px}@media print{nav{display:none}}</style><body><nav><a class=home href=index.html><b>CS G569 Guide</b> &middot; contents</a><div class="grp">START HERE: how to use this guide</div><a href="00-roadmap.html"><span class="n">1</span>Roadmap: the story and the study loop</a><a href="02-study-references.html"><span class="n">2</span>Educative sections to read first</a><div class="grp">STAGE 0: Math you need</div><a href="01-math-prereqs.html"><span class="n">3</span>Math toolkit (softmax, KL, policy gradient, SVD, Adam)</a><div class="grp">STAGE 1: Build, shrink, adapt, decode a model</div><a href="03-atlas-foundations.html"><span class="n">4</span>Walkthrough of the 6 papers (read first)</a><a href="10-transformer.html"><span class="n">5</span>Transformer</a><a href="11-bert.html"><span class="n">6</span>BERT and Jev-like decision models</a><a href="12-lora-peft.html"><span class="n">7</span>LoRA / PEFT</a><a href="13-quantization.html"><span class="n">8</span>Quantization</a><a href="14-minillm-distillation.html"><span class="n">9</span>MiniLLM distillation</a><a href="15-decoding-sampling.html"><span class="n">10</span>Decoding and nucleus sampling</a><div class="grp">STAGE 2: Measure it (Indic evaluation)</div><a href="04-atlas-evals-and-rl.html"><span class="n">11</span>Walkthrough of Stage 2-3 readings (read first)</a><a href="20-indicxtreme.html"><span class="n">12</span>IndicXTREME</a><a href="21-indicgenbench.html"><span class="n">13</span>IndicGenBench</a><div class="grp">STAGE 3: Improve it with reward (RL for LLMs)</div><a href="30-rl-rlhf-rlvr-grpo.html"><span class="n">14</span>RL, RLHF, RLVR, GRPO (Ch.6 notebook)</a><a class="cur" href="31-deepseekmath.html"><span class="n">15</span>DeepSeekMath</a><a href="32-deepseek-r1.html"><span class="n">16</span>DeepSeek-R1</a><div class="grp">STAGE 4: Make it act (agentic RL)</div><a href="05-atlas-agentic-rl-environments.html"><span class="n">17</span>Walkthrough of Stage 4-5 readings (read first)</a><a href="40-agentic-rl.html"><span class="n">18</span>Agentic RL: Wolfe blog + Kimi-Researcher</a><div class="grp">STAGE 5: Give it worlds to learn in (RL environments)</div><a href="50-reasoning-gym.html"><span class="n">19</span>Reasoning Gym</a><a href="51-swe-gym.html"><span class="n">20</span>SWE-Gym</a><a href="52-multiturn-tooluse-art-e.html"><span class="n">21</span>Multi-turn tool use + ART-E</a><a href="53-agent-world-model.html"><span class="n">22</span>Agent World Model</a><a href="54-infiniteweb.html"><span class="n">23</span>InfiniteWeb</a><div class="grp">STAGE 6: Let it improve itself</div><a href="06-atlas-self-improvement-multiagent.html"><span class="n">24</span>Walkthrough of Stage 6-7 readings (read first)</a><a href="60-gepa.html"><span class="n">25</span>GEPA</a><a href="61-darwin-godel-machine.html"><span class="n">26</span>Darwin Godel Machine</a><a href="62-meta-harness.html"><span class="n">27</span>Meta-Harness</a><div class="grp">STAGE 7: Many agents together</div><a href="70-s3-multiagent.html"><span class="n">28</span>s3: cooperative multi-agent RL</a><div class="grp">FINAL: exam drill</div><a href="98-cross-paper.html"><span class="n">29</span>Cross-paper comparisons</a><a href="97-slide-errata.html"><span class="n">30</span>Errata: slide mistakes and paper typos</a><a href="99-cheatsheet.html"><span class="n">31</span>Cheat sheet (1 page, 2 sides)</a></nav><main><div class="pager"><a href="30-rl-rlhf-rlvr-grpo.html">&larr; RL, RLHF, RLVR, GRPO (Ch.6 notebook)</a><a href="32-deepseek-r1.html">DeepSeek-R1 &rarr;</a></div><div class="crumb">STAGE 3: Improve it with reward (RL for LLMs) &middot; step 15 of 31</div><h1>DeepSeekMath: a Web-Mined Math Corpus, and GRPO</h1><div class="refs"><b>Read alongside:</b> <a href="https://arxiv.org/abs/2402.03300">Paper (arXiv)</a> &middot; <a href="../../papers/08_DeepSeekMath.pdf">PDF copy</a> &middot; <a href="https://kudhru.github.io/m26-agentic-ai-cm/deepseekmath/deepseekmath-slides.pdf">Class slides</a> &middot; <a href="04-atlas-evals-and-rl.html">Plain-language walkthrough (Paper Atlas)</a> &middot; <a href="02-study-references.html">Educative sections</a></div><section class="warmup"><div class="wtag">100-level warm-up: read this first</div><h3>100-level warm-up: GRPO, grading an answer against its own siblings</h3>
+<p><strong>The problem in one story.</strong> A teacher asks one question and gets 8 answers from the same student. She does not need a second "expert teacher" to judge each answer. She just compares the 8: the ones better than the group average get praise, the worse ones get a nudge down. That is GRPO. The older method, PPO, trains a second large network (the critic) just to guess how good each step is. GRPO drops it, so memory and effort go down.</p>
+<p><strong>Words you need first.</strong>
+- <strong>policy</strong> = the model that writes the answers (it picks the next token).
+- <strong>reward</strong> = a score for a finished answer (1 if right, 0 if wrong).
+- <strong>group</strong> = the G answers sampled for the same question (the paper uses G = 64).
+- <strong>advantage</strong> = how much better or worse an answer is than the group average, in standard deviations.
+- <strong>critic (value model)</strong> = a second network that predicts expected reward. GRPO has none.
+- <strong>clipping</strong> = a safety limit so one update cannot move the policy too far.
+- <strong>KL penalty</strong> = a pull that keeps the new model close to a reference model.
+- <strong>pass@K</strong> = the chance that at least one of K samples is right.
+- <strong>majority vote (Maj@K)</strong> = the chance that the most common answer among K samples is right.</p>
+<p><strong>The idea in small steps.</strong>
+1. <strong>Sample a group.</strong> For one question, draw G answers from the current model. Why: siblings give a fair yardstick for this very question.
+2. <strong>Score every answer.</strong> Example: reward 1 for "391" to "17 x 23", else 0.
+3. <strong>Subtract the group mean, divide by the group spread.</strong> Written $\hat A_i=(r_i-\text{mean})/\text{std}$. In words: how many standard deviations above average is answer $i$? Example: rewards 1,1,1,0 have mean 0.75 and std 0.433, so the right answers get $+0.577$ and the wrong one gets $-1.732$.
+4. <strong>Rare successes get big pushes.</strong> With 8 answers and rewards 1,0,0,1,1,0,0,0 the right answers get $+1.291$ and the wrong ones $-0.775$. If only 1 of 4 is right, that lone answer gets $+1.732$.
+5. <strong>Push every token of each answer by its advantage.</strong> Why: a good answer's tokens become more likely, a bad answer's less likely. If all answers tie, every advantage is 0 and that question teaches nothing.
+6. <strong>Clip and add a KL pull.</strong> Clip example (limit 0.2): if a token's probability ratio is 1.3 and the advantage is positive, the gradient is zero because it was already pushed up enough. The KL term (coefficient 0.04) goes straight into the loss, not into the reward.
+7. <strong>Ask what RL really did.</strong> Results: MATH 46.8% to 51.7%, CMATH 84.6% to 88.8%. The paper's reading is that RL raises majority-vote accuracy but leaves pass@K about unchanged. The correct answer was already among the samples, and RL made it win more often.</p>
+<p><strong>Picture it.</strong></p>
+<p><svg viewBox="0 0 760 230" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="14">
+<defs><marker id="w31" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+<rect x="10" y="80" width="110" height="50" rx="8" fill="#e7ecff" stroke="#3b5bdb"/><text x="65" y="110" text-anchor="middle">Question</text>
+<rect x="170" y="20" width="110" height="36" rx="6" fill="#e6f7ea" stroke="#2b8a3e"/><text x="225" y="43" text-anchor="middle">answer 1</text>
+<rect x="170" y="85" width="110" height="36" rx="6" fill="#e6f7ea" stroke="#2b8a3e"/><text x="225" y="108" text-anchor="middle">answer 2</text>
+<rect x="170" y="150" width="110" height="36" rx="6" fill="#e6f7ea" stroke="#2b8a3e"/><text x="225" y="173" text-anchor="middle">answer G</text>
+<rect x="340" y="75" width="150" height="56" rx="8" fill="#fff4e0" stroke="#e8890c"/><text x="415" y="98" text-anchor="middle">scores r1..rG</text><text x="415" y="118" text-anchor="middle">mean and std</text>
+<rect x="550" y="75" width="190" height="56" rx="8" fill="#ffe3e3" stroke="#c92a2a"/><text x="645" y="98" text-anchor="middle">advantage per answer</text><text x="645" y="118" text-anchor="middle">above mean: up</text>
+<line x1="120" y1="95" x2="168" y2="45" stroke="#333" marker-end="url(#w31)"/>
+<line x1="120" y1="105" x2="168" y2="103" stroke="#333" marker-end="url(#w31)"/>
+<line x1="120" y1="115" x2="168" y2="165" stroke="#333" marker-end="url(#w31)"/>
+<line x1="280" y1="45" x2="338" y2="95" stroke="#333" marker-end="url(#w31)"/>
+<line x1="280" y1="103" x2="338" y2="103" stroke="#333" marker-end="url(#w31)"/>
+<line x1="280" y1="165" x2="338" y2="115" stroke="#333" marker-end="url(#w31)"/>
+<line x1="490" y1="103" x2="548" y2="103" stroke="#333" stroke-width="2" marker-end="url(#w31)"/>
+<text x="380" y="215" text-anchor="middle" font-size="13">No critic network anywhere: the group is the baseline</text>
+</svg></p>
+<p><strong>Try it yourself.</strong> First the advantage calculator, then the pass@K curves.</p>
+<div class="widget" data-w="grpo-adv"></div>
+
+<p>What to try: set rewards to 1,1,1,0 and read the advantages, then make only one answer correct and watch it jump. Set all rewards equal and see every advantage become 0. Also try the clipping demo with a ratio above 1.2.</p>
+<div class="widget" data-w="passk"></div>
+
+<p>What to try: raise the single-sample success rate and compare pass@K (any sample right) with majority vote. Pass@K rises with K. Majority vote is only good when the right answer is the most common one. Caution: this assumes samples are independent, which is a simplification.</p>
+<p><strong>Check yourself.</strong></p>
+<ol>
+<li>What does GRPO use in place of PPO's critic?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>The mean and standard deviation of rewards over a group of answers to the same question.</p>
+</details>
+<ol start="2">
+<li>What if all 64 answers to a question are wrong?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>All rewards tie, every advantage is 0, and that question gives no policy gradient (only the KL term).</p>
+</details>
+<ol start="3">
+<li>Rewards are 1,0,0,0 (population std 0.433). What is the correct answer's advantage?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>Mean 0.25, so $(1-0.25)/0.433=+1.732$.</p>
+</details>
+<p><strong>Where to go next.</strong> In the deep chapter, read "Intuition first" (the 17 x 23 table), then "The math, step by step" sections 3 and 4 (PPO to GRPO, outcome advantage), then the Pass@K vs Maj@K discussion in the RL analysis part. Caution: the paper writes std without saying population or sample; only the scale changes.</p></section><div class="deeptag">Deep chapter starts here: the full math and the paper details</div>
+<blockquote>
+<p><strong>One-line idea.</strong> Mine 120B math tokens from Common Crawl with an iteratively retrained fastText classifier, continue pretraining a <em>code</em> model on them, and then run a new RL algorithm, <strong>GRPO</strong>. GRPO throws away PPO's value network and uses the mean and standard deviation of rewards over a <em>group</em> of answers to the same question as its baseline.</p>
+<p><strong>Citation.</strong> Zhihong Shao, Peiyi Wang, Qihao Zhu, Runxin Xu, Junxiao Song, Xiao Bi, Haowei Zhang, Mingchuan Zhang, Y.K. Li, Y. Wu, Daya Guo. <em>DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models.</em> DeepSeek-AI, Tsinghua and Peking University. arXiv:2402.03300 (v3, 27 Apr 2024). It is a technical report with no journal or conference venue (see Errata E1).</p>
+<p><strong>Where it sits.</strong> The RL for LLMs chapter (RLHF, then RLVR) left us with PPO, which needs four 7B-scale networks in memory (policy, value, reward, reference) and a value function that is hard to train when only the last token gets a reward. DeepSeekMath removes the value network (GRPO). It also gives a single "gradient coefficient" formula that shows SFT, RFT, DPO, PPO and GRPO are one family. And its Maj@K vs Pass@K analysis argues that this kind of RL <em>sharpens</em> the model rather than teaching it new skills. GRPO is reused in the next chapter, DeepSeek-R1, which runs it at scale with rule-based rewards. <strong>Paper:</strong> R1's Eq. 1 writes the ratio per whole sequence, $\pi_\theta(o_i\mid q)$, with clip $\varepsilon=10$ (R1 Sec. 3.2.1), not per token. <strong>Slide:</strong> GRPO "used unchanged in DeepSeek-R1" (slide error, not used).</p>
+</blockquote>
+<hr />
+<h2>Intuition first</h2>
+<h3>The story in three acts</h3>
+<p><strong>Act 1: data.</strong> Open models were far behind GPT-4 on competition maths. The usual explanation was scale. DeepSeekMath bets on <em>data</em> instead. Common Crawl contains huge amounts of maths (forums, lecture notes, Q&amp;A sites), buried among billions of other pages. A small classifier trained once on a clean seed set (OpenWebMath) only finds pages that <em>look like the seed</em>. So the authors run the classifier, find which whole <em>websites</em> turned out to be mathematical, have humans mark the maths URL paths on those sites, add the pages to the seed, and retrain. Four rounds give 35.5M pages and 120B tokens, about 9 times OpenWebMath. A 7B model trained on this (DeepSeekMath-Base) beats Minerva 540B, a model 77 times larger.</p>
+<p><strong>Act 2: RL without a critic.</strong> After instruction tuning (776K CoT/PoT/tool examples), they want RL. PPO asks a second network, the <em>critic</em> or value model, to predict "how much reward should I expect from here?" at every token. That network is as big as the policy, and it is trained on a reward that arrives only at the final token. GRPO replaces it with something free. For each question, sample $G=64$ answers, score them all, and judge each answer <em>relative to its siblings</em>: $\hat A_i = (r_i-\text{mean})/\text{std}$. Better than the group means push up; worse means push down. With no critic to train, memory drops, and the baseline is exact for this question rather than a learned guess.</p>
+<p><strong>Act 3: what is RL doing?</strong> Using only GSM8K/MATH questions the model had already seen in SFT, GRPO lifts MATH from 46.8% to 51.7%. It also improves out-of-domain sets it never trained on (CMATH 84.6% to 88.8%). Why? The paper plots <strong>Pass@K</strong> (is <em>any</em> of K samples right?) and <strong>Maj@K</strong> (is the <em>majority vote</em> of K samples right?). RL raises Maj@K but leaves Pass@K roughly unchanged. The correct answers were already <em>somewhere</em> in the model's sample space. RL moves probability mass onto them, so they win more often. In the paper's words, the gain comes from "boosting the correct response from TopK rather than the enhancement of fundamental capabilities" (Sec. 5.2.2).</p>
+<h3>Toy example: four answers to one question</h3>
+<p>The question is "What is $17\times 23$?". The policy samples $G=4$ answers. A checker gives reward 1 for "391" and 0 otherwise.</p>
+<table>
+<thead>
+<tr>
+<th>sample</th>
+<th>answer</th>
+<th>$r_i$</th>
+<th>Online RFT coefficient</th>
+<th>GRPO advantage $\hat A_i$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$o_1$</td>
+<td>391</td>
+<td>1</td>
+<td>1</td>
+<td>$+0.577$</td>
+</tr>
+<tr>
+<td>$o_2$</td>
+<td>391</td>
+<td>1</td>
+<td>1</td>
+<td>$+0.577$</td>
+</tr>
+<tr>
+<td>$o_3$</td>
+<td>391</td>
+<td>1</td>
+<td>1</td>
+<td>$+0.577$</td>
+</tr>
+<tr>
+<td>$o_4$</td>
+<td>401</td>
+<td>0</td>
+<td>0</td>
+<td>$-1.732$</td>
+</tr>
+</tbody>
+</table>
+<p>(Mean $0.75$, population std $0.433$; computed in code.) Online RFT ("keep the correct samples and fine-tune on them") pushes all three correct answers up equally and <em>ignores</em> the wrong one. GRPO pushes the correct ones up a little, because they were the expected outcome, and pushes the wrong one down hard, because it was the surprise. Now flip the question to a hard one where only 1 of 4 is right. GRPO gives the lone correct answer $+1.732$: rare successes get the biggest reinforcement. <strong>That difference in gradient coefficients is the whole of Sec. 5.2.1 in one table.</strong></p>
+<hr />
+<h2>Visual map</h2>
+<p><strong>Map 1: the iterative corpus pipeline (Fig. 2, Sec. 2.1).</strong> The loop runs four times. Each pass enlarges the seed with pages the previous classifier missed.</p>
+<p><svg viewBox="0 0 820 400" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica,Arial,sans-serif" font-size="13">
+<defs><marker id="m1" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#444"/></marker></defs>
+<rect x="20" y="30" width="170" height="70" rx="8" fill="#e7ecff" stroke="#3b5bdb"/>
+<text x="105" y="58" text-anchor="middle" font-weight="bold">Math seed</text>
+<text x="105" y="78" text-anchor="middle">iter 1: OpenWebMath</text>
+<text x="105" y="94" text-anchor="middle">500K pos + 500K neg</text>
+<rect x="300" y="30" width="200" height="70" rx="8" fill="#fff4e0" stroke="#e8890c"/>
+<text x="400" y="55" text-anchor="middle" font-weight="bold">1. Train fastText</text>
+<text x="400" y="75" text-anchor="middle">dim 256, lr 0.1, n-gram 3</text>
+<text x="400" y="92" text-anchor="middle">min count 3, 3 epochs</text>
+<rect x="600" y="30" width="200" height="70" rx="8" fill="#fff4e0" stroke="#e8890c"/>
+<text x="700" y="55" text-anchor="middle" font-weight="bold">2. Recall from CC</text>
+<text x="700" y="75" text-anchor="middle">score 40B dedup pages</text>
+<text x="700" y="92" text-anchor="middle">keep top-ranked tokens</text>
+<rect x="600" y="230" width="200" height="80" rx="8" fill="#fff4e0" stroke="#e8890c"/>
+<text x="700" y="255" text-anchor="middle" font-weight="bold">3. Discover domains</text>
+<text x="700" y="275" text-anchor="middle">domain = same base URL</text>
+<text x="700" y="292" text-anchor="middle">math if over 10% recalled</text>
+<rect x="300" y="230" width="200" height="80" rx="8" fill="#fff4e0" stroke="#e8890c"/>
+<text x="400" y="255" text-anchor="middle" font-weight="bold">4. Humans annotate</text>
+<text x="400" y="275" text-anchor="middle">math URL paths, e.g.</text>
+<text x="400" y="292" text-anchor="middle">mathoverflow.net/questions</text>
+<rect x="20" y="230" width="170" height="80" rx="8" fill="#e6f7ea" stroke="#2b8a3e"/>
+<text x="105" y="255" text-anchor="middle" font-weight="bold">Math corpus</text>
+<text x="105" y="275" text-anchor="middle">after 4 iters: 35.5M pages</text>
+<text x="105" y="292" text-anchor="middle">120B tokens</text>
+<g stroke="#444" stroke-width="1.6" fill="none" marker-end="url(#m1)">
+<path d="M190,65 L298,65"/><path d="M500,65 L598,65"/><path d="M700,100 L700,228"/><path d="M600,270 L502,270"/>
+<path d="M300,270 L192,270"/><path d="M105,230 L105,102"/>
+</g>
+<text x="244" y="58" text-anchor="middle">train</text>
+<text x="549" y="58" text-anchor="middle">classify</text>
+<text x="770" y="170" text-anchor="middle">recall</text>
+<text x="770" y="186" text-anchor="middle">rate per</text>
+<text x="770" y="202" text-anchor="middle">domain</text>
+<text x="551" y="262" text-anchor="middle">domains</text>
+<text x="246" y="262" text-anchor="middle">uncollected</text>
+<text x="246" y="290" text-anchor="middle">pages added</text>
+<text x="40" y="170">enlarged seed</text>
+<text x="40" y="186">for next iter</text>
+<text x="410" y="360" text-anchor="middle" fill="#555">Stop rule: in iteration 4, about 98% of the data had already been collected in iteration 3.</text>
+<text x="410" y="380" text-anchor="middle" fill="#555">Then decontaminate: drop any segment sharing a 10-gram with GSM8K, MATH, CMATH, AGIEval.</text>
+</svg></p>
+<p><strong>Map 2: PPO vs GRPO (Fig. 4, Sec. 4.1.1).</strong> The yellow boxes are trained, the blue boxes are frozen. GRPO deletes the value model and moves the KL term out of the reward and into the loss.</p>
+<p><svg viewBox="0 0 820 420" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica,Arial,sans-serif" font-size="13">
+<defs><marker id="m2" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#444"/></marker></defs>
+<text x="20" y="25" font-weight="bold" font-size="15">PPO</text>
+<rect x="20" y="60" width="50" height="36" rx="6" fill="#fff" stroke="#444"/><text x="45" y="83" text-anchor="middle">q</text>
+<rect x="100" y="55" width="110" height="46" rx="6" fill="#fff4c2" stroke="#b08900"/><text x="155" y="83" text-anchor="middle">Policy</text>
+<rect x="240" y="60" width="50" height="36" rx="6" fill="#fff" stroke="#444"/><text x="265" y="83" text-anchor="middle">o</text>
+<rect x="330" y="15" width="120" height="40" rx="6" fill="#e7ecff" stroke="#3b5bdb"/><text x="390" y="40" text-anchor="middle">Reference</text>
+<rect x="330" y="62" width="120" height="40" rx="6" fill="#e7ecff" stroke="#3b5bdb"/><text x="390" y="87" text-anchor="middle">Reward model</text>
+<rect x="330" y="110" width="120" height="40" rx="6" fill="#fff4c2" stroke="#b08900"/><text x="390" y="135" text-anchor="middle">Value model</text>
+<circle cx="500" cy="60" r="14" fill="#fff" stroke="#444"/><text x="500" y="65" text-anchor="middle">+</text>
+<rect x="560" y="60" width="90" height="40" rx="6" fill="#fff" stroke="#444"/><text x="605" y="85" text-anchor="middle">GAE</text>
+<rect x="690" y="60" width="60" height="40" rx="6" fill="#fff" stroke="#444"/><text x="720" y="85" text-anchor="middle">A_t</text>
+<g stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#m2)">
+<path d="M70,78 L98,78"/><path d="M210,78 L238,78"/><path d="M290,74 L328,38"/><path d="M290,80 L328,82"/><path d="M290,86 L328,128"/>
+<path d="M450,36 L487,54"/><path d="M450,80 L487,66"/><path d="M514,64 L558,76"/><path d="M450,130 L558,92"/><path d="M650,80 L688,80"/>
+</g>
+<text x="470" y="30">KL in reward</text><text x="520" y="125">v (per token)</text><text x="525" y="58">r_t</text>
+<line x1="20" y1="190" x2="800" y2="190" stroke="#bbb" stroke-dasharray="5,4"/>
+<text x="20" y="220" font-weight="bold" font-size="15">GRPO</text>
+<rect x="20" y="290" width="50" height="36" rx="6" fill="#fff" stroke="#444"/><text x="45" y="313" text-anchor="middle">q</text>
+<rect x="100" y="285" width="110" height="46" rx="6" fill="#fff4c2" stroke="#b08900"/><text x="155" y="313" text-anchor="middle">Policy</text>
+<rect x="240" y="235" width="50" height="30" rx="6" fill="#fff" stroke="#444"/><text x="265" y="255" text-anchor="middle">o_1</text>
+<rect x="240" y="293" width="50" height="30" rx="6" fill="#fff" stroke="#444"/><text x="265" y="313" text-anchor="middle">o_2</text>
+<text x="265" y="345" text-anchor="middle">...</text>
+<rect x="240" y="355" width="50" height="30" rx="6" fill="#fff" stroke="#444"/><text x="265" y="375" text-anchor="middle">o_G</text>
+<rect x="330" y="290" width="120" height="40" rx="6" fill="#e7ecff" stroke="#3b5bdb"/><text x="390" y="315" text-anchor="middle">Reward model</text>
+<rect x="330" y="225" width="120" height="40" rx="6" fill="#e7ecff" stroke="#3b5bdb"/><text x="390" y="250" text-anchor="middle">Reference</text>
+<rect x="480" y="290" width="50" height="40" rx="6" fill="#fff" stroke="#444"/><text x="505" y="308" text-anchor="middle">r_1..</text><text x="505" y="323" text-anchor="middle">r_G</text>
+<rect x="560" y="285" width="120" height="50" rx="6" fill="#e6f7ea" stroke="#2b8a3e"/><text x="620" y="306" text-anchor="middle">Group</text><text x="620" y="323" text-anchor="middle">computation</text>
+<rect x="710" y="290" width="80" height="40" rx="6" fill="#fff" stroke="#444"/><text x="750" y="308" text-anchor="middle">A_1..A_G</text>
+<g stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#m2)">
+<path d="M70,308 L98,308"/><path d="M210,300 L238,252"/><path d="M210,308 L238,308"/><path d="M210,316 L238,368"/>
+<path d="M290,308 L328,310"/><path d="M290,370 L328,322"/><path d="M450,310 L478,310"/><path d="M530,310 L558,310"/><path d="M680,310 L708,310"/>
+</g>
+<path d="M390,225 C 390,200 155,200 155,283" stroke="#c92a2a" stroke-width="1.5" fill="none" stroke-dasharray="5,3" marker-end="url(#m2)"/>
+<text x="200" y="210" fill="#c92a2a">KL added directly to the loss</text>
+<text x="560" y="365">baseline = group mean</text>
+<text x="560" y="382">scale = group std</text>
+<text x="560" y="402">no value model at all</text>
+</svg></p>
+<p><strong>Map 3: the unified paradigm (Eq. 5, Table 10).</strong> Every method is "push $\log\pi_\theta$ of each token by a coefficient". The methods differ in which samples they use and what coefficient they attach.</p>
+<p><svg viewBox="0 0 820 360" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica,Arial,sans-serif" font-size="13">
+<defs><marker id="m3" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#444"/></marker></defs>
+<rect x="20" y="20" width="200" height="60" rx="8" fill="#e7ecff" stroke="#3b5bdb"/>
+<text x="120" y="45" text-anchor="middle" font-weight="bold">Data source D</text>
+<text x="120" y="65" text-anchor="middle">offline (SFT model) / online</text>
+<rect x="20" y="110" width="200" height="60" rx="8" fill="#fff4e0" stroke="#e8890c"/>
+<text x="120" y="135" text-anchor="middle" font-weight="bold">Reward function</text>
+<text x="120" y="155" text-anchor="middle">none / rule / model</text>
+<rect x="20" y="200" width="200" height="60" rx="8" fill="#e6f7ea" stroke="#2b8a3e"/>
+<text x="120" y="225" text-anchor="middle" font-weight="bold">Algorithm A</text>
+<text x="120" y="245" text-anchor="middle">turns reward into GC</text>
+<rect x="290" y="95" width="230" height="90" rx="8" fill="#fff" stroke="#444"/>
+<text x="405" y="125" text-anchor="middle" font-weight="bold">gradient =</text>
+<text x="405" y="147" text-anchor="middle">E over D of mean over tokens of</text>
+<text x="405" y="167" text-anchor="middle">GC(q,o,t) x grad log pi(o_t)</text>
+<g stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#m3)">
+<path d="M220,50 L288,110"/><path d="M220,140 L288,140"/><path d="M220,230 L288,170"/><path d="M520,140 L568,140"/>
+</g>
+<g font-size="13">
+<rect x="570" y="20" width="235" height="320" rx="8" fill="#fafafa" stroke="#999"/>
+<text x="687" y="42" text-anchor="middle" font-weight="bold">GC per method</text>
+<text x="585" y="70">SFT: 1 (human data)</text>
+<text x="585" y="100">RFT: 1 if correct else 0</text>
+<text x="585" y="118" fill="#555">(samples from SFT model)</text>
+<text x="585" y="148">Online RFT: same, but</text>
+<text x="585" y="166" fill="#555">samples from current policy</text>
+<text x="585" y="196">DPO: sigma(-margin), +/-</text>
+<text x="585" y="214" fill="#555">(pairs from SFT model)</text>
+<text x="585" y="244">PPO: A_t from GAE + critic</text>
+<text x="585" y="274">GRPO: A_hat + beta(rho - 1)</text>
+<text x="585" y="292" fill="#555">rho = pi_ref / pi_theta</text>
+<text x="585" y="322" fill="#2b8a3e">only signed, graded GCs penalise</text>
+</g>
+</svg></p>
+<p><strong>Map 4: Pass@K vs Maj@K (Fig. 7, Sec. 5.2.2).</strong> RL moves mass onto the correct answer when it is already in the support. It cannot create support where there is none.</p>
+<p><svg viewBox="0 0 820 300" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica,Arial,sans-serif" font-size="13">
+<text x="200" y="22" text-anchor="middle" font-weight="bold">Instruct: answer distribution (one question)</text>
+<text x="610" y="22" text-anchor="middle" font-weight="bold">After GRPO (same question)</text>
+<line x1="50" y1="230" x2="360" y2="230" stroke="#444"/><line x1="460" y1="230" x2="770" y2="230" stroke="#444"/>
+<rect x="70" y="140" width="50" height="90" fill="#2b8a3e"/><rect x="140" y="125" width="50" height="105" fill="#c92a2a"/>
+<rect x="210" y="170" width="50" height="60" fill="#c92a2a"/><rect x="280" y="185" width="50" height="45" fill="#c92a2a"/>
+<text x="95" y="132" text-anchor="middle">0.30</text><text x="165" y="117" text-anchor="middle">0.35</text><text x="235" y="162" text-anchor="middle">0.20</text><text x="305" y="177" text-anchor="middle">0.15</text>
+<rect x="480" y="95" width="50" height="135" fill="#2b8a3e"/><rect x="550" y="155" width="50" height="75" fill="#c92a2a"/>
+<rect x="620" y="170" width="50" height="60" fill="#c92a2a"/><rect x="690" y="200" width="50" height="30" fill="#c92a2a"/>
+<text x="505" y="87" text-anchor="middle">0.45</text><text x="575" y="147" text-anchor="middle">0.25</text><text x="645" y="162" text-anchor="middle">0.20</text><text x="715" y="192" text-anchor="middle">0.10</text>
+<text x="95" y="248" text-anchor="middle">correct</text><text x="235" y="248" text-anchor="middle">wrong answers</text>
+<text x="505" y="248" text-anchor="middle">correct</text><text x="645" y="248" text-anchor="middle">wrong answers</text>
+<text x="200" y="272" text-anchor="middle">Pass@64 = 1.00, Maj@64 = 0.30 (wrong mode wins)</text>
+<text x="610" y="272" text-anchor="middle">Pass@64 = 1.00, Maj@64 = 0.97 (correct mode wins)</text>
+<text x="410" y="294" text-anchor="middle" fill="#555">A question with P(correct) = 0 stays at 0 for both: Pass@K has the same ceiling (numbers simulated in code, see Problem M6).</text>
+</svg></p>
+<hr />
+<h2>The math, step by step</h2>
+<p>Notation used throughout:</p>
+<ul>
+<li>$q$: a question, drawn from the prompt distribution $P(Q)$ (in practice $P_{sft}(Q)$).</li>
+<li>$o=(o_1,\dots,o_{|o|})$: an output token sequence. $o_{\lt t}$ is its prefix. $|o|$ is its length.</li>
+<li>$\pi_\theta(o_t\mid q,o_{\lt t})$: the policy's probability of token $o_t$, a scalar in $(0,1)$. $\theta\in\mathbb{R}^{\approx 7\times10^9}$.</li>
+<li>$\pi_{\theta_{old}}$: the frozen copy that generated the samples. $\pi_{ref}$: the frozen anchor (the SFT model at the start of each iteration). $r_\varphi$: the reward model.</li>
+<li>$G$: group size (64 in the paper). $\varepsilon$: clip range. $\beta$: KL coefficient (0.04 in the paper).</li>
+</ul>
+<p>The policy-gradient result we use (proved in the Math toolkit chapter, P6 to P8):</p>
+<p>$$
+\nabla_\theta\,\mathbb{E}_{o\sim\pi_\theta}[R(o)] = \mathbb{E}_{o\sim\pi_\theta}\Big[\sum_t (R(o)-b)\,\nabla_\theta\log\pi_\theta(o_t\mid q,o_{\lt t})\Big],
+$$</p>
+<p>and this holds for any baseline $b$ that does not depend on $o$.</p>
+<h3>1. The corpus pipeline, in numbers (Sec. 2.1 to 2.3)</h3>
+<table>
+<thead>
+<tr>
+<th>quantity</th>
+<th>value (paper)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>seed (iteration 1)</td>
+<td>OpenWebMath; 500,000 positive pages, plus 500,000 random Common Crawl pages as negatives</td>
+</tr>
+<tr>
+<td>fastText config</td>
+<td>vector dim 256, lr 0.1, max word n-gram 3, min word count 3, 3 epochs</td>
+</tr>
+<tr>
+<td>Common Crawl after URL dedup and near-dedup</td>
+<td>40B HTML pages</td>
+</tr>
+<tr>
+<td>kept per iteration</td>
+<td>ranked by fastText score; they tried top 40B, 80B, 120B, 160B tokens; iteration 1 kept 40B</td>
+</tr>
+<tr>
+<td>domain rule</td>
+<td>a domain (same base URL) is math-related if over 10% of its pages were recalled</td>
+</tr>
+<tr>
+<td>final</td>
+<td>4 iterations, 35.5M pages, <strong>120B tokens</strong> (120.2B in Table 1, with a 100K-vocab tokenizer)</td>
+</tr>
+<tr>
+<td>stop rule</td>
+<td>in iteration 4, nearly 98% of the data had already been collected in iteration 3</td>
+</tr>
+<tr>
+<td>decontamination</td>
+<td>remove any segment with an exact 10-gram match to GSM8K, MATH, CMATH, AGIEval; for benchmark texts shorter than 10 grams but at least 3 grams, exact match</td>
+</tr>
+</tbody>
+</table>
+<p>Size ratios (computed): $120.2/13.6 = 8.84\times$ OpenWebMath ("9 times"), $120.2/51.9 = 2.32\times$ Proof-Pile-2, and $13.5\times$ MathPile. The paper's "almost 7 times the size of the math web pages used by Minerva" implies roughly $120/7\approx17$B tokens for Minerva's web data; Minerva's own table gives 17.5B (Errata E2). The average page is $120\text{B}/35.5\text{M}\approx 3{,}380$ tokens.</p>
+<p><strong>Why repetition matters (Sec. 2.2.2).</strong> Each 1.3B model in Table 1 sees 150B tokens. The number of passes over each corpus is (computed): MathPile $16.9$, OpenWebMath $11.0$, Proof-Pile-2 $2.89$, DeepSeekMath Corpus $1.25$. The small corpora are repeated many times, so their curves plateau. That is the "Large-scale" bullet of Sec. 2.2.2.</p>
+<p><strong>The 7B mixture (Sec. 2.3).</strong> DeepSeekMath-Base 7B starts from DeepSeek-Coder-Base-v1.5 7B and trains for 500B tokens: 56% DeepSeekMath Corpus ($280$B, so about $2.33$ epochs of the 120.2B corpus), 4% AlgebraicStack ($20$B), 10% arXiv ($50$B), 20% GitHub code ($100$B), and 10% Common Crawl natural language in English and Chinese ($50$B). Peak LR is 4.2e-4 with a 10M-token batch. The other settings follow Sec. 2.2.1: AdamW with $\beta_1=0.9$, $\beta_2=0.95$, weight decay 0.1; 2,000 warmup steps; LR drops to 31.6% of peak at 80% of training and to 10% at 90%.</p>
+<h3>2. SFT data (Sec. 3)</h3>
+<p>The SFT set has 776K examples in English and Chinese, in three formats: <strong>chain-of-thought (CoT)</strong>, <strong>program-of-thought (PoT)</strong>, and <strong>tool-integrated reasoning</strong> (natural language interleaved with Python).</p>
+<ul>
+<li>English: GSM8K and MATH annotated with tool-integrated solutions, a subset of MathInstruct, and the Lila-OOD training set (CoT or PoT).</li>
+<li>Chinese: K-12 problems across 76 sub-topics, in CoT and tool-integrated format.</li>
+</ul>
+<p>Training packs examples to 4K context and runs 500 steps at batch 256 with a constant LR of 5e-5. At most $500\times256\times4096\approx524$M tokens pass through (computed upper bound). That is tiny next to the 500B of pretraining. SFT <em>formats</em> a capability that pretraining built.</p>
+<h3>3. From PPO to GRPO (Sec. 4.1.1)</h3>
+<p><strong>PPO surrogate (Eq. 1).</strong> For one sampled output and the per-token ratio $\rho_t(\theta)=\pi_\theta(o_t\mid q,o_{\lt t})/\pi_{\theta_{old}}(o_t\mid q,o_{\lt t})$,</p>
+<p>$$
+\mathcal{J}_{PPO}(\theta)=\mathbb{E}_{q,\;o\sim\pi_{\theta_{old}}}\frac{1}{|o|}\sum_{t=1}^{|o|}\min\Big[\rho_t A_t,\ \mathrm{clip}(\rho_t,1-\varepsilon,1+\varepsilon)A_t\Big].
+$$</p>
+<p>$A_t$ comes from GAE, using the rewards $\{r_{\ge t}\}$ and a learned value function $V_\psi$. The KL penalty sits <em>inside the reward</em> at every token (Eq. 2):</p>
+<p>$$
+r_t = r_\varphi(q,o_{\le t}) - \beta\log\frac{\pi_\theta(o_t\mid q,o_{\lt t})}{\pi_{ref}(o_t\mid q,o_{\lt t})}.
+$$</p>
+<p>The paper names two problems with this. (i) $V_\psi$ is "another model of comparable size", which is a memory and compute burden. (ii) Only the last token gets a reward-model score, so training a per-token $V_\psi$ accurately is hard.</p>
+<p><strong>GRPO objective (Eq. 3).</strong> For each $q$, sample $\{o_1,\dots,o_G\}\sim\pi_{\theta_{old}}(\cdot\mid q)$ and maximise</p>
+<p>$$
+\mathcal{J}_{GRPO}(\theta)=\mathbb{E}\Bigg[\frac{1}{G}\sum_{i=1}^{G}\frac{1}{|o_i|}\sum_{t=1}^{|o_i|}\Big\{\min\big[\rho_{i,t}\hat A_{i,t},\ \mathrm{clip}(\rho_{i,t},1-\varepsilon,1+\varepsilon)\hat A_{i,t}\big]-\beta\,\mathbb{D}_{KL}\big[\pi_\theta\Vert\pi_{ref}\big]\Big\}\Bigg],
+$$</p>
+<p>with $\rho_{i,t}=\pi_\theta(o_{i,t}\mid q,o_{i,\lt t})/\pi_{\theta_{old}}(o_{i,t}\mid q,o_{i,\lt t})$. Three structural changes from PPO:</p>
+<ol>
+<li><strong>No critic.</strong> $\hat A_{i,t}$ is computed from the group's rewards only.</li>
+<li><strong>KL moves to the loss.</strong> It is subtracted directly, so $\hat A$ stays a pure function of rewards. The paper's stated reason: this avoids "complicating the calculation of $\hat A_{i,t}$".</li>
+<li><strong>Double averaging.</strong> Average over tokens within an answer ($1/|o_i|$), then over answers ($1/G$). Each answer gets equal total weight whatever its length. (Later work, Dr. GRPO, argues this $1/|o_i|$ creates a length bias. That critique is beyond this paper.)</li>
+</ol>
+<p>Clipping is <strong>per token</strong>, as in PPO. The slides note this differs from DeepSeek-R1's later write-up (confirmed: R1's Eq. 1 uses a per-sequence ratio).</p>
+<p><strong>How clipping behaves (worked, $\varepsilon=0.2$, computed).</strong></p>
+<table>
+<thead>
+<tr>
+<th>$\rho$</th>
+<th>$\hat A$</th>
+<th>unclipped $\rho\hat A$</th>
+<th>clipped</th>
+<th>min</th>
+<th>gradient?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.3</td>
+<td>+1</td>
+<td>1.3</td>
+<td>1.2</td>
+<td>1.2</td>
+<td>zero (already pushed up enough)</td>
+</tr>
+<tr>
+<td>0.7</td>
+<td>+1</td>
+<td>0.7</td>
+<td>0.8</td>
+<td>0.7</td>
+<td>flows (recover a good token)</td>
+</tr>
+<tr>
+<td>1.3</td>
+<td>-1</td>
+<td>-1.3</td>
+<td>-1.2</td>
+<td>-1.3</td>
+<td>flows (undo an over-push on a bad token)</td>
+</tr>
+<tr>
+<td>0.7</td>
+<td>-1</td>
+<td>-0.7</td>
+<td>-0.8</td>
+<td>-0.8</td>
+<td>zero (already pushed down enough)</td>
+</tr>
+</tbody>
+</table>
+<p>The min makes the objective a <em>pessimistic</em> lower bound: clipping only ever removes incentive, never adds it. <strong>Important for this paper:</strong> the RL run uses "a single update following each exploration stage" (Sec. 4.2). With $\mu=1$, $\pi_\theta=\pi_{\theta_{old}}$ when the gradient is taken, so $\rho=1$ and the clip is inactive. The gradient of $\rho$ at $\rho=1$ is $\nabla\log\pi_\theta$. This is exactly the simplification used in Appendix A.1.5 and A.1.6.</p>
+<h3>4. Advantage: outcome supervision (Sec. 4.1.2)</h3>
+<p>A reward model scores each whole output: $\mathbf r=(r_1,\dots,r_G)$. Then</p>
+<p>$$
+\hat A_{i,t}=\tilde r_i=\frac{r_i-\mathrm{mean}(\mathbf r)}{\mathrm{std}(\mathbf r)}\qquad\text{for every token }t\text{ of }o_i .
+$$</p>
+<p><strong>Properties (proofs in the next section).</strong> $\sum_i\tilde r_i=0$. With the population std, $\sum_i\tilde r_i^2=G$. For binary rewards with a fraction $p$ correct:</p>
+<p>$$
+\tilde r_{\text{correct}}=\sqrt{\frac{1-p}{p}},\qquad \tilde r_{\text{wrong}}=-\sqrt{\frac{p}{1-p}} .
+$$</p>
+<p><strong>Worked ($G=8$, $\mathbf r=(1,0,0,1,1,0,0,0)$, computed).</strong> Mean $0.375$, population std $0.4841$. Correct answers get $+1.291$ and wrong ones $-0.775$. These sum to 0 and their squares sum to 8. The closed form checks out: $\sqrt{0.625/0.375}=1.291$. If you use the sample std ($N-1$, as <code>torch.std</code> does by default), std is $0.5175$ and the advantages are $+1.208$ and $-0.725$. The paper just writes $\mathrm{std}(\mathbf r)$ (see Errata E3). Only the overall scale changes.</p>
+<table>
+<thead>
+<tr>
+<th>correct out of 8</th>
+<th>$\tilde r_{\text{correct}}$</th>
+<th>$\tilde r_{\text{wrong}}$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>+2.646</td>
+<td>-0.378</td>
+</tr>
+<tr>
+<td>4</td>
+<td>+1.000</td>
+<td>-1.000</td>
+</tr>
+<tr>
+<td>7</td>
+<td>+0.378</td>
+<td>-2.646</td>
+</tr>
+</tbody>
+</table>
+<p>On a hard question the rare success is boosted strongly. On an easy question the rare failure is penalised strongly. <strong>Degenerate case:</strong> if all $G$ answers get the same reward, the numerator is 0 for every sample. That gives $0/0$, which implementations turn into 0 by adding a small $\epsilon$ to the std. So <em>the question contributes no policy gradient</em>, only the KL term. Groups have to be mixed to teach anything.</p>
+<p><strong>Reward-model scores ($G=4$, $\mathbf r=(0.9,0.2,0.6,0.1)$, computed):</strong> mean $0.45$, std $0.3202$, $\hat A=(+1.406,-0.781,+0.469,-1.093)$. Continuous scores give graded coefficients. Online RFT would only see "correct or not".</p>
+<h3>5. Advantage: process supervision (Sec. 4.1.3)</h3>
+<p>A process reward model (PRM) scores every <em>step</em>. Output $i$ has $K_i$ steps, and step $j$ ends at token $\mathrm{index}(j)$. All step rewards in the group are pooled into $\mathbf R$ and normalised together:</p>
+<p>$$
+\tilde r_i^{\,\mathrm{index}(j)}=\frac{r_i^{\,\mathrm{index}(j)}-\mathrm{mean}(\mathbf R)}{\mathrm{std}(\mathbf R)},\qquad
+\hat A_{i,t}=\sum_{\mathrm{index}(j)\ge t}\tilde r_i^{\,\mathrm{index}(j)} .
+$$</p>
+<p>A token's advantage is the <strong>sum of normalised rewards of its own step and every later step</strong>. This is the "reward-to-go" of the policy gradient theorem with $\gamma=1$ (Math toolkit chapter, P7 step 3): a token is credited only for what happens <em>after</em> it.</p>
+<p><strong>Worked (computed).</strong> $G=2$. Output $o_1$ has 3 steps ending at tokens 10, 25, 40, with PRM scores $(0.9,0.8,0.2)$. Output $o_2$ has 2 steps ending at tokens 15, 30, with scores $(0.7,0.9)$. Pooled mean $0.7$, std $0.2608$. Normalised: $o_1\to(+0.767,+0.384,-1.917)$, $o_2\to(0.000,+0.767)$.</p>
+<table>
+<thead>
+<tr>
+<th>tokens</th>
+<th>step</th>
+<th>$\hat A_{i,t}$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$o_1$, 1 to 10</td>
+<td>1</td>
+<td>$0.767+0.384-1.917=-0.767$</td>
+</tr>
+<tr>
+<td>$o_1$, 11 to 25</td>
+<td>2</td>
+<td>$0.384-1.917=-1.534$</td>
+</tr>
+<tr>
+<td>$o_1$, 26 to 40</td>
+<td>3</td>
+<td>$-1.917$</td>
+</tr>
+<tr>
+<td>$o_2$, 1 to 15</td>
+<td>1</td>
+<td>$0+0.767=+0.767$</td>
+</tr>
+<tr>
+<td>$o_2$, 16 to 30</td>
+<td>2</td>
+<td>$+0.767$</td>
+</tr>
+</tbody>
+</table>
+<p>Notice that step 1 of $o_1$ scored well (0.9), yet its tokens still get a <em>negative</em> advantage, because the solution later went wrong. Under outcome supervision every token of $o_1$ would get the same number. Under process supervision the bad step 3 is blamed most ($-1.917$), and step 1 least.</p>
+<h3>6. The KL term: the k3 estimator (Eq. 4)</h3>
+<p>Let $\rho=\pi_{ref}(o_{i,t}\mid\cdot)/\pi_\theta(o_{i,t}\mid\cdot)$ (note the inversion relative to the PPO ratio). GRPO uses</p>
+<p>$$
+\mathbb{D}_{KL}[\pi_\theta\Vert\pi_{ref}] \approx k_3 = \rho-\log\rho-1 .
+$$</p>
+<p>Schulman's blog calls this $k_3$. The other estimators are $k_1=-\log\rho$, the naive log-ratio, and $k_2=\tfrac12(\log\rho)^2$. The paper says $k_3$ is "unbiased" and "guaranteed to be positive". Both claims are proved in the next section.</p>
+<p><strong>Worked (computed).</strong> Take a 3-token vocabulary with $\pi_\theta=(0.6,0.3,0.1)$ and $\pi_{ref}=(0.3,0.5,0.2)$. The true $\mathrm{KL}(\pi_\theta\Vert\pi_{ref})=0.19333$.</p>
+<table>
+<thead>
+<tr>
+<th>estimator</th>
+<th>per-token values</th>
+<th>$\mathbb{E}_{\pi_\theta}$</th>
+<th>variance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$k_1=-\log\rho$</td>
+<td>$(0.693,-0.511,-0.693)$</td>
+<td>$0.19333$ (unbiased)</td>
+<td>$0.3772$</td>
+</tr>
+<tr>
+<td>$k_2=\frac12\log^2\rho$</td>
+<td>$(0.240,0.131,0.240)$</td>
+<td>$0.20730$ (biased)</td>
+<td>$0.0025$</td>
+</tr>
+<tr>
+<td>$k_3=\rho-\log\rho-1$</td>
+<td>$(0.193,0.156,0.307)$</td>
+<td>$0.19333$ (unbiased)</td>
+<td>$0.0017$</td>
+</tr>
+</tbody>
+</table>
+<p>$k_1$ is unbiased but takes negative values, which would <em>reward</em> drift on some samples, and its variance is about 220 times that of $k_3$. $k_3$ is unbiased, non-negative, and low-variance.</p>
+<p><strong>Gradient of the KL term (this gives Eq. 20).</strong> $\nabla_\theta\rho=\pi_{ref}\cdot(-\nabla\pi_\theta/\pi_\theta^2)=-\rho\,\nabla\log\pi_\theta$, and $\nabla\log\rho=-\nabla\log\pi_\theta$. Therefore</p>
+<p>$$
+\nabla_\theta(\rho-\log\rho-1)=-\rho\nabla\log\pi_\theta+\nabla\log\pi_\theta=(1-\rho)\nabla\log\pi_\theta,
+$$</p>
+<p>$$
+\nabla_\theta\big[-\beta k_3\big]=\beta(\rho-1)\,\nabla_\theta\log\pi_\theta=\beta\Big(\frac{\pi_{ref}}{\pi_\theta}-1\Big)\nabla_\theta\log\pi_\theta .
+$$</p>
+<p>This is a <strong>restoring force</strong>. If the policy over-weights a token relative to the reference ($\pi_\theta>\pi_{ref}$, so $\rho\lt1$), the coefficient is negative and pushes the token down. If it under-weights the token, the coefficient pushes it up. With $\beta=0.04$ (computed): $\pi_\theta=0.6,\pi_{ref}=0.3$ gives $-0.02$; $\pi_\theta=0.1,\pi_{ref}=0.2$ gives $+0.04$; equal probabilities give 0.</p>
+<h3>7. Iterative GRPO (Sec. 4.1.4, Algorithm 1)</h3>
+<pre><code>for iteration = 1..I:
+    pi_ref &lt;- pi_theta                     # reset the anchor to the current policy
+    for step = 1..M:
+        sample batch D_b; pi_old &lt;- pi_theta
+        sample G outputs per q from pi_old; score them with r_phi
+        compute group-relative A_hat for every token
+        for GRPO iteration = 1..mu: maximise J_GRPO      # (Alg. 1 cites &quot;Eq. 21&quot;, meaning Eq. 3)
+    retrain r_phi on new policy samples, with replay of 10% historical data
+</code></pre>
+<p>Why: as the policy improves, its outputs drift away from what the reward model was trained on, and the RM's judgments go stale. Each iteration also resets $\pi_{ref}$, so the KL leash is measured from the <em>latest</em> policy rather than the original SFT model. Over iterations, the policy can then move further in total than a single fixed anchor would allow.</p>
+<h3>8. The unified paradigm (Sec. 5.2.1, Appendix A.1)</h3>
+<p><strong>General form (Eq. 5).</strong></p>
+<p>$$
+\nabla_\theta\mathcal{J}_{\mathcal A}(\theta)=\mathbb{E}_{(q,o)\sim\mathcal D}\Bigg[\frac{1}{|o|}\sum_{t=1}^{|o|}\underbrace{GC_{\mathcal A}(q,o,t,\pi_{rf})}_{\text{gradient coefficient}}\ \nabla_\theta\log\pi_\theta(o_t\mid q,o_{\lt t})\Bigg].
+$$</p>
+<p>Three ingredients: the <strong>data source</strong> $\mathcal D$, the <strong>reward function</strong> $\pi_{rf}$, and the <strong>algorithm</strong> $\mathcal A$, which maps both to a coefficient. Every derivation below follows the same recipe: write the objective, differentiate, and read off whatever multiplies $\nabla\log\pi_\theta$.</p>
+<p><strong>(a) SFT (Eq. 6 and 7).</strong> $\mathcal J_{SFT}=\mathbb{E}_{(q,o)\sim P_{sft}}\frac1{|o|}\sum_t\log\pi_\theta(o_t\mid q,o_{\lt t})$. The data do not depend on $\theta$, so the gradient passes inside the expectation:</p>
+<p>$$
+\nabla\mathcal J_{SFT}=\mathbb{E}\frac1{|o|}\sum_t 1\cdot\nabla\log\pi_\theta(o_t\mid\cdot)\quad\Rightarrow\quad GC_{SFT}=1 .
+$$</p>
+<p>The "reward" is human selection: every token in the dataset is reinforced equally.</p>
+<p><strong>(b) RFT (Eq. 8 to 10).</strong> Sample $o\sim\pi_{sft}(\cdot\mid q)$, a fixed model, so again the gradient passes inside, and weight by the correctness indicator $\mathbb I(o)$:</p>
+<p>$$
+\mathcal J_{RFT}=\mathbb{E}_{q,\,o\sim\pi_{sft}}\frac1{|o|}\sum_t\mathbb I(o)\log\pi_\theta(o_t\mid\cdot)\ \Rightarrow\ GC_{RFT}=\mathbb I(o)\in\{0,1\}.
+$$</p>
+<p><strong>(c) Online RFT (Eq. 11).</strong> The same coefficient, but $o\sim\pi_\theta$, the <em>current</em> policy. Here is a check the paper leaves implicit. If the data come from $\pi_\theta$, then the true gradient of $\mathbb E_{o\sim\pi_\theta}[\mathbb I(o)]$ is, by the log-derivative trick, $\mathbb E_{o\sim\pi_\theta}[\mathbb I(o)\sum_t\nabla\log\pi_\theta]$. That is Eq. 11 up to the $1/|o|$ factor. So <strong>Online RFT is REINFORCE with a 0/1 reward and no baseline</strong>, a genuine RL method. Offline RFT uses samples from a different, frozen distribution without importance weights, so it is only an <em>approximation</em> of this gradient. The approximation degrades as $\pi_\theta$ moves away from $\pi_{sft}$. That is exactly the online vs offline finding in Fig. 5.</p>
+<p><strong>(d) DPO (Eq. 12 to 14).</strong> The paper uses length-normalised log-ratios. Define</p>
+<p>$$
+\Delta^{\pm}=\frac{1}{|o^\pm|}\sum_t\log\frac{\pi_\theta(o^\pm_t\mid\cdot)}{\pi_{ref}(o^\pm_t\mid\cdot)},\qquad z=\beta(\Delta^+-\Delta^-),\qquad \mathcal J_{DPO}=\mathbb E\log\sigma(z).
+$$</p>
+<p>Use $\frac{d}{dz}\log\sigma(z)=1-\sigma(z)=\sigma(-z)$, and $\nabla\Delta^\pm=\frac1{|o^\pm|}\sum_t\nabla\log\pi_\theta(o^\pm_t\mid\cdot)$ because $\pi_{ref}$ is frozen. Then</p>
+<p>$$
+\nabla\mathcal J_{DPO}=\mathbb E\Big[\beta\,\sigma(-z)\Big(\tfrac1{|o^+|}\sum_t\nabla\log\pi_\theta(o^+_t)-\tfrac1{|o^-|}\sum_t\nabla\log\pi_\theta(o^-_t)\Big)\Big].
+$$</p>
+<p>So $GC_{DPO}=\sigma\big(\beta\Delta^- - \beta\Delta^+\big)$: positive on the chosen answer, negative on the rejected one. This matches Eq. 14, which writes the arguments token-wise and absorbs the constant $\beta$ into the learning rate. <strong>Key behaviour:</strong> the coefficient is <em>self-limiting</em>. When the margin is 0, $GC=0.5$. As the policy separates the pair, $GC\to0$. Computed with $\beta=0.5$: margins $\Delta^+-\Delta^-=5$ give $0.076$, and $20$ gives $4.5\times10^{-5}$. Compare SFT's constant 1, which never stops pushing.</p>
+<p><strong>(e) PPO (Eq. 15 to 18).</strong> With one update per exploration stage, $\pi_{\theta_{old}}=\pi_\theta$ numerically, so $\rho_t=1$ and neither the clip nor the min is active (Eq. 16). Differentiating $\rho_t A_t$ at $\rho_t=1$ gives $A_t\nabla\rho_t=A_t\rho_t\nabla\log\pi_\theta=A_t\nabla\log\pi_\theta$. Hence $GC_{PPO}=A_t$, the GAE advantage. It is per-token and depends on a learned critic.</p>
+<p><strong>(f) GRPO (Eq. 19 to 21).</strong> With $\pi_{\theta_{old}}=\pi_\theta$, the integrand is $\rho_{i,t}\hat A_{i,t}-\beta k_3$. The first term contributes $\hat A_{i,t}\nabla\log\pi_\theta$, by the same step as PPO. The second contributes $\beta(\pi_{ref}/\pi_\theta-1)\nabla\log\pi_\theta$, by Sec. 6 above. So</p>
+<p>$$
+\boxed{GC_{GRPO}(q,o,t)=\hat A_{i,t}+\beta\Big(\frac{\pi_{ref}(o_{i,t}\mid o_{i,\lt t})}{\pi_\theta(o_{i,t}\mid o_{i,\lt t})}-1\Big)}
+$$</p>
+<p>Worked (computed, $\beta=0.04$): $\hat A=+1$ with $\pi_\theta=0.6,\pi_{ref}=0.3$ gives $0.98$. $\hat A=+1$ with $\pi_\theta=0.2,\pi_{ref}=0.4$ gives $1.04$. $\hat A=-1$ with $\pi_\theta=0.6,\pi_{ref}=0.3$ gives $-1.02$. The KL part is a small correction of a few percent at $\beta=0.04$.</p>
+<p><strong>Table 10, recreated.</strong></p>
+<table>
+<thead>
+<tr>
+<th>method</th>
+<th>data source</th>
+<th>reward</th>
+<th>gradient coefficient</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SFT</td>
+<td>$q,o\sim P_{sft}(Q,O)$</td>
+<td>none (human selection)</td>
+<td>$1$</td>
+</tr>
+<tr>
+<td>RFT</td>
+<td>$q\sim P_{sft}$, $o\sim\pi_{sft}$</td>
+<td>rule</td>
+<td>$\mathbb I(o)$</td>
+</tr>
+<tr>
+<td>DPO</td>
+<td>$q\sim P_{sft}$, $o^+,o^-\sim\pi_{sft}$</td>
+<td>rule (or preference)</td>
+<td>$\pm\sigma(\beta\Delta^--\beta\Delta^+)$</td>
+</tr>
+<tr>
+<td>Online RFT</td>
+<td>$q\sim P_{sft}$, $o\sim\pi_\theta$</td>
+<td>rule</td>
+<td>$\mathbb I(o)$</td>
+</tr>
+<tr>
+<td>PPO</td>
+<td>$q\sim P_{sft}$, $o\sim\pi_\theta$</td>
+<td>model</td>
+<td>$A_t$ (GAE)</td>
+</tr>
+<tr>
+<td>GRPO</td>
+<td>$q\sim P_{sft}$, $\{o_i\}\sim\pi_\theta$</td>
+<td>model</td>
+<td>$\hat A_{i,t}+\beta(\pi_{ref}/\pi_\theta-1)$</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Side by side on one group (computed).</strong></p>
+<table>
+<thead>
+<tr>
+<th>rewards</th>
+<th>Online RFT GC</th>
+<th>GRPO $\hat A$ (outcome)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$(1,1,0,0)$</td>
+<td>$(1,1,0,0)$</td>
+<td>$(+1,+1,-1,-1)$</td>
+</tr>
+<tr>
+<td>$(1,1,1,0)$</td>
+<td>$(1,1,1,0)$</td>
+<td>$(+0.577,+0.577,+0.577,-1.732)$</td>
+</tr>
+<tr>
+<td>$(1,0,0,0)$</td>
+<td>$(1,0,0,0)$</td>
+<td>$(+1.732,-0.577,-0.577,-0.577)$</td>
+</tr>
+</tbody>
+</table>
+<h3>9. Pass@K and Maj@K (Sec. 5.2.2)</h3>
+<p>For one question, let $p$ be the probability that a single sample is correct.</p>
+<ul>
+<li><strong>Pass@K</strong> $=1-(1-p)^K$: the chance that at least one of $K$ independent samples is right. From $n$ samples with $c$ correct, the unbiased estimate is $1-\binom{n-c}{K}/\binom{n}{K}$. For example, $n=10$ and $c=3$ give Pass@1 $=0.300$, Pass@2 $=0.533$, Pass@5 $=0.917$ (computed).</li>
+<li><strong>Maj@K</strong>: the chance that the most frequent final answer among $K$ samples is the correct one. As $K\to\infty$ it tends to 1 if the correct answer is the <em>mode</em> of the answer distribution, and to 0 otherwise.</li>
+</ul>
+<p>Pass@K depends only on $p$ and goes to 1 for any $p>0$. Maj@K depends on whether the correct answer <em>beats every individual wrong answer</em>. RL that sharpens the distribution can therefore raise Maj@K a lot while Pass@K, for large $K$, barely moves.</p>
+<hr />
+<h2>Why it works: proofs &amp; intuitions</h2>
+<h3>P1. Group advantages sum to zero and have unit scale</h3>
+<p>$\sum_i(r_i-\bar r)=\sum_ir_i-G\bar r=0$. Dividing by a common constant keeps the sum at 0. With population std $s$, $\sum_i(r_i-\bar r)^2=Gs^2$, so $\sum_i\tilde r_i^2=G$. <strong>Consequence:</strong> every question with a mixed group contributes a gradient of the same overall size, whether its raw rewards were spread across $[0,1]$ or bunched in $[0.49,0.51]$. Normalisation removes the reward model's arbitrary scale per question. It also means that, on a question where all answers are nearly equal, tiny RM noise gets <em>amplified</em> to unit scale. This is a known weakness, and later work (Dr. GRPO) drops the std (beyond this paper).</p>
+<h3>P2. Binary-reward closed form</h3>
+<p>$r\in\{0,1\}$ with a fraction $p$ of ones gives $\bar r=p$ and $s^2=p(1-p)^2+(1-p)p^2=p(1-p)$. Hence $\tilde r_1=(1-p)/\sqrt{p(1-p)}=\sqrt{(1-p)/p}$ and $\tilde r_0=-p/\sqrt{p(1-p)}=-\sqrt{p/(1-p)}$. As $p\to0$, $\tilde r_1\to\infty$: GRPO strongly amplifies the rare correct answer on hard questions. That is good for learning, but a single false positive from a noisy RM is amplified just as strongly.</p>
+<h3>P3. The mean-centred group baseline is unbiased (up to a known scale)</h3>
+<p>The Math toolkit chapter warned that including $r_i$ in its own baseline correlates the baseline with the sample. Here is the exact statement:</p>
+<p>$$
+r_i-\frac1G\sum_jr_j=r_i\Big(1-\frac1G\Big)-\frac1G\sum_{j\ne i}r_j=\frac{G-1}{G}\Big(r_i-\underbrace{\frac{1}{G-1}\sum_{j\ne i}r_j}_{b_{-i}}\Big).
+$$</p>
+<p>The leave-one-out baseline $b_{-i}$ depends only on the <em>other</em> samples, which are independent of $o_i$. By the zero-score lemma, $\mathbb E[(r_i-b_{-i})\nabla\log\pi(o_i)]=\mathbb E[r_i\nabla\log\pi(o_i)]$. So mean-centring gives exactly $\frac{G-1}{G}$ times an unbiased policy gradient: no bias in direction, and only a constant shrink, $63/64$ for $G=64$. Verified numerically on $\mathbf r=(1,0,0,1,1,0,0,0)$: $r-\bar r=(0.625,-0.375,\dots)$ equals $\frac78(r_i-b_{-i})$ exactly. <strong>Dividing by the std is what introduces bias</strong>, because the std depends on $o_i$ too. Its effect is a per-question reweighting, not a sign flip. (This is my own analysis, not stated in the paper.)</p>
+<h3>P4. Why the group mean is a good baseline at all</h3>
+<p>The variance-optimal baseline is close to $\mathbb E[R\mid q]=V(q)$ (Math toolkit chapter, P8). PPO <em>learns</em> an approximation $V_\psi$ that is shared across all questions and all prefixes. GRPO <em>estimates</em> $V(q)$ by Monte Carlo from 64 fresh samples of this exact question, with standard error $\sigma/\sqrt{64}=\sigma/8$. There is no approximation error from function fitting, and nothing goes stale. What GRPO loses is per-token credit assignment: in outcome mode, all tokens of an answer share one advantage. A critic could in principle tell good tokens from bad ones inside an answer. The paper's argument is that with a last-token-only reward, the critic is hard to train well anyway (Sec. 4.1.1). Process supervision (Sec. 5) recovers some per-step credit without a critic. The paper also gives a second reason: reward models are trained on <em>comparisons</em> between outputs to the same question, so scoring relative to the group "aligns well with the comparative nature of rewards models".</p>
+<h3>P5. The k3 estimator: non-negative and unbiased</h3>
+<p>Let $x=\rho=\pi_{ref}(o)/\pi_\theta(o)>0$.</p>
+<p><em>Non-negativity.</em> $f(x)=x-\log x-1$ has $f'(x)=1-1/x$, which is zero only at $x=1$, and $f''(x)=1/x^2>0$. So $f$ is convex with global minimum $f(1)=0$. Hence $k_3\ge0$, with equality iff $\pi_\theta(o)=\pi_{ref}(o)$. (The paper says "positive". Strictly, it is non-negative.) Equivalently, $\log x\le x-1$.</p>
+<p><em>Unbiasedness.</em> For $o\sim\pi_\theta$ (per token, conditioned on the prefix):</p>
+<p>$$
+\mathbb E_{\pi_\theta}[\rho]=\sum_o\pi_\theta(o)\frac{\pi_{ref}(o)}{\pi_\theta(o)}=\sum_o\pi_{ref}(o)=1,
+$$</p>
+<p>$$
+\mathbb E_{\pi_\theta}[k_3]=1-\mathbb E_{\pi_\theta}\Big[\log\frac{\pi_{ref}}{\pi_\theta}\Big]-1=\mathbb E_{\pi_\theta}\Big[\log\frac{\pi_\theta}{\pi_{ref}}\Big]=\mathrm{KL}(\pi_\theta\Vert\pi_{ref}).\quad\blacksquare
+$$</p>
+<p><em>Why it has low variance.</em> $k_3=k_1+(\rho-1)$. The added term $\rho-1$ has mean 0, since $\mathbb E\rho=1$. It is negatively correlated with $k_1=-\log\rho$, so it acts as a <strong>control variate</strong>. Near $\rho=1$, $k_3\approx\frac12(\rho-1)^2$ is second order, while $k_1\approx-(\rho-1)$ is first order and oscillates in sign. In our example the variance drops from $0.377$ to $0.0017$.</p>
+<p><em>Caveats.</em> (i) Unbiasedness needs samples from $\pi_\theta$. In GRPO they come from $\pi_{\theta_{old}}$, and the two are equal at the moment of the gradient when $\mu=1$, as in this paper. (ii) The per-token estimates add up to the sequence KL by the chain rule of KL, so the sum over tokens is unbiased for the sequence-level $\mathrm{KL}(\pi_\theta\Vert\pi_{ref})$. GRPO averages them with $1/|o_i|$ instead.</p>
+<p><em>An exam-level subtlety (beyond the paper).</em> When $k_3$ is put in the loss and differentiated with the samples held fixed, its expected gradient is</p>
+<p>$$
+\mathbb E_{\pi_\theta}[(1-\rho)\nabla\log\pi_\theta]=\sum_o(\pi_\theta-\pi_{ref})\frac{\nabla\pi_\theta}{\pi_\theta}=\underbrace{\sum_o\nabla\pi_\theta}_{0}-\sum_o\pi_{ref}\nabla\log\pi_\theta=\nabla_\theta\mathrm{KL}(\pi_{ref}\Vert\pi_\theta),
+$$</p>
+<p>that is, the gradient of the <em>forward</em> KL. The true gradient of the reverse KL is the score-function form $\mathbb E[\log(\pi_\theta/\pi_{ref})\nabla\log\pi_\theta]$. Checked numerically with softmax logits: $\mathbb E[(1-\rho)\,\text{score}]=(0.300,-0.200,-0.100)$ matches the numerical gradient of $\mathrm{KL}(\pi_{ref}\Vert\pi_\theta)$, while the reverse-KL gradient is $(0.300,-0.211,-0.089)$. The two KLs have the same minimiser ($\pi_\theta=\pi_{ref}$) and agree to second order near it, so as a regulariser it still does its job. Just be precise: the <em>value</em> is an unbiased estimate of the reverse KL, but the <em>gradient</em> points toward the forward KL.</p>
+<h3>P6. Online beats offline: a distribution-shift argument</h3>
+<p>The gradient we want is $\mathbb E_{o\sim\pi_\theta}[R\,\nabla\log\pi_\theta]$. Offline RFT and DPO average over $o\sim\pi_{sft}$ instead. The exact correction would be the importance weight $\pi_\theta(o)/\pi_{sft}(o)$, which is a product over hundreds of tokens and explodes, so it is omitted. Early in training $\pi_\theta\approx\pi_{sft}$, the weights are about 1, and the two coincide. That matches "Online RFT is comparable to RFT in the early stage". Later the weights drift and the offline gradient points at the wrong distribution: it keeps polishing mistakes the current policy no longer makes and never sees the new ones. That explains the widening gap in Fig. 5.</p>
+<h3>P7. Signed, graded coefficients beat 0/1</h3>
+<p>Online RFT's coefficient $\mathbb I(o)\ge0$ never pushes anything <em>down</em> directly. Wrong answers lose probability only indirectly, through softmax normalisation, as correct ones rise. A coefficient with mean zero, like GRPO's (P1), (a) removes the common component that only adds variance (P3) and (b) directly penalises wrong answers. GRPO also scales the push by <em>how surprising</em> the outcome was (P2), so a question the policy already solves 7 times out of 8 barely moves its correct answers. Fig. 5 shows GRPO above Online RFT. Since the two share the same online data source, this isolates the coefficient as the cause.</p>
+<h3>P8. Why sharpening raises Maj@K but not Pass@K</h3>
+<p>Take a question where the correct answer has probability $p_c$ and the largest single wrong answer has $p_w$. Pass@K $=1-(1-p_c)^K$, which for large $K$ is about 1 as long as $p_c>0$, and is exactly 0 if $p_c=0$. RL that moves mass from wrong answers to the correct one changes Pass@1 (from $p_c$ to $p_c'$) but barely changes Pass@64. Maj@K, by the law of large numbers, tends to $\mathbb 1[p_c>p_w]$. A move from $(0.30\ \text{vs}\ 0.35)$ to $(0.45\ \text{vs}\ 0.25)$ flips the limit from 0 to 1. In the simulation behind Map 4 (Problem M6), Maj@64 goes from $0.30$ to $0.97$ while Pass@64 stays at $1.00$ for both. Here Maj@64 is the <em>probability that the plurality vote returns the correct answer</em>: in the 'before' case the 0.35 wrong answer wins the vote about 68% of the time, so the vote is right only about 30% of the time (Errata E6). <strong>Limiting cases:</strong> a question with $p_c=0$ cannot be helped by sharpening. That is why the <em>ceiling</em> (Pass@K at large K) is unchanged, and why the authors call the improvement robustness rather than capability.</p>
+<h3>P9. Why a classifier loop and not a bigger classifier</h3>
+<p>The first fastText model is trained only on OpenWebMath positives, so its notion of "maths" is narrow (Sec. 2.1: "lacks sufficient diversity"). Domain-level discovery uses <em>co-location</em> as weak supervision: if more than 10% of a site's pages are recalled, the rest of that site is probably maths too, even in styles the classifier missed. Humans then mark only URL patterns, which turns millions of page-level judgments into a few domain-level ones. The 98% overlap in iteration 4 is a convergence test: the recall frontier has stopped moving.</p>
+<hr />
+<h2>What the paper actually did</h2>
+<h3>Corpus quality (Table 1; DeepSeek-LLM 1.3B, 150B tokens each, few-shot CoT)</h3>
+<table>
+<thead>
+<tr>
+<th>corpus</th>
+<th>size</th>
+<th>GSM8K</th>
+<th>MATH</th>
+<th>OCW</th>
+<th>SAT</th>
+<th>MMLU-STEM</th>
+<th>CMATH</th>
+<th>Gaokao-MathCloze</th>
+<th>Gaokao-MathQA</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>no math training</td>
+<td>n/a</td>
+<td>2.9</td>
+<td>3.0</td>
+<td>2.9</td>
+<td>15.6</td>
+<td>19.5</td>
+<td>12.3</td>
+<td>0.8</td>
+<td>17.9</td>
+</tr>
+<tr>
+<td>MathPile</td>
+<td>8.9B</td>
+<td>2.7</td>
+<td>3.3</td>
+<td>2.2</td>
+<td>12.5</td>
+<td>15.7</td>
+<td>1.2</td>
+<td>0.0</td>
+<td>2.8</td>
+</tr>
+<tr>
+<td>OpenWebMath</td>
+<td>13.6B</td>
+<td>11.5</td>
+<td>8.9</td>
+<td>3.7</td>
+<td>31.3</td>
+<td>29.6</td>
+<td>16.8</td>
+<td>0.0</td>
+<td>14.2</td>
+</tr>
+<tr>
+<td>Proof-Pile-2</td>
+<td>51.9B</td>
+<td>14.3</td>
+<td>11.2</td>
+<td>3.7</td>
+<td>43.8</td>
+<td>29.2</td>
+<td>19.9</td>
+<td>5.1</td>
+<td>11.7</td>
+</tr>
+<tr>
+<td><strong>DeepSeekMath Corpus</strong></td>
+<td><strong>120.2B</strong></td>
+<td><strong>23.8</strong></td>
+<td><strong>13.6</strong></td>
+<td><strong>4.8</strong></td>
+<td><strong>56.3</strong></td>
+<td><strong>33.1</strong></td>
+<td><strong>41.5</strong></td>
+<td><strong>5.9</strong></td>
+<td><strong>23.6</strong></td>
+</tr>
+</tbody>
+</table>
+<p><em>What it proves:</em> with model, compute and recipe held fixed, the corpus wins on all 8 benchmarks. Examples: GSM8K +9.5 and CMATH +21.6 points over Proof-Pile-2 (computed). MathPile (over 85% arXiv) is <em>worse</em> than no math training on several columns. Fig. 3 shows the DeepSeekMath curve above Proof-Pile-2's even at 50B tokens, one full epoch of Proof-Pile-2. That point controls for repetition, so it is a <em>quality</em> claim, not only a size claim. <em>Examiner angle:</em> the Chinese columns show that English-only corpora can actively hurt Chinese maths (MathPile CMATH 1.2 vs 12.3 with no math training). The multilingual corpus fixes this.</p>
+<h3>DeepSeekMath-Base 7B (Tables 2 to 4)</h3>
+<table>
+<thead>
+<tr>
+<th>model</th>
+<th>GSM8K</th>
+<th>MATH</th>
+<th>OCW</th>
+<th>SAT</th>
+<th>MMLU-STEM</th>
+<th>CMATH</th>
+<th>MathCloze</th>
+<th>MathQA</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Minerva 540B (closed)</td>
+<td>58.8</td>
+<td>33.6</td>
+<td>17.6</td>
+<td>-</td>
+<td>63.9</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Mistral 7B</td>
+<td>40.3</td>
+<td>14.3</td>
+<td>9.2</td>
+<td>71.9</td>
+<td>51.1</td>
+<td>44.9</td>
+<td>5.1</td>
+<td>23.4</td>
+</tr>
+<tr>
+<td>Llemma 34B</td>
+<td>54.0</td>
+<td>25.3</td>
+<td>10.3</td>
+<td>71.9</td>
+<td>52.9</td>
+<td>56.1</td>
+<td>11.9</td>
+<td>26.2</td>
+</tr>
+<tr>
+<td><strong>DeepSeekMath-Base 7B</strong></td>
+<td><strong>64.2</strong></td>
+<td><strong>36.2</strong></td>
+<td>15.4</td>
+<td><strong>84.4</strong></td>
+<td>56.5</td>
+<td><strong>71.7</strong></td>
+<td><strong>20.3</strong></td>
+<td><strong>35.3</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The 7B model beats Minerva 540B (77 times larger) on GSM8K and MATH, but <em>not</em> on OCW (15.4 vs 17.6) or MMLU-STEM (56.5 vs 63.9). Watch for that in "does it beat Minerva everywhere?" questions. Tools and formal proving (Table 3): GSM8K+Python 66.9, MATH+Python 31.4, miniF2F-valid 25.8, miniF2F-test 24.6. All are above Llemma 34B (64.6 / 26.3 / 21.0 / 21.3). General ability (Table 4): MMLU 54.9 and BBH 59.5, against 42.9 and 42.9 for the pre-decay Coder checkpoint it started from. So math training <em>also</em> improved general reasoning, while code stayed roughly flat (HumanEval 40.9 vs 40.2; MBPP 52.6 vs 52.6).</p>
+<h3>SFT and RL (Table 5)</h3>
+<table>
+<thead>
+<tr>
+<th>model</th>
+<th>GSM8K</th>
+<th>MATH</th>
+<th>MGSM-zh</th>
+<th>CMATH</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gemini Ultra</td>
+<td>94.4 (maj@32)</td>
+<td>53.2</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>GPT-4</td>
+<td>92.0</td>
+<td>52.9</td>
+<td>-</td>
+<td>86.0</td>
+</tr>
+<tr>
+<td>DeepSeek-LLM-Chat 67B</td>
+<td>84.1</td>
+<td>32.6</td>
+<td>74.0</td>
+<td>80.3</td>
+</tr>
+<tr>
+<td>DeepSeekMath-Instruct 7B (CoT)</td>
+<td>82.9</td>
+<td>46.8</td>
+<td>73.2</td>
+<td>84.6</td>
+</tr>
+<tr>
+<td><strong>DeepSeekMath-RL 7B (CoT)</strong></td>
+<td><strong>88.2</strong></td>
+<td><strong>51.7</strong></td>
+<td><strong>79.6</strong></td>
+<td><strong>88.8</strong></td>
+</tr>
+<tr>
+<td>DeepSeekMath-Instruct 7B (tool)</td>
+<td>83.7</td>
+<td>57.4</td>
+<td>72.0</td>
+<td>84.3</td>
+</tr>
+<tr>
+<td><strong>DeepSeekMath-RL 7B (tool)</strong></td>
+<td><strong>86.7</strong></td>
+<td><strong>58.8</strong></td>
+<td><strong>78.4</strong></td>
+<td><strong>87.6</strong></td>
+</tr>
+<tr>
+<td>GPT-4 Code Interpreter</td>
+<td>97.0</td>
+<td>69.7</td>
+<td>-</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<p>RL gains (computed): GSM8K $+5.3$, MATH $+4.9$, MGSM-zh $+6.4$, CMATH $+4.2$ in CoT; tool-integrated MATH $+1.4$, GSM8K $+3.0$. Self-consistency over 64 samples reaches <strong>60.9%</strong> on MATH (abstract). DeepSeekMath-RL is the first open model above 50% on MATH, but it is still below GPT-4 and Gemini Ultra. The Table 5 caption says the gray cells are maj@32: these are Gemini Ultra's and Gemini Pro's GSM8K scores, 94.4% and 86.5% (Errata E4).</p>
+<p><strong>RL setup (Sec. 4.2):</strong> start from DeepSeekMath-Instruct 7B. Use about 144K CoT-format GSM8K/MATH questions from the SFT data; <em>other SFT questions are excluded on purpose</em>, so every other benchmark is out-of-domain. The RM is trained from DeepSeekMath-Base 7B (lr 2e-5) following Math-Shepherd. Policy lr 1e-6, $\beta=0.04$, $G=64$ samples per question, max length 1024, training batch size 1024 (outputs or questions is not stated; Errata E5), and a single policy update per exploration stage.</p>
+<p><em>What it proves:</em> GRPO helps even an already strong SFT model, using <strong>no new questions</strong>, and the gain transfers to Chinese benchmarks and tool use that RL never trained on.</p>
+<p><strong>Memory, back of envelope (my estimate, not in the paper).</strong> With bf16 weights (2 bytes per parameter) for frozen models and about 16 bytes per parameter for trained models (weights, gradients, fp32 Adam states and master weights), and activations ignored: PPO has 2 trained plus 2 frozen 7B models, $2\times112+2\times14=252$ GB. GRPO has 1 trained plus 2 frozen, $112+28=140$ GB, about 44% less (computed). The price GRPO pays is generating $G=64$ samples per question.</p>
+<h3>Pretraining ablations (Sec. 5.1, using the 89B-token second-iteration corpus)</h3>
+<p><strong>Table 6: code before maths (DeepSeek-LLM 1.3B).</strong></p>
+<table>
+<thead>
+<tr>
+<th>setting</th>
+<th>GSM8K</th>
+<th>MATH</th>
+<th>CMATH</th>
+<th>GSM8K+Py</th>
+<th>MATH+Py</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>no continual training</td>
+<td>2.9</td>
+<td>3.0</td>
+<td>12.3</td>
+<td>2.7</td>
+<td>2.3</td>
+</tr>
+<tr>
+<td>general 400B → math 150B</td>
+<td>19.1</td>
+<td>14.4</td>
+<td>37.2</td>
+<td>14.3</td>
+<td>6.7</td>
+</tr>
+<tr>
+<td>code 400B (stage 1 only)</td>
+<td>5.9</td>
+<td>3.6</td>
+<td>19.9</td>
+<td>12.4</td>
+<td>10.0</td>
+</tr>
+<tr>
+<td>code 400B → math 150B</td>
+<td><strong>21.9</strong></td>
+<td><strong>15.3</strong></td>
+<td><strong>39.7</strong></td>
+<td>17.4</td>
+<td>9.4</td>
+</tr>
+<tr>
+<td>math 150B only</td>
+<td>20.5</td>
+<td>13.1</td>
+<td>37.6</td>
+<td>11.4</td>
+<td>6.5</td>
+</tr>
+<tr>
+<td>code 400B + math 150B mixed</td>
+<td>17.6</td>
+<td>12.1</td>
+<td>36.3</td>
+<td><strong>19.7</strong></td>
+<td><strong>13.5</strong></td>
+</tr>
+</tbody>
+</table>
+<p><em>What it proves:</em> (1) The <em>general → math</em> row is the control. Code-first beats it on every column (+2.8 GSM8K, +0.9 MATH, +2.5 CMATH, +3.1 GSM8K+Py, +2.7 MATH+Py; computed), so the benefit is specific to code tokens and not just "more pretraining". (2) Code alone already helps tool use (MATH+Py 10.0). (3) Mixed one-stage training is best <em>with</em> tools but <em>worse</em> without them (17.6 vs 21.9 GSM8K). The authors guess that a 1.3B model lacks the capacity to absorb both at once. (4) Table 7 shows two-stage training causes catastrophic forgetting of code (HumanEval 25.0 → 12.2), while mixing preserves it (29.3, MBPP 39.4). This justifies starting the 7B from a code model and keeping 20% code in its mix.</p>
+<p><strong>Tables 8 and 9: arXiv does not help.</strong> For DeepSeek-Coder-Base-v1.5 7B trained 40B tokens: no math training GSM8K 29.0 / MATH 12.5; MathPile 23.6 / 11.5; ArXiv-RedPajama 28.1 / 11.1. On miniF2F-test: 21.7 with no math training, 16.4 for MathPile, 11.9 for ArXiv-RedPajama. <em>What it proves:</em> arXiv-only training gives no improvement, and sometimes deterioration. <em>Stated limits:</em> untested on tasks such as informalisation, untested in combination with other data, and untested at larger scale.</p>
+<h3>RL analyses (Sec. 5.2)</h3>
+<ul>
+<li><strong>Fig. 5 (DeepSeekMath-Instruct 1.3B; RFT, Online RFT, GRPO+OS, GRPO+PS, up to about 8K steps):</strong> Online RFT is above RFT, especially later in training. GRPO is above Online RFT. GRPO+PS is above GRPO+OS. The paper reports this qualitatively only; the plot axes span roughly 56 to 66% on GSM8K and 27 to 30% on MATH. <em>Proves:</em> the online data source, signed graded coefficients, and step-level coefficients each help.</li>
+<li><strong>Fig. 6 (7B, iterative RL, iterations 0 to 2):</strong> iterative RL "significantly improves the performance, especially at the first iteration". <em>Proves:</em> refreshing the RM matters, with diminishing returns.</li>
+<li><strong>Fig. 7 (temperature 0.7, K from 1 to 64):</strong> RL improves Maj@K but not Pass@K on GSM8K and MATH. <em>Proves (the authors' reading):</em> the gains are robustness and sharpening, not new capability.</li>
+</ul>
+<h3>Discussion: the open questions (Sec. 5.2.3), mapped onto Eq. 5</h3>
+<ol>
+<li><strong>Data source.</strong> They used only in-distribution SFT questions and naive nucleus sampling. They suspect this is why only Maj@K improved. Next steps: out-of-distribution prompts, tree-search decoding (Tree of Thoughts), and efficient inference (PagedAttention, speculative decoding) for cheaper exploration.</li>
+<li><strong>Algorithm.</strong> Every method in Eq. 5 "fully TRUST[s]" the reward. Yet PRM800K, carefully human-annotated, has about 20% incorrect labels. They call for algorithms robust to noisy rewards, in the weak-to-strong style.</li>
+<li><strong>Reward function.</strong> (a) RM generalisation to OOD questions and decoding outputs, "otherwise, reinforcement learning may merely stabilize the distribution". (b) Representing RM uncertainty. (c) Building high-quality process reward models efficiently.</li>
+</ol>
+<p><strong>Stated limitations (Sec. 6):</strong> weaker than closed models on geometry and theorem proving (it "cannot handle problems related to triangles and ellipses" in a dry run, which suggests data selection bias). It is also worse than GPT-4 at few-shot learning: DeepSeekMath scores about the same zero-shot and few-shot, while GPT-4 improves with examples.</p>
+<hr />
+<h2>Examiner questions</h2>
+<h3>Reasoning questions</h3>
+<p><strong>R1. Why does GRPO not need a value model, and what does it give up?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>A value model supplies a baseline $V(s)$ for variance reduction. Any baseline that does not depend on the sampled action keeps the gradient unbiased (Math toolkit chapter, P8). GRPO gets a baseline for free by sampling $G$ answers to the same $q$ and using their mean, a Monte Carlo estimate of $V(q)$ with standard error $\sigma/\sqrt G$. By P3, the mean-centred version equals $\frac{G-1}{G}$ times a leave-one-out-baseline gradient, so it is unbiased up to scale. <strong>Gains:</strong> no second 7B network to train or store (about 44% less memory in the rough estimate), no critic error to fit, and a baseline that matches the comparative way RMs are trained. <strong>Loses:</strong> per-token credit within an answer. Outcome GRPO gives every token the same $\hat A$, whereas a perfect critic could tell the good tokens from the bad ones. GRPO also costs $G$ rollouts per question (64 here). The paper argues that with last-token rewards the critic is hard to train accurately anyway. Process supervision recovers step-level credit without a critic.</p>
+</details>
+<p><strong>R2. Why put the KL term in the loss instead of the reward, as PPO does?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>In PPO, $r_t=r_\varphi-\beta\log(\pi_\theta/\pi_{ref})$ makes the per-token reward depend on the policy. The KL then flows through GAE and the critic, and becomes part of the advantage. In GRPO, the advantage is a <em>group statistic of the rewards</em>. If the KL were folded into the rewards, the group mean and std would mix task quality with drift, and normalisation would rescale the KL arbitrarily per question. Keeping it as a separate loss term leaves $\hat A$ as a pure reward comparison ("avoiding complicating the calculation of $\hat A_{i,t}$") and gives a clean per-token restoring coefficient $\beta(\pi_{ref}/\pi_\theta-1)$.</p>
+</details>
+<p><strong>R3. Fig. 7 shows Pass@64 unchanged after RL. Does this mean RL is useless?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>No. Users and benchmarks see Top-1 (or Maj@K), and those went up: MATH 46.8 to 51.7. What it means is that, in <em>this</em> setup, RL redistributes probability among answers the model could already produce. Correct answers become the mode more often. It does not expand the set of solvable problems. A question with $p_c=0$ stays at 0 (P8). The authors attribute this to the data source: in-distribution questions, nucleus sampling, and an RM that may not generalise. They expect OOD prompts, better exploration such as tree search, and better RMs to be needed for capability gains. <em>Critique:</em> the claim rests on two benchmarks at temperature 0.7, and Pass@K at large K is a coarse measure. A small change in Pass@K could still matter. (DeepSeek-R1 later argues that long-horizon RL at scale does create new behaviours; see the next chapter.)</p>
+</details>
+<p><strong>R4. Online RFT and GRPO both sample from the current policy. What exactly distinguishes them, and which experiment isolates that difference?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Same data source, same rule-derived reward signal (GRPO uses an RM trained on rule judgments). The difference is only the gradient coefficient. Online RFT uses $\mathbb I(o)\in\{0,1\}$: correct answers are reinforced equally and wrong ones are never directly penalised. GRPO uses $\hat A_i$, which is signed and has mean zero, is graded by RM score, and is scaled by surprise ($\sqrt{(1-p)/p}$ for correct answers). Fig. 5 compares the two on a 1.3B model. GRPO is above Online RFT, which isolates the coefficient as the cause. The RFT vs Online RFT comparison, in turn, isolates the data source.</p>
+</details>
+<p><strong>R5. Why did DeepSeekMath start from a code model? Give the evidence and its limits.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Table 6 (1.3B): code 400B then math 150B beats the control, general 400B then math 150B, on every column, both without tools (GSM8K 21.9 vs 19.1) and with tools (GSM8K+Py 17.4 vs 14.3). The general-token control rules out "more tokens" as the explanation. Code also makes later math training more efficient. <em>Limits:</em> this is shown at 1.3B only. One-stage mixing hurt no-tool reasoning (17.6), probably a capacity effect. Two-stage training forgets code (HumanEval 25.0 to 12.2), which is why the 7B mix keeps 20% GitHub code. The 7B choice itself (Coder-Base vs a general base) is not ablated at 7B in the paper.</p>
+</details>
+<p><strong>R6. arXiv papers are mathematical. Why might training on them not help GSM8K/MATH, and how far can the paper's conclusion be trusted?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Plausible mechanisms (speculative): arXiv text is research-level and notation-heavy, with few worked numeric problem-to-answer chains, so it is a domain mismatch for benchmarks of short computational word problems. MathPile is also 85% arXiv and English-only, and it hurts the Chinese benchmarks. The evidence: Tables 8 and 9 show no gain, or a loss, at 1.3B (150B tokens) and 7B (40B tokens), including miniF2F. The authors themselves limit the claim: other tasks (informalisation), mixtures with other data, and larger scale are all untested. So the safe conclusion is "arXiv-only continued pretraining did not help <em>these</em> benchmarks at <em>these</em> scales".</p>
+</details>
+<p><strong>R7. What if all 64 sampled answers to a question are correct (or all wrong)? What does GRPO do, and why might this matter for curriculum?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>$r_i-\bar r=0$ for every $i$, so $\hat A=0$ (with an $\epsilon$ in the denominator to avoid $0/0$). The question then contributes no reward gradient, only the KL term. Questions that are too easy or too hard waste their 64 rollouts. Learning comes only from questions where the policy is inconsistent. That is ideal in one sense (it focuses on the frontier) and wasteful in another (compute is spent on degenerate groups). It also links to Maj@K: GRPO operates exactly on questions where $0\lt p\lt1$, which are the ones where sharpening can change the majority.</p>
+</details>
+<p><strong>R8. Compare the gradient coefficients of DPO and SFT. What does the DPO coefficient do as training proceeds, and why is that useful?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>SFT's coefficient is constantly 1, so it keeps pushing log-likelihood up indefinitely. DPO's is $\sigma(-\beta(\Delta^+-\Delta^-))$: 0.5 at zero margin, decaying to 0 as the chosen answer's log-ratio pulls ahead (0.076 at margin 5 with $\beta=0.5$, computed). DPO also applies the <em>negative</em> coefficient to the rejected answer. So DPO is self-limiting, which regularises it, and contrastive. But it is offline (pairs come from $\pi_{sft}$), and P6 explains why that falls behind online methods as the policy drifts.</p>
+</details>
+<p><strong>R9. Why does iterative GRPO reset $\pi_{ref}$ as well as retraining the RM?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>RM retraining addresses reward hacking and staleness: the policy's new outputs fall outside the RM's training distribution. The 10% replay prevents the RM from forgetting older judgments. Resetting $\pi_{ref}\leftarrow\pi_\theta$ re-centres the KL leash. Without the reset, the accumulated KL to the original SFT model would increasingly fight further improvement. With it, each iteration can move a bounded distance from the latest good policy. Fig. 6 shows the largest gain at iteration 1 and smaller gains after.</p>
+</details>
+<h3>Math problems</h3>
+<p><strong>M1. GRPO advantages.</strong> For $G=6$, binary rewards $(1,1,0,1,0,0)$. Compute $\hat A$ with population std, verify $\sum\hat A=0$ and $\sum\hat A^2=G$, and give the online-RFT coefficients.</p>
+<details>
+<summary>Solution</summary>
+<p>$p=3/6=0.5$, mean $0.5$, std $\sqrt{0.25}=0.5$. Correct: $(1-0.5)/0.5=+1$. Wrong: $-1$. So $\hat A=(+1,+1,-1,+1,-1,-1)$, with sum 0 and sum of squares 6. The closed form $\sqrt{(1-p)/p}=1$ agrees. Online RFT gives $(1,1,0,1,0,0)$. (Same structure as the computed 4/8 row: $\pm1.000$.)</p>
+</details>
+<p><strong>M2. Hard vs easy questions.</strong> With $G=8$, compute the advantage of a correct answer when 1 of 8 is correct, and of a wrong answer when 7 of 8 are correct. Interpret.</p>
+<details>
+<summary>Solution</summary>
+<p>Computed: 1 of 8 correct gives $\tilde r_{\text{correct}}=\sqrt{0.875/0.125}=\sqrt7=+2.646$ (the wrong ones get $-0.378$). 7 of 8 correct gives $\tilde r_{\text{wrong}}=-\sqrt7=-2.646$ (the correct ones get $+0.378$). GRPO spends most of its gradient on the <em>surprising</em> sample: the rare success on a hard question or the rare failure on an easy one. Online RFT would give $+1$ to the rare success, and give 0 to the rare failure while still pushing the seven routine successes up.</p>
+</details>
+<p><strong>M3. Process-supervised advantages.</strong> $G=2$. Output $o_1$ has steps ending at tokens (10, 25, 40) with PRM scores (0.9, 0.8, 0.2). Output $o_2$ has steps ending at (15, 30) with scores (0.7, 0.9). Compute the token advantages.</p>
+<details>
+<summary>Solution</summary>
+<p>Pool $\mathbf R=(0.9,0.8,0.2,0.7,0.9)$: mean $0.7$, population std $0.2608$. Normalised: $o_1=(0.767,0.384,-1.917)$, $o_2=(0.000,0.767)$. Reward-to-go sums (computed): $o_1$ tokens 1 to 10 get $-0.767$, tokens 11 to 25 get $-1.534$, tokens 26 to 40 get $-1.917$; $o_2$ tokens 1 to 15 get $+0.767$, tokens 16 to 30 get $+0.767$. The faulty final step of $o_1$ takes the most blame, and its good first step is only mildly penalised, because later steps failed.</p>
+</details>
+<p><strong>M4. k3 estimator.</strong> $\pi_\theta=(0.6,0.3,0.1)$ and $\pi_{ref}=(0.3,0.5,0.2)$. Compute $k_1$ and $k_3$ per token, their expectations under $\pi_\theta$, and the true KL. Which has the lower variance?</p>
+<details>
+<summary>Solution</summary>
+<p>$\rho=\pi_{ref}/\pi_\theta=(0.5,1.667,2.0)$. $k_1=-\log\rho=(0.693,-0.511,-0.693)$. $k_3=\rho-\log\rho-1=(0.193,0.156,0.307)$. $\mathbb E_{\pi_\theta}[k_1]=\mathbb E[k_3]=0.19333=\mathrm{KL}(\pi_\theta\Vert\pi_{ref})$, and $\mathbb E[\rho]=1$ exactly. Variances: $k_1$ 0.3772, $k_3$ 0.0017. $k_3$ never goes negative. $k_2$ has mean 0.2073, so it is biased. (All computed.)</p>
+</details>
+<p><strong>M5. Full GRPO gradient coefficient.</strong> $\beta=0.04$. A token in an answer with $\hat A=-1$ has $\pi_\theta=0.6$ and $\pi_{ref}=0.3$. Another token, with $\hat A=+1$, has $\pi_\theta=0.2$ and $\pi_{ref}=0.4$. Compute each GC, and also the DPO coefficient for margins $\Delta^+=2,\Delta^-=-3$ with $\beta_{DPO}=0.1$.</p>
+<details>
+<summary>Solution</summary>
+<p>$GC=\hat A+\beta(\pi_{ref}/\pi_\theta-1)$. First token: $-1+0.04(0.5-1)=-1.02$; the KL adds to the push-down because the policy already over-weights this token. Second token: $1+0.04(2-1)=1.04$; the KL adds to the push-up because the policy under-weights it relative to the reference. DPO: $z=0.1\times(2-(-3))=0.5$, so $\sigma(-0.5)=0.3775$ on the chosen answer and $-0.3775$ on the rejected one. The loss is $-\log\sigma(0.5)=0.474$. (Computed.)</p>
+</details>
+<p><strong>M6. Maj@K vs Pass@K simulation.</strong> Three questions, with answer distributions (correct answer listed first). Instruct: easy (0.8, 0.1, 0.1), medium (0.30, 0.35, 0.20, 0.15), hard (0, 0.5, 0.3, 0.2). RL: easy (0.95, 0.03, 0.02), medium (0.45, 0.25, 0.20, 0.10), hard (0, 0.6, 0.3, 0.1). Compute average Pass@K and Maj@K for K in {1, 16, 64}.</p>
+<details>
+<summary>Solution</summary>
+<p>Pass@K exact: $1-(1-p_c)^K$. Maj@K computed exactly by enumerating every multinomial count vector of $K$ samples (ties broken uniformly at random). Averages over the three questions:</p>
+<table>
+<thead>
+<tr>
+<th>K</th>
+<th>Pass@K Instruct</th>
+<th>Pass@K RL</th>
+<th>Maj@K Instruct</th>
+<th>Maj@K RL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0.367</td>
+<td>0.467</td>
+<td>0.367</td>
+<td>0.467</td>
+</tr>
+<tr>
+<td>16</td>
+<td>0.666</td>
+<td>0.667</td>
+<td>0.446</td>
+<td>0.593</td>
+</tr>
+<tr>
+<td>64</td>
+<td>0.667</td>
+<td>0.667</td>
+<td>0.434</td>
+<td>0.657</td>
+</tr>
+</tbody>
+</table>
+<p>The Pass@K curves converge to the same ceiling, $2/3$, because the hard question has $p_c=0$ in both models. Maj@K separates: the medium question flips from "wrong mode wins" (Maj@64 $=0.301$, i.e. the 0.35 wrong answer wins the vote with probability $0.677$) to "correct mode wins" (0.971). Per question at $K=64$: Instruct $(1.000, 0.301, 0)$, RL $(1.000, 0.971, 0)$. This is the qualitative shape of Fig. 7.</p>
+</details>
+<p><strong>M7. Corpus arithmetic.</strong> (a) How many epochs of each corpus does a 150B-token run see? (b) In the 500B-token 7B run, how many tokens come from the DeepSeekMath Corpus, and how many epochs is that?</p>
+<details>
+<summary>Solution</summary>
+<p>(a) MathPile $150/8.9=16.9$, OpenWebMath $11.0$, Proof-Pile-2 $2.89$, DeepSeekMath $1.25$. The small corpora are heavily repeated, which explains their plateaus in Fig. 3. (b) $0.56\times500=280$B tokens, which is $280/120.2=2.33$ epochs. The rest: 20B AlgebraicStack, 50B arXiv, 100B code, 50B natural language. (Computed.)</p>
+</details>
+<p><strong>M8. Clipping.</strong> $\varepsilon=0.2$. For $(\rho,\hat A)\in\{(1.3,+1),(0.7,+1),(1.3,-1),(0.7,-1)\}$, give the clipped objective and whether a gradient flows. Why is the clip irrelevant in the paper's own RL run?</p>
+<details>
+<summary>Solution</summary>
+<p>Objectives: $1.2$ (clipped, no gradient), $0.7$ (gradient flows), $-1.3$ (gradient flows), $-0.8$ (clipped, no gradient). The min only removes incentive to move further in the direction the advantage already favours. In the paper the policy "only has a single update following each exploration stage", so $\pi_\theta=\pi_{\theta_{old}}$ when the gradient is computed, $\rho=1$, and the clip never binds. That is why Appendix A.1 can drop the min and clip.</p>
+</details>
+<hr />
+<h2>Cheat-sheet lines</h2>
+<ul>
+<li>Corpus: OpenWebMath seed (500K pos / 500K neg), fastText (dim 256, lr 0.1, 3-gram, minCount 3, 3 epochs), 40B dedup CC pages, domain math if over 10% recalled, humans mark URL paths, 4 iterations, <strong>35.5M pages, 120.2B tokens</strong> (8.8x OWM, 2.3x Proof-Pile-2); stop at 98% overlap; 10-gram decontamination.</li>
+<li>Base 7B = DeepSeek-Coder-Base-v1.5 + 500B tokens (56% DSM, 4% AlgebraicStack, 10% arXiv, 20% code, 10% NL): GSM8K 64.2, MATH 36.2 (beats Minerva 540B's 58.8 / 33.6).</li>
+<li>SFT 776K examples (CoT, PoT, tool), 500 steps, batch 256, lr 5e-5 → Instruct: GSM8K 82.9, MATH 46.8.</li>
+<li>RL: 144K GSM8K/MATH CoT questions, $G=64$, $\beta=0.04$, lr 1e-6, max length 1024, 1 update per batch → RL: <strong>GSM8K 88.2, MATH 51.7, CMATH 88.8</strong>; maj@64 MATH 60.9.</li>
+<li>GRPO: $\mathcal J=\mathbb E\frac1G\sum_i\frac1{|o_i|}\sum_t\{\min[\rho_{i,t}\hat A_{i,t},\mathrm{clip}(\rho_{i,t},1\pm\varepsilon)\hat A_{i,t}]-\beta\mathbb D_{KL}\}$.</li>
+<li>Outcome: $\hat A_{i,t}=(r_i-\bar r)/\mathrm{std}(\mathbf r)$. Binary: $+\sqrt{(1-p)/p}$, $-\sqrt{p/(1-p)}$. $\sum\hat A=0$, $\sum\hat A^2=G$. All-same group gives zero signal.</li>
+<li>Process: normalise all step rewards in the group jointly; $\hat A_{i,t}=\sum_{\mathrm{index}(j)\ge t}\tilde r_i^{\mathrm{index}(j)}$ (reward-to-go).</li>
+<li>$k_3=\rho-\log\rho-1$, $\rho=\pi_{ref}/\pi_\theta$: $\ge0$ since $\log x\le x-1$; unbiased since $\mathbb E_{\pi_\theta}\rho=1$; its gradient is $\beta(\rho-1)\nabla\log\pi_\theta$ (restoring force).</li>
+<li>Unified: $\nabla\mathcal J=\mathbb E_{\mathcal D}[\frac1{|o|}\sum_tGC\,\nabla\log\pi_\theta]$. GCs: SFT 1; RFT/Online RFT $\mathbb I(o)$; DPO $\pm\sigma(\beta\Delta^--\beta\Delta^+)$; PPO $A_t$; GRPO $\hat A+\beta(\pi_{ref}/\pi_\theta-1)$.</li>
+<li>Mean-centring identity: $r_i-\bar r=\frac{G-1}{G}(r_i-b_{-i})$, so it is unbiased up to scale; the std division adds a per-question reweighting.</li>
+<li>Pass@K $=1-(1-p)^K$ (estimator $1-\binom{n-c}{K}/\binom nK$); Maj@K tends to $\mathbb 1[\text{correct answer is the mode}]$.</li>
+</ul>
+<p><strong>Five takeaways</strong></p>
+<ol>
+<li>Data beats scale here. A carefully mined 120B-token web corpus lets a 7B model match or beat a 540B model on GSM8K and MATH, and arXiv-only data did not help.</li>
+<li>Code first, then maths. Code pretraining helps maths with and without tools (Table 6), and mixing code in prevents forgetting.</li>
+<li>GRPO = PPO minus the critic. The group mean and std give a per-question baseline for free, and the KL goes in the loss via the unbiased, non-negative $k_3$.</li>
+<li>All post-training methods are one formula; they differ in data source (offline vs online) and gradient coefficient (constant, 0/1, self-limiting, signed and graded). Online beats offline, signed and graded beats 0/1, and step-level beats outcome-level (Fig. 5).</li>
+<li>In this paper, RL improves Maj@K but not Pass@K. It sharpens the distribution toward answers the model could already reach. Capability gains will need better data, better exploration and better reward models (Sec. 5.2.3).</li>
+</ol>
+<h2>Errata and verification notes</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Where</th>
+<th>What the chapter/paper/slide says</th>
+<th>Verified value and source (URL)</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1</td>
+<td>Citation</td>
+<td>v3, 27 Apr 2024; no venue</td>
+<td>arXiv listing: v1 5 Feb 2024, v2 6 Feb 2024, v3 27 Apr 2024 (latest); no journal-ref or venue field. https://arxiv.org/abs/2402.03300</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E2</td>
+<td>Math, corpus size ratios</td>
+<td>"almost 7 times the size of the math web pages used by Minerva" implies about 17B tokens</td>
+<td>Minerva Table 1: math web pages 17.5B tokens (arXiv 21.0B). $120.2/17.5=6.87\approx7$. https://arxiv.org/abs/2206.14858</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E3</td>
+<td>Math, GRPO advantage worked example</td>
+<td>Paper writes $\mathrm{std}(\mathbf r)$ without saying population or sample</td>
+<td>v3 Sec. 4.1.2 still writes only $\frac{r_i-\mathrm{mean}(\mathbf r)}{\mathrm{std}(\mathbf r)}$. The official repo contains only inference/evaluation code (no RL training code), so the divisor cannot be checked. With $G=64$ the two differ by a factor $\sqrt{64/63}\approx1.008$. https://arxiv.org/abs/2402.03300 , https://github.com/deepseek-ai/DeepSeek-Math</td>
+<td>Could not verify</td>
+</tr>
+<tr>
+<td>E4</td>
+<td>What the paper did, Table 5</td>
+<td>Some cells are maj@32 (gray), extraction loses which</td>
+<td>arXiv HTML of v3 colours exactly two cells #808080: Gemini Ultra GSM8K 94.4% and Gemini Pro GSM8K 86.5%. All DeepSeekMath numbers are top-1. https://arxiv.org/html/2402.03300v3</td>
+<td>Confirmed online (marked in the table)</td>
+</tr>
+<tr>
+<td>E5</td>
+<td>What the paper did, RL setup</td>
+<td>"training batch size is 1024" with 64 samples per question; outputs or questions?</td>
+<td>Sec. 4.2 text is unchanged in v3 and the repo has no training config. If it counted outputs it would be 16 questions per batch; if questions, 65,536 outputs. https://arxiv.org/abs/2402.03300 , https://github.com/deepseek-ai/DeepSeek-Math</td>
+<td>Could not verify</td>
+</tr>
+<tr>
+<td>E6</td>
+<td>Map 4, Proofs (Maj@K vs Pass@K), Problem M6</td>
+<td>A reviewer suspected the toy example is inconsistent: with plain plurality voting the 0.35 wrong answer should win in the "before" case, so how is Maj@64 0.30?</td>
+<td>Recomputed exactly (enumerating all multinomial count vectors, ties split uniformly). Before: the 0.35 wrong answer wins the vote with probability 0.677 and the 0.30 correct answer with 0.301, so Maj@64 (the probability that the vote is correct) $=0.30$, i.e. the wrong mode does win. After: 0.971. Averages: Maj@16 0.446 / 0.593, Maj@64 0.434 / 0.657, Pass@64 0.667 for both. The example was correct; the earlier Monte-Carlo values (0.366, 0.466, 0.447) differed from the exact ones only in the third decimal and were replaced. Computed locally (no external source).</td>
+<td>Confirmed (recomputed); wording clarified</td>
+</tr>
+<tr>
+<td>E7</td>
+<td>What the paper did</td>
+<td>Headline numbers: 120B tokens from 35.5M pages, about 9x OpenWebMath, MATH 51.7% (RL), 60.9% with self-consistency over 64 samples; RL hyper-parameters (144K questions, RM lr 2e-5, policy lr 1e-6, KL 0.04, 64 samples, max length 1024, single update)</td>
+<td>All present verbatim in v3 (abstract, Sec. 2.1, Sec. 4.2). https://arxiv.org/abs/2402.03300</td>
+<td>Confirmed online</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Links worth bookmarking.</strong>
+- Paper: https://arxiv.org/abs/2402.03300 (HTML with the gray maj@32 cells visible: https://arxiv.org/html/2402.03300v3)
+- Official repo (models, evaluation scripts; no RL training code): https://github.com/deepseek-ai/DeepSeek-Math
+- Minerva data table: https://arxiv.org/abs/2206.14858</p><div class="pager"><a href="30-rl-rlhf-rlvr-grpo.html">&larr; RL, RLHF, RLVR, GRPO (Ch.6 notebook)</a><a href="32-deepseek-r1.html">DeepSeek-R1 &rarr;</a></div></main><script defer src="widgets.js"></script><script defer src="katex/katex.min.js"></script><script defer src="katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>

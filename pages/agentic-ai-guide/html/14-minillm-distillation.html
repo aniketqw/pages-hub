@@ -1,0 +1,1219 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>MiniLLM: Knowledge Distillation with Reverse KL and On-Policy Gradients</title><link rel=stylesheet href="katex/katex.min.css"><style>body{margin:0;font:16px/1.65 Georgia,serif;color:#1d1d1f;display:flex}nav{width:290px;min-width:290px;height:100vh;position:sticky;top:0;overflow:auto;background:#f4f5f8;padding:16px;box-sizing:border-box;font:14px/1.4 system-ui}nav a{display:block;padding:6px 8px;color:#333;text-decoration:none;border-radius:6px}nav a:hover{background:#e2e6ef}main{max-width:860px;padding:24px 40px 80px}h1{border-bottom:3px solid #3b5bdb;padding-bottom:6px}h2{margin-top:2em;color:#3b5bdb}h3{color:#364fc7}code{background:#eef;padding:1px 4px;border-radius:3px}pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px}table{border-collapse:collapse}td,th{border:1px solid #ccd;padding:4px 10px}blockquote{border-left:4px solid #3b5bdb;background:#eef2ff;margin:1em 0;padding:4px 16px}details{background:#fff8e1;border:1px solid #f0d58a;border-radius:6px;padding:6px 14px;margin:10px 0}summary{cursor:pointer;font-weight:600}svg{max-width:100%;height:auto;display:block;margin:12px auto}.katex-display{overflow-x:auto;overflow-y:hidden}div.refs{background:#eef7ee;border:1px solid #b5dbb5;border-radius:8px;padding:8px 14px;font:14px/1.5 system-ui;margin:10px 0 18px}nav .grp{font:700 11px system-ui;letter-spacing:.06em;color:#3b5bdb;margin:14px 8px 2px;text-transform:uppercase}nav a .n{display:inline-block;min-width:22px;color:#889;font-size:12px}nav a.cur{background:#3b5bdb;color:#fff}nav a.cur .n{color:#cfd8ff}nav a.home{font-weight:600}.crumb{font:13px system-ui;color:#667;margin-bottom:6px}.pager{display:flex;justify-content:space-between;gap:12px;font:14px system-ui;margin:14px 0}.pager a{color:#3b5bdb;text-decoration:none;border:1px solid #cdd5f5;border-radius:6px;padding:6px 10px}.toc h2{margin-top:1.4em}.toc li{margin:4px 0}section.warmup{background:#fffbea;border:2px solid #f2c94c;border-radius:10px;padding:6px 20px 14px;margin:14px 0}section.warmup h3{color:#8a6100;margin-top:.4em}.wtag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#8a6100;margin:10px 0 0}.deeptag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#3b5bdb;border-top:3px solid #3b5bdb;padding-top:6px;margin:26px 0 4px}@media print{nav{display:none}}</style><body><nav><a class=home href=index.html><b>CS G569 Guide</b> &middot; contents</a><div class="grp">START HERE: how to use this guide</div><a href="00-roadmap.html"><span class="n">1</span>Roadmap: the story and the study loop</a><a href="02-study-references.html"><span class="n">2</span>Educative sections to read first</a><div class="grp">STAGE 0: Math you need</div><a href="01-math-prereqs.html"><span class="n">3</span>Math toolkit (softmax, KL, policy gradient, SVD, Adam)</a><div class="grp">STAGE 1: Build, shrink, adapt, decode a model</div><a href="03-atlas-foundations.html"><span class="n">4</span>Walkthrough of the 6 papers (read first)</a><a href="10-transformer.html"><span class="n">5</span>Transformer</a><a href="11-bert.html"><span class="n">6</span>BERT and Jev-like decision models</a><a href="12-lora-peft.html"><span class="n">7</span>LoRA / PEFT</a><a href="13-quantization.html"><span class="n">8</span>Quantization</a><a class="cur" href="14-minillm-distillation.html"><span class="n">9</span>MiniLLM distillation</a><a href="15-decoding-sampling.html"><span class="n">10</span>Decoding and nucleus sampling</a><div class="grp">STAGE 2: Measure it (Indic evaluation)</div><a href="04-atlas-evals-and-rl.html"><span class="n">11</span>Walkthrough of Stage 2-3 readings (read first)</a><a href="20-indicxtreme.html"><span class="n">12</span>IndicXTREME</a><a href="21-indicgenbench.html"><span class="n">13</span>IndicGenBench</a><div class="grp">STAGE 3: Improve it with reward (RL for LLMs)</div><a href="30-rl-rlhf-rlvr-grpo.html"><span class="n">14</span>RL, RLHF, RLVR, GRPO (Ch.6 notebook)</a><a href="31-deepseekmath.html"><span class="n">15</span>DeepSeekMath</a><a href="32-deepseek-r1.html"><span class="n">16</span>DeepSeek-R1</a><div class="grp">STAGE 4: Make it act (agentic RL)</div><a href="05-atlas-agentic-rl-environments.html"><span class="n">17</span>Walkthrough of Stage 4-5 readings (read first)</a><a href="40-agentic-rl.html"><span class="n">18</span>Agentic RL: Wolfe blog + Kimi-Researcher</a><div class="grp">STAGE 5: Give it worlds to learn in (RL environments)</div><a href="50-reasoning-gym.html"><span class="n">19</span>Reasoning Gym</a><a href="51-swe-gym.html"><span class="n">20</span>SWE-Gym</a><a href="52-multiturn-tooluse-art-e.html"><span class="n">21</span>Multi-turn tool use + ART-E</a><a href="53-agent-world-model.html"><span class="n">22</span>Agent World Model</a><a href="54-infiniteweb.html"><span class="n">23</span>InfiniteWeb</a><div class="grp">STAGE 6: Let it improve itself</div><a href="06-atlas-self-improvement-multiagent.html"><span class="n">24</span>Walkthrough of Stage 6-7 readings (read first)</a><a href="60-gepa.html"><span class="n">25</span>GEPA</a><a href="61-darwin-godel-machine.html"><span class="n">26</span>Darwin Godel Machine</a><a href="62-meta-harness.html"><span class="n">27</span>Meta-Harness</a><div class="grp">STAGE 7: Many agents together</div><a href="70-s3-multiagent.html"><span class="n">28</span>s3: cooperative multi-agent RL</a><div class="grp">FINAL: exam drill</div><a href="98-cross-paper.html"><span class="n">29</span>Cross-paper comparisons</a><a href="97-slide-errata.html"><span class="n">30</span>Errata: slide mistakes and paper typos</a><a href="99-cheatsheet.html"><span class="n">31</span>Cheat sheet (1 page, 2 sides)</a></nav><main><div class="pager"><a href="13-quantization.html">&larr; Quantization</a><a href="15-decoding-sampling.html">Decoding and nucleus sampling &rarr;</a></div><div class="crumb">STAGE 1: Build, shrink, adapt, decode a model &middot; step 9 of 31</div><h1>MiniLLM: Knowledge Distillation with Reverse KL and On-Policy Gradients</h1><div class="refs"><b>Read alongside:</b> <a href="https://arxiv.org/abs/2306.08543">Paper (arXiv)</a> &middot; <a href="../../papers/04_MiniLLM.pdf">PDF copy</a> &middot; <a href="https://kudhru.github.io/m26-agentic-ai-cm/knowledge-distillation/minillm-slides.pdf">Class slides</a> &middot; <a href="03-atlas-foundations.html">Plain-language walkthrough (Paper Atlas)</a> &middot; <a href="02-study-references.html">Educative sections</a></div><section class="warmup"><div class="wtag">100-level warm-up: read this first</div><h3>100-level warm-up: teaching a small model to imitate a big one</h3>
+<p><strong>The problem in one story.</strong> A master chef knows two famous dishes, curry and pasta. Her apprentice has a small kitchen and can only master one style well. You can tell the apprentice two different things. "Make sure everything the master might cook, you can cook too." Or: "Never serve anything the master would refuse to serve." The first rule makes the apprentice try to cover both dishes, and he ends up serving a strange curry-pasta in the middle. The second rule makes him pick one dish and cook it properly. For a model that writes text, the strange middle dish is a made-up fact or a broken sentence.</p>
+<p><strong>Words you need first</strong></p>
+<ul>
+<li><strong>teacher / student</strong> = the big model that already works, and the small model we are training to copy it.</li>
+<li><strong>distribution</strong> = a list of probabilities that add up to 1 (sat 0.49, ran 0.49, purred 0.01, flew 0.01).</li>
+<li><strong>distillation</strong> = training the student on the teacher's whole probability list, not just on one right word.</li>
+<li><strong>KL divergence</strong> = a number saying how different two distributions are (0 means identical, bigger means more different).</li>
+<li><strong>forward KL</strong> = KL measured with the teacher doing the averaging. It punishes the student for missing anything the teacher likes.</li>
+<li><strong>reverse KL</strong> = KL measured with the student doing the averaging. It punishes the student for saying things the teacher dislikes.</li>
+<li><strong>temperature</strong> = a knob that flattens a distribution so small probabilities become easier to see (at a high setting, 0.0009 grows to 0.09).</li>
+<li><strong>on-policy</strong> = the student trains on text that the student itself generated.</li>
+</ul>
+<p><strong>The idea in 6 small steps</strong></p>
+<ol>
+<li><strong>Ordinary training uses a one-hot target.</strong> The loss only looks at the single word that appeared in the data. The model never learns that "ran" was also a fine word. Example: if the student gave truth "sat" a probability of 0.60, the loss is $-\log 0.60=0.5108$.</li>
+<li><strong>Distillation hands over the whole list.</strong> The teacher says sat 0.70, ran 0.20, and so on, so the student learns how plausible each wrong answer is. This is the same as minimising forward KL.</li>
+<li><strong>Temperature makes the teacher's opinions visible.</strong> For teacher scores $[6,3,2,-1]$, the plain softmax gives $[0.9354, 0.0466, 0.0171, 0.0009]$. At temperature 4 it gives $[0.4965, 0.2345, 0.1827, 0.0863]$. Now you can see "flew" is much worse than "ran".</li>
+<li><strong>KL is not symmetric.</strong> Take teacher $p=[0.70,0.25,0.05]$ and student $q=[0.40,0.40,0.20]$. Forward KL is 0.2049 and reverse KL is 0.2414. The two directions disagree about what counts as a big mistake.</li>
+<li><strong>A small student must compromise, and the direction picks the compromise.</strong> In the cat toy, the teacher puts 0.49 on "sat", 0.49 on "ran", and 0.01 on each of the two words in between. A student with one bump, trained with forward KL, flattens to about [0.25, 0.25, 0.25, 0.25], which puts half its mass on the two words in between. Reverse KL commits to "sat" and puts only 0.02 there.</li>
+<li><strong>Reverse KL needs the student's own samples.</strong> The student must generate text, the teacher scores each token, and the student pushes up tokens the teacher likes more than it does. That is reinforcement learning, and it also trains the student on its own mistakes, which is what it faces at test time.</li>
+</ol>
+<p><strong>Picture it</strong></p>
+<p><svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <text x="10" y="20" font-weight="bold">Teacher with two modes, four words, probability as bar height</text>
+  <g fill="#9ec5fe" stroke="#333">
+    <rect x="40" y="50" width="40" height="98"/><rect x="100" y="146" width="40" height="2"/><rect x="160" y="146" width="40" height="2"/><rect x="220" y="50" width="40" height="98"/>
+  </g>
+  <text x="30" y="168">sat</text><text x="86" y="168">purred</text><text x="150" y="168">flew</text><text x="224" y="168">ran</text>
+  <text x="40" y="190" fill="#1c64d6">teacher</text>
+  <g fill="#f4a3a3" stroke="#333">
+    <rect x="340" y="98" width="40" height="50"/><rect x="400" y="98" width="40" height="50"/><rect x="460" y="98" width="40" height="50"/><rect x="520" y="98" width="40" height="50"/>
+  </g>
+  <text x="340" y="80" fill="#b03030">forward KL: flat, covers all</text>
+  <text x="340" y="168">sat   purred  flew   ran</text>
+  <text x="340" y="190" fill="#b03030">half the mass on words in the gap</text>
+  <text x="340" y="210" fill="#2f9e44">reverse KL: almost all on "sat"</text>
+</svg></p>
+<p>The left bars are the teacher. The right bars are what forward KL gives a one-bump student. Reverse KL would instead stack nearly everything on "sat".</p>
+<p><strong>Try it yourself</strong></p>
+<div class="widget" data-w="kl-fit"></div>
+
+<p>What to try: the target has two peaks and the fitted curve has one. Switch between forward and reverse KL and watch where the fitted curve sits. Forward should land in the empty valley between the peaks. Reverse should sit on one peak.</p>
+<p><strong>Check yourself</strong></p>
+<ol>
+<li>In one phrase each, what do forward KL and reverse KL make a small student do?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>Forward KL makes it cover everything the teacher likes (mode-covering). Reverse KL makes it avoid everything the teacher dislikes and focus on one good answer (mode-seeking).</p>
+</details>
+<ol start="2">
+<li>What if the student were as big as the teacher and could match it exactly? Would the direction matter?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>No. Both KL values are 0 only when the two distributions are identical, and an exact match reaches that point in either direction. The direction only matters when the student has to compromise.</p>
+</details>
+<ol start="3">
+<li>Teacher logits give $[0.9354, 0.0466, 0.0171, 0.0009]$ at temperature 1. About how many times bigger is the second entry than the fourth, and why does a higher temperature help the student?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>$0.0466/0.0009$ is about 52 times, a ratio buried in tiny numbers. At temperature 4 the entries are $0.2345$ and $0.0863$, so the student can see the ranking among the wrong answers.</p>
+</details>
+<p><strong>Where to go next.</strong> In the deep chapter, read "Toy example: the cat that sat or ran", then "5. Forward vs reverse KL" and "5a. The single-Gaussian-to-bimodal experiment" in "The math, step by step". Read "6. MiniLLM's objective" last, once the two directions feel natural.</p></section><div class="deeptag">Deep chapter starts here: the full math and the paper details</div>
+<blockquote>
+<p><strong>One-line idea.</strong> To shrink a generative LLM, train the small student to minimise the <em>reverse</em> KL divergence $\mathrm{KL}[q_\theta\|p]$ from the teacher, sampling responses from the student itself (on-policy) and optimising with a stabilised policy gradient whose per-token reward is $\log p/q_\theta$.</p>
+<p><strong>Citation.</strong> Yuxian Gu, Li Dong, Furu Wei, Minlie Huang. <em>MiniLLM: Knowledge Distillation of Large Language Models</em> (ICLR 2024; arXiv:2306.08543, the v6 version in our reading list is retitled <em>MiniLLM: On-Policy Distillation of Large Language Models</em>). Tsinghua CoAI group and Microsoft Research.</p>
+<p><strong>Where it sits.</strong> The Quantization chapter cut inference cost by storing the <em>same</em> model in fewer bits. LoRA/PEFT cut <em>training</em> cost. Neither gives you a genuinely smaller network. Knowledge distillation does, but the standard recipes (word-level KD, sequence-level KD) were designed for classifiers and minimise <em>forward</em> KL, which behaves badly when the target is a many-moded text distribution. MiniLLM fixes the objective and, in doing so, turns distillation into reinforcement learning: student = policy, teacher = reward. That RL view leads straight into the RL/GRPO chapters (DeepSeekMath, DeepSeek-R1), and its "sample from yourself" principle connects to the Decoding &amp; Nucleus Sampling chapter (degenerate text, low-probability tails).</p>
+</blockquote>
+<hr />
+<h2>Intuition first</h2>
+<h3>The story</h3>
+<p>A language model is trained one token at a time. Given "the cat", it produces a probability distribution over the whole vocabulary, and ordinary training pushes up the probability of the word that actually came next in the data ("sat"). The loss only looks at one entry of that distribution; the rest of the probability mass is invisible to it.</p>
+<p><strong>Distillation</strong> replaces "the word that actually came next" with "what a big, smart teacher model thinks should come next". The teacher hands over a whole distribution (say 70% "sat", 20% "ran", ...), so the student learns not just the right answer but <em>how plausible every wrong answer is</em>. Hinton called this extra signal "dark knowledge".</p>
+<p>Now the twist. A student is small. It <em>cannot</em> reproduce every nuance of the teacher. So the student must make compromises, and the question is: <strong>which compromises do we let it make?</strong> There are two natural choices, corresponding to the two directions of KL divergence:</p>
+<ul>
+<li><strong>Forward KL $\mathrm{KL}[p\|q]$ ("cover everything"):</strong> the student is punished terribly if there is <em>anything</em> the teacher might say that the student considers impossible. A small student with one "bump" of confidence therefore stretches that bump to touch every place the teacher likes, including the gap <em>between</em> them. In text, the gap is made of sentences the teacher would never say: half-"sat"-half-"ran" mush, invented facts, broken syntax. When the student generates freely it samples from those gaps. That is hallucination by construction.</li>
+<li><strong>Reverse KL $\mathrm{KL}[q\|p]$ ("only say what you're sure the teacher likes"):</strong> the student is punished terribly if it puts probability where the teacher says "no", and barely punished for ignoring some of the teacher's options. The student picks one good way of answering and does it well.</li>
+</ul>
+<p>For open-ended generation we usually want one <em>correct</em> answer more than we want every possible phrasing. So reverse KL is the right compromise.</p>
+<p>The catch: reverse KL is an expectation <strong>under the student's own distribution</strong> ($y\sim q_\theta$). Changing $\theta$ changes which sentences get sampled, so you cannot just backpropagate through a fixed dataset. You must generate from the student, ask the teacher to score each token, and push up tokens the teacher likes more than the student does. That is exactly policy-gradient RL, with reward $r_t=\log p(y_t\mid\cdot)-\log q_\theta(y_t\mid\cdot)$. And because the student trains on its <em>own</em> generations, it learns to recover from its own mistakes, which is what it will face at inference (fixing <strong>exposure bias</strong>).</p>
+<h3>Toy example: the cat that sat or ran</h3>
+<p>Context "the cat ___", four candidate tokens laid out in a line: sat, purred, flew, ran. The teacher likes two of them:</p>
+<table>
+<thead>
+<tr>
+<th>token</th>
+<th>sat</th>
+<th>purred</th>
+<th>flew</th>
+<th>ran</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>teacher $p$</td>
+<td>0.49</td>
+<td>0.01</td>
+<td>0.01</td>
+<td>0.49</td>
+</tr>
+</tbody>
+</table>
+<p>Make the student capacity-limited: it can only express a <em>single bump</em> $q_i\propto\exp(-(i-\mu)^2/2s^2)$ over positions $i=0,1,2,3$ (two parameters, $\mu$ and $s$). Fitting by grid search (computed in code):</p>
+<table>
+<thead>
+<tr>
+<th>fit</th>
+<th>best $(\mu,s)$</th>
+<th>$q$ = [sat, purred, flew, ran]</th>
+<th>mass on the two "void" tokens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$\arg\min \mathrm{KL}[p\|q]$ (forward)</td>
+<td>$\mu=1.5$, $s\to\infty$ (KL falls monotonically: 0.650 at $s=3$, 0.600 at $s=10$, limit 0.595)</td>
+<td>$\to$ [0.25, 0.25, 0.25, 0.25]</td>
+<td><strong>0.50</strong></td>
+</tr>
+<tr>
+<td>$\arg\min \mathrm{KL}[q\|p]$ (reverse)</td>
+<td>a ridge of equivalent $(\mu,s)$ (e.g. $(-0.99,0.62)$ or $(-5.98,1.31)$), KL $\approx 0.692$</td>
+<td>$\approx$ [0.978, 0.022, 0.000, 0.000]</td>
+<td><strong>0.02</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Forward KL flattens all the way to uniform and spends half its mass on "purred"/"flew", things the teacher puts 2% on. Reverse KL commits to "sat" and says something real. (The class slides show the same qualitative picture with illustrative numbers $q_{\text{fwd}}=[0.03,0.47,0.47,0.03]$ and $q_{\text{rev}}=[0.80,0.20,0,0]$; those are hand-drawn shapes, not optima of a stated family. The numbers above are the actual optima of the bump family I defined.)</p>
+<hr />
+<h2>Visual map</h2>
+<h3>Diagram 1: mode-covering vs mode-seeking on a bimodal teacher (computed curves)</h3>
+<p>Teacher $p=0.7\,\mathcal N(2,1^2)+0.3\,\mathcal N(9,1.5^2)$. Student family: a single Gaussian. Curves below are plotted from the computed optima (forward: $\mathcal N(4.10,3.42^2)$; reverse: $\mathcal N(2.01,1.02^2)$).</p>
+<p><svg viewBox="0 0 720 380" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica,Arial,sans-serif">
+  <rect x="0" y="0" width="720" height="380" fill="#ffffff"/>
+  <line x1="60" y1="300" x2="670" y2="300" stroke="#333" stroke-width="1.5"/>
+  <line x1="60" y1="300" x2="60" y2="40" stroke="#333" stroke-width="1.5"/>
+  <text x="140" y="320" font-size="13" text-anchor="middle">0</text>
+  <text x="220" y="320" font-size="13" text-anchor="middle">2</text>
+  <text x="300" y="320" font-size="13" text-anchor="middle">4</text>
+  <text x="380" y="320" font-size="13" text-anchor="middle">6</text>
+  <text x="460" y="320" font-size="13" text-anchor="middle">8</text>
+  <text x="540" y="320" font-size="13" text-anchor="middle">10</text>
+  <text x="620" y="320" font-size="13" text-anchor="middle">12</text>
+  <text x="365" y="345" font-size="13" text-anchor="middle">x (think: the space of possible responses)</text>
+  <rect x="330" y="60" width="80" height="240" fill="#ffe3e3" opacity="0.6"/>
+  <text x="370" y="56" font-size="12" text-anchor="middle" fill="#c92a2a">void of p</text>
+  <path d="M60.0,299.9 L70.0,299.8 L80.0,299.5 L90.0,298.9 L100.0,297.7 L110.0,295.2 L120.0,290.8 L130.0,283.3 L140.0,271.7 L150.0,254.7 L160.0,232.0 L170.0,204.1 L180.0,173.0 L190.0,141.9 L200.0,115.2 L210.0,97.0 L220.0,90.6 L230.0,97.0 L240.0,115.2 L250.0,141.9 L260.0,172.9 L270.0,204.1 L280.0,231.9 L290.0,254.6 L300.0,271.4 L310.0,282.9 L320.0,290.1 L330.0,294.1 L340.0,296.0 L350.0,296.3 L360.0,295.6 L370.0,294.1 L380.0,291.8 L390.0,288.8 L400.0,285.1 L410.0,280.6 L420.0,275.4 L430.0,269.7 L440.0,263.7 L450.0,257.7 L460.0,252.1 L470.0,247.2 L480.0,243.4 L490.0,241.0 L500.0,240.2 L510.0,241.0 L520.0,243.4 L530.0,247.2 L540.0,252.1 L550.0,257.7 L560.0,263.7 L570.0,269.7 L580.0,275.4 L590.0,280.6 L600.0,285.1 L610.0,288.9 L620.0,291.9 L630.0,294.3 L640.0,296.1 L650.0,297.4 L660.0,298.3" fill="none" stroke="#1c7ed6" stroke-width="3"/>
+  <path d="M60.0,282.2 L70.0,279.8 L80.0,277.2 L90.0,274.3 L100.0,271.3 L110.0,268.0 L120.0,264.6 L130.0,261.1 L140.0,257.4 L150.0,253.6 L160.0,249.7 L170.0,245.8 L180.0,242.0 L190.0,238.1 L200.0,234.4 L210.0,230.9 L220.0,227.5 L230.0,224.3 L240.0,221.5 L250.0,219.0 L260.0,216.8 L270.0,215.1 L280.0,213.7 L290.0,212.8 L300.0,212.4 L310.0,212.5 L320.0,213.0 L330.0,214.0 L340.0,215.4 L350.0,217.2 L360.0,219.4 L370.0,222.0 L380.0,224.9 L390.0,228.1 L400.0,231.6 L410.0,235.2 L420.0,238.9 L430.0,242.7 L440.0,246.6 L450.0,250.5 L460.0,254.4 L470.0,258.1 L480.0,261.8 L490.0,265.3 L500.0,268.7 L510.0,271.9 L520.0,274.9 L530.0,277.7 L540.0,280.3 L550.0,282.7 L560.0,284.9 L570.0,286.8 L580.0,288.6 L590.0,290.2 L600.0,291.6 L610.0,292.9 L620.0,294.0 L630.0,294.9 L640.0,295.7 L650.0,296.5 L660.0,297.1" fill="none" stroke="#e8590c" stroke-width="3" stroke-dasharray="8,5"/>
+  <path d="M60.0,299.9 L70.0,299.7 L80.0,299.2 L90.0,298.3 L100.0,296.3 L110.0,292.6 L120.0,286.0 L130.0,275.2 L140.0,258.4 L150.0,234.4 L160.0,202.6 L170.0,163.9 L180.0,120.9 L190.0,78.1 L200.0,41.1 L210.0,15.7 L220.0,6.1 L230.0,13.9 L240.0,37.9 L250.0,73.8 L260.0,116.3 L270.0,159.5 L280.0,198.9 L290.0,231.4 L300.0,256.3 L310.0,273.7 L320.0,285.1 L330.0,292.1 L340.0,296.0 L350.0,298.1 L360.0,299.2 L370.0,299.7 L380.0,299.9 L390.0,299.9 L400.0,300.0 L660.0,300.0" fill="none" stroke="#2f9e44" stroke-width="3"/>
+  <rect x="450" y="70" width="250" height="88" fill="#ffffff" stroke="#999"/>
+  <line x1="460" y1="88" x2="490" y2="88" stroke="#1c7ed6" stroke-width="3"/>
+  <text x="498" y="92" font-size="13">teacher p (2 modes)</text>
+  <line x1="460" y1="112" x2="490" y2="112" stroke="#e8590c" stroke-width="3" stroke-dasharray="8,5"/>
+  <text x="498" y="116" font-size="13">forward KL fit (covers)</text>
+  <line x1="460" y1="136" x2="490" y2="136" stroke="#2f9e44" stroke-width="3"/>
+  <text x="498" y="140" font-size="13">reverse KL fit (seeks)</text>
+  <text x="372" y="205" font-size="12" fill="#e8590c" text-anchor="middle">q is 18x p here</text>
+  <line x1="372" y1="209" x2="372" y2="219" stroke="#e8590c" stroke-width="1.5"/>
+</svg></p>
+<h3>Diagram 2: who generates the data? Word-level KD vs SeqKD vs MiniLLM</h3>
+<p><svg viewBox="0 0 760 330" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica,Arial,sans-serif">
+  <defs><marker id="a2" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+  <rect width="760" height="330" fill="#fff"/>
+  <text x="125" y="24" font-size="15" font-weight="bold" text-anchor="middle">Word-level KD</text>
+  <text x="380" y="24" font-size="15" font-weight="bold" text-anchor="middle">Sequence-level KD</text>
+  <text x="635" y="24" font-size="15" font-weight="bold" text-anchor="middle">MiniLLM (on-policy)</text>
+  <rect x="45" y="45" width="160" height="40" rx="6" fill="#e7f5ff" stroke="#1c7ed6"/>
+  <text x="125" y="70" font-size="13" text-anchor="middle">dataset y (human)</text>
+  <rect x="45" y="135" width="160" height="40" rx="6" fill="#fff4e6" stroke="#e8590c"/>
+  <text x="125" y="160" font-size="13" text-anchor="middle">teacher p(.|y_lt)</text>
+  <rect x="45" y="225" width="160" height="40" rx="6" fill="#ebfbee" stroke="#2f9e44"/>
+  <text x="125" y="250" font-size="13" text-anchor="middle">student q(.|y_lt)</text>
+  <line x1="125" y1="85" x2="125" y2="133" stroke="#333" marker-end="url(#a2)"/>
+  <text x="132" y="113" font-size="12">prefix</text>
+  <line x1="125" y1="175" x2="125" y2="223" stroke="#333" marker-end="url(#a2)"/>
+  <text x="132" y="203" font-size="12">full soft target</text>
+  <text x="125" y="292" font-size="12" text-anchor="middle">loss: forward KL per token</text>
+  <text x="125" y="310" font-size="12" text-anchor="middle">context NOT from teacher</text>
+  <rect x="300" y="45" width="160" height="40" rx="6" fill="#fff4e6" stroke="#e8590c"/>
+  <text x="380" y="70" font-size="13" text-anchor="middle">teacher generates y</text>
+  <rect x="300" y="135" width="160" height="40" rx="6" fill="#f1f3f5" stroke="#868e96"/>
+  <text x="380" y="160" font-size="13" text-anchor="middle">one-hot on sampled y</text>
+  <rect x="300" y="225" width="160" height="40" rx="6" fill="#ebfbee" stroke="#2f9e44"/>
+  <text x="380" y="250" font-size="13" text-anchor="middle">student q(y|x)</text>
+  <line x1="380" y1="85" x2="380" y2="133" stroke="#333" marker-end="url(#a2)"/>
+  <text x="387" y="113" font-size="12">y ~ p</text>
+  <line x1="380" y1="175" x2="380" y2="223" stroke="#333" marker-end="url(#a2)"/>
+  <text x="387" y="203" font-size="12">MLE (memorise)</text>
+  <text x="380" y="292" font-size="12" text-anchor="middle">loss: forward KL (MC, 1 sample)</text>
+  <text x="380" y="310" font-size="12" text-anchor="middle">soft target thrown away</text>
+  <rect x="555" y="45" width="160" height="40" rx="6" fill="#ebfbee" stroke="#2f9e44"/>
+  <text x="635" y="70" font-size="13" text-anchor="middle">student generates y</text>
+  <rect x="555" y="135" width="160" height="40" rx="6" fill="#fff4e6" stroke="#e8590c"/>
+  <text x="635" y="160" font-size="13" text-anchor="middle">teacher scores y</text>
+  <rect x="555" y="225" width="160" height="40" rx="6" fill="#ebfbee" stroke="#2f9e44"/>
+  <text x="635" y="250" font-size="13" text-anchor="middle">policy-gradient step</text>
+  <line x1="635" y1="85" x2="635" y2="133" stroke="#333" marker-end="url(#a2)"/>
+  <text x="642" y="113" font-size="12">y ~ q (mixed w/ p)</text>
+  <line x1="635" y1="175" x2="635" y2="223" stroke="#333" marker-end="url(#a2)"/>
+  <text x="642" y="203" font-size="12">reward log p/q</text>
+  <path d="M715,245 C750,245 750,65 717,65" fill="none" stroke="#2f9e44" stroke-width="1.5" marker-end="url(#a2)"/>
+  <text x="635" y="292" font-size="12" text-anchor="middle">loss: reverse KL</text>
+  <text x="635" y="310" font-size="12" text-anchor="middle">trains on its own mistakes</text>
+</svg></p>
+<h3>Diagram 3: the MiniLLM gradient, assembled</h3>
+<p><svg viewBox="0 0 760 360" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica,Arial,sans-serif">
+  <defs><marker id="a3" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+  <rect width="760" height="360" fill="#fff"/>
+  <rect x="20" y="20" width="200" height="56" rx="8" fill="#e7f5ff" stroke="#1c7ed6"/>
+  <text x="120" y="44" font-size="13" text-anchor="middle">Eq.1 reverse KL</text>
+  <text x="120" y="63" font-size="12" text-anchor="middle">min KL[q || p], y ~ q</text>
+  <rect x="280" y="20" width="200" height="56" rx="8" fill="#e7f5ff" stroke="#1c7ed6"/>
+  <text x="380" y="44" font-size="13" text-anchor="middle">Eq.2 policy gradient</text>
+  <text x="380" y="63" font-size="12" text-anchor="middle">-(R_t - 1) grad log q(y_t)</text>
+  <line x1="220" y1="48" x2="278" y2="48" stroke="#333" marker-end="url(#a3)"/>
+  <text x="249" y="40" font-size="11" text-anchor="middle">PG thm</text>
+  <rect x="540" y="20" width="200" height="56" rx="8" fill="#fff9db" stroke="#f08c00"/>
+  <text x="640" y="40" font-size="13" text-anchor="middle">3 problems</text>
+  <text x="640" y="57" font-size="11" text-anchor="middle">variance, reward hacking,</text>
+  <text x="640" y="71" font-size="11" text-anchor="middle">length bias</text>
+  <line x1="480" y1="48" x2="538" y2="48" stroke="#333" marker-end="url(#a3)"/>
+  <rect x="20" y="130" width="220" height="70" rx="8" fill="#ebfbee" stroke="#2f9e44"/>
+  <text x="130" y="152" font-size="13" text-anchor="middle">Fix 1: single-step</text>
+  <text x="130" y="170" font-size="12" text-anchor="middle">r_t averaged exactly over V</text>
+  <text x="130" y="187" font-size="12" text-anchor="middle">(Eq.3, lower variance)</text>
+  <rect x="270" y="130" width="220" height="70" rx="8" fill="#ebfbee" stroke="#2f9e44"/>
+  <text x="380" y="152" font-size="13" text-anchor="middle">Fix 2: teacher-mixed</text>
+  <text x="380" y="170" font-size="12" text-anchor="middle">sample p~ = a p + (1-a) q</text>
+  <text x="380" y="187" font-size="12" text-anchor="middle">weight w_t = q / p~ (Eq.4,5)</text>
+  <rect x="520" y="130" width="220" height="70" rx="8" fill="#ebfbee" stroke="#2f9e44"/>
+  <text x="630" y="152" font-size="13" text-anchor="middle">Fix 3: length norm</text>
+  <text x="630" y="170" font-size="12" text-anchor="middle">R_t+1 divided by #tokens</text>
+  <text x="630" y="187" font-size="12" text-anchor="middle">left (Eq.6)</text>
+  <line x1="640" y1="76" x2="130" y2="128" stroke="#333" marker-end="url(#a3)"/>
+  <line x1="640" y1="76" x2="380" y2="128" stroke="#333" marker-end="url(#a3)"/>
+  <line x1="640" y1="76" x2="630" y2="128" stroke="#333" marker-end="url(#a3)"/>
+  <rect x="120" y="250" width="520" height="80" rx="8" fill="#f3f0ff" stroke="#7048e8"/>
+  <text x="380" y="274" font-size="14" text-anchor="middle" font-weight="bold">Eq.7 / Algorithm 1 update</text>
+  <text x="380" y="296" font-size="12" text-anchor="middle">theta -= lr * [ (grad L)Single + (grad L)NormLong(PPO-clipped, eps=0.2) + grad L_PT ]</text>
+  <text x="380" y="316" font-size="12" text-anchor="middle">after Phase 1 SFT init; L_PT = LM loss on pre-training corpus</text>
+  <line x1="130" y1="200" x2="250" y2="248" stroke="#333" marker-end="url(#a3)"/>
+  <line x1="380" y1="200" x2="380" y2="248" stroke="#333" marker-end="url(#a3)"/>
+  <line x1="630" y1="200" x2="510" y2="248" stroke="#333" marker-end="url(#a3)"/>
+</svg></p>
+<hr />
+<h2>The math, step by step</h2>
+<h3>0. Notation (with shapes)</h3>
+<table>
+<thead>
+<tr>
+<th>symbol</th>
+<th>meaning</th>
+<th>shape / type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$x$</td>
+<td>prompt, drawn from prompt distribution $p_x$</td>
+<td>token sequence</td>
+</tr>
+<tr>
+<td>$y=(y_1,\dots,y_T)$</td>
+<td>response, $T=\lvert y\rvert$</td>
+<td>token sequence</td>
+</tr>
+<tr>
+<td>$y_{&lt;t}$</td>
+<td>prefix $(y_1,\dots,y_{t-1})$</td>
+<td>token sequence</td>
+</tr>
+<tr>
+<td>$V$ (also $\mathcal V$)</td>
+<td>vocabulary, size $\lvert V\rvert$ (about 50k for GPT-2)</td>
+<td>set</td>
+</tr>
+<tr>
+<td>$p(\cdot\mid y_{&lt;t},x)$</td>
+<td>teacher's next-token distribution (fixed)</td>
+<td>vector in $\Delta^{\lvert V\rvert-1}$</td>
+</tr>
+<tr>
+<td>$q_\theta(\cdot\mid y_{&lt;t},x)$</td>
+<td>student's next-token distribution, $q_\theta(t)$ for short</td>
+<td>vector in $\Delta^{\lvert V\rvert-1}$</td>
+</tr>
+<tr>
+<td>$z\in\mathbb R^{\lvert V\rvert}$</td>
+<td>logits; $q=\mathrm{softmax}(z)$</td>
+<td>vector</td>
+</tr>
+<tr>
+<td>$p(y\mid x)=\prod_t p(y_t\mid y_{&lt;t},x)$</td>
+<td>sequence probability (chain rule)</td>
+<td>scalar</td>
+</tr>
+<tr>
+<td>$r_t=\log\frac{p(y_t\mid y_{&lt;t},x)}{q_\theta(y_t\mid y_{&lt;t},x)}$</td>
+<td>per-step reward</td>
+<td>scalar</td>
+</tr>
+<tr>
+<td>$R_t=\sum_{t'=t}^{T} r_{t'}$</td>
+<td>reward-to-go; $R_{T+1}=0$</td>
+<td>scalar</td>
+</tr>
+<tr>
+<td>$\alpha$</td>
+<td>teacher mix-in strength (paper uses 0.2)</td>
+<td>scalar in $[0,1]$</td>
+</tr>
+<tr>
+<td>$\tilde p$</td>
+<td>mixed sampling distribution</td>
+<td>vector in $\Delta^{\lvert V\rvert-1}$</td>
+</tr>
+<tr>
+<td>$w_t$</td>
+<td>importance weight</td>
+<td>scalar</td>
+</tr>
+</tbody>
+</table>
+<h3>1. Ordinary LM training = cross-entropy with a one-hot target</h3>
+<p>At position $t$ with true token $y_t$, the target is one-hot $\mathbf e_{y_t}$:</p>
+<p>$$
+\mathcal L_{\text{CE}}=-\sum_{v\in V}\mathbb 1[v=y_t]\log q_\theta(v\mid y_{&lt;t},x)=-\log q_\theta(y_t\mid y_{&lt;t},x).
+$$</p>
+<p><strong>Worked (slides, computed):</strong> $V=\{\text{the, cat, sat, dog, ran}\}$, $q_\theta=[0.05,0.10,0.60,0.05,0.20]$, truth "sat": $\mathcal L=-\log 0.60=0.5108$. The 0.40 of mass on wrong words never appears in the loss.</p>
+<h3>2. Classic (Hinton) KD: soft targets and temperature</h3>
+<p>Replace the one-hot target by the teacher's distribution:</p>
+<p>$$
+\mathcal L_{\text{KD}}=-\sum_{v\in V}p(v\mid y_{&lt;t},x)\log q_\theta(v\mid y_{&lt;t},x).
+$$</p>
+<p><strong>Worked (slides, computed):</strong> teacher $p=[0.02,0.05,0.70,0.03,0.20]$, same $q_\theta$. Per-term $-p_v\log q_v=[0.0599,0.1151,0.3576,0.0899,0.3219]$, total $\mathcal L_{\text{KD}}=0.9444$. Now "ran" (20% of the teacher's belief) contributes 0.32.</p>
+<p><strong>Cross-entropy = entropy + forward KL.</strong> For any $p,q$:</p>
+<p>$$
+-\sum_v p_v\log q_v=\underbrace{-\sum_v p_v\log p_v}_{H(p)}+\underbrace{\sum_v p_v\log\frac{p_v}{q_v}}_{\mathrm{KL}[p\|q]}.
+$$</p>
+<p>Proof: add and subtract $\sum_v p_v\log p_v$. With the numbers above: $H(p)=0.9048$, $\mathrm{KL}=0.0396$, sum $0.9444$. Since $H(p)$ does not depend on $\theta$, <strong>minimising the KD loss is exactly minimising forward KL</strong>; the loss floor is $H(p)=0.9048$, not 0.</p>
+<p><strong>Temperature.</strong> With teacher logits $z$, $p_i^{(T)}=\exp(z_i/T)/\sum_j\exp(z_j/T)$. $T=1$ is the ordinary softmax; $T>1$ flattens it and exposes the ratios between the wrong answers. Computed for logits $z=[6,3,2,-1]$:</p>
+<table>
+<thead>
+<tr>
+<th>$T$</th>
+<th>$p^{(T)}$</th>
+<th>entropy (nats)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>[0.9354, 0.0466, 0.0171, 0.0009]</td>
+<td>0.281</td>
+</tr>
+<tr>
+<td>2</td>
+<td>[0.7201, 0.1607, 0.0975, 0.0217]</td>
+<td>0.840</td>
+</tr>
+<tr>
+<td>4</td>
+<td>[0.4965, 0.2345, 0.1827, 0.0863]</td>
+<td>1.210</td>
+</tr>
+<tr>
+<td>10</td>
+<td>[0.3439, 0.2548, 0.2305, 0.1708]</td>
+<td>1.356</td>
+</tr>
+</tbody>
+</table>
+<p>At $T=1$ the teacher's opinion that "flew" is far worse than "ran" is buried in 0.0009 vs 0.0466; at $T=4$ it is visible. In Hinton et al. (2015) the student uses the same $T$, and the gradient w.r.t. student logit $z^s_i$ is $\frac{1}{T}(q_i^{(T)}-p_i^{(T)})$, so the soft term's gradients shrink roughly like $1/T^2$; that is why Hinton multiplies the soft loss by $T^2$ when mixing it with the hard-label loss. (Computed: student logits $[5,2.5,2.5,0]$ vs the teacher above give gradient $[-0.081,0.024,0.053,0.005]$ at $T=1$ and $[-0.018,-0.002,0.011,0.009]$ at $T=4$; multiplying the latter by $T^2=16$ restores the scale.) The $T^2$ detail is from Hinton's paper, not the MiniLLM text; MiniLLM itself samples with temperature 1 throughout.</p>
+<h3>3. From tokens to sequences: the chain rule</h3>
+<p>$$
+p(y\mid x)=\prod_{t=1}^T p(y_t\mid y_{&lt;t},x)\quad\Longrightarrow\quad \log\frac{p(y\mid x)}{q_\theta(y\mid x)}=\sum_{t=1}^{T}\log\frac{p(y_t\mid y_{&lt;t},x)}{q_\theta(y_t\mid y_{&lt;t},x)}=\sum_t r_t .
+$$</p>
+<p><strong>Worked (slides, computed):</strong> "the cat sat down": step 1 $p=0.70,q=0.60$, $r_1=0.1542$; step 2 $p=0.70,q=0.50$, $r_2=0.3365$. Sequence: $p=0.49$, $q=0.30$, $\log(0.49/0.30)=0.4906=r_1+r_2$. A sequence-level log-ratio is just a sum of per-token log-ratios. This is what makes the per-token reward in Section 6 possible.</p>
+<h3>4. Two practical approximations of forward KL: word-level KD and SeqKD</h3>
+<p>The sequence-level forward KL is</p>
+<p>$$
+\mathrm{KL}[p\|q_\theta]=\mathbb E_{x\sim p_x,\;y\sim p(\cdot\mid x)}\log\frac{p(y\mid x)}{q_\theta(y\mid x)} .
+$$</p>
+<p>Expanding with the chain rule, it wants <strong>two</strong> things: (a) prefixes $y_{&lt;t}$ sampled from the teacher, and (b) at each step, match the teacher's <em>full</em> next-token distribution. The paper writes the standard methods as $\mathbb E_{x\sim p_x,y\sim p'}\log\frac{p}{q_\theta}$ with $p'$ either the real data distribution (word-level KD) or the teacher (SeqKD), hence "approximately" (paper Sec. 2, footnote 3).</p>
+<table>
+<thead>
+<tr>
+<th>method</th>
+<th>where the prefix comes from</th>
+<th>per-token target</th>
+<th>what is approximated</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Word-level KD (e.g. DistilBERT-style, Song et al. 2020)</td>
+<td>ground-truth data</td>
+<td>teacher's full soft distribution</td>
+<td>prefix distribution: data instead of teacher (fine if teacher is strong)</td>
+</tr>
+<tr>
+<td>Sequence-level KD (Kim &amp; Rush 2016; Alpaca, Vicuna-style)</td>
+<td>teacher's generated text</td>
+<td>one-hot on the teacher's sampled/beam token</td>
+<td>the sum over all $y$ is replaced by one sample (or the mode $\hat y$ via beam search); the soft target is discarded</td>
+</tr>
+</tbody>
+</table>
+<p>Why not have both? Nothing forbids it mathematically. SeqKD drops the soft target because the exact sequence target $-\sum_{y}p(y\mid x)\log q_\theta(y\mid x)$ has exponentially many terms and is approximated by a single $\hat y$, leaving plain $-\log q_\theta(\hat y\mid x)$. Word-level KD keeps the soft target because scoring an existing sequence takes one parallel teacher forward pass, while generating takes $T$ sequential decode steps. (Slides add, and the GKD abstract confirms: Agarwal et al. 2024, on-policy distillation/GKD, train the student on its <em>own</em> generated sequences with token-level teacher feedback; see Errata E7.)</p>
+<p>Both are <strong>forward</strong> KL. Both are <strong>teacher forcing</strong>: the student is trained only on prefixes it did not produce.</p>
+<h3>5. Forward vs reverse KL: definitions, asymmetry, numbers</h3>
+<p>$$
+\mathrm{KL}[p\|q]=\sum_y p(y)\log\frac{p(y)}{q(y)},\qquad
+\mathrm{KL}[q\|p]=\sum_y q(y)\log\frac{q(y)}{p(y)} .
+$$</p>
+<p>Both are $\ge 0$ with equality iff $p=q$ (Gibbs' inequality, proved below). They are not symmetric.</p>
+<p><strong>Worked (slides, computed):</strong> $p=[0.70,0.25,0.05]$, $q=[0.40,0.40,0.20]$.</p>
+<table>
+<thead>
+<tr>
+<th>$y$</th>
+<th>$p$</th>
+<th>$q$</th>
+<th>$p\log(p/q)$</th>
+<th>$q\log(q/p)$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0.70</td>
+<td>0.40</td>
+<td>0.3917</td>
+<td>-0.2238</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0.25</td>
+<td>0.40</td>
+<td>-0.1175</td>
+<td>0.1880</td>
+</tr>
+<tr>
+<td>3</td>
+<td>0.05</td>
+<td>0.20</td>
+<td>-0.0693</td>
+<td>0.2773</td>
+</tr>
+<tr>
+<td>sum</td>
+<td></td>
+<td></td>
+<td>$\mathrm{KL}[p\|q]=0.2049$</td>
+<td>$\mathrm{KL}[q\|p]=0.2414$</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Which mistake each direction punishes (computed):</strong></p>
+<ul>
+<li>$q$ puts mass where $p$ is tiny ($q=0.20$, $p=0.01$): reverse term $q\log(q/p)=0.599$ (big); forward term $p\log(p/q)=-0.030$ (negligible).</li>
+<li>$q$ ignores a region $p$ likes ($q=0.001$, $p=0.30$): forward term $1.711$ (big); reverse term $-0.006$ (negligible).</li>
+</ul>
+<p>So forward KL is <strong>zero-avoiding for $q$</strong> ("wherever $p>0$, $q$ must be $>0$", mode-covering), and reverse KL is <strong>zero-forcing for $q$</strong> ("wherever $p\approx 0$, $q$ must be $\approx 0$", mode-seeking). In the limit, if $p(y)>0$ and $q(y)=0$, forward KL is $+\infty$; if $q(y)>0$ and $p(y)=0$, reverse KL is $+\infty$.</p>
+<h3>5a. The single-Gaussian-to-bimodal experiment (paper Fig. 2), computed</h3>
+<p>Teacher $p(x)=0.7\,\mathcal N(x;2,1)+0.3\,\mathcal N(x;9,1.5^2)$. Student $q=\mathcal N(\mu,\sigma^2)$.</p>
+<p><strong>Forward KL has a closed form: moment matching.</strong> $\mathrm{KL}[p\|q]=-H(p)-\mathbb E_p\log q$, and</p>
+<p>$$
+-\mathbb E_p\log q=\tfrac12\log(2\pi\sigma^2)+\frac{\mathbb E_p[(x-\mu)^2]}{2\sigma^2}.
+$$</p>
+<p>Setting $\partial/\partial\mu=0$: $\mathbb E_p[x-\mu]=0\Rightarrow\mu^*=\mathbb E_p[x]$. Setting $\partial/\partial\sigma=0$: $\frac1\sigma-\frac{\mathbb E_p[(x-\mu)^2]}{\sigma^3}=0\Rightarrow\sigma^{*2}=\mathrm{Var}_p[x]$. For the mixture: $\mu^*=0.7\cdot2+0.3\cdot9=4.1$; $\mathbb E_p[x^2]=0.7(1+4)+0.3(2.25+81)=28.475$, so $\sigma^{*2}=28.475-16.81=11.665$, $\sigma^*=3.415$. The forward-KL student is centred at $x=4.1$, a point where the teacher has almost no mass.</p>
+<p><strong>Reverse KL has no closed form</strong>; I minimised it numerically (grid + gradient descent on a fine grid, code-verified):</p>
+<table>
+<thead>
+<tr>
+<th>fit</th>
+<th>$(\mu,\sigma)$</th>
+<th>$\mathrm{KL}[p\|q]$</th>
+<th>$\mathrm{KL}[q\|p]$</th>
+<th>$q$-mass in void $[4.5,6.5]$</th>
+<th>density at $x=5.5$: $q$ vs $p$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>forward optimum</td>
+<td>(4.10, 3.42)</td>
+<td><strong>0.502</strong></td>
+<td>1.112</td>
+<td>0.213</td>
+<td>0.108 vs 0.0059 (18x)</td>
+</tr>
+<tr>
+<td>reverse global optimum</td>
+<td>(2.01, 1.02)</td>
+<td>6.52</td>
+<td><strong>0.353</strong></td>
+<td>0.006</td>
+<td>0.0009 vs 0.0059</td>
+</tr>
+<tr>
+<td>reverse local optimum</td>
+<td>(8.86, 1.69)</td>
+<td>5.31</td>
+<td>1.184</td>
+<td>(small)</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>The teacher itself has only 0.018 mass in $[4.5,6.5]$; the forward fit puts 0.213 there, about 12x too much. Note the nice limit: when modes are well separated, locking onto mode $k$ with weight $\pi_k$ gives $\mathrm{KL}[q\|p]\approx\log(1/\pi_k)$: $\log(1/0.7)=0.357$ vs 0.353 found; $\log(1/0.3)=1.204$ vs 1.184 found. (Proof sketch: on mode $k$'s support $p\approx\pi_k\,\mathcal N_k$, so if $q=\mathcal N_k$ then $\mathbb E_q\log(q/p)\approx\mathbb E_q\log(1/\pi_k)$.) Reverse KL also has <strong>two</strong> local minima, one per mode; which one gradient descent finds depends on initialisation. This is one reason MiniLLM starts from an SFT checkpoint.</p>
+<h3>6. MiniLLM's objective (Eq. 1)</h3>
+<p>$$
+\theta=\arg\min_\theta\mathcal L(\theta)=\arg\min_\theta\mathrm{KL}[q_\theta\|p]=\arg\min_\theta\Big[-\mathbb E_{x\sim p_x,\;y\sim q_\theta(\cdot\mid x)}\log\frac{p(y\mid x)}{q_\theta(y\mid x)}\Big].\tag{1}
+$$</p>
+<p>Read it as: "sample from yourself; get rewarded by how much more the teacher likes the sample than you do". Writing $\log\frac{p}{q}=\log p-\log q$, $-\mathcal L=\mathbb E_q[\log p(y\mid x)]+H(q_\theta)$: maximise the teacher's log-likelihood of your outputs <strong>plus</strong> your own entropy. The first term alone would collapse onto the teacher's single most likely string; the entropy term keeps the student from collapsing (the paper: "high probabilities under the teacher ... but simultaneously stay diverse by lowering $q_\theta$").</p>
+<h3>7. Deriving the policy gradient (Eq. 2, Appendix A.2), every step</h3>
+<p>We need $\nabla_\theta\mathcal L$ where the sampling distribution depends on $\theta$. Write the expectation as a sum over sequences (the paper writes an integral; same thing) for a fixed $x$:</p>
+<p>$$
+\mathcal L(\theta)=-\sum_y q_\theta(y\mid x)\log\frac{p(y\mid x)}{q_\theta(y\mid x)} .
+$$</p>
+<p><strong>Step 1: product rule.</strong> $\theta$ appears twice: in the weight $q_\theta(y)$ and inside the log.</p>
+<p>$$
+\nabla\mathcal L=-\sum_y\nabla q_\theta(y)\,\log\frac{p(y)}{q_\theta(y)}-\sum_y q_\theta(y)\,\nabla\log\frac{p(y)}{q_\theta(y)} .
+$$</p>
+<p><strong>Step 2: the log-derivative trick</strong> $\nabla q_\theta=q_\theta\nabla\log q_\theta$ (valid wherever $q_\theta>0$), and $\nabla\log\frac{p}{q_\theta}=-\nabla\log q_\theta$ because the teacher $p$ does not depend on $\theta$:</p>
+<p>$$
+\nabla\mathcal L=-\sum_y q_\theta(y)\log\frac{p(y)}{q_\theta(y)}\nabla\log q_\theta(y)+\sum_y q_\theta(y)\nabla\log q_\theta(y)
+=-\mathbb E_{y\sim q_\theta}\Big[\Big(\log\frac{p(y)}{q_\theta(y)}-1\Big)\nabla\log q_\theta(y)\Big].
+$$</p>
+<p>(Aside: $\sum_y q_\theta\nabla\log q_\theta=\sum_y\nabla q_\theta=\nabla 1=0$, so the "$-1$" has zero expectation. It is a free baseline; it matters for variance, not for bias.)</p>
+<p><strong>Step 3: chain rule on both factors.</strong> $\log\frac{p(y)}{q_\theta(y)}=\sum_{t'=1}^T r_{t'}$ and $\nabla\log q_\theta(y)=\sum_{t=1}^T\nabla\log q_\theta(y_t\mid y_{&lt;t},x)$:</p>
+<p>$$
+\nabla\mathcal L=-\mathbb E_{y\sim q_\theta}\sum_{t=1}^T\Big(\sum_{t'=1}^{T}r_{t'}-1\Big)\nabla\log q_\theta(y_t\mid y_{&lt;t},x).
+$$</p>
+<p><strong>Step 4: causality (drop past rewards).</strong> For $t'&lt;t$, $r_{t'}$ is a function of $y_{\le t'}\subseteq y_{&lt;t}$ only. Condition on $y_{&lt;t}$:</p>
+<p>$$
+\mathbb E\big[r_{t'}\nabla\log q_\theta(y_t\mid y_{&lt;t})\big]=\mathbb E_{y_{&lt;t}}\Big[r_{t'}\underbrace{\textstyle\sum_{y_t}q_\theta(y_t\mid y_{&lt;t})\nabla\log q_\theta(y_t\mid y_{&lt;t})}_{=\nabla\sum_{y_t}q_\theta=0}\Big]=0 .
+$$</p>
+<p>So only $t'\ge t$ survive ("$\log q_\theta(y_t\mid y_{&lt;t},x)$ can only affect tokens at positions $\ge t$", paper Eq. 21):</p>
+<p>$$
+\boxed{\nabla\mathcal L(\theta)=-\mathbb E_{x\sim p_x,\;y\sim q_\theta(\cdot\mid x)}\sum_{t=1}^T(R_t-1)\,\nabla\log q_\theta(y_t\mid y_{&lt;t},x),\qquad R_t=\sum_{t'=t}^T\log\frac{p(y_{t'}\mid y_{&lt;t'},x)}{q_\theta(y_{t'}\mid y_{&lt;t'},x)}}\tag{2}
+$$</p>
+<p>This is REINFORCE (Williams 1992) with reward-to-go $R_t$. RL framing (Appendix A.1): state $=(x,y_{&lt;t})$, action $=y_t\in V$, policy $=q_\theta$, reward $=r_t$. Gradient <em>descent</em> on $\mathcal L$ means: if $R_t>1$ the token's log-probability goes up; if $R_t&lt;1$ it goes down.</p>
+<p><strong>Code check.</strong> On a toy 2-step LM with $\lvert V\rvert=3$ (12 student logits), the exact (enumerated) Eq. 2 gradient matched central finite differences of $\mathrm{KL}[q_\theta\|p]$ to 4 decimals in every coordinate (e.g. first-step logits $[-0.2144,0.0241,0.1904]$ both ways).</p>
+<p><strong>Inverse-RL view (Appendix A.1).</strong> If you treat the teacher's logits $f$ as a soft-Q function (soft Bellman equation with $\gamma=1$), the implied reward is $r(y_t,(y_{&lt;t},x))=f(y_t,\cdot)-\log\sum_{y'}\exp f(y',(y_{\le t},x))$. Summing it over $t$ telescopes to $\approx\sum_t\log p(y_t\mid y_{&lt;t},x)$ (the approximation drops a boundary term). Maximum-entropy RL maximises $\mathbb E_q\sum_t[r_t+H(q_\theta(\cdot\mid y_{&lt;t},x))]\approx-\mathrm{KL}[q_\theta\|p]$ (Eqs. 10 to 20). So MiniLLM = max-ent RL with the teacher-derived reward, and standard KD corresponds to <strong>behaviour cloning</strong>, which is known to underperform IRL-style methods.</p>
+<h3>8. Stabiliser 1: single-step decomposition (Eq. 3, Appendix A.3)</h3>
+<p><strong>Problem.</strong> $R_t$ sums many noisy per-token log-ratios from one sampled rollout. Error in the front tokens accumulates (Czarnecki et al. 2019), so the estimator has high variance.</p>
+<p><strong>Derivation.</strong> Split $R_t=r_t+R_{t+1}$:</p>
+<p>$$
+-\sum_t(R_t-1)\nabla\log q_\theta(y_t)=\underbrace{-\sum_t R_{t+1}\nabla\log q_\theta(y_t)}_{\text{long part}}\;\underbrace{-\sum_t(r_t-1)\nabla\log q_\theta(y_t)}_{\text{single-step part}} .
+$$</p>
+<p>The single-step term at position $t$ depends only on $y_{\le t}$. Under the outer expectation we may replace the sampled $y_t$ by its exact conditional expectation given $y_{&lt;t}$ (tower property, Eq. 26):</p>
+<p>$$
+\mathbb E_{y_t\sim q_\theta(t)}\big[(r_t-1)\nabla\log q_\theta(y_t)\big]=\sum_{y_t\in V}\nabla q_\theta(y_t)\Big(\log p(y_t)-\log q_\theta(y_t)-1\Big).
+$$</p>
+<p>Now compute $\nabla$ of the expected single-step reward directly:</p>
+<p>$$
+\nabla\sum_{y_t}q_\theta(y_t)\big(\log p(y_t)-\log q_\theta(y_t)\big)=\sum_{y_t}\nabla q_\theta\,(\log p-\log q_\theta)+\sum_{y_t}q_\theta\Big(-\frac{\nabla q_\theta}{q_\theta}\Big)=\sum_{y_t}\nabla q_\theta\,(\log p-\log q_\theta-1).
+$$</p>
+<p>They are identical (Eq. 27, "product rule"). Hence</p>
+<p>$$
+\nabla\mathcal L=\underbrace{\mathbb E_{y\sim q_\theta}\Big[-\sum_{t=1}^T\nabla\,\mathbb E_{y_t\sim q_\theta(t)}[r_t]\Big]}_{(\nabla\mathcal L)_{\text{Single}}}+\underbrace{\mathbb E_{y\sim q_\theta}\Big[-\sum_{t=1}^T R_{t+1}\nabla\log q_\theta(y_t\mid y_{&lt;t},x)\Big]}_{(\nabla\mathcal L)_{\text{Long}}}.\tag{3}
+$$</p>
+<p>Note $\mathbb E_{y_t\sim q_\theta(t)}[r_t]=\sum_{y'\in V}q_\theta(y'\mid y_{&lt;t},x)\log\frac{p(y'\mid y_{&lt;t},x)}{q_\theta(y'\mid y_{&lt;t},x)}=-\mathrm{KL}\big[q_\theta(t)\,\|\,p(t)\big]$: <strong>the single-step part is exactly the gradient of the token-level reverse KL along the sampled prefix</strong>, computed by summing over the whole vocabulary (one teacher forward pass gives all of $p(\cdot\mid y_{&lt;t})$), and it is differentiable directly, no sampling. With respect to logits $z$ of $q_\theta(t)$, $\nabla_z\mathrm{KL}[q\|p]=q\odot(f-\mathbb E_q f)$ with $f=\log(q/p)$.</p>
+<p><strong>Why variance drops (Rao-Blackwell).</strong> Law of total variance: for any estimator $G$ and conditioning variable $Y$, $\mathrm{Var}(\mathbb E[G\mid Y])=\mathrm{Var}(G)-\mathbb E[\mathrm{Var}(G\mid Y)]\le\mathrm{Var}(G)$. Replacing the single-step term's dependence on the sampled $y_t$ with its exact expectation removes the $\mathbb E[\mathrm{Var}(\cdot\mid y_{&lt;t})]$ piece. It is "Rao-Blackwell-style" rather than a full Rao-Blackwellisation because the long part is still sampled (and the two parts covary), but the noisiest local term is now exact. The unbiasedness is exact.</p>
+<p><strong>Code check (toy 2-step LM above).</strong> Exact Eq. 3 gradient = exact Eq. 2 gradient = finite differences. Single-sample Monte-Carlo, 200,000 draws:</p>
+<table>
+<thead>
+<tr>
+<th>estimator</th>
+<th>mean of first-step grad (true $[-0.2144, 0.0241, 0.1904]$)</th>
+<th>total variance (sum over 12 params)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Eq. 2 (plain REINFORCE)</td>
+<td>[-0.2154, 0.0259, 0.1895]</td>
+<td>3.225</td>
+</tr>
+<tr>
+<td>Eq. 3 (single-step decomposed)</td>
+<td>[-0.2144, 0.0250, 0.1894]</td>
+<td><strong>0.479</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Same mean, about 6.7x less variance, on a sequence of only 2 tokens. In the paper's ablation the effect is "smoother curves, higher final scores" rather than a different endpoint.</p>
+<h3>9. Stabiliser 2: teacher-mixed sampling (Eqs. 4 and 5)</h3>
+<p><strong>Problem: reward hacking.</strong> A small student sometimes samples degenerate strings (repeated phrases, copying the input, near-empty output) that the teacher nonetheless scores highly token by token. On-policy training then reinforces them. Reverse KL keeps decreasing while quality collapses (paper Fig. 8; Table 8 shows "We to know" and verbatim input copying).</p>
+<p><strong>Fix.</strong> Sample each token from a mixture:</p>
+<p>$$
+\tilde p(y_t\mid y_{&lt;t},x)=\alpha\,p(y_t\mid y_{&lt;t},x)+(1-\alpha)\,q_\theta(y_t\mid y_{&lt;t},x),\qquad\alpha=0.2 .\tag{4}
+$$</p>
+<p>The teacher steers rollouts away from regions it dislikes, so the degenerate attractors are rarely visited.</p>
+<p><strong>Correction by importance sampling.</strong> The gradient is an expectation under $q_\theta$, but samples now come from $\tilde p$. For any $f$, $\mathbb E_{q}[f]=\sum_y q f=\sum_y\tilde p\frac{q}{\tilde p}f=\mathbb E_{\tilde p}[\tfrac{q}{\tilde p}f]$ (needs $\tilde p>0$ wherever $q>0$; guaranteed since $\tilde p\ge(1-\alpha)q$). The exact weight for a term at step $t$ involves the whole prefix:</p>
+<p>$$
+(\nabla\mathcal L)_{\text{Single}}=-\mathbb E_{y\sim\tilde p}\Big[\sum_t w_t\nabla\mathbb E_{y_t\sim q_\theta(t)}[r_t]\Big],\quad
+(\nabla\mathcal L)_{\text{Long}}=-\mathbb E_{y\sim\tilde p}\Big[\sum_t w_tR_{t+1}\nabla\log q_\theta(y_t\mid y_{&lt;t},x)\Big],\quad
+w_t=\prod_{t'=1}^{t}\frac{q_\theta(y_{t'}\mid y_{&lt;t'},x)}{\tilde p(y_{t'}\mid y_{&lt;t'},x)}.\tag{5}
+$$</p>
+<p><strong>Why the product is a problem.</strong> If per-step weights are i.i.d. with $\mathbb E_{\tilde p}[w]=1$ and $\mathbb E_{\tilde p}[w^2]=m>1$, then $\mathrm{Var}(\prod_{t'=1}^t w_{t'})=m^t-1$: exponential in length. Computed example with $p=[0.70,0.20,0.05,0.05]$, $q=[0.10,0.10,0.10,0.70]$ (student loves a degenerate token 4), $\alpha=0.2$: $\tilde p=[0.22,0.12,0.09,0.57]$, $w=q/\tilde p=[0.455,0.833,1.111,1.228]$, $m=1.0995$, giving $\mathrm{Var}=0.10$ at $t=1$, $0.61$ at $t=5$, $5.67$ at $t=20$, $114$ at $t=50$. Responses here are up to 512 tokens.</p>
+<p><strong>The paper's approximation.</strong> Keep only the current step: $w_t\approx\frac{q_\theta(y_t\mid y_{&lt;t},x)}{\tilde p(y_t\mid y_{&lt;t},x)}$ (citing Serban et al. 2017; Levine et al. 2020). This introduces bias (it ignores that the <em>prefix</em> came from $\tilde p$), trading it for bounded variance. A neat bound: since $\tilde p\ge(1-\alpha)q$, each per-step weight satisfies $w_t\le\frac{1}{1-\alpha}=1.25$ for $\alpha=0.2$. Unbiasedness check in code: $\mathbb E_q[f]=3.4=\mathbb E_{\tilde p}[wf]$ for $f=[1,2,3,4]$.</p>
+<p><strong>Effect of $\alpha$ (Appendix C.4, Fig. 16).</strong> $\alpha=0$: pure on-policy; $\alpha=1$: pure teacher sampling. $\alpha=0.2$ works across GPT-2-125M, OPT-1.3B and LLaMA-7B; larger students are more robust to the choice of $\alpha$ (exact curve values are in a plot, not stated in text).</p>
+<h3>10. Stabiliser 3: length normalisation (Eq. 6)</h3>
+<p><strong>Problem.</strong> Each $r_{t'}=\log p-\log q_\theta$ is typically negative or noisy, and $R_{t+1}$ sums $T-t$ of them. Long continuations accumulate more negative mass, so the long part pushes the policy toward ending early. The paper reports the student learning to output empty responses.</p>
+<p><strong>Fix.</strong></p>
+<p>$$
+R^{\text{Norm}}_{t+1}=\frac{1}{T-t-1}\sum_{t'=t+1}^T\log\frac{p(y_{t'}\mid y_{&lt;t'},x)}{q_\theta(y_{t'}\mid y_{&lt;t'},x)}.\tag{6}
+$$</p>
+<p>(Printed as $T-t-1$; the sum has $T-t$ terms, and the official code divides by the number of terms actually summed, see Errata E2. The point is "average, not total".)</p>
+<p><strong>Worked (computed).</strong> Suppose every token has $r=-0.3$. At $t=1$: $T=5$ gives raw $R_2=-1.2$; $T=50$ gives raw $R_2=-14.7$, a huge incentive to stop. Dividing by the number of remaining tokens gives $-0.3$ in both cases: the reward now measures average per-token quality, independent of length.</p>
+<h3>11. The final gradient (Eq. 7) and Algorithm 1</h3>
+<p>$$
+\nabla\mathcal L(\theta)=-\mathbb E_{x\sim p_x,\;y\sim\tilde p(\cdot\mid x)}\Bigg[\sum_{t=1}^T w_t\Bigg[\underbrace{\nabla\sum_{y'\in V}q_\theta(y'\mid y_{&lt;t},x)\log\frac{p(y'\mid y_{&lt;t},x)}{q_\theta(y'\mid y_{&lt;t},x)}}_{(\nabla\mathcal L)_{\text{Single}}}+\underbrace{R^{\text{Norm}}_{t+1}\frac{\nabla q_\theta(y_t\mid y_{&lt;t},x)}{q_\theta(y_t\mid y_{&lt;t},x)}}_{(\nabla\mathcal L)^{\text{Norm}}_{\text{Long}}}\Bigg]\Bigg].\tag{7}
+$$</p>
+<p>Note $\frac{\nabla q}{q}=\nabla\log q$, and $w_t\nabla\log q_\theta=\frac{q_\theta}{\tilde p}\nabla\log q_\theta=\nabla\frac{q_\theta}{\tilde p}=\nabla\rho_t(\theta)$ (treating $\tilde p$ as a constant). That is why Algorithm 1 writes the long part with the ratio $\rho_t(\theta)=q_\theta(y_t\mid\cdot)/\tilde p(y_t\mid\cdot)$ and wraps it in a <strong>PPO clip</strong>.</p>
+<p><strong>Algorithm 1 (MiniLLM), paraphrased faithfully:</strong></p>
+<pre><code>Input: dataset D (prompts + ground-truth responses), pre-training corpus D_PT,
+       teacher p, student q_theta0 pre-trained on D_PT,
+       learning rate eta, batch size M, clip threshold eps
+Phase 1: fine-tune student on D with ground truth; keep checkpoint with LOWEST VALIDATION LOSS.
+Phase 2: repeat
+    sample M prompts from D; generate responses from p~ (Eq.4)  -&gt; S = {(x_m, y_m)}
+    sample M documents from D_PT                                  -&gt; D'_PT
+    (grad L)_Single     = -(1/M) sum_{(x,y) in S} sum_t w_t * grad sum_{y_t in V} q log(p/q)        (Eq.5)
+    (grad L)^Norm_Long  = -(1/M) sum_{(x,y) in S} sum_t R^Norm_{t+1} *
+                           grad min[ rho_t(theta), clip(rho_t(theta), 1-eps, 1+eps) ],
+                           rho_t = q_theta(y_t|y_&lt;t,x) / p~(y_t|y_&lt;t,x)                            (Eq.5,6)
+    grad L_PT           = -(1/M) sum_{d in D'_PT} grad log q_theta(d)
+    theta &lt;- theta - eta * [ (grad L)_Single + (grad L)^Norm_Long + grad L_PT ]
+until converged; return q_theta
+</code></pre>
+<p>The $\mathcal L_{\text{PT}}=-\mathbb E_{d\sim D_{\text{PT}}}\log q_\theta(d)$ term (as in InstructGPT's PPO-ptx) preserves performance on canonical NLP benchmarks. The overall pipeline mirrors RLHF: SFT then policy optimisation, except the "reward model" is the teacher's own token distribution.</p>
+<hr />
+<h2>Why it works: proofs &amp; intuitions</h2>
+<h3>P1. KL is non-negative and zero only at equality (Gibbs)</h3>
+<p>Since $\log$ is concave, Jensen gives $-\mathrm{KL}[p\|q]=\sum_y p\log\frac{q}{p}\le\log\sum_y p\frac{q}{p}=\log\sum_{y:p>0}q\le\log1=0$. Equality in Jensen requires $q/p$ constant on the support of $p$, and then $\sum q=1$ forces $q=p$. Same argument for reverse KL with roles swapped. Consequence: both objectives are minimised at $q=p$ <strong>if the student can represent $p$</strong>. The two directions only differ when the student <em>cannot</em>, which is precisely the distillation regime (small student, many-moded teacher).</p>
+<h3>P2. Forward KL = maximum likelihood on teacher samples, and why it covers</h3>
+<p>$\mathrm{KL}[p\|q_\theta]=-H(p)-\mathbb E_{y\sim p}\log q_\theta(y)$. Minimising it is MLE on teacher samples. The penalty $-\log q_\theta(y)$ for a teacher sample $y$ is unbounded as $q_\theta(y)\to0$, so the student must keep every teacher mode alive. If it lacks the capacity to place separate bumps, the cheapest compromise is a wide bump spanning all modes, which necessarily covers the space between them. Nothing in the objective penalises the student for mass where $p\approx0$, because those $y$ are almost never sampled from $p$: the loss is literally blind to the void.</p>
+<h3>P3. Reverse KL and the void</h3>
+<p>$\mathrm{KL}[q_\theta\|p]=\mathbb E_{y\sim q_\theta}[\log q_\theta(y)-\log p(y)]$. The penalty $-\log p(y)$ is evaluated on <strong>student</strong> samples. Any student mass where $p\approx0$ costs $\log(1/p)\to\infty$. Missing a teacher mode costs nothing directly (those $y$ are not sampled from $q$); it only costs indirectly through the entropy term. So the optimum concentrates on one or a few major modes. In generation: the student produces a subset of what the teacher would produce, and never things the teacher considers absurd. That is the paper's argument for "correctness and faithfulness", and why the abstract says reverse KL prevents "overestimating the low-probability regions of the teacher distribution".</p>
+<h3>P4. Why classification does not care, but generation does</h3>
+<p>For classification with $K$ classes, both $p$ and $q$ are distributions over a handful of outcomes; a student easily represents $p$ almost exactly, so (by P1) both directions give nearly the same answer. For generation, $\lvert\mathcal Y\rvert=\lvert V\rvert^T$ (e.g. $50{,}000^{100}$); the teacher's distribution over full responses has astronomically many modes (paraphrases, orderings, styles). The student cannot represent them all, and the direction of KL now decides what it sacrifices. The paper's response-length analysis (Fig. 7) is the empirical version: for ground-truth length $\le5$ (small output space) KD, SeqKD and MiniLLM are similar; for longer responses MiniLLM's margin grows.</p>
+<h3>P5. Why on-policy matters: distribution shift and exposure bias</h3>
+<p>With teacher forcing (all forward-KL methods), the student is trained only on prefixes from the data or the teacher. At inference it conditions on its <strong>own</strong> prefixes. A small mistake at step $t$ puts it in a prefix distribution it never trained on, making the next mistake likelier: errors compound. Imitation learning formalises this: behaviour cloning's regret can grow quadratically in horizon $T$ (Ross &amp; Bagnell's classic analysis; general background, not from this paper), while on-policy methods that train on the learner's own state distribution grow linearly. MiniLLM's expectation is over $y\sim q_\theta$, so the training prefixes <em>are</em> the inference prefixes (up to the $\alpha=0.2$ teacher mix). The paper measures this with <strong>ExAccErr</strong> (Appendix B.5):</p>
+<p>$$
+\mathrm{ExAccErr}(l)=\frac{R(l)-l\,\epsilon(l)}{l\,\epsilon(l)}\times100\%,\quad
+R(l)=\sum_{t=1}^{l}\mathbb E_{y_{&lt;t}\sim q_\theta,\;y_t\sim p}\log\frac{p(y_t\mid y_{&lt;t})}{q_\theta(y_t\mid y_{&lt;t})},\quad
+\epsilon(l)=\frac1l\sum_{t=1}^{l}\mathbb E_{y_{&lt;t}\sim p,\;y_t\sim p}\log\frac{p}{q_\theta}.
+$$</p>
+<p>$R(l)$ is the accumulated per-token forward KL when the prefix is the <strong>student's</strong> own; $l\epsilon(l)$ is the same with the <strong>oracle (teacher)</strong> prefix. Their relative gap is the error caused only by the prefix being self-generated, i.e. exposure bias. (The paper prints the upper limits as $T$; they should run to $l$, see Errata E3.) This also explains the starred cells in Table 1 where the student beats the teacher: the teacher itself was fine-tuned with teacher forcing and carries exposure bias.</p>
+<h3>P6. Why the "-1" in $(R_t-1)$ is harmless, and baselines in general</h3>
+<p>For any $b$ not depending on $y_t$, $\mathbb E_{y_t\sim q_\theta}[b\,\nabla\log q_\theta(y_t)]=b\nabla\sum_{y_t}q_\theta=0$. So constants (and any function of $y_{&lt;t}$) can be added or removed from the reward without bias; they only change variance. The "$-1$" comes from differentiating the $\log q_\theta$ inside the reward; in Eq. 3 it is absorbed into the exact single-step term.</p>
+<h3>P7. Why single-step decomposition and teacher-mixing are compatible with PPO</h3>
+<p>PPO's surrogate $\min[\rho A,\mathrm{clip}(\rho,1\pm\epsilon)A]$ with advantage $A=R^{\text{Norm}}_{t+1}$ has gradient $A\nabla\rho=A\rho\nabla\log q_\theta$ inside the trust region. That is exactly the importance-weighted long term $w_tR_{t+1}\nabla\log q_\theta$ with the per-step weight approximation; the clip limits how far one batch of 256 rollouts (reused for 4 inner epochs) can move the policy. The single-step part needs no clipping argument because it is an exact, differentiable function of the current $q_\theta$ at the sampled prefix.</p>
+<h3>P8. Why mode-seeking does not kill diversity (the paper's argument)</h3>
+<p>Mode-seeking is <em>per prompt</em>: across different prompts the student still produces different answers. The paper separates diversity into (i) multiple responses per prompt (they argue one correct response often suffices), (ii) linguistic complexity, measured by Dist-4, and (iii) coverage of the real data distribution, measured by test NLL (which is itself a forward KL to the data). (ii) and (iii) are nearly unchanged (Table 3 below). The authors concede (i) explicitly as a trade-off.</p>
+<hr />
+<h2>What the paper actually did</h2>
+<h3>Setup</h3>
+<ul>
+<li><strong>Task:</strong> instruction following. Teachers are first fine-tuned on the training set $D$.</li>
+<li><strong>Training data:</strong> databricks-dolly-15K (15K human-written instruction-response pairs), over-length samples filtered, 1K validation + 0.5K test split off, about <strong>12.5K</strong> training examples. $D_{\text{PT}}$: OpenWebText for GPT-2; RoBERTa's pre-training corpus for OPT and LLaMA.</li>
+<li><strong>Model families (teacher to students):</strong></li>
+<li>GPT-2-1.5B to GPT-2 120M, 340M, 760M</li>
+<li>OPT-13B to OPT 1.3B, 2.7B, 6.7B</li>
+<li>LLaMA-13B to LLaMA-7B</li>
+<li>Appendix C.1: GPT-J-6B to GPT-2-760M, GPT-2-1.5B, GPT-Neo-2.7B</li>
+<li><strong>Evaluation sets:</strong> DollyEval (500), SelfInst (252), VicunaEval (80 hard questions; ChatGPT answers as references), S-NI (Super-NaturalInstructions test, 9K samples, 119 tasks, main results on the ground-truth length $\ge11$ subset), UnNI (10K sampled from Unnatural Instructions core set, $\ge11$ subset).</li>
+<li><strong>Metrics:</strong> Rouge-L (precision of overlap with reference); <strong>GPT-4 feedback</strong>: GPT-4 rates the model response and the ground-truth answer 1 to 10 each (temperature 0.7), and they report the ratio of total model score to total ground-truth score (as a percentage; only on Dolly, SelfInst, Vicuna); human evaluation (pairwise Win/Tie/Loss on 50 SelfInst prompts, model identity hidden). All test generations: temperature 1, max length 512, averaged over 5 seeds [10,20,30,40,50].</li>
+<li><strong>Baselines:</strong> SFT w/o KD (ground truth only); KD (word-level, distillation loss mixed 0.5 with LM loss on ground truth); SeqKD (fine-tune on teacher-generated responses). Baselines tuned over lr $\{5\text{e-}4,1\text{e-}4,5\text{e-}5\}$ for $&lt;1.3$B (20 epochs) and $\{5\text{e-}5,1\text{e-}5,5\text{e-}6\}$ otherwise (10 epochs), batch $\{32,64\}$; checkpoints chosen by validation Rouge-L.</li>
+<li><strong>MiniLLM hyperparameters:</strong> Phase 1 SFT 3 epochs (best SFT lr/batch), checkpoint by lowest validation <strong>loss</strong>. Phase 2: lr 5e-6, mini-batch 64, collect 256 sentences per rollout round, 4 inner PPO epochs, clip $\epsilon=0.2$, max length 512, sampling temperature 1, $\alpha=0.2$, 5000 steps, final checkpoint by validation Rouge-L. Hardware: V100 32GB; LLaMA-13B to 7B took under 10 hours on 16 GPUs. (The official scripts add details the paper omits, e.g. a discount $\gamma=0.95$; see Errata E5.)</li>
+</ul>
+<h3>Main results (Table 1, selected rows; GPT4 = GPT-4 feedback, R-L = Rouge-L)</h3>
+<table>
+<thead>
+<tr>
+<th>family / size</th>
+<th>method</th>
+<th>Dolly GPT4</th>
+<th>Dolly R-L</th>
+<th>SelfInst GPT4</th>
+<th>SelfInst R-L</th>
+<th>Vicuna GPT4</th>
+<th>Vicuna R-L</th>
+<th>S-NI R-L</th>
+<th>UnNI R-L</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GPT-2 1.5B</td>
+<td>Teacher</td>
+<td>58.4</td>
+<td>27.6</td>
+<td>42.9</td>
+<td>14.3</td>
+<td>48.6</td>
+<td>16.3</td>
+<td>27.6</td>
+<td>31.8</td>
+</tr>
+<tr>
+<td>GPT-2 120M</td>
+<td>SFT w/o KD</td>
+<td>38.6</td>
+<td>23.3</td>
+<td>26.3</td>
+<td>10.0</td>
+<td>32.8</td>
+<td>14.7</td>
+<td>16.3</td>
+<td>18.5</td>
+</tr>
+<tr>
+<td></td>
+<td>KD</td>
+<td>40.3</td>
+<td>22.8</td>
+<td>27.8</td>
+<td>10.8</td>
+<td>31.9</td>
+<td>13.4</td>
+<td>19.7</td>
+<td>22.0</td>
+</tr>
+<tr>
+<td></td>
+<td>SeqKD</td>
+<td>41.2</td>
+<td>22.7</td>
+<td>26.2</td>
+<td>10.1</td>
+<td>31.0</td>
+<td>14.3</td>
+<td>16.4</td>
+<td>18.8</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>MiniLLM</strong></td>
+<td><strong>44.7</strong></td>
+<td><strong>24.6</strong></td>
+<td><strong>29.2</strong></td>
+<td><strong>13.2</strong></td>
+<td><strong>34.1</strong></td>
+<td><strong>16.9</strong>*</td>
+<td><strong>25.3</strong></td>
+<td><strong>26.6</strong></td>
+</tr>
+<tr>
+<td>GPT-2 760M</td>
+<td>KD</td>
+<td>53.4</td>
+<td>25.9</td>
+<td>40.4</td>
+<td>13.4</td>
+<td>43.4</td>
+<td>16.9*</td>
+<td>25.3</td>
+<td>31.7</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>MiniLLM</strong></td>
+<td><strong>54.7</strong></td>
+<td><strong>26.4</strong></td>
+<td><strong>44.6</strong>*</td>
+<td><strong>15.9</strong></td>
+<td><strong>45.7</strong></td>
+<td><strong>18.3</strong>*</td>
+<td><strong>29.3</strong>*</td>
+<td><strong>37.7</strong>*</td>
+</tr>
+<tr>
+<td>OPT 13B</td>
+<td>Teacher</td>
+<td>70.3</td>
+<td>29.2</td>
+<td>56.1</td>
+<td>18.4</td>
+<td>58.0</td>
+<td>17.8</td>
+<td>30.4</td>
+<td>36.1</td>
+</tr>
+<tr>
+<td>OPT 1.3B</td>
+<td>SeqKD</td>
+<td>51.0</td>
+<td>26.1</td>
+<td>36.6</td>
+<td>12.7</td>
+<td>42.6</td>
+<td>16.6</td>
+<td>21.4</td>
+<td>28.2</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>MiniLLM</strong></td>
+<td><strong>60.7</strong></td>
+<td><strong>26.7</strong></td>
+<td><strong>47.0</strong></td>
+<td><strong>14.8</strong></td>
+<td><strong>50.6</strong></td>
+<td><strong>17.9</strong>*</td>
+<td><strong>28.6</strong></td>
+<td><strong>33.4</strong></td>
+</tr>
+<tr>
+<td>OPT 6.7B</td>
+<td><strong>MiniLLM</strong></td>
+<td>70.8*</td>
+<td>29.0</td>
+<td>58.5*</td>
+<td>17.5</td>
+<td>60.1*</td>
+<td>18.7*</td>
+<td>32.5*</td>
+<td>36.7*</td>
+</tr>
+<tr>
+<td>LLaMA 13B</td>
+<td>Teacher</td>
+<td>79.0</td>
+<td>29.7</td>
+<td>75.5</td>
+<td>23.4</td>
+<td>65.1</td>
+<td>19.4</td>
+<td>35.8</td>
+<td>38.5</td>
+</tr>
+<tr>
+<td>LLaMA 7B</td>
+<td>SFT w/o KD</td>
+<td>73.0</td>
+<td>26.3</td>
+<td>69.2</td>
+<td>20.8</td>
+<td>61.6</td>
+<td>17.5</td>
+<td>32.4</td>
+<td>35.8</td>
+</tr>
+<tr>
+<td></td>
+<td>KD</td>
+<td>73.7</td>
+<td>27.4</td>
+<td>70.5</td>
+<td>20.2</td>
+<td>62.7</td>
+<td>18.4</td>
+<td>33.7</td>
+<td>37.9</td>
+</tr>
+<tr>
+<td></td>
+<td>SeqKD</td>
+<td>73.6</td>
+<td>27.5</td>
+<td>71.5</td>
+<td>20.8</td>
+<td>62.6</td>
+<td>18.1</td>
+<td>33.7</td>
+<td>37.6</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>MiniLLM</strong></td>
+<td><strong>76.4</strong></td>
+<td><strong>29.0</strong></td>
+<td><strong>73.1</strong></td>
+<td><strong>23.2</strong></td>
+<td><strong>64.1</strong></td>
+<td><strong>20.7</strong>*</td>
+<td><strong>35.5</strong></td>
+<td><strong>40.2</strong>*</td>
+</tr>
+</tbody>
+</table>
+<p>* = student beats teacher. Three observations the paper draws: (1) MiniLLM is best in almost all cells, across families, sizes, datasets and both metrics, with larger gains out of distribution (non-Dolly sets); (2) Rouge-L sometimes exceeds the teacher (Vicuna, S-NI, UnNI), conjectured to be because the teacher has exposure bias from teacher forcing; (3) gains are consistent from 120M to 13B. Note the big jump for OPT-1.3B: GPT-4 score on Dolly 60.7 vs at most 52.7 for baselines. Figure 1 shows the same GPT-4-score gap over SeqKD at every student size for three teachers (GPT-2-1.5B, GPT-J-6B, OPT-13B).</p>
+<p><strong>Human evaluation (Fig. 4, LLaMA-7B student, SelfInst):</strong> MiniLLM is preferred over SFT, KD and SeqKD, and is "comparable" to the LLaMA-13B teacher. (Exact percentages are only in the bar chart; see Errata E6 for the slide's summary.)</p>
+<h3>Analyses (Sec. 3.3)</h3>
+<ul>
+<li><strong>Scaling the teacher (Fig. 5, Fig. 14).</strong> Student fixed at GPT-2-125M, teachers 340M, 760M, 1.5B (and OPT-1.3B student with 2.7B/6.7B/13B teachers). MiniLLM improves with teacher size and always beats SeqKD. Context: prior work (Mirzadeh et al. 2020) found bigger teachers do not always help.</li>
+<li><strong>Exposure bias (Fig. 6).</strong> GPT-2-125M student, GPT-2-1.5B teacher, Dolly, 10 samples per prompt. Baselines' ExAccErr keeps growing with generation length (up to about 40% on the plot's scale); MiniLLM's is much lower and <strong>stops accumulating beyond about 150 tokens</strong>.</li>
+<li><strong>Calibration (Table 2, LLaMA-7B, zero-shot classification, ECE lower is better):</strong></li>
+</ul>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>SST2 ECE</th>
+<th>SST2 Acc</th>
+<th>BoolQ ECE</th>
+<th>BoolQ Acc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Teacher</td>
+<td>0.025</td>
+<td>93.0</td>
+<td>0.356</td>
+<td>74.5</td>
+</tr>
+<tr>
+<td>KD</td>
+<td>0.191</td>
+<td>84.7</td>
+<td>0.682</td>
+<td>63.5</td>
+</tr>
+<tr>
+<td>SeqKD</td>
+<td>0.243</td>
+<td>66.5</td>
+<td>0.681</td>
+<td>62.8</td>
+</tr>
+<tr>
+<td>MiniLLM</td>
+<td><strong>0.099</strong></td>
+<td><strong>89.7</strong></td>
+<td><strong>0.502</strong></td>
+<td><strong>67.8</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Interesting because policy-optimised models (e.g. RLHF'd GPT-4) are known to be <em>poorly</em> calibrated; here the RL-trained student is better calibrated than forward-KL students, which the authors attribute to forward KL pushing mass into void regions.</p>
+<ul>
+<li><strong>Response length (Fig. 7, Fig. 15).</strong> Rouge-L gain over SFT on S-NI subsets by reference length $[0,5]$, $[6,10]$, $[11,\infty)$: all methods similar (and low) for $\le5$ tokens; MiniLLM's advantage appears for $\ge6$ and is largest for long responses. Same trend on UnNI.</li>
+<li><strong>Diversity (Table 3, LLaMA family):</strong></li>
+</ul>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Dolly Dist-4</th>
+<th>Dolly Loss</th>
+<th>SelfInst Dist-4</th>
+<th>SelfInst Loss</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Teacher</td>
+<td>99.3</td>
+<td>3.55</td>
+<td>99.1</td>
+<td>4.44</td>
+</tr>
+<tr>
+<td>SFT</td>
+<td>99.5</td>
+<td>3.89</td>
+<td>99.0</td>
+<td>5.28</td>
+</tr>
+<tr>
+<td>MiniLLM</td>
+<td>99.0</td>
+<td>3.95</td>
+<td>98.6</td>
+<td>5.33</td>
+</tr>
+</tbody>
+</table>
+<p>"Negligible loss of diversity": Dist-4 drops by 0.5 points, test NLL rises by 0.06 on Dolly relative to SFT.</p>
+<h3>Ablations (Sec. 3.4, Table 4: GPT-2-1.5B to GPT-2-125M; best validation R-L and test Dolly R-L)</h3>
+<table>
+<thead>
+<tr>
+<th>variant</th>
+<th>Valid R-L</th>
+<th>Dolly R-L</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MiniLLM (all three)</td>
+<td>27.4</td>
+<td>24.6</td>
+</tr>
+<tr>
+<td>w/o Length Norm.</td>
+<td>17.4</td>
+<td>14.7</td>
+</tr>
+<tr>
+<td>w/o Teacher-Mixed</td>
+<td>22.3</td>
+<td>20.4</td>
+</tr>
+<tr>
+<td>w/o Single-Step</td>
+<td>27.0</td>
+<td>23.7</td>
+</tr>
+</tbody>
+</table>
+<p>Removing length normalisation causes the largest drop (27.4 to 17.4 validation R-L); removing teacher-mixed sampling gives 22.3. (The class slide swaps these two; see Errata E4.)</p>
+<p>What each proves:</p>
+<ul>
+<li><strong>Length normalisation</strong> and <strong>teacher-mixed sampling</strong> are about <em>stability / avoiding degenerate optima</em>. Without them, reverse KL on the training curve still goes down (Fig. 8), yet the model learns "repeated, short, or meaningless strings that have high probabilities in the teacher distribution": reward hacking. The objective value is not a trustworthy progress measure on its own.</li>
+<li><strong>Single-step decomposition</strong> is about <em>variance</em>: removing it costs only 0.4 validation / 0.9 test R-L, but Fig. 8 shows a noisier curve. It accelerates and smooths, it does not change what is learned.</li>
+<li><strong>Teacher mix-in strength $\alpha$</strong> (Fig. 16): 0.2 is good across families; bigger students are less sensitive.</li>
+<li><strong>Pre-training loss $\mathcal L_{\text{PT}}$</strong> (Table 7): OPT-1.3B: CLS (avg SST2/BoolQ acc) 70.2 with vs 65.7 without, Inst. (avg R-L Dolly/SelfInst/Vicuna) 52.8 vs 53.2. LLaMA-7B: CLS 78.8 vs 74.3, Inst. 71.2 vs 71.1. It preserves canonical-task ability at almost no instruction-following cost.</li>
+<li><strong>Qualitative cases (Table 8):</strong> for "we * to know", MiniLLM lists valid words (want, have, do, need, ...); KD/SeqKD produce repetitive templated lists; MiniLLM without teacher-mixed sampling outputs just "We to know", or copies the input verbatim in the product-attribute case.</li>
+</ul>
+<h3>Limitations stated or implied by the authors</h3>
+<ul>
+<li>Mode-seeking can lose the ability to generate <em>multiple distinct</em> responses per prompt (diversity aspect (i)); argued acceptable where one correct answer suffices.</li>
+<li>Policy-gradient training is unstable without the three fixes (variance, reward hacking, length bias); requires an SFT initialisation and a PPO-style clip.</li>
+<li>Requires white-box access to the teacher's full token distribution at every sampled step (not applicable to API-only teachers), and online teacher forward passes during training.</li>
+<li>All methods are weak on very short-answer prompts because the training data has long responses (train/eval distribution shift).</li>
+<li>Single-step importance weights are an approximation (biased) to keep variance down.</li>
+</ul>
+<hr />
+<h2>Examiner questions</h2>
+<h3>Reasoning questions</h3>
+<p><strong>Q1. Why does the paper claim forward KL is fine for text classification but harmful for open-ended generation?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Both KL directions have the same unique minimiser $q=p$ (Gibbs). They differ only when $q_\theta$ cannot represent $p$. In classification the output space has $K$ classes and both distributions have few modes, so a student represents the teacher almost exactly and the direction is irrelevant. In generation the output space is $\lvert V\rvert^T$ and the teacher has far more modes (paraphrases, styles) than a small student can express. Forward KL, being MLE on teacher samples with unbounded penalty $-\log q_\theta(y)$ on any teacher sample, forces coverage of every mode; a low-capacity student achieves this by smearing mass, including into regions between modes where $p\approx0$ (the "void"). Free-running generation then samples void regions: low-quality, unfaithful text. Reverse KL evaluates $\log(q/p)$ on student samples, so void mass is heavily penalised and the student concentrates on major modes. Evidence: Fig. 7, no difference for $\le5$-token answers, growing MiniLLM advantage for longer answers.</p>
+</details>
+<p><strong>Q2. Word-level KD and SeqKD both "approximately minimise forward KL". What exactly does each approximate, and what does each lose?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Exact forward KL needs prefixes from the teacher and the full teacher distribution at each step. Word-level KD keeps the full soft distribution but takes prefixes from ground-truth data (approximation $p'=p_{\text{data}}\approx p$, good if the teacher is strong). It loses nothing of the dark knowledge but trains on contexts neither the teacher nor student generated. SeqKD takes prefixes from the teacher (exact sampling source) but replaces the exponential sum $\sum_y p(y\mid x)\log q_\theta(y\mid x)$ by one sample or the beam-search mode $\hat y$, trained as one-hot targets. It loses the soft target entirely. Both remain forward KL and both are teacher-forced (student never sees its own prefixes), so both suffer exposure bias.</p>
+</details>
+<p><strong>Q3. Reverse KL's expectation is over $y\sim q_\theta$. Why can't we just backpropagate as in normal training, and how does the paper get a gradient?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Samples are discrete tokens drawn from $q_\theta$; the sampling operation has no useful derivative, and the set of sequences seen depends on $\theta$. Writing $\mathcal L=-\sum_y q_\theta(y)\log\frac{p(y)}{q_\theta(y)}$ and differentiating the weight via $\nabla q_\theta=q_\theta\nabla\log q_\theta$ (log-derivative trick, the Policy Gradient Theorem) turns the gradient back into an expectation under $q_\theta$ that can be Monte-Carlo estimated: $-\mathbb E_{q_\theta}\sum_t(R_t-1)\nabla\log q_\theta(y_t\mid y_{&lt;t},x)$. This is REINFORCE with per-token reward $r_t=\log p/q_\theta$ and reward-to-go $R_t$ (causality removes past rewards).</p>
+</details>
+<p><strong>Q4. Removing teacher-mixed sampling or length normalisation hurts Rouge-L badly, yet the reverse KL on the training curve still decreases. Explain this apparent contradiction.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>The training reverse KL is estimated on the student's own samples. The student can lower it by moving to a narrow region of sequence space where its outputs are both high-probability under itself and assigned decent per-token probability by the teacher, such as repeated phrases, input copying or very short outputs. These are degenerate attractors: they satisfy the objective locally (reward hacking) but are useless answers, so Rouge-L against references collapses. Length bias makes this worse: summed negative rewards over long continuations make "stop early" attractive. Teacher mixing ($\alpha=0.2$) keeps rollouts in regions the teacher endorses so these attractors are rarely visited; length normalisation removes the incentive to be short. Lesson: an RL objective's value is not a sufficient progress metric; external metrics are needed (hence checkpoint selection by validation Rouge-L).</p>
+</details>
+<p><strong>Q5. Why does single-step decomposition reduce variance without introducing bias? Could you apply the same trick to the long part?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Split $R_t=r_t+R_{t+1}$. The term $(r_t-1)\nabla\log q_\theta(y_t)$ depends only on $y_{\le t}$; conditional on $y_{&lt;t}$, its expectation over $y_t$ equals $\nabla\mathbb E_{y_t\sim q_\theta(t)}[r_t]=-\nabla\mathrm{KL}[q_\theta(t)\|p(t)]$, which can be computed exactly by summing over $V$ (one teacher forward pass gives $p(\cdot\mid y_{&lt;t})$). Replacing a random variable by its conditional expectation preserves the mean (tower property) and cannot increase variance (law of total variance), a Rao-Blackwell argument. The long part $R_{t+1}$ depends on all future tokens; computing its expectation exactly would require summing over all continuations, $\lvert V\rvert^{T-t}$ terms, which is intractable. So it stays Monte-Carlo (with the PPO clip and length normalisation). Toy check: variance 3.23 to 0.48 with identical means.</p>
+</details>
+<p><strong>Q6. Why is the exact importance weight $w_t=\prod_{t'\le t}q_\theta/\tilde p$ replaced by a single-step ratio, and what is the cost?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>The product of $t$ per-step ratios has variance that grows geometrically: with i.i.d. steps $\mathrm{Var}=m^t-1$ where $m=\mathbb E_{\tilde p}[w^2]>1$; in my example $m=1.0995$ gives variance 114 at $t=50$, and responses run to 512 tokens. Using only the current step's ratio bounds the weight ($\tilde p\ge(1-\alpha)q\Rightarrow w\le1/(1-\alpha)=1.25$) and keeps variance low. The cost is bias: it ignores that the prefix was drawn from $\tilde p$ rather than $q_\theta$, so the estimator no longer targets exactly $\nabla\mathrm{KL}[q_\theta\|p]$. With small $\alpha$ the prefix distributions are close and the bias is small; it is the usual off-policy bias/variance trade-off (as in PPO's per-step ratio).</p>
+</details>
+<p><strong>Q7. MiniLLM students sometimes beat their teacher on Rouge-L. How is that possible for a distilled model?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>The teacher was fine-tuned with teacher forcing on $D$, so it has a training/inference mismatch (exposure bias): at inference it conditions on its own imperfect prefixes, never seen in training. MiniLLM trains on its own rollouts, so it learns to act well from self-generated prefixes. The student also does not need to imitate all of the teacher's long-tail behaviour (mode-seeking), concentrating on the major, correct modes, which Rouge-L rewards (precision of overlap). Fig. 6 (ExAccErr flat beyond about 150 tokens for MiniLLM) supports the exposure-bias explanation; it is a conjecture in the paper, not proven.</p>
+</details>
+<p><strong>Q8. Critique: does mode-seeking make MiniLLM a worse model for creative tasks? What evidence does the paper offer and what is missing?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Reverse KL is known to drop modes (Caccia et al. 2020), which can reduce the number of distinct good responses per prompt. The paper measures Dist-4 (linguistic variety within generated text: 99.0 vs 99.5 for SFT on Dolly) and test NLL (coverage of real data: 3.95 vs 3.89), both nearly unchanged. But it explicitly does not measure diversity across multiple samples for the same prompt (aspect (i)), arguing a single correct response suffices for many applications. For brainstorming or story generation, that missing measurement is exactly what matters, so the evidence is incomplete. Also, Dist-4 near 99% is close to saturation, so it is a weak discriminator.</p>
+</details>
+<p><strong>Q9. What if you set $\alpha=1$? What if $\alpha=0$?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>$\alpha=1$: rollouts are sampled entirely from the teacher. Training is no longer on-policy; the student is trained on teacher prefixes (back toward SeqKD-like data with reverse-KL-flavoured, heavily importance-weighted updates), losing the exposure-bias benefit, and the weight $q_\theta/p$ can be tiny or huge. $\alpha=0$: pure on-policy; most faithful to Eq. 2 but vulnerable to reward hacking, which the ablation shows (w/o teacher-mixed: validation R-L 22.3 vs 27.4). Fig. 16: $\alpha=0.2$ is good across families; larger students are more robust to $\alpha$, consistent with larger students producing fewer degenerate samples to begin with.</p>
+</details>
+<h3>Math problems</h3>
+<p><strong>M1. (KL asymmetry, Bernoulli.)</strong> Let $p=\mathrm{Ber}(0.9)$, $q=\mathrm{Ber}(0.5)$. Compute $\mathrm{KL}[p\|q]$ and $\mathrm{KL}[q\|p]$ in nats. Which is larger and why?</p>
+<details>
+<summary>Solution</summary>
+<p>$\mathrm{KL}[p\|q]=0.9\ln\frac{0.9}{0.5}+0.1\ln\frac{0.1}{0.5}=0.9(0.5878)+0.1(-1.6094)=0.5290-0.1609=0.3681$.</p>
+<p>$\mathrm{KL}[q\|p]=0.5\ln\frac{0.5}{0.9}+0.5\ln\frac{0.5}{0.1}=0.5(-0.5878)+0.5(1.6094)=0.5108$.</p>
+<p>(Code: 0.36806 and 0.51083.) Reverse is larger because $q$ puts 0.5 mass on the outcome $p$ gives only 0.1; reverse KL weights the log-ratio by $q$ and punishes mass where $p$ is small.</p>
+</details>
+<p><strong>M2. (Gaussian KL in closed form.)</strong> For univariate Gaussians, $\mathrm{KL}[\mathcal N(\mu_1,\sigma_1^2)\|\mathcal N(\mu_2,\sigma_2^2)]=\ln\frac{\sigma_2}{\sigma_1}+\frac{\sigma_1^2+(\mu_1-\mu_2)^2}{2\sigma_2^2}-\frac12$. Derive it, then evaluate for $(0,1)$ vs $(1,2^2)$ both ways.</p>
+<details>
+<summary>Solution</summary>
+<p>$\mathrm{KL}=\mathbb E_1[\ln N_1-\ln N_2]$. $\ln N_i(x)=-\frac12\ln(2\pi\sigma_i^2)-\frac{(x-\mu_i)^2}{2\sigma_i^2}$. Under $N_1$: $\mathbb E[(x-\mu_1)^2]=\sigma_1^2$ and $\mathbb E[(x-\mu_2)^2]=\sigma_1^2+(\mu_1-\mu_2)^2$. So $\mathrm{KL}=\ln\frac{\sigma_2}{\sigma_1}-\frac12+\frac{\sigma_1^2+(\mu_1-\mu_2)^2}{2\sigma_2^2}$.</p>
+<p>$\mathrm{KL}[\mathcal N(0,1)\|\mathcal N(1,4)]=\ln2+\frac{1+1}{8}-\frac12=0.6931+0.25-0.5=0.4431$.</p>
+<p>$\mathrm{KL}[\mathcal N(1,4)\|\mathcal N(0,1)]=\ln\frac12+\frac{4+1}{2}-\frac12=-0.6931+2.5-0.5=1.3069$.</p>
+<p>(Code: 0.44315, 1.30685.) The wide distribution measured against the narrow one is penalised heavily: its tails land where the narrow one has almost no density.</p>
+</details>
+<p><strong>M3. (Moment matching.)</strong> A teacher is $p=0.7\,\mathcal N(2,1)+0.3\,\mathcal N(9,1.5^2)$. Find the single Gaussian minimising $\mathrm{KL}[p\|q]$. Then estimate the reverse-KL value of a student that sits exactly on the major mode, $q=\mathcal N(2,1)$, assuming the modes are well separated.</p>
+<details>
+<summary>Solution</summary>
+<p>Forward KL is minimised by matching mean and variance (derivation in Section 5a). $\mu=0.7(2)+0.3(9)=4.1$. $\mathbb E[x^2]=0.7(1+4)+0.3(2.25+81)=3.5+24.975=28.475$. $\sigma^2=28.475-4.1^2=11.665$, $\sigma=3.415$.</p>
+<p>Reverse: on the support of $q=\mathcal N(2,1)$, $p(x)\approx0.7\,\mathcal N(x;2,1)$, so $\log\frac{q}{p}\approx\log\frac{1}{0.7}=0.3567$ and $\mathrm{KL}[q\|p]\approx0.357$. Numerical optimisation gives the optimum at $(2.01,1.02)$ with value 0.353, confirming the approximation. The forward-KL Gaussian has $\mathrm{KL}[q\|p]=1.11$ because much of its mass is in the void.</p>
+</details>
+<p><strong>M4. (Rewards, reward-to-go, and the Eq. 2 coefficients.)</strong> A sampled 3-token response has teacher probabilities $p=(0.5,0.4,0.9)$ and student probabilities $q=(0.6,0.2,0.9)$ for the sampled tokens. Compute $r_t$, $R_t$, and the coefficient $(R_t-1)$ multiplying $\nabla\log q_\theta(y_t)$ in $-\nabla\mathcal L$ direction. Which tokens get reinforced by plain Eq. 2?</p>
+<details>
+<summary>Solution</summary>
+<p>$r_1=\ln(0.5/0.6)=-0.1823$, $r_2=\ln(0.4/0.2)=0.6931$, $r_3=\ln1=0$.</p>
+<p>$R_3=0$, $R_2=0.6931$, $R_1=0.5108$.</p>
+<p>$R_t-1$: $(-0.4892,-0.3069,-1.0)$. The update is $\theta\leftarrow\theta+\eta\sum_t(R_t-1)\nabla\log q_\theta(y_t)$, so with these coefficients all three tokens are pushed <em>down</em>, token 3 most. This shows the "$-1$" acts as a baseline that, for a single sample, can dominate; it is unbiased only on average (it has zero expectation), which is one reason the single-step decomposition, which handles $r_t-1$ exactly over the vocabulary, reduces variance. Under Eq. 3 the long part uses $R_{t+1}$: $(0.6931,0,0)$ for $t=1,2,3$, so token 1 is reinforced because the continuation after it was liked by the teacher more than by the student. (Code: r = [-0.1823, 0.6931, 0], R = [0.5108, 0.6931, 0].)</p>
+</details>
+<p><strong>M5. (Exact single-step term.)</strong> At some prefix, over a 3-token vocabulary, $q_\theta=(0.5,0.3,0.2)$ and $p=(0.6,0.3,0.1)$. Compute $\mathbb E_{y_t\sim q_\theta}[r_t]$ and its gradient with respect to the student logits $z$.</p>
+<details>
+<summary>Solution</summary>
+<p>$\mathbb E_q[r]=\sum q\ln(p/q)=0.5\ln1.2+0.3\ln1+0.2\ln0.5=0.0912+0-0.1386=-0.0475=-\mathrm{KL}[q\|p]$.</p>
+<p>Gradient of $\mathrm{KL}[q\|p]$ w.r.t. logits: let $f_i=\ln(q_i/p_i)=(-0.1823,0,0.6931)$, $\mathbb E_q f=0.0475$. $\partial\mathrm{KL}/\partial z_i=q_i(f_i-\mathbb E_q f)$: $0.5(-0.2298)=-0.1149$, $0.3(-0.0475)=-0.0142$, $0.2(0.6457)=0.1291$. (Derivation: $\partial q_j/\partial z_i=q_j(\delta_{ij}-q_i)$; $\partial\mathrm{KL}/\partial q_j=f_j+1$; contract and use $\sum_j q_j(\delta_{ij}-q_i)=0$ to drop the $+1$.) Descent on $(\nabla\mathcal L)_{\text{Single}}=\nabla\mathrm{KL}$ lowers $z_3$ (student over-weights token 3, which the teacher dislikes) and raises $z_1$. Code: $[-0.1149,-0.0142,0.1291]$, exact sum over $V$, no sampling needed.</p>
+</details>
+<p><strong>M6. (Teacher-mixed importance weights.)</strong> With $\alpha=0.2$: at step 1 the sampled token has $q_\theta=0.5$, $p=0.9$; at step 2 the sampled token has $q_\theta=0.05$, $p=0.6$. Compute $\tilde p$ and per-step weights, the exact $w_2$ of Eq. 5, and the paper's approximation. What is the maximum possible per-step weight?</p>
+<details>
+<summary>Solution</summary>
+<p>Step 1: $\tilde p=0.2(0.9)+0.8(0.5)=0.58$, ratio $0.5/0.58=0.8621$.</p>
+<p>Step 2: $\tilde p=0.2(0.6)+0.8(0.05)=0.16$, ratio $0.05/0.16=0.3125$.</p>
+<p>Exact $w_2=0.8621\times0.3125=0.2694$. Approximation $w_2\approx0.3125$ (current step only). Max per-step weight: $\tilde p\ge0.8\,q$ so $q/\tilde p\le1.25$, reached as $p\to0$ for that token. Tokens the teacher likes more than the student get weights below 1 (they were over-sampled thanks to the teacher), tokens the teacher dislikes get up to 1.25.</p>
+</details>
+<p><strong>M7. (Length bias.)</strong> Suppose every token has $r=-0.3$. Compare raw $R_{t+1}$ and normalised reward (dividing by the number of remaining tokens) at $t=1$ for $T=5$ and $T=50$. What behaviour does the raw version encourage?</p>
+<details>
+<summary>Solution</summary>
+<p>Raw: $T=5$: $R_2=4(-0.3)=-1.2$. $T=50$: $R_2=49(-0.3)=-14.7$. Normalised: $-1.2/4=-0.3$ and $-14.7/49=-0.3$. The raw version makes any long continuation look about 12x worse than a short one with the same per-token quality, so the policy is pushed toward ending responses early, eventually empty responses (the paper's observation). Normalisation makes the reward reflect average per-token quality. (Paper's printed normaliser is $T-t-1$; with that the numbers would be $-0.4$ and $-0.306$, still nearly length-independent.)</p>
+</details>
+<p><strong>M8. (Infinite KL and support.)</strong> Teacher $p=(0.5,0.5,0)$, student $q=(1,0,0)$. Compute both KLs. Then explain which direction a student that hallucinates token 3 would be infinitely punished by.</p>
+<details>
+<summary>Solution</summary>
+<p>$\mathrm{KL}[p\|q]=0.5\ln\frac{0.5}{1}+0.5\ln\frac{0.5}{0}=+\infty$ (student misses a teacher mode).</p>
+<p>$\mathrm{KL}[q\|p]=1\cdot\ln\frac{1}{0.5}=\ln2=0.6931$ (finite: dropping a mode costs only $\log(1/\pi_k)$).</p>
+<p>A student with $q_3>0$ while $p_3=0$ has $\mathrm{KL}[q\|p]=\infty$ but finite forward KL. Reverse KL forbids "hallucinating" outside the teacher's support; forward KL forbids missing anything inside it.</p>
+</details>
+<hr />
+<h2>Cheat-sheet lines</h2>
+<p><strong>Formulas</strong></p>
+<ul>
+<li>CE one-hot: $-\log q_\theta(y_t\mid y_{&lt;t},x)$. KD: $-\sum_v p_v\log q_v=H(p)+\mathrm{KL}[p\|q]$. Temperature: $p_i^{(T)}\propto e^{z_i/T}$; soft-loss grads scale $1/T^2$ (Hinton multiplies by $T^2$).</li>
+<li>Chain rule: $\log\frac{p(y\mid x)}{q(y\mid x)}=\sum_t r_t$, $r_t=\log\frac{p(y_t\mid y_{&lt;t},x)}{q_\theta(y_t\mid y_{&lt;t},x)}$, $R_t=\sum_{t'\ge t}r_{t'}$.</li>
+<li>Forward $\mathrm{KL}[p\|q]=\mathbb E_p\log\frac pq$ (mode-covering, MLE on teacher samples; word-level KD: data prefixes + soft target; SeqKD: teacher samples + one-hot). Reverse $\mathrm{KL}[q\|p]=\mathbb E_q\log\frac qp$ (mode-seeking, MiniLLM Eq. 1); $-\mathrm{KL}[q\|p]=\mathbb E_q\log p+H(q)$.</li>
+<li>Single Gaussian vs mixture: forward = moment matching ($\mu=\mathbb E_p x$, $\sigma^2=\mathrm{Var}_p x$); reverse locks onto mode $k$ with $\mathrm{KL}\approx\log(1/\pi_k)$.</li>
+<li>Eq. 2: $\nabla\mathcal L=-\mathbb E_{q_\theta}\sum_t(R_t-1)\nabla\log q_\theta(y_t\mid y_{&lt;t},x)$ (log-derivative trick + causality).</li>
+<li>Eq. 3: $\nabla\mathcal L=\mathbb E\big[-\sum_t\nabla\mathbb E_{y_t\sim q_\theta(t)}r_t\big]+\mathbb E\big[-\sum_t R_{t+1}\nabla\log q_\theta(y_t)\big]$; $\mathbb E_{q(t)}r_t=-\mathrm{KL}[q_\theta(t)\|p(t)]$ summed exactly over $V$.</li>
+<li>Eq. 4: $\tilde p=\alpha p+(1-\alpha)q_\theta$, $\alpha=0.2$. Eq. 5: $w_t=\prod_{t'\le t}q_\theta/\tilde p\approx q_\theta(y_t)/\tilde p(y_t)\le1/(1-\alpha)$.</li>
+<li>Eq. 6: $R^{\text{Norm}}_{t+1}=\frac{1}{T-t-1}\sum_{t'>t}r_{t'}$. Update: $\theta\leftarrow\theta-\eta[(\nabla\mathcal L)_{\text{Single}}+(\nabla\mathcal L)^{\text{Norm}}_{\text{Long}}(\text{PPO clip }\epsilon=0.2)+\nabla\mathcal L_{\text{PT}}]$ after SFT init.</li>
+<li>ExAccErr$(l)=\frac{R(l)-l\epsilon(l)}{l\epsilon(l)}\times100\%$ (self-prefix regret vs oracle-prefix error).</li>
+</ul>
+<p><strong>Five takeaways</strong></p>
+<ol>
+<li>Standard KD (word-level and sequence-level) = forward KL = mode-covering; a small student smears mass into the teacher's void, which in generation means low-quality, hallucinated text.</li>
+<li>Reverse KL samples from the student and punishes void mass: mode-seeking, "say fewer things, but correct ones". It matters only when the student cannot represent the teacher (long, open-ended outputs: Fig. 7).</li>
+<li>Sampling from $q_\theta$ makes it RL: reward $\log p/q_\theta$, policy-gradient via log-derivative trick; on-policy training removes exposure bias (ExAccErr stops growing past about 150 tokens) and lets students beat teachers on some sets.</li>
+<li>Three stabilisers: single-step decomposition (exact per-token reverse-KL gradient, Rao-Blackwell variance cut), teacher-mixed sampling ($\alpha=0.2$, single-step importance weights, stops reward hacking), length normalisation (stops empty-response bias); plus PPO clip, SFT init and pre-training loss.</li>
+<li>Results: best in almost all of Table 1 across GPT-2/OPT/LLaMA, 120M to 13B (e.g. LLaMA-7B Dolly GPT-4 score 76.4 vs 73.7 KD; OPT-1.3B 60.7 vs at most 52.7), better calibration (SST2 ECE 0.099 vs 0.191/0.243), scales with teacher size, diversity nearly preserved (Dist-4 99.0 vs 99.5).</li>
+</ol>
+<hr />
+<h2>Errata and verification notes</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Where</th>
+<th>What the chapter/paper/slide says</th>
+<th>Verified value and source (URL)</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1</td>
+<td>Citation</td>
+<td>ICLR 2024; v6 retitled "On-Policy Distillation of Large Language Models"</td>
+<td>ICLR 2024 proceedings list the paper as "MiniLLM: Knowledge Distillation of Large Language Models". arXiv abs: v6 (31 Jan 2026) title "MiniLLM: On-Policy Distillation of Large Language Models", comment "published as a conference paper at ICLR 2024". https://proceedings.iclr.cc/paper_files/paper/2024/hash/8ac015d409635f196f9e3e9dcfb9a94e-Abstract-Conference.html , https://arxiv.org/abs/2306.08543</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E2</td>
+<td>Eq. 6, length normalisation</td>
+<td>Normaliser printed $\frac{1}{T-t-1}$ while $\sum_{t'=t+1}^{T}$ has $T-t$ terms</td>
+<td>Still printed $T-t-1$ in v6. Official code (<code>minillm/losses.py</code>, <code>_get_advantages_and_returns</code>) computes the reward-to-go from each position to the end and divides it by <code>lens</code> = the number of remaining valid tokens it summed, i.e. a true mean. So "divide by the number of summed terms" is the code's convention. https://github.com/microsoft/LMOps/blob/main/minillm/minillm/losses.py</td>
+<td>Paper typo (paper-supported value stated: mean over the summed terms)</td>
+</tr>
+<tr>
+<td>E3</td>
+<td>P5, ExAccErr (App. B.5, Eqs. 30-32)</td>
+<td>$R(l)$ and $\epsilon(l)$ printed with upper limit $T$</td>
+<td>Still printed $\sum_{t=1}^{T}$ in v6, yet $\epsilon(l)$ has prefactor $1/l$ and both are "at the time step $l$", so the limit must be $l$. https://arxiv.org/abs/2306.08543</td>
+<td>Paper typo (paper-supported value stated: sum to $l$)</td>
+</tr>
+<tr>
+<td>E4</td>
+<td>Ablations, Table 4</td>
+<td>Slide: "Removing teacher-mixed sampling hurts the most (27.4→17.4)"</td>
+<td>Table 4 (v6): MiniLLM 27.4/24.6; w/o Length Norm. 17.4/14.7; w/o Teacher-Mixed 22.3/20.4; w/o Single-Step 27.0/23.7. Length normalisation is the largest drop. https://arxiv.org/abs/2306.08543</td>
+<td>Slide error (not used)</td>
+</tr>
+<tr>
+<td>E5</td>
+<td>Experimental setup, hyperparameters</td>
+<td>Phase 2: lr 5e-6, 256 rollouts, 4 PPO epochs, clip 0.2, max len 512, temp 1, $\alpha=0.2$, 5000 steps</td>
+<td>App. B.1 states exactly these. The official script <code>scripts/gpt2/minillm/train_base_xl.sh</code> matches (<code>--lr 5e-6 --total-iters 5000 --ppo-epochs 4 --num-rollouts 256 --max-length 512 --temperature 1.0 --teacher-mixed-alpha 0.2 --length-norm</code>; <code>--cliprange</code> default 0.2) and adds things not in the paper: <code>--gamma</code> default 0.95 (discounted reward-to-go), <code>--reward-scaling 0.5</code>, advantage whitening, <code>--kd-ratio 0.5</code>, warmup 100 iters, per-device batch 16. https://github.com/microsoft/LMOps/blob/main/minillm/scripts/gpt2/minillm/train_base_xl.sh , https://github.com/microsoft/LMOps/blob/main/minillm/arguments.py</td>
+<td>Confirmed online (with code-only extras noted)</td>
+</tr>
+<tr>
+<td>E6</td>
+<td>Results, human evaluation (Fig. 4)</td>
+<td>Slide: MiniLLM wins or ties about two-thirds of comparisons against the teacher</td>
+<td>Paper text only says MiniLLM is preferred over baselines and "comparable" to the teacher; percentages are only in the bar chart.</td>
+<td>Could not verify</td>
+</tr>
+<tr>
+<td>E7</td>
+<td>Word-level vs sequence-level KD aside</td>
+<td>Slide: Agarwal et al. 2024 (GKD) show on-policy student sequences plus teacher soft targets work best</td>
+<td>GKD abstract: "trains the student on its self-generated output sequences by leveraging feedback from the teacher on such sequences"; ICLR 2024. The "works best" ranking itself was not checked in the body. https://arxiv.org/abs/2306.13649</td>
+<td>Confirmed online (main claim)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Links worth bookmarking.</strong>
+- Paper (latest version): https://arxiv.org/abs/2306.08543 · ICLR 2024 proceedings: https://proceedings.iclr.cc/paper_files/paper/2024/hash/8ac015d409635f196f9e3e9dcfb9a94e-Abstract-Conference.html
+- Official code, data and checkpoints: https://github.com/microsoft/LMOps/tree/main/minillm
+- GKD (on-policy distillation, related): https://arxiv.org/abs/2306.13649</p><div class="pager"><a href="13-quantization.html">&larr; Quantization</a><a href="15-decoding-sampling.html">Decoding and nucleus sampling &rarr;</a></div></main><script defer src="widgets.js"></script><script defer src="katex/katex.min.js"></script><script defer src="katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>

@@ -504,6 +504,23 @@
       "visibility": "public",
       "status": "live",
       "managed": true
+    },
+    {
+      "id": "agentic-ai-guide",
+      "title": "CS G569 Agentic AI: Exam Study Guide",
+      "url": "/pages-hub/pages/agentic-ai-guide/",
+      "repo": "pages-hub",
+      "group": "Course notes",
+      "description": "Progressive, math-first guide to 23 readings: Transformer to GRPO/R1, agentic RL, environments, GEPA/DGM, s3. Warm-ups, widgets, errata.",
+      "tags": [
+        "agentic AI",
+        "exam",
+        "RL",
+        "LLM"
+      ],
+      "visibility": "public",
+      "status": "live",
+      "managed": true
     }
   ]
 }

@@ -1,0 +1,1114 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>The Transformer: Attention Is All You Need</title><link rel=stylesheet href="katex/katex.min.css"><style>body{margin:0;font:16px/1.65 Georgia,serif;color:#1d1d1f;display:flex}nav{width:290px;min-width:290px;height:100vh;position:sticky;top:0;overflow:auto;background:#f4f5f8;padding:16px;box-sizing:border-box;font:14px/1.4 system-ui}nav a{display:block;padding:6px 8px;color:#333;text-decoration:none;border-radius:6px}nav a:hover{background:#e2e6ef}main{max-width:860px;padding:24px 40px 80px}h1{border-bottom:3px solid #3b5bdb;padding-bottom:6px}h2{margin-top:2em;color:#3b5bdb}h3{color:#364fc7}code{background:#eef;padding:1px 4px;border-radius:3px}pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px}table{border-collapse:collapse}td,th{border:1px solid #ccd;padding:4px 10px}blockquote{border-left:4px solid #3b5bdb;background:#eef2ff;margin:1em 0;padding:4px 16px}details{background:#fff8e1;border:1px solid #f0d58a;border-radius:6px;padding:6px 14px;margin:10px 0}summary{cursor:pointer;font-weight:600}svg{max-width:100%;height:auto;display:block;margin:12px auto}.katex-display{overflow-x:auto;overflow-y:hidden}div.refs{background:#eef7ee;border:1px solid #b5dbb5;border-radius:8px;padding:8px 14px;font:14px/1.5 system-ui;margin:10px 0 18px}nav .grp{font:700 11px system-ui;letter-spacing:.06em;color:#3b5bdb;margin:14px 8px 2px;text-transform:uppercase}nav a .n{display:inline-block;min-width:22px;color:#889;font-size:12px}nav a.cur{background:#3b5bdb;color:#fff}nav a.cur .n{color:#cfd8ff}nav a.home{font-weight:600}.crumb{font:13px system-ui;color:#667;margin-bottom:6px}.pager{display:flex;justify-content:space-between;gap:12px;font:14px system-ui;margin:14px 0}.pager a{color:#3b5bdb;text-decoration:none;border:1px solid #cdd5f5;border-radius:6px;padding:6px 10px}.toc h2{margin-top:1.4em}.toc li{margin:4px 0}section.warmup{background:#fffbea;border:2px solid #f2c94c;border-radius:10px;padding:6px 20px 14px;margin:14px 0}section.warmup h3{color:#8a6100;margin-top:.4em}.wtag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#8a6100;margin:10px 0 0}.deeptag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#3b5bdb;border-top:3px solid #3b5bdb;padding-top:6px;margin:26px 0 4px}@media print{nav{display:none}}</style><body><nav><a class=home href=index.html><b>CS G569 Guide</b> &middot; contents</a><div class="grp">START HERE: how to use this guide</div><a href="00-roadmap.html"><span class="n">1</span>Roadmap: the story and the study loop</a><a href="02-study-references.html"><span class="n">2</span>Educative sections to read first</a><div class="grp">STAGE 0: Math you need</div><a href="01-math-prereqs.html"><span class="n">3</span>Math toolkit (softmax, KL, policy gradient, SVD, Adam)</a><div class="grp">STAGE 1: Build, shrink, adapt, decode a model</div><a href="03-atlas-foundations.html"><span class="n">4</span>Walkthrough of the 6 papers (read first)</a><a class="cur" href="10-transformer.html"><span class="n">5</span>Transformer</a><a href="11-bert.html"><span class="n">6</span>BERT and Jev-like decision models</a><a href="12-lora-peft.html"><span class="n">7</span>LoRA / PEFT</a><a href="13-quantization.html"><span class="n">8</span>Quantization</a><a href="14-minillm-distillation.html"><span class="n">9</span>MiniLLM distillation</a><a href="15-decoding-sampling.html"><span class="n">10</span>Decoding and nucleus sampling</a><div class="grp">STAGE 2: Measure it (Indic evaluation)</div><a href="04-atlas-evals-and-rl.html"><span class="n">11</span>Walkthrough of Stage 2-3 readings (read first)</a><a href="20-indicxtreme.html"><span class="n">12</span>IndicXTREME</a><a href="21-indicgenbench.html"><span class="n">13</span>IndicGenBench</a><div class="grp">STAGE 3: Improve it with reward (RL for LLMs)</div><a href="30-rl-rlhf-rlvr-grpo.html"><span class="n">14</span>RL, RLHF, RLVR, GRPO (Ch.6 notebook)</a><a href="31-deepseekmath.html"><span class="n">15</span>DeepSeekMath</a><a href="32-deepseek-r1.html"><span class="n">16</span>DeepSeek-R1</a><div class="grp">STAGE 4: Make it act (agentic RL)</div><a href="05-atlas-agentic-rl-environments.html"><span class="n">17</span>Walkthrough of Stage 4-5 readings (read first)</a><a href="40-agentic-rl.html"><span class="n">18</span>Agentic RL: Wolfe blog + Kimi-Researcher</a><div class="grp">STAGE 5: Give it worlds to learn in (RL environments)</div><a href="50-reasoning-gym.html"><span class="n">19</span>Reasoning Gym</a><a href="51-swe-gym.html"><span class="n">20</span>SWE-Gym</a><a href="52-multiturn-tooluse-art-e.html"><span class="n">21</span>Multi-turn tool use + ART-E</a><a href="53-agent-world-model.html"><span class="n">22</span>Agent World Model</a><a href="54-infiniteweb.html"><span class="n">23</span>InfiniteWeb</a><div class="grp">STAGE 6: Let it improve itself</div><a href="06-atlas-self-improvement-multiagent.html"><span class="n">24</span>Walkthrough of Stage 6-7 readings (read first)</a><a href="60-gepa.html"><span class="n">25</span>GEPA</a><a href="61-darwin-godel-machine.html"><span class="n">26</span>Darwin Godel Machine</a><a href="62-meta-harness.html"><span class="n">27</span>Meta-Harness</a><div class="grp">STAGE 7: Many agents together</div><a href="70-s3-multiagent.html"><span class="n">28</span>s3: cooperative multi-agent RL</a><div class="grp">FINAL: exam drill</div><a href="98-cross-paper.html"><span class="n">29</span>Cross-paper comparisons</a><a href="97-slide-errata.html"><span class="n">30</span>Errata: slide mistakes and paper typos</a><a href="99-cheatsheet.html"><span class="n">31</span>Cheat sheet (1 page, 2 sides)</a></nav><main><div class="pager"><a href="03-atlas-foundations.html">&larr; Walkthrough of the 6 papers (read first)</a><a href="11-bert.html">BERT and Jev-like decision models &rarr;</a></div><div class="crumb">STAGE 1: Build, shrink, adapt, decode a model &middot; step 5 of 31</div><h1>The Transformer: Attention Is All You Need</h1><div class="refs"><b>Read alongside:</b> <a href="https://arxiv.org/abs/1706.03762">Paper (arXiv)</a> &middot; <a href="../../papers/01_Attention_Is_All_You_Need.pdf">PDF copy</a> &middot; <a href="https://kudhru.github.io/m26-agentic-ai-cm/transformers-slides.html">Class slides</a> &middot; <a href="03-atlas-foundations.html">Plain-language walkthrough (Paper Atlas)</a> &middot; <a href="02-study-references.html">Educative sections</a></div><section class="warmup"><div class="wtag">100-level warm-up: read this first</div><h3>100-level warm-up: how a Transformer lets words look at each other</h3>
+<p><strong>The problem in one story.</strong> You are reading "The animal didn't cross the street because it was too tired." Who was tired? You glance back at "animal" without rereading everything between. An older model (an RNN) reads one word at a time and must pass its memory along a chain, hoping "animal" survives seven hand-offs. The Transformer lets every word look straight at every other word, all at once.</p>
+<p><strong>Words you need first.</strong>
+- <strong>token</strong> = a piece of text the model treats as one unit (a word or part of one).
+- <strong>query, key, value</strong> = for each token: what it is looking for, what it advertises, and what it hands over if chosen.
+- <strong>dot product</strong> = multiply two lists of numbers pairwise and add: $(1,2)\cdot(3,1)=5$. Bigger means "more alike".
+- <strong>attention weights</strong> = a set of percentages (adding to 1) saying how much to listen to each token.
+- <strong>head</strong> = one independent attention lookup; several heads run side by side.
+- <strong>mask</strong> = a rule blocking some lookups (a decoder may not peek at future words).
+- <strong>residual stream</strong> = each token's running vector; each layer adds to it instead of replacing it.
+- <strong>learning-rate warmup</strong> = start training with tiny steps, grow them, then shrink slowly.</p>
+<p><strong>The idea in 6 small steps.</strong>
+1. <strong>Each token makes a query, a key and a value.</strong> These come from multiplying its vector by three learned tables. Why: it separates "what I want" from "what I offer".
+2. <strong>Score every pair with a dot product.</strong> Token $i$'s query dotted with token $j$'s key. Why: a high score means a good match. In the chapter's 3-token example, token 3 scores $(3, 2, 3)$ against tokens 1, 2, 3.
+3. <strong>Scale by $1/\sqrt{d_k}$.</strong> Divide by the square root of the key length (here $\sqrt 3\approx1.73$). Why: with long keys, dot products grow, softmax becomes nearly one-hot, and its gradient vanishes. For $d_k=64$ the unscaled scores have a spread of 8 ($=\sqrt{64}$) instead of 1.
+4. <strong>Softmax into weights.</strong> Scaled scores $(1.73, 1.15, 1.73)$ become $(0.39, 0.22, 0.39)$. Why: the percentages say how much of each value to take. Without scaling, $(3,2,3)$ would give $(0.42, 0.16, 0.42)$, already more peaked even at this tiny size.
+5. <strong>Blend the values.</strong> The output for a token is the weighted average of all value vectors. Why: now the token carries information from the tokens it attended to. All tokens do this in one matrix multiplication, which suits GPUs.
+6. <strong>Fix three gaps.</strong> Attention ignores order, so add position information. One softmax can focus only one way, so run several heads (the base model uses 8) and combine them. A decoder must not see the future, so a causal mask sets blocked scores to $-\infty$ before softmax, which gives them weight exactly 0. For 3 tokens, 6 of the 9 lookups stay allowed.</p>
+<p>Training detail: the paper raises the learning rate linearly for 4000 steps, then decays it like $1/\sqrt{\text{step}}$. The peak is $6.99\times10^{-4}$ at step 4000, and doubling the step after the peak divides the rate by $\sqrt2$ ($6.99\to4.94\times10^{-4}$ at step 8000).</p>
+<p><strong>Picture it.</strong></p>
+<p><svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <defs><marker id="w2" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker></defs>
+  <rect x="10" y="90" width="110" height="46" rx="8" fill="#d0ebff" stroke="#1c7ed6"/>
+  <text x="65" y="110" text-anchor="middle">query of</text><text x="65" y="127" text-anchor="middle">token 3</text>
+  <rect x="190" y="20" width="120" height="40" rx="8" fill="#f1f3f5" stroke="#555"/><text x="250" y="45" text-anchor="middle">key 1: score 3</text>
+  <rect x="190" y="95" width="120" height="40" rx="8" fill="#f1f3f5" stroke="#555"/><text x="250" y="120" text-anchor="middle">key 2: score 2</text>
+  <rect x="190" y="170" width="120" height="40" rx="8" fill="#f1f3f5" stroke="#555"/><text x="250" y="195" text-anchor="middle">key 3: score 3</text>
+  <line x1="120" y1="105" x2="188" y2="42" stroke="#333" marker-end="url(#w2)"/>
+  <line x1="120" y1="113" x2="188" y2="115" stroke="#333" marker-end="url(#w2)"/>
+  <line x1="120" y1="122" x2="188" y2="188" stroke="#333" marker-end="url(#w2)"/>
+  <text x="340" y="45">weight 0.39</text><text x="340" y="120">weight 0.22</text><text x="340" y="195">weight 0.39</text>
+  <rect x="470" y="90" width="160" height="46" rx="8" fill="#d3f9d8" stroke="#2b8a3e"/>
+  <text x="550" y="110" text-anchor="middle">output = blend of</text><text x="550" y="127" text-anchor="middle">values 1, 2, 3</text>
+  <line x1="430" y1="40" x2="468" y2="100" stroke="#333" marker-end="url(#w2)"/>
+  <line x1="430" y1="115" x2="468" y2="113" stroke="#333" marker-end="url(#w2)"/>
+  <line x1="430" y1="190" x2="468" y2="128" stroke="#333" marker-end="url(#w2)"/>
+</svg></p>
+<p><strong>Try it yourself.</strong></p>
+<div class="widget" data-w="attention"></div>
+
+<p>What to try: toggle the $\sqrt{d_k}$ scaling and watch the weights get more extreme without it.</p>
+<div class="widget" data-w="lr-schedule"></div>
+
+<p>What to try: change the warmup length and find where the peak moves.</p>
+<div class="widget" data-w="mem-calc"></div>
+
+<p>What to try: enter the base model's roughly 65M parameters and compare bytes per parameter choices. Billions of parameters are where memory gets serious.</p>
+<p><strong>Check yourself.</strong></p>
+<ol>
+<li>Name the three vectors each token produces and what each is for.</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>Query (what I am looking for), key (what I advertise), value (what I hand over if picked).</p>
+</details>
+<ol start="2">
+<li>What if we removed position information from the encoder?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>Attention treats the input as an unordered bag. "dog bites man" and "man bites dog" give the same set of vectors, just shuffled.</p>
+</details>
+<ol start="3">
+<li>The learning rate is $1.75\times10^{-4}$ at step 1000. What is it at step 2000?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>Warmup is linear, so doubling the step doubles the rate: about $3.5\times10^{-4}$.</p>
+</details>
+<p><strong>Where to go next.</strong> In the deep chapter read "Intuition first" and Figures A and B, then "The math, step by step" sections 1 (scaled attention with the full numeric example), 2 (multi-head) and 4 (masking). Read "Proof 1" (why $\sqrt{d_k}$) after that.</p></section><div class="deeptag">Deep chapter starts here: the full math and the paper details</div>
+<blockquote>
+<p><strong>One-line idea.</strong> Drop recurrence and convolution entirely: build an encoder-decoder from stacked (multi-head, scaled dot-product) attention plus position-wise MLPs, so every token can reach every other token in one step and the whole sequence is processed in parallel.</p>
+<p><strong>Citation.</strong> Vaswani, Shazeer, Parmar, Uszkoreit, Jones, Gomez, Kaiser, Polosukhin. <em>Attention Is All You Need.</em> NIPS 2017 (Long Beach). arXiv:1706.03762.</p>
+<p><strong>Where it sits.</strong> RNN/LSTM seq2seq models (with Bahdanau-style attention bolted on) were the state of the art for translation, but they compute $h_t = f(h_{t-1}, x_t)$, which is inherently sequential: you cannot parallelise inside a sentence, and a signal between positions 1 and $n$ has to pass through $n$ steps. Convolutional models (ByteNet, ConvS2S) parallelise but need many layers to connect distant positions. The Transformer removes both limits. Everything later in this guide (the BERT chapter's encoder-only model, GPT-style decoder-only models, LoRA adapters on $W_Q, W_V$, distillation, quantization, decoding strategies) is built on this block.</p>
+</blockquote>
+<hr />
+<h2>Intuition first</h2>
+<p><strong>The story.</strong> Imagine translating "The animal didn't cross the street because <strong>it</strong> was too tired." To produce the right German pronoun for "it", the model must know that "it" refers to "animal", seven tokens back. An RNN has to carry that fact through seven hidden-state updates, each of which can overwrite it. The Transformer instead lets the token "it" <em>ask a question</em> of every other token directly:</p>
+<ul>
+<li>every token emits a <strong>query</strong> ("what am I looking for?"), a <strong>key</strong> ("what do I advertise?") and a <strong>value</strong> ("what do I hand over if picked?");</li>
+<li>"it" compares its query with every key using a dot product (high dot product means good match);</li>
+<li>a softmax turns the match scores into weights summing to 1;</li>
+<li>"it" receives the weighted average of the values, so it now carries information from "animal".</li>
+</ul>
+<p>All tokens do this <em>simultaneously</em> (one matrix multiply), which is why it parallelises on GPUs.</p>
+<p>The class slides frame the same thing with a <strong>residual stream</strong>: each token owns a lane (a $d$-dimensional vector); <strong>attention moves information between lanes</strong>, the <strong>MLP processes information within a lane</strong>, and both <em>add</em> their output into the lane.</p>
+<p><strong>Toy example (we compute it fully below).</strong> Three tokens, each a 3-d vector. Token 3's query matches the keys of tokens 1 and 3 equally (score 3) and token 2 less (score 2). After scaling and softmax, token 3 takes 39% from token 1, 22% from token 2, 39% from token 3. That's attention: a soft, learned, content-based lookup.</p>
+<p>Three problems remain once you have this lookup, and the paper solves each one:</p>
+<ol>
+<li><strong>Attention has no sense of order</strong> (it is a weighted <em>set</em> operation). Fix: add positional encodings.</li>
+<li><strong>One softmax can only focus one way at a time.</strong> Fix: several heads in parallel (multi-head).</li>
+<li><strong>A decoder must not peek at future words.</strong> Fix: a causal mask.</li>
+</ol>
+<hr />
+<h2>Visual map</h2>
+<p><strong>Figure A: the full encoder-decoder (paper Figure 1, redrawn).</strong> Post-LN layout exactly as in the paper: each sub-layer output is <code>LayerNorm(x + Sublayer(x))</code>.</p>
+<p><svg viewBox="0 0 760 560" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+  <text x="380" y="22" text-anchor="middle" font-size="15" font-weight="bold">Transformer (base: N=6, d_model=512, h=8, d_ff=2048)</text>
+  <!-- encoder -->
+  <rect x="40" y="150" width="280" height="250" rx="10" fill="#eef2ff" stroke="#3b5bdb"/>
+  <text x="56" y="172" font-weight="bold" fill="#3b5bdb">ENCODER layer  x N=6</text>
+  <rect x="70" y="320" width="220" height="40" rx="6" fill="#d0ebff" stroke="#1c7ed6"/>
+  <text x="180" y="345" text-anchor="middle">Multi-Head Self-Attention</text>
+  <rect x="70" y="285" width="220" height="24" rx="4" fill="#fff3bf" stroke="#f08c00"/>
+  <text x="180" y="302" text-anchor="middle">Add and LayerNorm</text>
+  <rect x="70" y="220" width="220" height="40" rx="6" fill="#e5dbff" stroke="#7048e8"/>
+  <text x="180" y="245" text-anchor="middle">Feed-Forward (512-2048-512)</text>
+  <rect x="70" y="185" width="220" height="24" rx="4" fill="#fff3bf" stroke="#f08c00"/>
+  <text x="180" y="202" text-anchor="middle">Add and LayerNorm</text>
+  <!-- encoder input -->
+  <rect x="70" y="470" width="220" height="30" rx="6" fill="#f1f3f5" stroke="#555"/>
+  <text x="180" y="490" text-anchor="middle">Input embedding x sqrt(d_model)</text>
+  <circle cx="180" cy="438" r="13" fill="#fff" stroke="#555"/><text x="180" y="443" text-anchor="middle">+</text>
+  <text x="40" y="442">sin/cos PE</text>
+  <line x1="180" y1="470" x2="180" y2="452" stroke="#333" marker-end="url(#a1)"/>
+  <line x1="180" y1="425" x2="180" y2="362" stroke="#333" marker-end="url(#a1)"/>
+  <text x="180" y="530" text-anchor="middle">source tokens (English)</text>
+  <!-- decoder -->
+  <rect x="430" y="90" width="290" height="330" rx="10" fill="#ebfbee" stroke="#2f9e44"/>
+  <text x="446" y="112" font-weight="bold" fill="#2f9e44">DECODER layer  x N=6</text>
+  <rect x="460" y="350" width="230" height="40" rx="6" fill="#d0ebff" stroke="#1c7ed6"/>
+  <text x="575" y="368" text-anchor="middle">Masked Multi-Head</text>
+  <text x="575" y="384" text-anchor="middle">Self-Attention (causal)</text>
+  <rect x="460" y="318" width="230" height="22" rx="4" fill="#fff3bf" stroke="#f08c00"/>
+  <text x="575" y="334" text-anchor="middle">Add and LayerNorm</text>
+  <rect x="460" y="255" width="230" height="50" rx="6" fill="#d3f9d8" stroke="#2b8a3e"/>
+  <text x="575" y="276" text-anchor="middle">Encoder-Decoder Attention</text>
+  <text x="575" y="294" text-anchor="middle">Q from decoder, K,V from encoder</text>
+  <rect x="460" y="222" width="230" height="22" rx="4" fill="#fff3bf" stroke="#f08c00"/>
+  <text x="575" y="238" text-anchor="middle">Add and LayerNorm</text>
+  <rect x="460" y="162" width="230" height="40" rx="6" fill="#e5dbff" stroke="#7048e8"/>
+  <text x="575" y="187" text-anchor="middle">Feed-Forward</text>
+  <rect x="460" y="128" width="230" height="22" rx="4" fill="#fff3bf" stroke="#f08c00"/>
+  <text x="575" y="144" text-anchor="middle">Add and LayerNorm</text>
+  <!-- decoder input -->
+  <rect x="460" y="470" width="230" height="30" rx="6" fill="#f1f3f5" stroke="#555"/>
+  <text x="575" y="490" text-anchor="middle">Output embedding (shifted right)</text>
+  <circle cx="575" cy="442" r="13" fill="#fff" stroke="#555"/><text x="575" y="447" text-anchor="middle">+</text>
+  <text x="600" y="446">PE</text>
+  <line x1="575" y1="470" x2="575" y2="456" stroke="#333" marker-end="url(#a1)"/>
+  <line x1="575" y1="429" x2="575" y2="392" stroke="#333" marker-end="url(#a1)"/>
+  <text x="575" y="530" text-anchor="middle">target tokens so far (German)</text>
+  <!-- encoder output to decoder -->
+  <path d="M180,185 L180,130 L380,130 L380,280 L458,280" fill="none" stroke="#2b8a3e" stroke-width="2" marker-end="url(#a1)"/>
+  <text x="300" y="122" fill="#2b8a3e">encoder output z (keys, values)</text>
+  <!-- output head -->
+  <rect x="490" y="40" width="170" height="34" rx="6" fill="#ffe3e3" stroke="#c92a2a"/>
+  <text x="575" y="62" text-anchor="middle">Linear (tied) + Softmax</text>
+  <line x1="575" y1="128" x2="575" y2="76" stroke="#333" marker-end="url(#a1)"/>
+  <text x="680" y="62">next-token probs</text>
+</svg></p>
+<p><strong>Figure B: inside one attention head, then multi-head (paper Figure 2).</strong> Shapes for one sequence of length $n$, base model.</p>
+<p><svg viewBox="0 0 760 330" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+  <text x="180" y="20" text-anchor="middle" font-weight="bold">Scaled dot-product attention (one head)</text>
+  <rect x="20" y="270" width="70" height="30" rx="5" fill="#d0ebff" stroke="#1c7ed6"/><text x="55" y="290" text-anchor="middle">Q  n x 64</text>
+  <rect x="110" y="270" width="70" height="30" rx="5" fill="#d0ebff" stroke="#1c7ed6"/><text x="145" y="290" text-anchor="middle">K  n x 64</text>
+  <rect x="260" y="270" width="80" height="30" rx="5" fill="#d0ebff" stroke="#1c7ed6"/><text x="300" y="290" text-anchor="middle">V  n x 64</text>
+  <rect x="40" y="215" width="120" height="30" rx="5" fill="#f1f3f5" stroke="#555"/><text x="100" y="235" text-anchor="middle">MatMul  QK^T</text>
+  <rect x="40" y="170" width="120" height="30" rx="5" fill="#f1f3f5" stroke="#555"/><text x="100" y="190" text-anchor="middle">Scale 1/sqrt(d_k)</text>
+  <rect x="40" y="125" width="120" height="30" rx="5" fill="#fff3bf" stroke="#f08c00"/><text x="100" y="145" text-anchor="middle">Mask (optional)</text>
+  <rect x="40" y="80" width="120" height="30" rx="5" fill="#f1f3f5" stroke="#555"/><text x="100" y="100" text-anchor="middle">Softmax (rows)</text>
+  <rect x="200" y="40" width="120" height="30" rx="5" fill="#d3f9d8" stroke="#2b8a3e"/><text x="260" y="60" text-anchor="middle">MatMul  A V</text>
+  <line x1="55" y1="270" x2="80" y2="247" stroke="#333" marker-end="url(#a2)"/>
+  <line x1="145" y1="270" x2="120" y2="247" stroke="#333" marker-end="url(#a2)"/>
+  <line x1="100" y1="215" x2="100" y2="202" stroke="#333" marker-end="url(#a2)"/>
+  <line x1="100" y1="170" x2="100" y2="157" stroke="#333" marker-end="url(#a2)"/>
+  <line x1="100" y1="125" x2="100" y2="112" stroke="#333" marker-end="url(#a2)"/>
+  <line x1="100" y1="80" x2="210" y2="72" stroke="#333" marker-end="url(#a2)"/>
+  <line x1="300" y1="270" x2="280" y2="72" stroke="#333" marker-end="url(#a2)"/>
+  <text x="170" y="100" font-size="12">A: n x n</text>
+  <text x="200" y="230" font-size="12">S: n x n</text>
+  <text x="330" y="60" font-size="12">out n x 64</text>
+  <!-- multihead -->
+  <line x1="390" y1="30" x2="390" y2="310" stroke="#ccc"/>
+  <text x="575" y="20" text-anchor="middle" font-weight="bold">Multi-head (h = 8 heads)</text>
+  <rect x="420" y="270" width="300" height="30" rx="5" fill="#f1f3f5" stroke="#555"/><text x="570" y="290" text-anchor="middle">X  n x 512 (Q,K,V inputs)</text>
+  <rect x="420" y="215" width="300" height="34" rx="5" fill="#d0ebff" stroke="#1c7ed6"/><text x="570" y="236" text-anchor="middle">per head i: XW_i^Q, XW_i^K, XW_i^V  (512 to 64)</text>
+  <rect x="420" y="160" width="300" height="34" rx="5" fill="#e7f5ff" stroke="#1c7ed6"/><text x="570" y="181" text-anchor="middle">8 x scaled dot-product attention in parallel</text>
+  <rect x="420" y="105" width="300" height="34" rx="5" fill="#fff3bf" stroke="#f08c00"/><text x="570" y="126" text-anchor="middle">Concat: 8 x 64 = 512  (n x 512)</text>
+  <rect x="420" y="50" width="300" height="34" rx="5" fill="#d3f9d8" stroke="#2b8a3e"/><text x="570" y="71" text-anchor="middle">Linear W^O (512 x 512): mix heads</text>
+  <line x1="570" y1="270" x2="570" y2="251" stroke="#333" marker-end="url(#a2)"/>
+  <line x1="570" y1="215" x2="570" y2="196" stroke="#333" marker-end="url(#a2)"/>
+  <line x1="570" y1="160" x2="570" y2="141" stroke="#333" marker-end="url(#a2)"/>
+  <line x1="570" y1="105" x2="570" y2="86" stroke="#333" marker-end="url(#a2)"/>
+  <text x="570" y="320" text-anchor="middle" font-size="12">cost of 8 heads of width 64 is about the cost of 1 head of width 512</text>
+</svg></p>
+<p><strong>Figure C: causal mask and path length.</strong> Left: which (query $i$, key $j$) pairs are allowed in decoder self-attention. Right: how many steps a signal needs to travel from token 1 to token $n$.</p>
+<p><svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+  <text x="150" y="22" text-anchor="middle" font-weight="bold">Causal mask M (n = 5)</text>
+  <text x="40" y="55" font-size="12">q\k</text>
+  <g font-size="12" text-anchor="middle">
+    <text x="85" y="55">1</text><text x="125" y="55">2</text><text x="165" y="55">3</text><text x="205" y="55">4</text><text x="245" y="55">5</text>
+    <text x="50" y="87">1</text><text x="50" y="127">2</text><text x="50" y="167">3</text><text x="50" y="207">4</text><text x="50" y="247">5</text>
+  </g>
+  <g stroke="#fff">
+    <rect x="66" y="66" width="38" height="38" fill="#4dabf7"/><rect x="106" y="66" width="38" height="38" fill="#f1f3f5"/><rect x="146" y="66" width="38" height="38" fill="#f1f3f5"/><rect x="186" y="66" width="38" height="38" fill="#f1f3f5"/><rect x="226" y="66" width="38" height="38" fill="#f1f3f5"/>
+    <rect x="66" y="106" width="38" height="38" fill="#4dabf7"/><rect x="106" y="106" width="38" height="38" fill="#4dabf7"/><rect x="146" y="106" width="38" height="38" fill="#f1f3f5"/><rect x="186" y="106" width="38" height="38" fill="#f1f3f5"/><rect x="226" y="106" width="38" height="38" fill="#f1f3f5"/>
+    <rect x="66" y="146" width="38" height="38" fill="#4dabf7"/><rect x="106" y="146" width="38" height="38" fill="#4dabf7"/><rect x="146" y="146" width="38" height="38" fill="#4dabf7"/><rect x="186" y="146" width="38" height="38" fill="#f1f3f5"/><rect x="226" y="146" width="38" height="38" fill="#f1f3f5"/>
+    <rect x="66" y="186" width="38" height="38" fill="#4dabf7"/><rect x="106" y="186" width="38" height="38" fill="#4dabf7"/><rect x="146" y="186" width="38" height="38" fill="#4dabf7"/><rect x="186" y="186" width="38" height="38" fill="#4dabf7"/><rect x="226" y="186" width="38" height="38" fill="#f1f3f5"/>
+    <rect x="66" y="226" width="38" height="38" fill="#4dabf7"/><rect x="106" y="226" width="38" height="38" fill="#4dabf7"/><rect x="146" y="226" width="38" height="38" fill="#4dabf7"/><rect x="186" y="226" width="38" height="38" fill="#4dabf7"/><rect x="226" y="226" width="38" height="38" fill="#4dabf7"/>
+  </g>
+  <text x="165" y="288" text-anchor="middle" font-size="12">blue: M=0 (j &lt;= i)   grey: M = -inf (j &gt; i)</text>
+  <!-- path length -->
+  <text x="530" y="22" text-anchor="middle" font-weight="bold">Max path length, token 1 to token n</text>
+  <text x="330" y="70">RNN:</text>
+  <g fill="#ffc9c9" stroke="#c92a2a"><circle cx="400" cy="65" r="11"/><circle cx="450" cy="65" r="11"/><circle cx="500" cy="65" r="11"/><circle cx="550" cy="65" r="11"/><circle cx="600" cy="65" r="11"/><circle cx="650" cy="65" r="11"/></g>
+  <g stroke="#333" marker-end="url(#a3)"><line x1="411" y1="65" x2="437" y2="65"/><line x1="461" y1="65" x2="487" y2="65"/><line x1="511" y1="65" x2="537" y2="65"/><line x1="561" y1="65" x2="587" y2="65"/><line x1="611" y1="65" x2="637" y2="65"/></g>
+  <text x="680" y="70">O(n)</text>
+  <text x="330" y="150">CNN (dilated):</text>
+  <g fill="#ffec99" stroke="#f08c00"><circle cx="440" cy="175" r="9"/><circle cx="480" cy="175" r="9"/><circle cx="520" cy="175" r="9"/><circle cx="560" cy="175" r="9"/><circle cx="600" cy="175" r="9"/><circle cx="640" cy="175" r="9"/><circle cx="460" cy="140" r="9"/><circle cx="540" cy="140" r="9"/><circle cx="620" cy="140" r="9"/><circle cx="580" cy="108" r="9"/></g>
+  <g stroke="#333"><line x1="440" y1="166" x2="460" y2="149"/><line x1="480" y1="166" x2="460" y2="149"/><line x1="520" y1="166" x2="540" y2="149"/><line x1="560" y1="166" x2="540" y2="149"/><line x1="600" y1="166" x2="620" y2="149"/><line x1="640" y1="166" x2="620" y2="149"/><line x1="460" y1="131" x2="580" y2="117"/><line x1="620" y1="131" x2="580" y2="117"/></g>
+  <text x="680" y="150">O(log_k n)</text>
+  <text x="330" y="245">Self-attention:</text>
+  <g fill="#b2f2bb" stroke="#2b8a3e"><circle cx="440" cy="260" r="9"/><circle cx="490" cy="260" r="9"/><circle cx="540" cy="260" r="9"/><circle cx="590" cy="260" r="9"/><circle cx="640" cy="260" r="9"/></g>
+  <path d="M440,251 Q540,195 640,251" fill="none" stroke="#2b8a3e" stroke-width="2" marker-end="url(#a3)"/>
+  <text x="680" y="250">O(1)</text>
+</svg></p>
+<p><strong>Figure D: the learning-rate schedule (Eq. 3), plotted from computed values</strong> ($d_{model}=512$, warmup $=4000$).</p>
+<p><svg viewBox="0 0 620 300" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="12">
+  <line x1="70" y1="250" x2="570" y2="250" stroke="#333"/>
+  <line x1="70" y1="250" x2="70" y2="35" stroke="#333"/>
+  <g stroke="#ddd"><line x1="70" y1="192.9" x2="560" y2="192.9"/><line x1="70" y1="135.7" x2="560" y2="135.7"/><line x1="70" y1="78.6" x2="560" y2="78.6"/></g>
+  <text x="62" y="196" text-anchor="end">2e-4</text><text x="62" y="139" text-anchor="end">4e-4</text><text x="62" y="82" text-anchor="end">6e-4</text><text x="62" y="254" text-anchor="end">0</text>
+  <text x="118" y="268" text-anchor="middle">4k</text><text x="190" y="268" text-anchor="middle">10k</text><text x="310" y="268" text-anchor="middle">20k</text><text x="430" y="268" text-anchor="middle">30k</text><text x="550" y="268" text-anchor="middle">40k</text>
+  <text x="320" y="290" text-anchor="middle" font-size="13">training step</text>
+  <text x="20" y="140" font-size="13" transform="rotate(-90 20 140)" text-anchor="middle">lrate</text>
+  <polyline fill="none" stroke="#3b5bdb" stroke-width="2.5" points="70.0,250.0 76.0,225.0 82.0,200.0 88.0,175.1 94.0,150.1 100.0,125.2 106.0,100.2 112.0,75.3 118.0,50.4 130.0,71.4 160.0,104.2 190.0,123.7 220.0,137.1 250.0,146.9 280.0,154.5 310.0,160.7 340.0,165.8 370.0,170.1 400.0,173.9 430.0,177.1 460.0,180.0 490.0,182.5 520.0,184.8 550.0,186.9"/>
+  <circle cx="118" cy="50.4" r="4" fill="#c92a2a"/>
+  <text x="128" y="44" fill="#c92a2a" font-size="13">peak 6.99e-4 at step 4000</text>
+  <text x="200" y="100" font-size="13">linear warmup, then proportional to 1/sqrt(step)</text>
+</svg></p>
+<hr />
+<h2>The math, step by step</h2>
+<h3>0. Notation and shapes</h3>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+<th>Base-model value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$n$</td>
+<td>sequence length</td>
+<td>varies (about 25 tokens per sentence is typical)</td>
+</tr>
+<tr>
+<td>$d_{model}$ (or $d$)</td>
+<td>residual-stream width</td>
+<td>512</td>
+</tr>
+<tr>
+<td>$h$</td>
+<td>number of heads</td>
+<td>8</td>
+</tr>
+<tr>
+<td>$d_k, d_v$</td>
+<td>per-head query/key and value width</td>
+<td>$d_{model}/h = 64$</td>
+</tr>
+<tr>
+<td>$d_{ff}$</td>
+<td>FFN inner width</td>
+<td>2048</td>
+</tr>
+<tr>
+<td>$N$</td>
+<td>layers in encoder (and in decoder)</td>
+<td>6</td>
+</tr>
+<tr>
+<td>$X\in\mathbb R^{n\times d}$</td>
+<td>input to a sub-layer, one row per token</td>
+<td></td>
+</tr>
+<tr>
+<td>$W^Q_i, W^K_i\in\mathbb R^{d\times d_k}$, $W^V_i\in\mathbb R^{d\times d_v}$</td>
+<td>per-head projections</td>
+<td></td>
+</tr>
+<tr>
+<td>$W^O\in\mathbb R^{hd_v\times d}$</td>
+<td>output projection</td>
+<td>$512\times512$</td>
+</tr>
+</tbody>
+</table>
+<h3>1. Scaled dot-product attention (Sec. 3.2.1, Eq. 1)</h3>
+<p>Project the input into queries, keys and values:</p>
+<p>$$
+Q = XW^Q\in\mathbb R^{n\times d_k},\qquad K = XW^K\in\mathbb R^{n\times d_k},\qquad V = XW^V\in\mathbb R^{n\times d_v}
+$$</p>
+<p>Then:</p>
+<p>$$
+\text{Attention}(Q,K,V)=\underbrace{\operatorname{softmax}\!\Big(\underbrace{\tfrac{QK^\top}{\sqrt{d_k}}}_{S\ \in\ \mathbb R^{n\times n}}\Big)}_{A\ \in\ \mathbb R^{n\times n}}\,V\ \in\ \mathbb R^{n\times d_v}
+$$</p>
+<p>Reading each piece:</p>
+<ul>
+<li>$S_{ij}=q_i\cdot k_j/\sqrt{d_k}$ scores how well query $i$ matches key $j$.</li>
+<li>The softmax is applied <strong>row-wise</strong>: $A_{ij}=e^{S_{ij}}/\sum_{j'}e^{S_{ij'}}$, so every row is a probability distribution ($A_{ij}\ge 0$, $\sum_j A_{ij}=1$).</li>
+<li>Output row $i$ is $o_i=\sum_j A_{ij}v_j$, a convex combination of the value vectors.</li>
+</ul>
+<p>The paper notes this is the same as ordinary dot-product (multiplicative) attention except for the $1/\sqrt{d_k}$ factor. It is preferred over additive attention (a small MLP scoring $q$ against $k$) because it reduces to matrix multiplication, which is "much faster and more space-efficient in practice".</p>
+<h4>Worked numeric example (the slide example, every number computed in numpy)</h4>
+<p>$n=3$ tokens, $d=3$, single head with $d_k=d_v=3$:</p>
+<p>$$
+X=\begin{bmatrix}1&amp;0&amp;1\\0&amp;1&amp;1\\1&amp;1&amp;0\end{bmatrix},\quad
+W^Q=\begin{bmatrix}1&amp;0&amp;0\\0&amp;1&amp;0\\1&amp;1&amp;1\end{bmatrix},\quad
+W^K=\begin{bmatrix}1&amp;1&amp;0\\1&amp;0&amp;1\\0&amp;1&amp;1\end{bmatrix},\quad
+W^V=\begin{bmatrix}1&amp;0&amp;0\\0&amp;1&amp;0\\1&amp;-1&amp;1\end{bmatrix}
+$$</p>
+<p><strong>Step 1: projections.</strong> For example $Q_{11}=1\cdot1+0\cdot0+1\cdot1=2$. In full:</p>
+<p>$$
+Q=\begin{bmatrix}2&amp;1&amp;1\\1&amp;2&amp;1\\1&amp;1&amp;0\end{bmatrix},\quad
+K=\begin{bmatrix}1&amp;2&amp;1\\1&amp;1&amp;2\\2&amp;1&amp;1\end{bmatrix},\quad
+V=\begin{bmatrix}2&amp;-1&amp;1\\1&amp;0&amp;1\\1&amp;1&amp;0\end{bmatrix}
+$$</p>
+<p><strong>Step 2: raw scores.</strong> $(QK^\top)_{13}=q_1\cdot k_3=2\cdot2+1\cdot1+1\cdot1=6$, and so on:</p>
+<p>$$
+QK^\top=\begin{bmatrix}5&amp;5&amp;6\\6&amp;5&amp;5\\3&amp;2&amp;3\end{bmatrix}
+$$</p>
+<p><strong>Step 3: scale by $1/\sqrt3\approx0.5774$.</strong></p>
+<p>$$
+S=\frac{QK^\top}{\sqrt3}=\begin{bmatrix}2.8868&amp;2.8868&amp;3.4641\\3.4641&amp;2.8868&amp;2.8868\\1.7321&amp;1.1547&amp;1.7321\end{bmatrix}
+$$</p>
+<p><strong>Step 4: row softmax (no mask, i.e. encoder self-attention).</strong> Row 1: $e^{2.8868}=17.935$, $e^{2.8868}=17.935$, $e^{3.4641}=31.948$, sum $=67.818$, so the weights are $0.2645, 0.2645, 0.4711$.</p>
+<p>$$
+A_{\text{enc}}=\begin{bmatrix}0.2645&amp;0.2645&amp;0.4711\\0.4711&amp;0.2645&amp;0.2645\\0.3904&amp;0.2192&amp;0.3904\end{bmatrix},\qquad
+O_{\text{enc}}=A_{\text{enc}}V=\begin{bmatrix}1.2645&amp;0.2066&amp;0.5289\\1.4711&amp;-0.2066&amp;0.7355\\1.3904&amp;0.0000&amp;0.6096\end{bmatrix}
+$$</p>
+<p><strong>Step 4': with the causal mask (decoder self-attention).</strong> Add $M$ (0 on and below the diagonal, $-\infty$ above), then softmax:</p>
+<p>$$
+A_{\text{dec}}=\operatorname{softmax}(S+M)=\begin{bmatrix}1&amp;0&amp;0\\0.6405&amp;0.3595&amp;0\\0.3904&amp;0.2192&amp;0.3904\end{bmatrix},\qquad
+O_{\text{dec}}=\begin{bmatrix}2.0000&amp;-1.0000&amp;1.0000\\1.6405&amp;-0.6405&amp;1.0000\\1.3904&amp;0.0000&amp;0.6096\end{bmatrix}
+$$</p>
+<p>Observations worth remembering:</p>
+<ul>
+<li>Row 1 under the mask can see only itself, so $o_1=v_1=(2,-1,1)$ exactly.</li>
+<li>Row 3 (the last token) is <strong>identical</strong> with and without the mask, because the last token is allowed to see everything anyway.</li>
+<li><strong>Without scaling</strong>, row 1 would be $\operatorname{softmax}(5,5,6)=(0.2119,0.2119,0.5761)$, already more peaked than the scaled $(0.2645, 0.2645, 0.4711)$. With $d_k=3$ the effect is mild. With $d_k=64$ or $512$ it is drastic (see the proofs section).</li>
+<li>The output $O$ is $n\times d_v=3\times3$, the same shape as $X$, so it can be added straight into the residual stream (the slides' remark: with one head and $d_v=d$, no $W^O$ is needed).</li>
+</ul>
+<h3>2. Multi-head attention (Sec. 3.2.2)</h3>
+<p>$$
+\text{MultiHead}(Q,K,V)=\text{Concat}(\text{head}_1,\ldots,\text{head}_h)\,W^O,\qquad \text{head}_i=\text{Attention}(QW^Q_i,\,KW^K_i,\,VW^V_i)
+$$</p>
+<ul>
+<li>Each head projects $512\to64$ and runs attention in a 64-dim subspace. Output: $n\times64$.</li>
+<li>Concatenating 8 heads gives $n\times512$, and $W^O$ ($512\times512$) mixes information across heads.</li>
+<li>The paper's motivation: "With a single attention head, averaging inhibits this." One softmax row is a single distribution, so a single head that wants to attend to both the subject (for agreement) and the previous word (for local syntax) has to split its probability mass, and the averaged value blurs both signals. Separate heads each get their own probability budget.</li>
+</ul>
+<p><strong>Parameter count of one MHA block</strong> (base, including biases):</p>
+<p>$$
+\underbrace{3\cdot h\cdot d\cdot d_k}_{W^Q,W^K,W^V}+\underbrace{hd_v\cdot d}_{W^O}+\underbrace{3hd_k+d}_{\text{biases}}
+=3\cdot512\cdot512+512\cdot512+2048 = 4d^2+4d = 1{,}050{,}624
+$$</p>
+<p>This is <strong>independent of $h$</strong> whenever $hd_k=hd_v=d$. That is why Table 3 rows (A) can vary $h\in\{1,4,8,16,32\}$ at constant parameters and compute (verified in code: 63.08M for $h=1$, $8$ and $16$).</p>
+<p><strong>Compute.</strong> Per head, the score matrix costs $n^2d_k$ multiply-adds. Over $h$ heads that is $h\cdot n^2 d_k=n^2d$, the same as one full-width head. That is the paper's "total computational cost is similar to that of single-head attention with full dimensionality".</p>
+<h3>3. The three uses of attention (Sec. 3.2.3)</h3>
+<table>
+<thead>
+<tr>
+<th>Where</th>
+<th>Q from</th>
+<th>K, V from</th>
+<th>Mask</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Encoder self-attention</td>
+<td>previous encoder layer</td>
+<td>previous encoder layer</td>
+<td>none (except padding)</td>
+</tr>
+<tr>
+<td>Decoder self-attention</td>
+<td>previous decoder layer</td>
+<td>previous decoder layer</td>
+<td>causal</td>
+</tr>
+<tr>
+<td>Encoder-decoder (cross) attention</td>
+<td>previous decoder layer</td>
+<td><strong>final encoder output</strong> $z$</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<p>Cross-attention has $Q\in\mathbb R^{m\times d_k}$ (target length $m$) and $K,V\in\mathbb R^{n\times d_k}$ (source length $n$), so $A\in\mathbb R^{m\times n}$. The matrix does not have to be square.</p>
+<h3>4. Masking (Sec. 3.1, 3.2.3)</h3>
+<p>$$
+M_{ij}=\begin{cases}0&amp;j\le i\\-\infty&amp;j>i\end{cases},\qquad A=\operatorname{softmax}\!\Big(\frac{QK^\top}{\sqrt{d_k}}+M\Big)
+$$</p>
+<p>Since $e^{-\infty}=0$, blocked entries get weight exactly 0 and the remaining weights renormalise among the allowed keys. Combined with <strong>shifting the decoder input right by one</strong> (the decoder at position $i$ is fed $y_{\lt i}$), the prediction for $y_i$ depends only on $y_1,\dots,y_{i-1}$ and the source. This is what lets training compute the loss at all $m$ target positions in <strong>one parallel pass</strong> (teacher forcing) while staying equivalent to left-to-right generation. Number of allowed entries: $n(n+1)/2$ (6 for $n=3$).</p>
+<h3>5. Position-wise feed-forward network (Sec. 3.3, Eq. 2)</h3>
+<p>$$
+\text{FFN}(x)=\max(0,\,xW_1+b_1)\,W_2+b_2,\qquad W_1\in\mathbb R^{512\times2048},\ W_2\in\mathbb R^{2048\times512}
+$$</p>
+<ul>
+<li>It is applied to each position separately and identically: the same weights for every token, different weights in every layer. Equivalently it is two convolutions with kernel size 1.</li>
+<li>Parameters: $2\cdot512\cdot2048+2048+512=2{,}099{,}712$, about <strong>twice</strong> the MHA block. So roughly two-thirds of each encoder layer's parameters sit in the FFN.</li>
+<li>The slides use GELU instead of ReLU (the modern choice). The paper uses ReLU.</li>
+</ul>
+<h3>6. Residual connections and LayerNorm (Sec. 3.1)</h3>
+<p>Paper (<strong>post-LN</strong>): each sub-layer computes</p>
+<p>$$
+x\leftarrow\text{LayerNorm}\big(x+\text{Dropout}(\text{Sublayer}(x))\big),\qquad \text{LN}(x)=\gamma\odot\frac{x-\mu}{\sqrt{\sigma^2+\epsilon}}+\beta
+$$</p>
+<p>where $\mu,\sigma^2$ are computed over the $d$ features of <strong>one token</strong> (not over the batch), and $\gamma,\beta\in\mathbb R^d$ (2,048 parameters per LN when $d=512$, counting both).</p>
+<p>The slides (<strong>pre-LN</strong>, GPT/LLaMA style) instead write $x\leftarrow x+\text{Sublayer}(\text{norm}(x))$. Exam point: in pre-LN the residual path from input to output is a pure identity sum ("residual stream"). In post-LN every layer's output passes through a LayerNorm, so there is no clean identity path. Pre-LN is widely reported to train more stably and to need less warmup. That claim comes from later work, not from this paper.</p>
+<p>All sub-layers and embeddings output width $d_{model}=512$ precisely so the residual additions type-check.</p>
+<h3>7. Embeddings and output (Sec. 3.4)</h3>
+<ul>
+<li>Learned token embeddings of width 512. The <strong>same matrix</strong> is shared between the encoder embedding, the decoder embedding and the pre-softmax projection (weight tying, citing Press and Wolf). The shared source-target BPE vocabulary (about 37k) makes sharing between encoder and decoder possible.</li>
+<li>The embedding weights are multiplied by $\sqrt{d_{model}}=\sqrt{512}\approx22.6$. The paper gives no reason. A common interpretation (not stated in the paper): it puts the embeddings on a scale comparable to the positional encodings, whose entries lie in $[-1,1]$ and whose norm is exactly $\sqrt{d/2}=16$ (computed). Without the factor, small-initialised embeddings would be drowned by the PE. The authors' tensor2tensor code and the Annotated Transformer both apply exactly this $\sqrt{d_{model}}$ factor (see Errata E3).</li>
+</ul>
+<h3>8. Sinusoidal positional encoding (Sec. 3.5)</h3>
+<p>$$
+PE_{(pos,2i)}=\sin\!\big(pos\cdot\omega_i\big),\qquad PE_{(pos,2i+1)}=\cos\!\big(pos\cdot\omega_i\big),\qquad \omega_i=\frac{1}{10000^{2i/d_{model}}}
+$$</p>
+<ul>
+<li>Each pair of dimensions $(2i, 2i+1)$ is a 2-D point rotating on the unit circle at angular frequency $\omega_i$.</li>
+<li>Wavelengths $2\pi/\omega_i$ form a geometric progression from $2\pi\approx6.28$ (for $i=0$) up to nearly $10000\cdot2\pi$ (the last pair, $i=255$, has wavelength $60{,}611$, computed).</li>
+<li>Tiny example ($d=4$, so $\omega_0=1$, $\omega_1=1/100$): $PE_1=(0.8415, 0.5403, 0.0100, 1.0000)$ and $PE_2=(0.9093, -0.4161, 0.0200, 0.9998)$. The fast pair changes a lot between positions, the slow pair barely moves: like the hands of a clock.</li>
+<li>The PE is added (not concatenated) to the scaled embeddings, and dropout is applied to the sum.</li>
+</ul>
+<p>The relative-offset property is proven in the next section. The paper also tried <strong>learned</strong> positional embeddings and got "nearly identical results" (Table 3 row E: BLEU 25.7 vs 25.8). It kept sinusoids because they "may allow the model to extrapolate to sequence lengths longer than the ones encountered during training".</p>
+<h3>9. Complexity comparison (Sec. 4, Table 1)</h3>
+<table>
+<thead>
+<tr>
+<th>Layer type</th>
+<th>Complexity per layer</th>
+<th>Sequential ops</th>
+<th>Max path length</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Self-attention</td>
+<td>$O(n^2\cdot d)$</td>
+<td>$O(1)$</td>
+<td>$O(1)$</td>
+</tr>
+<tr>
+<td>Recurrent</td>
+<td>$O(n\cdot d^2)$</td>
+<td>$O(n)$</td>
+<td>$O(n)$</td>
+</tr>
+<tr>
+<td>Convolutional</td>
+<td>$O(k\cdot n\cdot d^2)$</td>
+<td>$O(1)$</td>
+<td>$O(\log_k n)$</td>
+</tr>
+<tr>
+<td>Self-attention (restricted to window $r$)</td>
+<td>$O(r\cdot n\cdot d)$</td>
+<td>$O(1)$</td>
+<td>$O(n/r)$</td>
+</tr>
+</tbody>
+</table>
+<p>Where each entry comes from:</p>
+<ul>
+<li><strong>Self-attention:</strong> $QK^\top$ is $(n\times d)(d\times n)$, which is $n^2d$ multiply-adds, and $AV$ is another $n^2 d$. All positions are computed at once (no dependency chain, so $O(1)$ sequential ops), and any token reaches any other in one hop (path $O(1)$). The Table 1 entry omits the $Q,K,V,O$ projections ($4nd^2$); they are point-wise and have the same form as the RNN cost.</li>
+<li><strong>RNN:</strong> each step multiplies a $d$-vector by a $d\times d$ matrix ($d^2$), and there are $n$ steps that must run in order: $O(nd^2)$ total, $O(n)$ sequential, path $O(n)$.</li>
+<li><strong>CNN:</strong> a kernel of width $k$ maps $k$ $d$-vectors to a $d$-vector ($kd^2$ per position, $n$ positions). One layer only sees $k$ neighbours, so connecting all pairs takes $O(n/k)$ stacked layers (contiguous kernels) or $O(\log_k n)$ (dilated).</li>
+<li><strong>Crossover:</strong> $n^2d\lt nd^2\iff n\lt d$. Computed for $d=512$: at $n=50$ attention costs $1.28\times10^6$ vs RNN $1.31\times10^7$ (10x cheaper); at $n=512$ they are equal ($1.34\times10^8$); at $n=4096$ attention is 8x more expensive ($8.6\times10^9$ vs $1.07\times10^9$). Sentence-level MT with word pieces has $n\lt d$, which is the regime the paper targets.</li>
+</ul>
+<h3>10. Training objective and schedule (Sec. 5)</h3>
+<p><strong>Optimizer (Eq. 3):</strong> Adam with $\beta_1=0.9$, $\beta_2=0.98$, $\epsilon=10^{-9}$, and</p>
+<p>$$
+\text{lrate}=d_{model}^{-0.5}\cdot\min\!\big(\text{step}^{-0.5},\ \text{step}\cdot\text{warmup}^{-1.5}\big),\qquad \text{warmup}=4000
+$$</p>
+<ul>
+<li>For $\text{step}\lt \text{warmup}$: $\text{step}\cdot w^{-1.5}\lt \text{step}^{-0.5}\iff \text{step}^{1.5}\lt w^{1.5}$, so the second term is active and the LR grows <strong>linearly</strong>.</li>
+<li>For $\text{step}>\text{warmup}$ the first term is active and the LR <strong>decays as $1/\sqrt{\text{step}}$</strong>.</li>
+<li>Peak at $\text{step}=w$: $\text{lrate}^*=(d_{model}\cdot w)^{-0.5}=(512\cdot4000)^{-0.5}$.</li>
+</ul>
+<p>Computed values ($d_{model}=512$):</p>
+<table>
+<thead>
+<tr>
+<th>step</th>
+<th>1</th>
+<th>100</th>
+<th>1000</th>
+<th>4000 (peak)</th>
+<th>8000</th>
+<th>16000</th>
+<th>100,000 (end of base)</th>
+<th>300,000 (end of big)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>lrate</td>
+<td>$1.75\times10^{-7}$</td>
+<td>$1.75\times10^{-5}$</td>
+<td>$1.75\times10^{-4}$</td>
+<td>$6.99\times10^{-4}$</td>
+<td>$4.94\times10^{-4}$</td>
+<td>$3.49\times10^{-4}$</td>
+<td>$1.40\times10^{-4}$</td>
+<td>$8.07\times10^{-5}$</td>
+</tr>
+</tbody>
+</table>
+<p>Doubling the step after the peak divides the LR by $\sqrt2$ ($6.99\to4.94\to3.49$). For the big model ($d_{model}=1024$) the peak is $(1024\cdot4000)^{-0.5}=4.94\times10^{-4}$. The schedule scales the LR down for wider models.</p>
+<p><strong>Regularisation (Sec. 5.4):</strong></p>
+<ul>
+<li><em>Residual dropout</em> $P_{drop}=0.1$ (base) on each sub-layer output before the residual add, and on embedding+PE sums. Big model: 0.3 (EN-DE). For EN-FR big they used 0.1.</li>
+<li><em>Label smoothing</em> $\epsilon_{ls}=0.1$: the one-hot target is replaced by a softened distribution (Szegedy et al.). In the standard (Szegedy) form, with vocabulary $K$, the target is $q'(y)=(1-\epsilon)\mathbb 1[y=y^*]+\epsilon/K$. The paper does not spell out the formula. The authors' tensor2tensor code uses a slight variant: $1-\epsilon$ on the true token and $\epsilon/(K-1)$ on each other token (see Errata E4). The paper's own words: "This hurts perplexity, as the model learns to be more unsure, but improves accuracy and BLEU score."</li>
+</ul>
+<hr />
+<h2>Why it works: proofs &amp; intuitions</h2>
+<h3>Proof 1: why divide by $\sqrt{d_k}$ (footnote 4, expanded)</h3>
+<p><strong>Claim.</strong> If the components of $q,k\in\mathbb R^{d_k}$ are independent with mean 0 and variance 1, then $q\cdot k$ has mean 0 and variance $d_k$. So $q\cdot k/\sqrt{d_k}$ has variance 1 for every $d_k$.</p>
+<p><strong>Proof.</strong> Let $Z_i=q_ik_i$. By independence, $\mathbb E[Z_i]=\mathbb E[q_i]\mathbb E[k_i]=0$. Also</p>
+<p>$$
+\operatorname{Var}(Z_i)=\mathbb E[q_i^2k_i^2]-0=\mathbb E[q_i^2]\,\mathbb E[k_i^2]=1\cdot1=1
+$$</p>
+<p>The $Z_i$ are independent across $i$, so variances add:</p>
+<p>$$
+\operatorname{Var}(q\cdot k)=\sum_{i=1}^{d_k}\operatorname{Var}(Z_i)=d_k
+$$</p>
+<p>Since $\operatorname{Var}(cX)=c^2\operatorname{Var}(X)$, scaling by $c=1/\sqrt{d_k}$ gives variance $d_k/d_k=1$. $\blacksquare$</p>
+<p>(General case: if the entries have variances $\sigma_q^2$ and $\sigma_k^2$, then $\operatorname{Var}(q\cdot k)=d_k\sigma_q^2\sigma_k^2$.)</p>
+<p><strong>Simulation (200,000 draws):</strong></p>
+<table>
+<thead>
+<tr>
+<th>$d_k$</th>
+<th>4</th>
+<th>64</th>
+<th>512</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>empirical Var$(q\cdot k)$</td>
+<td>3.996</td>
+<td>63.82</td>
+<td>510.9</td>
+</tr>
+<tr>
+<td>empirical Var after $/\sqrt{d_k}$</td>
+<td>0.999</td>
+<td>0.997</td>
+<td>0.998</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Why large variance hurts: softmax saturation kills gradients.</strong> The softmax Jacobian is $\partial p_i/\partial z_j=p_i(\delta_{ij}-p_j)$, i.e. $J=\operatorname{diag}(p)-pp^\top$.</p>
+<ul>
+<li>If one logit dominates, then $p\to e_{i^*}$ (a one-hot vector) and every entry of $J$ goes to 0. For example $p_{i^*}(1-p_{i^*})\to0$ and $-p_ip_j\to0$.</li>
+<li>Logits with standard deviation $\sqrt{d_k}$ are spread far apart, so one of them dominates.</li>
+<li>Computed with 8 random logits: at $d_k=64$ unscaled, $\max p=0.99975$ and the largest Jacobian entry is $2.5\times10^{-4}$. Scaled, $\max p=0.496$ and the largest Jacobian entry is $0.250$, about <strong>1000x larger gradients</strong>. At $d_k=512$ unscaled, the largest Jacobian entry is $3.5\times10^{-11}$: the attention weights are effectively frozen.</li>
+</ul>
+<p>This is exactly the paper's suspicion: large dot products push the softmax "into regions where it has extremely small gradients". It also explains the empirical fact the paper cites (Britz et al.): unscaled dot-product attention loses to additive attention at large $d_k$ but matches it at small $d_k$.</p>
+<p><strong>Why $\sqrt{d_k}$ and not $d_k$?</strong> Dividing by $d_k$ would give variance $1/d_k\to0$, so all logits collapse toward 0 and the softmax becomes nearly uniform. Attention could no longer focus. $\sqrt{d_k}$ is the unique power that keeps the variance at $\Theta(1)$ regardless of width. It is the same logic as Xavier/He initialisation.</p>
+<p><strong>Limiting cases (temperature view).</strong> $\operatorname{softmax}(z/T)$ with $T\to0$ becomes argmax (hard lookup: return the single best value). With $T\to\infty$ it becomes uniform (mean pooling: $o_i=\frac1n\sum_j v_j$). $\sqrt{d_k}$ acts as a fixed temperature that keeps attention between these extremes at initialisation. Learned $W^Q,W^K$ can still sharpen it later.</p>
+<h3>Proof 2: sinusoidal PE lets relative offsets be linear maps</h3>
+<p><strong>Claim (Sec. 3.5).</strong> For every fixed offset $k$ there is a matrix $R_k$, independent of $pos$, such that $PE_{pos+k}=R_k\,PE_{pos}$.</p>
+<p><strong>Proof.</strong> Take one frequency pair, $u=(\sin(pos\,\omega),\cos(pos\,\omega))$. By the angle-addition formulas,</p>
+<p>$$
+\sin((pos+k)\omega)=\sin(pos\,\omega)\cos(k\omega)+\cos(pos\,\omega)\sin(k\omega)
+$$</p>
+<p>$$
+\cos((pos+k)\omega)=\cos(pos\,\omega)\cos(k\omega)-\sin(pos\,\omega)\sin(k\omega)
+$$</p>
+<p>In matrix form:</p>
+<p>$$
+\begin{bmatrix}\sin((pos+k)\omega)\\\cos((pos+k)\omega)\end{bmatrix}=
+\underbrace{\begin{bmatrix}\cos k\omega&amp;\sin k\omega\\-\sin k\omega&amp;\cos k\omega\end{bmatrix}}_{\text{rotation, depends on }k\text{ only}}
+\begin{bmatrix}\sin(pos\,\omega)\\\cos(pos\,\omega)\end{bmatrix}
+$$</p>
+<p>Stack these $2\times2$ blocks for $i=0,\dots,d/2-1$ into a block-diagonal $R_k$ (orthogonal). Then $PE_{pos+k}=R_kPE_{pos}$ for all $pos$. $\blacksquare$</p>
+<p><strong>Numerical check:</strong> with $d=512$ and $k=7$, $\max|PE_{12}-R_7PE_5|=8.9\times10^{-16}$ (machine precision).</p>
+<p><strong>Why this helps attention.</strong> A head computing $(PE_{pos}W^Q)\cdot(PE_{pos'}W^K)$ is evaluating a bilinear form in the two positions. Because a shift is a fixed linear map, the learned $W^Q,W^K$ can implement "attend to the token $k$ positions back" with the same weights at every absolute position.</p>
+<p><strong>Corollary:</strong> $PE_p\cdot PE_{p+k}=\sum_i\cos(k\omega_i)$ depends only on $k$. Computed for $d=512$, $k=3$: $211.749$ for $p=0$, $10$ and $100$ alike. As $k$ grows it falls: $k=0\to256$, $1\to249.1$, $10\to173.8$, $50\to131.1$. So nearby positions look similar.</p>
+<p><strong>Extrapolation intuition:</strong> sin/cos are defined for any $pos$. A learned table has no row for $pos>$ max training length. (The paper says only that it "may" extrapolate, and gives no experiment.)</p>
+<p><strong>Connection to the slides:</strong> RoPE (self-study) takes this idea further by <em>rotating</em> $q$ and $k$ by $R_{pos}$ instead of adding PE. Then $q_m^\top R_m^\top R_n k_n=q_m^\top R_{n-m}k_n$, so the score depends on positions only through $n-m$.</p>
+<h3>Intuition 3: why attention without position is a set function</h3>
+<p>Let $P$ be a permutation matrix. Then $\text{softmax}(PQ(PK)^\top)PV=P\,\text{softmax}(QK^\top)P^\top PV=P\cdot\text{Attention}(Q,K,V)$. This works because the row-wise softmax commutes with permuting rows and columns, and $P^\top P=I$. So self-attention is <strong>permutation-equivariant</strong>: shuffle the input and you get the same outputs, shuffled. "dog bites man" and "man bites dog" would produce the same multiset of vectors. Hence positional information <em>must</em> be injected.</p>
+<h3>Intuition 4: why multi-head beats single head (and why too many heads hurts)</h3>
+<ul>
+<li>One head equals one distribution per query. Averaging values from two different "reasons to attend" blurs them (the paper: "reduced effective resolution due to averaging attention-weighted positions"). With $h$ heads, each query gets $h$ independent distributions in $h$ different learned subspaces.</li>
+<li>The trade-off is that at fixed $d$, more heads means a smaller $d_k=d/h$. With $h=32$, $d_k=16$, and each head's dot-product compatibility is computed in a 16-dim space, which is too low-rank to express rich matching. Row (B) independently shows that small $d_k$ hurts. So BLEU peaks in the middle ($h=8$ or $16$), as Table 3 (A) shows.</li>
+</ul>
+<h3>Intuition 5: residual + LayerNorm</h3>
+<ul>
+<li><strong>Residuals:</strong> $\partial(x+F(x))/\partial x=I+\partial F/\partial x$. The identity term gives gradients a direct path through 12+ sub-layers, which avoids vanishing gradients (He et al.). This also enforces the residual-stream view: each sub-layer writes an <em>increment</em>.</li>
+<li><strong>LayerNorm</strong> normalises each token's vector, which keeps activations at a stable scale regardless of depth and independent of batch composition. The latter matters for variable-length sequences, where batch statistics over padded positions would be meaningless.</li>
+<li><strong>Why warmup?</strong> Adam's second-moment estimate $v_t$ is noisy in the first steps, and post-LN Transformers have large gradients near the output at initialisation. Starting with a big LR can diverge. The paper does not justify warmup. This explanation is from later literature (check).</li>
+</ul>
+<h3>Intuition 6: why label smoothing hurts perplexity but helps BLEU</h3>
+<ul>
+<li>With a one-hot target, cross-entropy is minimised by $p(y^*)\to1$, which pushes logits to $\pm\infty$ (overconfidence).</li>
+<li>With a smoothed target $q'$, cross-entropy $H(q',p)$ is minimised at $p=q'$, so logits stay finite. Example ($K=4$, $\epsilon=0.1$): $q'=(0.925,0.025,0.025,0.025)$. The optimal logit gap is $\ln(0.925/0.025)=3.61$, a finite number (computed).</li>
+<li>Perplexity is measured against the true one-hot token. A model that deliberately never puts more than about 0.925 on the right answer has higher NLL: at least $-\ln0.925=0.078$ nats per token even when it is right. Hence the worse perplexity.</li>
+<li>BLEU depends on the beam-search <em>ranking</em> of hypotheses. Calibrated, less peaked distributions generalise better and rank better. Table 3 (D) confirms this: $\epsilon_{ls}=0$ gives PPL 4.67 (better) but BLEU 25.3 (worse) than base (4.92 / 25.8).</li>
+</ul>
+<hr />
+<h2>What the paper actually did</h2>
+<h3>Setup</h3>
+<ul>
+<li><strong>Data (Sec. 5.1):</strong> WMT 2014 EN-DE, about 4.5M sentence pairs, BPE with a shared vocabulary of about 37k. WMT 2014 EN-FR, 36M sentences, 32k word-piece vocabulary. Batches of about 25k source + 25k target tokens, grouped by length.</li>
+<li><strong>Hardware and schedule (Sec. 5.2):</strong> one machine, 8 NVIDIA P100s. Base model: 0.4 s/step, 100k steps, 12 hours. Big model: 1.0 s/step, 300k steps, 3.5 days.</li>
+<li><strong>Inference (Sec. 6.1):</strong> average the last 5 checkpoints (base, written at 10-minute intervals) or the last 20 (big). Beam size 4, length penalty $\alpha=0.6$, max output length = input length + 50.</li>
+<li><strong>Configs:</strong> base $N=6$, $d=512$, $d_{ff}=2048$, $h=8$, $d_k=d_v=64$, $P_{drop}=0.1$, $\epsilon_{ls}=0.1$, about 65M params. Big: $d=1024$, $d_{ff}=4096$, $h=16$, $P_{drop}=0.3$, 300k steps, about 213M params.</li>
+</ul>
+<h3>Main results (Table 2, newstest2014)</h3>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>BLEU EN-DE</th>
+<th>BLEU EN-FR</th>
+<th>Train FLOPs EN-DE</th>
+<th>Train FLOPs EN-FR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ByteNet</td>
+<td>23.75</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>GNMT + RL</td>
+<td>24.6</td>
+<td>39.92</td>
+<td>$2.3\times10^{19}$</td>
+<td>$1.4\times10^{20}$</td>
+</tr>
+<tr>
+<td>ConvS2S</td>
+<td>25.16</td>
+<td>40.46</td>
+<td>$9.6\times10^{18}$</td>
+<td>$1.5\times10^{20}$</td>
+</tr>
+<tr>
+<td>MoE</td>
+<td>26.03</td>
+<td>40.56</td>
+<td>$2.0\times10^{19}$</td>
+<td>$1.2\times10^{20}$</td>
+</tr>
+<tr>
+<td>GNMT + RL Ensemble</td>
+<td>26.30</td>
+<td>41.16</td>
+<td>$1.8\times10^{20}$</td>
+<td>$1.1\times10^{21}$</td>
+</tr>
+<tr>
+<td>ConvS2S Ensemble</td>
+<td>26.36</td>
+<td>41.29</td>
+<td>$7.7\times10^{19}$</td>
+<td>$1.2\times10^{21}$</td>
+</tr>
+<tr>
+<td><strong>Transformer (base)</strong></td>
+<td><strong>27.3</strong></td>
+<td>38.1</td>
+<td>$3.3\times10^{18}$</td>
+<td>(same)</td>
+</tr>
+<tr>
+<td><strong>Transformer (big)</strong></td>
+<td><strong>28.4</strong></td>
+<td><strong>41.8</strong></td>
+<td>$2.3\times10^{19}$</td>
+<td>(same)</td>
+</tr>
+</tbody>
+</table>
+<p>How to read it:</p>
+<ul>
+<li><strong>EN-DE:</strong> big gives 28.4, which beats the best previous result <em>including ensembles</em> (26.36) by more than 2 BLEU. Even <strong>base</strong> (27.3) beats every prior model and ensemble, at $3.3\times10^{18}$ FLOPs: 0.34x ConvS2S single-model cost (computed $3.3/9.6$).</li>
+<li><strong>EN-FR:</strong> big sets a new <strong>single-model</strong> SOTA at less than 1/4 the cost of the previous best single model (computed: $2.3\times10^{19}/1.2\times10^{20}=0.19$). It does not beat the ConvS2S ensemble (41.29) by much: 41.8 vs 41.29.</li>
+<li><strong>Text inconsistency to know:</strong> the abstract and Table 2 say <strong>41.8</strong> for EN-FR big, while Sec. 6.1 still says "41.0", a leftover from the original version. Quote 41.8 (see Errata E1).</li>
+<li><strong>FLOPs estimate method (footnote 5):</strong> training time x number of GPUs x sustained single-precision TFLOPS (P100 = 9.5). Check: $8\times12\text{h}\times3600\times9.5\times10^{12}=3.28\times10^{18}$ (base) and $8\times3.5\text{d}\times86400\times9.5\times10^{12}=2.30\times10^{19}$ (big). Both match Table 2 (computed).</li>
+<li><strong>Parsing (Table 4):</strong> 4-layer, $d=1024$ Transformer on WSJ, about 40K sentences. It gets 91.3 F1 (WSJ only) and 92.7 (semi-supervised, about 17M sentences), beating all previous models except the RNN Grammar (93.3 generative). Unlike RNN seq2seq, it beats the BerkeleyParser even with only 40K sentences. This was minimal tuning: beam 21, $\alpha=0.3$, max length = input + 300.</li>
+</ul>
+<h3>Ablations (Table 3, EN-DE dev newstest2013, no checkpoint averaging)</h3>
+<p>Base: PPL 4.92, BLEU 25.8, 65M params.</p>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Change</th>
+<th>PPL</th>
+<th>BLEU</th>
+<th>Params (M)</th>
+<th>What it proves</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>$h=1$, $d_k=d_v=512$</td>
+<td>5.29</td>
+<td>24.9</td>
+<td>65</td>
+<td>Single head is 0.9 BLEU worse at the <em>same</em> compute. Multi-head matters.</td>
+</tr>
+<tr>
+<td>A</td>
+<td>$h=4$, $d_k=128$</td>
+<td>5.00</td>
+<td>25.5</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>A</td>
+<td>$h=16$, $d_k=32$</td>
+<td>4.91</td>
+<td>25.8</td>
+<td></td>
+<td>ties base</td>
+</tr>
+<tr>
+<td>A</td>
+<td>$h=32$, $d_k=16$</td>
+<td>5.01</td>
+<td>25.4</td>
+<td></td>
+<td>too many heads, each too narrow: quality drops again</td>
+</tr>
+<tr>
+<td>B</td>
+<td>$d_k=16$ (only)</td>
+<td>5.16</td>
+<td>25.1</td>
+<td>58</td>
+<td>Shrinking only the key size hurts, so computing compatibility is hard. The authors suggest a richer compatibility function than the dot product may help.</td>
+</tr>
+<tr>
+<td>B</td>
+<td>$d_k=32$</td>
+<td>5.01</td>
+<td>25.4</td>
+<td>60</td>
+<td></td>
+</tr>
+<tr>
+<td>C</td>
+<td>$N=2$ / $4$ / $8$</td>
+<td>6.11 / 5.19 / 4.88</td>
+<td>23.7 / 25.3 / 25.5</td>
+<td>36 / 50 / 80</td>
+<td>Depth helps, with diminishing returns (N=8 gives no BLEU gain on dev vs N=6).</td>
+</tr>
+<tr>
+<td>C</td>
+<td>$d_{model}=256$ ($d_k=32$)</td>
+<td>5.75</td>
+<td>24.5</td>
+<td>28</td>
+<td>Narrow is clearly worse.</td>
+</tr>
+<tr>
+<td>C</td>
+<td>$d_{model}=1024$ ($d_k=128$)</td>
+<td>4.66</td>
+<td>26.0</td>
+<td>168</td>
+<td>Wider is better.</td>
+</tr>
+<tr>
+<td>C</td>
+<td>$d_{ff}=1024$ / $4096$</td>
+<td>5.12 / 4.75</td>
+<td>25.4 / 26.2</td>
+<td>53 / 90</td>
+<td>Bigger FFN gives the best single-change BLEU (26.2).</td>
+</tr>
+<tr>
+<td>D</td>
+<td>$P_{drop}=0.0$ / $0.2$</td>
+<td>5.77 / 4.95</td>
+<td>24.6 / 25.5</td>
+<td></td>
+<td>No dropout costs 1.2 BLEU. Dropout is very helpful against overfitting.</td>
+</tr>
+<tr>
+<td>D</td>
+<td>$\epsilon_{ls}=0.0$ / $0.2$</td>
+<td>4.67 / 5.47</td>
+<td>25.3 / 25.7</td>
+<td></td>
+<td>Smoothing makes PPL worse but BLEU better (see Intuition 6).</td>
+</tr>
+<tr>
+<td>E</td>
+<td>learned positional embedding</td>
+<td>4.92</td>
+<td>25.7</td>
+<td></td>
+<td>About the same as sinusoids: the PE choice isn't critical.</td>
+</tr>
+<tr>
+<td>big</td>
+<td>$d=1024$, $d_{ff}=4096$, $h=16$, $P_{drop}=0.3$, 300K steps</td>
+<td>4.33</td>
+<td>26.4</td>
+<td>213</td>
+<td>Scale + more training + more dropout gives the best result.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Parameter-count sanity check (computed).</strong> The param differences in Table 3 come out exactly from the formulas. Shrinking $d_k$ from 64 to 16 removes $2\cdot512\cdot(512-128)$ parameters from each of the 18 attention blocks (6 encoder + 12 decoder), i.e. $7.09$M with biases, which matches $65\to58$. Our absolute totals (base 63.1M, big 214.3M, $N=2$: 33.7M, $d_{ff}=4096$: 88.3M) are systematically about 2M below the paper's for the 512-wide models, probably from the exact vocabulary size (see Errata E5). The differences between rows match.</p>
+<h3>Limitations and future work the authors state</h3>
+<ul>
+<li>Quadratic cost in $n$. They propose restricted attention over a window $r$ (path length $O(n/r)$) and plan to study local attention for images, audio and video.</li>
+<li>"Reduced effective resolution due to averaging" (mitigated by multi-head).</li>
+<li>Row (B) suggests the dot product may be too simple a compatibility function.</li>
+<li>Generation is still sequential at inference (autoregressive decoding). "Making generation less sequential" is listed as a goal.</li>
+</ul>
+<hr />
+<h2>Examiner questions</h2>
+<h3>Reasoning questions</h3>
+<p><strong>Q1. Why does the Transformer train faster than an RNN even though self-attention has a worse asymptotic complexity in $n$?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Two separate quantities are involved: total work and sequential depth.</p>
+<ul>
+<li><strong>Total work.</strong> Self-attention costs $O(n^2d)$ and an RNN costs $O(nd^2)$. Self-attention is actually <em>cheaper</em> whenever $n\lt d$, which holds for sentence-level MT ($n\approx$ tens of tokens, $d=512$). At $n=50$ it is about 10x cheaper (computed).</li>
+<li><strong>Sequential depth.</strong> The RNN needs $O(n)$ <em>sequential</em> steps because $h_t$ depends on $h_{t-1}$, so it cannot use GPU parallelism along the sequence. Self-attention has $O(1)$ sequential ops: the whole layer is a few big matmuls.</li>
+<li><strong>Training in parallel.</strong> During training, causal masking + teacher forcing let the decoder process all target positions in parallel too.</li>
+</ul>
+<p>Result: 12 hours on 8 P100s for a model that beats ensembles (Table 2, cost $3.3\times10^{18}$ FLOPs vs $9.6\times10^{18}$ to $2.3\times10^{19}$ for single competitors).</p>
+</details>
+<p><strong>Q2. What if we removed positional encodings entirely from the encoder? What exactly would the model compute?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Without position, every sub-layer is permutation-equivariant:</p>
+<ul>
+<li>Attention: $\text{Attn}(PX)=P\,\text{Attn}(X)$ (proof in Intuition 3).</li>
+<li>FFN and LayerNorm act per position.</li>
+<li>So the encoder output for a permuted input is the permuted output.</li>
+</ul>
+<p>The encoder therefore sees a <strong>bag of tokens</strong>: "dog bites man" and "man bites dog" yield the same set of vectors. Cross-attention is also a weighted sum over that set, so the decoder can't recover source order either.</p>
+<p>The decoder is a subtle case. With a causal mask, the decoder is <em>not</em> fully permutation-invariant: the mask itself breaks symmetry, because position $i$ averages over exactly $i$ tokens. Later work found that decoder-only models without PE can learn some positional information this way. But for source-side word order the encoder would be blind. Translation quality would collapse for any order-dependent meaning.</p>
+</details>
+<p><strong>Q3. Compare sinusoidal and learned positional embeddings. The paper found them equal in BLEU. Why choose sinusoids?</strong></p>
+<details>
+<summary>Solution</summary>
+<p><strong>Learned:</strong> a table $P\in\mathbb R^{L_{max}\times d}$ with $L_{max}\cdot d$ extra parameters. It is flexible, but it has no row for positions beyond the training maximum, and there is no built-in relation between $P_{pos}$ and $P_{pos+k}$.</p>
+<p><strong>Sinusoidal:</strong> no parameters, and defined for every position, so it may extrapolate. Most importantly, $PE_{pos+k}=R_kPE_{pos}$ with $R_k$ a fixed block-rotation (proven above). Relative offsets are linear maps the attention projections can exploit, and $PE_p\cdot PE_{p+k}$ depends only on $k$.</p>
+<p><strong>Evidence:</strong> Table 3 (E) gives 25.7 vs 25.8 BLEU and identical PPL 4.92, so on in-distribution lengths the choice doesn't matter. The paper picks sinusoids for the <em>possible</em> extrapolation benefit but provides no experiment for it. Critique point: the extrapolation claim is a hypothesis in this paper, not a result.</p>
+</details>
+<p><strong>Q4. Table 3 (A) keeps compute fixed while varying $h$. Explain why both $h=1$ and $h=32$ are worse than $h=8$.</strong></p>
+<details>
+<summary>Solution</summary>
+<p><strong>Compute and parameters are constant.</strong> $hd_k=512$ always, so the projections have $4d^2$ parameters and the scores cost $hn^2d_k=n^2d$.</p>
+<p><strong>$h=1$ (24.9 BLEU, -0.9):</strong>
+- A single softmax per query must serve every relation (syntax, coreference, local context).
+- Mixing them in one convex combination averages values and lowers "effective resolution".</p>
+<p><strong>$h=32$, $d_k=16$ (25.4):</strong>
+- Each head's similarity is computed in a 16-dim subspace, so $Q_iK_i^\top$ has rank at most 16.
+- Row (B) shows separately that small $d_k$ hurts (25.1 at $d_k=16$), so each head is too weak to judge compatibility well.</p>
+<p><strong>Optimum:</strong> a middle ground ($h=8$ or $16$ gives 25.8) balances diversity of attention patterns against per-head expressiveness.</p>
+</details>
+<p><strong>Q5. Why is the causal mask applied <em>before</em> the softmax as $-\infty$, instead of zeroing attention weights after the softmax?</strong></p>
+<details>
+<summary>Solution</summary>
+<p><strong>Zeroing after the softmax</strong> leaves rows that no longer sum to 1. Also, the softmax denominator already included the future scores $e^{S_{ij}}$ for $j>i$. Future keys would still influence the normalisation, and hence the output (information leak through the denominator), and gradients would flow to future positions.</p>
+<p><strong>Adding $-\infty$ before</strong> gives $e^{-\infty}=0$, so future terms vanish from both numerator and denominator, and the remaining weights renormalise exactly over $j\le i$.</p>
+<p>Example from our 3-token case: row 2 becomes $(0.6405, 0.3595, 0)$, which is $\operatorname{softmax}(3.4641, 2.8868)$. Compare zeroing the unmasked row $(0.4711, 0.2645, 0.2645)$, which gives $(0.4711, 0.2645, 0)$ with sum 0.736. That is not a distribution, and its values depend on the hidden $k_3$.</p>
+<p>(In practice a large negative number such as $-10^9$ is used to avoid NaNs.)</p>
+</details>
+<p><strong>Q6. The FFN is "position-wise". What would be lost if the Transformer had only attention layers (no FFN)?</strong></p>
+<details>
+<summary>Solution</summary>
+<p><strong>Attention is linear in $V$ for fixed weights.</strong> The output is $AV=AXW^V$, and the only nonlinearity is the softmax that produces $A$.</p>
+<p><strong>Stacking attention-only layers</strong> composes such averaging operations. Each output stays in the span of linear transforms of value vectors, so there is no per-token nonlinear feature transformation. Repeated averaging also tends to make token representations more similar to each other (later work calls this "rank collapse"; outside this paper).</p>
+<p><strong>The FFN adds:</strong>
+- a per-token nonlinear map ($512\to2048\to512$ with ReLU), the slides' "processing within a lane";
+- about two-thirds of each encoder layer's parameters (half of a decoder layer's), which is where much of the model's knowledge is thought to be stored (see Errata E6).</p>
+<p><strong>Evidence from the paper:</strong> Table 3 (C) shows $d_{ff}$ matters a lot. Going 1024 → 2048 → 4096 gives BLEU 25.4 → 25.8 → 26.2. Section 4 also notes that self-attention + point-wise FFN equals the cost of a separable convolution with $k=n$.</p>
+</details>
+<p><strong>Q7. Critique: label smoothing with $\epsilon_{ls}=0.1$ makes perplexity worse. Is that a problem? Under what use would you turn it off?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>It is not a problem for MT. BLEU (the target metric) improves: $\epsilon_{ls}=0$ gives 25.3 BLEU vs 25.8 with 0.1, even though PPL is better at 4.67 vs 4.92. Smoothing prevents logits from diverging and gives better-calibrated rankings for beam search.</p>
+<p><strong>Turn it off (or be careful) when you need calibrated probabilities over the true distribution:</strong>
+- language modelling evaluated by perplexity;
+- knowledge distillation, where the teacher's full distribution is the training signal (smoothing injects artificial uniform mass; see the MiniLLM chapter);
+- sampling-based generation, where uniform mass on the long tail increases the chance of sampling junk tokens (see the nucleus-sampling chapter).</p>
+</details>
+<p><strong>Q8. Post-LN (paper) vs Pre-LN (slides): which gives the "residual stream" interpretation, and what practical effect does the choice have?</strong></p>
+<details>
+<summary>Solution</summary>
+<p><strong>Pre-LN:</strong> $x_{l+1}=x_l+F(\text{LN}(x_l))$. Unrolled, $x_L=x_0+\sum_l F_l(\cdot)$, so the final representation is the embedding plus the sum of all sub-layer writes. That is the residual stream, and there is an identity gradient path from loss to embeddings.</p>
+<p><strong>Post-LN:</strong> $x_{l+1}=\text{LN}(x_l+F(x_l))$. Every LN rescales the sum, so there is no pure identity path and the gradient at early layers passes through 12-18 LayerNorm Jacobians.</p>
+<p><strong>Practical effect:</strong> post-LN is known (from later work, not this paper) to be more sensitive to LR and to need warmup. Pre-LN usually trains stably with little or no warmup, which is why GPT-2-onward and LLaMA use pre-norm (often RMSNorm).</p>
+</details>
+<h3>Math problems</h3>
+<p><strong>M1. Parameter count of the base model.</strong> Count the parameters of (a) one encoder layer, (b) one decoder layer, (c) the full base model with a tied 37,000 x 512 embedding. Include biases and LayerNorm.</p>
+<details>
+<summary>Solution</summary>
+<p><strong>MHA:</strong> $4d^2+4d=4(512^2)+4(512)=1{,}050{,}624$.
+<strong>FFN:</strong> $2dd_{ff}+d_{ff}+d=2(512)(2048)+2048+512=2{,}099{,}712$.
+<strong>LN:</strong> $2d=1024$ each.</p>
+<p>(a) Encoder layer: $1{,}050{,}624+2{,}099{,}712+2(1024)=3{,}152{,}384$. Times 6 gives $18{,}914{,}304$.</p>
+<p>(b) Decoder layer: $2(1{,}050{,}624)+2{,}099{,}712+3(1024)=4{,}204{,}032$. Times 6 gives $25{,}224{,}192$.</p>
+<p>(c) Embedding $37{,}000\times512=18{,}944{,}000$ (shared by both embeddings and the softmax). Total $=63.08$M.</p>
+<p>The paper reports about 65M. The gap of about 2M is likely due to the exact vocabulary size (the paper says "about 37000"; see Errata E5). Note that about 30% of the parameters are the embedding.</p>
+</details>
+<p><strong>M2. Predict Table 3 row (B).</strong> Keeping $d_v=64$ and $h=8$, change $d_k$ from 64 to 16. How many parameters disappear? Does it match the table?</p>
+<details>
+<summary>Solution</summary>
+<p>Only $W^Q$ and $W^K$ (and their biases) shrink. Per attention block the change is $2\cdot d\cdot h\cdot(64-16)+2h(64-16)=2\cdot512\cdot384+768=393{,}984$.</p>
+<p>There are $6$ (encoder self) $+6$ (decoder self) $+6$ (cross) $=18$ attention blocks, so the total drop is $7.09$M (code: $63.08\to55.99$M).</p>
+<p>The table goes $65\to58$M, a drop of 7M. It matches. For $d_k=32$: the drop is $2\cdot512\cdot256\cdot18\approx4.7$M, and the table goes $65\to60$. Also matches.</p>
+</details>
+<p><strong>M3. Learning-rate schedule.</strong> Using Eq. 3 with $d_{model}=512$ and warmup 4000: (a) lrate at step 1000 and step 16000; (b) the peak; (c) the peak if warmup were 8000; (d) the peak for the big model.</p>
+<details>
+<summary>Solution</summary>
+<p>(a) Step 1000 is in warmup: $512^{-0.5}\cdot1000\cdot4000^{-1.5}=0.04419\cdot1000\cdot3.953\times10^{-6}=1.747\times10^{-4}$. Step 16000 is in decay: $512^{-0.5}\cdot16000^{-0.5}=3.494\times10^{-4}$.</p>
+<p>(b) Peak at step = warmup: $(512\cdot4000)^{-0.5}=6.988\times10^{-4}$.</p>
+<p>(c) $(512\cdot8000)^{-0.5}=4.941\times10^{-4}$. A longer warmup gives a lower peak, by a factor of $1/\sqrt2$.</p>
+<p>(d) $(1024\cdot4000)^{-0.5}=4.941\times10^{-4}$.</p>
+<p>All values computed in code. General rule: the peak is proportional to $(d_{model}\cdot w)^{-1/2}$.</p>
+</details>
+<p><strong>M4. Training FLOPs from footnote 5.</strong> Reproduce Table 2's training cost for base and big.</p>
+<details>
+<summary>Solution</summary>
+<p>FLOPs = time x GPUs x sustained throughput, with P100 = 9.5 TFLOPS.</p>
+<ul>
+<li><strong>Base:</strong> $12\cdot3600\ \text{s}\times8\times9.5\times10^{12}=3.28\times10^{18}\approx3.3\times10^{18}$. Matches.</li>
+<li><strong>Big:</strong> $3.5\cdot86400\ \text{s}\times8\times9.5\times10^{12}=2.30\times10^{19}$. Matches.</li>
+</ul>
+<p>Note this is a hardware-time estimate, not an operation count of the model.</p>
+</details>
+<p><strong>M5. Self-attention cost per layer.</strong> For the base encoder with $n=25$: compute the multiply-add FLOPs ($2\times$ MACs) for (a) the Q, K, V, O projections and (b) the score and AV products. Which dominates, and at what $n$ do they cross?</p>
+<details>
+<summary>Solution</summary>
+<p>(a) Four $n\times d$ by $d\times d$ matmuls: $4\cdot2nd^2=8\cdot25\cdot512^2=52.4$M FLOPs.</p>
+<p>(b) $QK^\top$ and $AV$: $2\cdot2n^2d=4\cdot625\cdot512=1.28$M FLOPs.</p>
+<p>The projections dominate by about 41x at sentence length. They cross when $8nd^2=4n^2d$, i.e. $n=2d=1024$. (Table 1's $O(n^2d)$ entry refers to the attention core only; at short $n$ the linear parts dominate.)</p>
+</details>
+<p><strong>M6. Variance with non-unit inputs.</strong> Suppose the entries of $q$ and $k$ are i.i.d. with mean 0 and variance $\sigma^2=0.5$, and $d_k=64$. What is the standard deviation of $q\cdot k/\sqrt{d_k}$? What scale factor would restore unit variance?</p>
+<details>
+<summary>Solution</summary>
+<p>$\operatorname{Var}(q\cdot k)=d_k\sigma^2\sigma^2=64\cdot0.25=16$. After dividing by $\sqrt{64}=8$: variance $16/64=0.25$, standard deviation $0.5$.</p>
+<p>To get unit variance, divide by $\sqrt{16}=4$ instead, i.e. use $1/(\sqrt{d_k}\,\sigma^2)$.</p>
+<p>Lesson: $1/\sqrt{d_k}$ is correct only under the unit-variance assumption. In real networks LayerNorm before the projections and the initialisation of $W^Q,W^K$ keep it roughly true at initialisation.</p>
+</details>
+<hr />
+<h3>Problem set: parameter &amp; FLOP counting for GPT-style decoders (exam drill)</h3>
+<p><strong>Conventions.</strong> A GPT-style (decoder-only, pre-LN) block has:
+- attention $W_Q,W_K,W_V,W_O$: $4d^2$ weights + $4d$ biases;
+- MLP with $d_{ff}=4d$: $8d^2$ weights + $5d$ biases;
+- two LayerNorms: $4d$.</p>
+<p>So each block has about $12d^2$ parameters. Plus token embeddings $Vd$ (tied with the unembedding), learned positions $n_{ctx}d$, and a final LN $2d$. Forward FLOPs per token $\approx2N_{\text{non-emb}}+2Ln_{ctx}d$, where the second term is the attention scores and AV with a full context. Training FLOPs $\approx6ND$ (forward 2 + backward 4, per parameter per token).</p>
+<p><strong>P1. GPT-2 small parameter count.</strong> $L=12$, $d=768$, $V=50{,}257$, $n_{ctx}=1024$, tied embeddings.</p>
+<details>
+<summary>Solution</summary>
+<p>Per block: $4d^2+4d+8d^2+5d+4d=12d^2+13d=12(589{,}824)+9{,}984=7{,}087{,}872$.</p>
+<p>Blocks: $12\times7{,}087{,}872=85{,}054{,}464$.</p>
+<p>Token embedding: $50{,}257\cdot768=38{,}597{,}376$. Positions: $1024\cdot768=786{,}432$. Final LN: $1{,}536$.</p>
+<p>Total $=124{,}439{,}808\approx124$M, which matches the familiar "124M" GPT-2 small (computed). The quick estimate $12Ld^2=84.9$M covers only the blocks. Embeddings are 31% of this small model.</p>
+</details>
+<p><strong>P2. Forward FLOPs per token for GPT-2 small at full context.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>$2N_{\text{non-emb}}=2\times85.05\text{M}=170.1$M.</p>
+<p>Attention term: $2Ln_{ctx}d=2\cdot12\cdot1024\cdot768=18.9$M.</p>
+<p>Total about $189$M FLOPs per token (computed). The attention term is 10% here. It grows linearly with context: at $n_{ctx}=8192$ it would be about $151$M, comparable to the parameter term.</p>
+</details>
+<p><strong>P3. Training compute.</strong> How many FLOPs to train a 124M-parameter model on 10B tokens? How long on one GPU sustaining 100 TFLOPS?</p>
+<details>
+<summary>Solution</summary>
+<p>$6ND=6\cdot1.2444\times10^8\cdot10^{10}=7.47\times10^{18}$ FLOPs.</p>
+<p>At $10^{14}$ FLOP/s that takes $7.47\times10^4$ s, about <strong>20.7 hours</strong>. (Compare: the Transformer-base run was $3.3\times10^{18}$ by hardware-time estimate.)</p>
+</details>
+<p><strong>P4. KV cache size (full multi-head attention).</strong> During generation each layer caches $K$ and $V$ for every past token. Bytes per token $=2\times L\times n_{kv}\times d_{head}\times\text{bytes}$. For a LLaMA-2-7B-like config ($L=32$, 32 heads of $d_{head}=128$, so $d=4096$, fp16): bytes per token, cache at 4096 tokens, and at batch 8.</p>
+<details>
+<summary>Solution</summary>
+<p>$2\cdot32\cdot32\cdot128\cdot2=524{,}288$ bytes $=0.5$ MiB per token.</p>
+<p>At 4096 tokens: $2.0$ GiB. At batch 8: $16$ GiB (computed). That is more than the fp16 weights of a 7B model ($\approx13.5$ GB)! This is why KV cache, not weights, often limits serving batch size, and why the quantization chapter's ideas get applied to KV cache too.</p>
+</details>
+<p><strong>P5. Grouped-query attention saving.</strong> A 70B-class config has $L=80$, 64 query heads, but only $n_{kv}=8$ KV heads of $d_{head}=128$ (fp16). Compute KV bytes per token with GQA vs with full MHA (64 KV heads).</p>
+<details>
+<summary>Solution</summary>
+<p>GQA: $2\cdot80\cdot8\cdot128\cdot2=327{,}680$ B $=320$ KiB per token.</p>
+<p>MHA: $2\cdot80\cdot64\cdot128\cdot2=2{,}621{,}440$ B $=2.5$ MiB per token.</p>
+<p>That is an 8x reduction (= 64/8). For a 4096-token context: 1.25 GiB vs 10 GiB per sequence. Parameters shrink only slightly ($W_K, W_V$ become $d\times1024$ instead of $d\times8192$), but the memory win is large.</p>
+</details>
+<p><strong>P6. GPT-2 small KV cache in fp32.</strong> $L=12$, 12 heads x 64. Bytes per token, and the size at 1024 tokens?</p>
+<details>
+<summary>Solution</summary>
+<p>$2\cdot12\cdot12\cdot64\cdot4=73{,}728$ B = 72 KiB per token. At 1024 tokens: $72$ MiB (computed).</p>
+</details>
+<p><strong>P7. Why KV cache instead of recomputation? Count the FLOPs saved.</strong> Generating token $t$ without a cache recomputes $K,V$ projections for all $t$ previous tokens in every layer. How does total generation cost scale for $T$ tokens, with and without a cache (ignore the attention core)?</p>
+<details>
+<summary>Solution</summary>
+<p><strong>Without a cache</strong>, step $t$ runs the full forward pass on $t$ tokens, about $2N\cdot t$ FLOPs. The total is $\sum_{t=1}^T2Nt\approx NT^2$, quadratic in $T$.</p>
+<p><strong>With a cache</strong>, each step processes only the new token through the projections and MLP ($\approx2N$). The total is $2NT$, linear. The attention core still reads all $t$ cached keys, costing $\approx\sum_t 2Ltd\cdot2=O(LdT^2)$, but that is memory-bandwidth-bound reading, not parameter FLOPs.</p>
+<p>Trade-off: compute is saved at the price of the memory computed in P4.</p>
+</details>
+<hr />
+<h2>Cheat-sheet lines</h2>
+<p><strong>Formulas</strong></p>
+<ul>
+<li>$\text{Attention}(Q,K,V)=\operatorname{softmax}(QK^\top/\sqrt{d_k}+M)V$; $Q,K\in\mathbb R^{n\times d_k}$, $V\in\mathbb R^{n\times d_v}$; $A$ is $n\times n$ and row-stochastic.</li>
+<li>$\operatorname{Var}(q\cdot k)=d_k$ (unit-variance entries), so scale by $1/\sqrt{d_k}$. The softmax Jacobian is $\operatorname{diag}(p)-pp^\top$, which goes to 0 when saturated.</li>
+<li>$\text{MultiHead}=\text{Concat}(\text{head}_1..\text{head}_h)W^O$; $d_k=d_v=d/h=64$; MHA params $4d^2+4d$, independent of $h$.</li>
+<li>$\text{FFN}(x)=\max(0,xW_1+b_1)W_2+b_2$, $512\to2048\to512$; params $2dd_{ff}+d_{ff}+d$, about $2\times$ MHA.</li>
+<li>Post-LN: $\text{LN}(x+\text{Dropout}(\text{Sublayer}(x)))$. Pre-LN (GPT): $x+\text{Sublayer}(\text{LN}(x))$.</li>
+<li>$PE_{(pos,2i)}=\sin(pos/10000^{2i/d})$, $PE_{(pos,2i+1)}=\cos(\cdot)$; $PE_{pos+k}=R_kPE_{pos}$ (block rotations); $PE_p\cdot PE_{p+k}=\sum_i\cos(k\omega_i)$.</li>
+<li>Mask: $M_{ij}=-\infty$ for $j>i$; $n(n+1)/2$ allowed entries.</li>
+<li>Table 1: SA $O(n^2d)$, $O(1)$, $O(1)$; RNN $O(nd^2)$, $O(n)$, $O(n)$; CNN $O(knd^2)$, $O(1)$, $O(\log_kn)$; restricted SA $O(rnd)$, $O(1)$, $O(n/r)$. SA is cheaper iff $n\lt d$.</li>
+<li>$\text{lrate}=d^{-0.5}\min(s^{-0.5},s\,w^{-1.5})$, $w=4000$; peak $(dw)^{-0.5}=6.99\times10^{-4}$ (base). Adam $\beta=(0.9,0.98)$, $\epsilon=10^{-9}$.</li>
+<li>Regularisation: $P_{drop}=0.1$ (big 0.3), $\epsilon_{ls}=0.1$, checkpoint averaging (5 / 20), beam 4, $\alpha=0.6$.</li>
+<li>Results: EN-DE 27.3 (base) / 28.4 (big); EN-FR 38.1 / 41.8 (Errata E1); cost $3.3\times10^{18}$ / $2.3\times10^{19}$ FLOPs; base 65M, big 213M params.</li>
+<li>GPT block $\approx12d^2$ params; forward $\approx2N+2Ln_{ctx}d$ FLOPs/token; training $\approx6ND$; KV bytes/token $=2Ln_{kv}d_{head}\cdot$bytes.</li>
+</ul>
+<p><strong>Five takeaways</strong></p>
+<ol>
+<li>Attention replaces recurrence: $O(1)$ sequential ops and $O(1)$ path length between any two tokens, paid for with $O(n^2)$ memory and compute in sequence length.</li>
+<li>$1/\sqrt{d_k}$ keeps score variance at 1, so the softmax stays out of saturation and gradients survive. It is a variance argument, not a magic constant.</li>
+<li>Multi-head gives several independent attention distributions at the same cost. Too few heads blurs relations, too many makes each head's $d_k$ too small (Table 3 A, B).</li>
+<li>Attention is permutation-equivariant, so position must be injected. Sinusoids make shifts linear rotations, but learned embeddings perform the same (Table 3 E).</li>
+<li>The training recipe matters as much as the architecture: warmup + inverse-sqrt decay, dropout (−1.2 BLEU without it), label smoothing (worse PPL, better BLEU), checkpoint averaging.</li>
+</ol>
+<hr />
+<h2>Errata and verification notes</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Where</th>
+<th>What the chapter/paper/slide says</th>
+<th>Verified value and source (URL)</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1</td>
+<td>What the paper did, Table 2; cheat sheet</td>
+<td>Abstract and Table 2: EN-FR big <strong>41.8</strong>; Sec. 6.1: "41.0"</td>
+<td>arXiv v1 to v4 (June 2017) and the NeurIPS 2017 proceedings PDF say <strong>41.0</strong> in the abstract, Table 2 and Sec. 6.1. arXiv v5 (6 Dec 2017) changed the abstract and Table 2 to <strong>41.8</strong> but left Sec. 6.1 at 41.0; v6/v7 (2023) keep this. The latest version is authoritative: use 41.8. https://arxiv.org/abs/1706.03762 (v1, v5, v7 PDFs compared); https://papers.nips.cc/paper_files/paper/2017/hash/3f5ee243547dee91fbd053c1c4a845aa-Abstract.html</td>
+<td>Paper typo (paper-supported value stated: 41.8)</td>
+</tr>
+<tr>
+<td>E2</td>
+<td>Setup; Sec. 7</td>
+<td>Shared BPE vocabulary of about 37k (EN-DE), 32k word-pieces (EN-FR); one matrix shared by both embeddings and the pre-softmax layer</td>
+<td>Same wording in v1, NeurIPS and v7 (Sec. 3.4, 5.1). The tensor2tensor <code>transformer_base_v1</code> hparams set <code>shared_embedding_and_softmax_weights = True</code>. https://arxiv.org/abs/1706.03762; https://github.com/tensorflow/tensor2tensor/blob/master/tensor2tensor/models/transformer.py</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E3</td>
+<td>Sec. 7, embedding scale</td>
+<td>Embeddings multiplied by $\sqrt{d_{model}}$; reason not given</td>
+<td>tensor2tensor <code>modalities.py</code>: <code>if multiply_embedding_mode == "sqrt_depth": ret *= hidden_size**0.5</code>, with <code>sqrt_depth</code> the default in <code>common_hparams.py</code>. The Annotated Transformer: <code>self.lut(x) * math.sqrt(self.d_model)</code>. Neither source gives a reason, so the PE-scale explanation stays an interpretation. https://github.com/tensorflow/tensor2tensor/blob/master/tensor2tensor/layers/modalities.py; https://nlp.seas.harvard.edu/annotated-transformer/</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E4</td>
+<td>Regularisation, label smoothing</td>
+<td>Formula not spelled out in the paper (was "check paper/code")</td>
+<td>tensor2tensor <code>smoothing_cross_entropy</code>: <code>confidence = 1 - label_smoothing</code>, <code>low_confidence = (1 - confidence) / (vocab_size - 1)</code>, so the target is $1-\epsilon$ on the true token and $\epsilon/(K-1)$ elsewhere; the default is <code>label_smoothing=0.1</code>. The Annotated Transformer uses $\epsilon/(K-2)$ because it also excludes the padding token. Versus the textbook $\epsilon/K$ form, the true-token target differs by only $\epsilon/K\approx3\times10^{-6}$ at $K\approx37$k, so the two are interchangeable in practice. https://github.com/tensorflow/tensor2tensor/blob/master/tensor2tensor/layers/common_layers.py</td>
+<td>Corrected (exact form added)</td>
+</tr>
+<tr>
+<td>E5</td>
+<td>Parameter-count check; M1 solution</td>
+<td>Our count 63.1M vs the paper's 65M (base)</td>
+<td>Table 3 says 65M in every version. Neither the paper nor the code fixes the exact vocabulary (t2t builds it from data), so the ~2M gap cannot be pinned down. About 3.9k extra vocabulary rows ($2\text{M}/512$) would close it.</td>
+<td>Could not verify</td>
+</tr>
+<tr>
+<td>E6</td>
+<td>Examiner Q on FFN</td>
+<td>Slides: the FFN is "about two-thirds of each layer's parameters" and stores knowledge</td>
+<td>Computed from M1: FFN is 2,099,712 of 3,152,384 parameters in an encoder layer (66.6%), but only 50% of a decoder layer (two attention blocks). The "knowledge store" view comes from later work, not this paper: Geva et al., "Transformer Feed-Forward Layers Are Key-Value Memories" (EMNLP 2021), https://arxiv.org/abs/2012.14913</td>
+<td>Corrected (encoder-only qualifier added)</td>
+</tr>
+<tr>
+<td>E7</td>
+<td>Table 3, big model</td>
+<td>Big: about 213M params, $P_{drop}=0.3$, 300K steps</td>
+<td>Table 3 row "big 6 1024 4096 16 0.3 300K 4.33 26.4 213" in arXiv v7. https://arxiv.org/abs/1706.03762</td>
+<td>Confirmed online</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Links worth bookmarking</strong></p>
+<ul>
+<li>Paper, all versions: https://arxiv.org/abs/1706.03762 (NeurIPS version: https://papers.nips.cc/paper_files/paper/2017/hash/3f5ee243547dee91fbd053c1c4a845aa-Abstract.html)</li>
+<li>Authors' reference code (tensor2tensor): https://github.com/tensorflow/tensor2tensor</li>
+<li>Harvard NLP line-by-line PyTorch re-implementation: https://nlp.seas.harvard.edu/annotated-transformer/</li>
+</ul><div class="pager"><a href="03-atlas-foundations.html">&larr; Walkthrough of the 6 papers (read first)</a><a href="11-bert.html">BERT and Jev-like decision models &rarr;</a></div></main><script defer src="widgets.js"></script><script defer src="katex/katex.min.js"></script><script defer src="katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>

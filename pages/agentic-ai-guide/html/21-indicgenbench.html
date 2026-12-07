@@ -1,0 +1,1227 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>IndicGenBench: Measuring Whether LLMs Can *Write* in 29 Indic Languages</title><link rel=stylesheet href="katex/katex.min.css"><style>body{margin:0;font:16px/1.65 Georgia,serif;color:#1d1d1f;display:flex}nav{width:290px;min-width:290px;height:100vh;position:sticky;top:0;overflow:auto;background:#f4f5f8;padding:16px;box-sizing:border-box;font:14px/1.4 system-ui}nav a{display:block;padding:6px 8px;color:#333;text-decoration:none;border-radius:6px}nav a:hover{background:#e2e6ef}main{max-width:860px;padding:24px 40px 80px}h1{border-bottom:3px solid #3b5bdb;padding-bottom:6px}h2{margin-top:2em;color:#3b5bdb}h3{color:#364fc7}code{background:#eef;padding:1px 4px;border-radius:3px}pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px}table{border-collapse:collapse}td,th{border:1px solid #ccd;padding:4px 10px}blockquote{border-left:4px solid #3b5bdb;background:#eef2ff;margin:1em 0;padding:4px 16px}details{background:#fff8e1;border:1px solid #f0d58a;border-radius:6px;padding:6px 14px;margin:10px 0}summary{cursor:pointer;font-weight:600}svg{max-width:100%;height:auto;display:block;margin:12px auto}.katex-display{overflow-x:auto;overflow-y:hidden}div.refs{background:#eef7ee;border:1px solid #b5dbb5;border-radius:8px;padding:8px 14px;font:14px/1.5 system-ui;margin:10px 0 18px}nav .grp{font:700 11px system-ui;letter-spacing:.06em;color:#3b5bdb;margin:14px 8px 2px;text-transform:uppercase}nav a .n{display:inline-block;min-width:22px;color:#889;font-size:12px}nav a.cur{background:#3b5bdb;color:#fff}nav a.cur .n{color:#cfd8ff}nav a.home{font-weight:600}.crumb{font:13px system-ui;color:#667;margin-bottom:6px}.pager{display:flex;justify-content:space-between;gap:12px;font:14px system-ui;margin:14px 0}.pager a{color:#3b5bdb;text-decoration:none;border:1px solid #cdd5f5;border-radius:6px;padding:6px 10px}.toc h2{margin-top:1.4em}.toc li{margin:4px 0}section.warmup{background:#fffbea;border:2px solid #f2c94c;border-radius:10px;padding:6px 20px 14px;margin:14px 0}section.warmup h3{color:#8a6100;margin-top:.4em}.wtag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#8a6100;margin:10px 0 0}.deeptag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#3b5bdb;border-top:3px solid #3b5bdb;padding-top:6px;margin:26px 0 4px}@media print{nav{display:none}}</style><body><nav><a class=home href=index.html><b>CS G569 Guide</b> &middot; contents</a><div class="grp">START HERE: how to use this guide</div><a href="00-roadmap.html"><span class="n">1</span>Roadmap: the story and the study loop</a><a href="02-study-references.html"><span class="n">2</span>Educative sections to read first</a><div class="grp">STAGE 0: Math you need</div><a href="01-math-prereqs.html"><span class="n">3</span>Math toolkit (softmax, KL, policy gradient, SVD, Adam)</a><div class="grp">STAGE 1: Build, shrink, adapt, decode a model</div><a href="03-atlas-foundations.html"><span class="n">4</span>Walkthrough of the 6 papers (read first)</a><a href="10-transformer.html"><span class="n">5</span>Transformer</a><a href="11-bert.html"><span class="n">6</span>BERT and Jev-like decision models</a><a href="12-lora-peft.html"><span class="n">7</span>LoRA / PEFT</a><a href="13-quantization.html"><span class="n">8</span>Quantization</a><a href="14-minillm-distillation.html"><span class="n">9</span>MiniLLM distillation</a><a href="15-decoding-sampling.html"><span class="n">10</span>Decoding and nucleus sampling</a><div class="grp">STAGE 2: Measure it (Indic evaluation)</div><a href="04-atlas-evals-and-rl.html"><span class="n">11</span>Walkthrough of Stage 2-3 readings (read first)</a><a href="20-indicxtreme.html"><span class="n">12</span>IndicXTREME</a><a class="cur" href="21-indicgenbench.html"><span class="n">13</span>IndicGenBench</a><div class="grp">STAGE 3: Improve it with reward (RL for LLMs)</div><a href="30-rl-rlhf-rlvr-grpo.html"><span class="n">14</span>RL, RLHF, RLVR, GRPO (Ch.6 notebook)</a><a href="31-deepseekmath.html"><span class="n">15</span>DeepSeekMath</a><a href="32-deepseek-r1.html"><span class="n">16</span>DeepSeek-R1</a><div class="grp">STAGE 4: Make it act (agentic RL)</div><a href="05-atlas-agentic-rl-environments.html"><span class="n">17</span>Walkthrough of Stage 4-5 readings (read first)</a><a href="40-agentic-rl.html"><span class="n">18</span>Agentic RL: Wolfe blog + Kimi-Researcher</a><div class="grp">STAGE 5: Give it worlds to learn in (RL environments)</div><a href="50-reasoning-gym.html"><span class="n">19</span>Reasoning Gym</a><a href="51-swe-gym.html"><span class="n">20</span>SWE-Gym</a><a href="52-multiturn-tooluse-art-e.html"><span class="n">21</span>Multi-turn tool use + ART-E</a><a href="53-agent-world-model.html"><span class="n">22</span>Agent World Model</a><a href="54-infiniteweb.html"><span class="n">23</span>InfiniteWeb</a><div class="grp">STAGE 6: Let it improve itself</div><a href="06-atlas-self-improvement-multiagent.html"><span class="n">24</span>Walkthrough of Stage 6-7 readings (read first)</a><a href="60-gepa.html"><span class="n">25</span>GEPA</a><a href="61-darwin-godel-machine.html"><span class="n">26</span>Darwin Godel Machine</a><a href="62-meta-harness.html"><span class="n">27</span>Meta-Harness</a><div class="grp">STAGE 7: Many agents together</div><a href="70-s3-multiagent.html"><span class="n">28</span>s3: cooperative multi-agent RL</a><div class="grp">FINAL: exam drill</div><a href="98-cross-paper.html"><span class="n">29</span>Cross-paper comparisons</a><a href="97-slide-errata.html"><span class="n">30</span>Errata: slide mistakes and paper typos</a><a href="99-cheatsheet.html"><span class="n">31</span>Cheat sheet (1 page, 2 sides)</a></nav><main><div class="pager"><a href="20-indicxtreme.html">&larr; IndicXTREME</a><a href="30-rl-rlhf-rlvr-grpo.html">RL, RLHF, RLVR, GRPO (Ch.6 notebook) &rarr;</a></div><div class="crumb">STAGE 2: Measure it (Indic evaluation) &middot; step 13 of 31</div><h1>IndicGenBench: Measuring Whether LLMs Can <em>Write</em> in 29 Indic Languages</h1><div class="refs"><b>Read alongside:</b> <a href="https://aclanthology.org/2024.acl-long.595/">Paper (ACL)</a> &middot; <a href="../../papers/07_IndicGenBench.pdf">PDF copy</a> &middot; <a href="https://kudhru.github.io/m26-agentic-ai-cm/indicgenbench/indicgenbench-slides.pdf">Class slides</a> &middot; <a href="04-atlas-evals-and-rl.html">Plain-language walkthrough (Paper Atlas)</a> &middot; <a href="02-study-references.html">Educative sections</a></div><section class="warmup"><div class="wtag">100-level warm-up: read this first</div><h3>100-level warm-up: testing whether a model can write, not just read</h3>
+<p><strong>The problem in one story.</strong> A friend can follow a recipe in Santali. Can they also write one? Reading and writing are different skills, and writing is harder. Now imagine grading the written recipe. If you count only whole words that match, one wrong ending on a verb makes the whole word wrong. If you count matching letter groups, a near miss still earns most of the credit. IndicGenBench is a set of writing tests (summaries, translations, short answers) for up to 29 Indic languages. The main lesson is that models understand these languages better than they write them.</p>
+<p><strong>Words you need first.</strong>
+- <strong>generation</strong> = the model writes new text (a summary).
+- <strong>benchmark</strong> = a fixed collection of test sets used to compare models.
+- <strong>multi-way parallel</strong> = the same items translated into every language (500 articles, 29 languages).
+- <strong>one-shot</strong> = the prompt contains one worked example before the real question.
+- <strong>chrF</strong> = a score that compares overlapping letter groups (character n-grams) of the output and the reference.
+- <strong>token F1</strong> = a score for short answers: overlap of words between prediction and gold.
+- <strong>resource tier</strong> = how much web text a language has: higher, medium or low.
+- <strong>fertility</strong> = tokens per word. Higher fertility means the same text costs more tokens (Pashto 4.1, Tibetan 19.9).
+- <strong>context window</strong> = the number of tokens the model can read at once.</p>
+<p><strong>The idea in small steps.</strong>
+1. <strong>Reuse four English-source datasets.</strong> Why: their task design is already trusted. The authors pay professional translators to extend them into Indic languages.
+2. <strong>Make the data multi-way parallel.</strong> Why: if every language gets the same items, a score gap between Hindi and Santali comes from the language, not from "Santali got harder articles".
+3. <strong>Pick tasks users actually see.</strong> English article to Indic summary, English to Indic and Indic to English translation, and question answering.
+4. <strong>Score long outputs with chrF.</strong> Example from the chapter: gold "वह घर जाता है" (he goes home), output "वह घर जाती है" (she goes home), one vowel sign different. chrF is 62.9, while word-based BLEU is 35.4. chrF forgives a small inflection slip.
+5. <strong>Score short answers with token F1.</strong> Prediction "in the year 1997" vs gold "1997": one shared token, so precision $1/3$, recall $1$, F1 $=0.5$. Chatty but correct answers lose points.
+6. <strong>Compare tiers and directions.</strong> For PaLM-2-L one-shot translation, writing the Indic language drops from 56.9 (higher tier) to 41.9 (low tier), a drop of 15.0. Reading Indic into English drops only from 68.2 to 62.6, a drop of 5.6. Caution: this asymmetry is strong for PaLM-2-L and BLOOMZ but not for GPT-4 in absolute points.
+7. <strong>Count the cost of tokens.</strong> With a 1920-token budget and fertility 4.1, about $1920/4.1\approx468$ words fit. At fertility 19.9, about 96 words fit, often not even one passage.</p>
+<p><strong>Picture it.</strong></p>
+<p><svg viewBox="0 0 700 260" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="14">
+<text x="350" y="22" text-anchor="middle" font-weight="bold">PaLM-2-L translation score (chrF), one-shot</text>
+<line x1="80" y1="210" x2="660" y2="210" stroke="#333"/>
+<rect x="120" y="70" width="60" height="140" fill="#f08c00"/><text x="150" y="62" text-anchor="middle" font-size="13">56.9</text>
+<rect x="185" y="40" width="60" height="170" fill="#4c6ef5"/><text x="215" y="32" text-anchor="middle" font-size="13">68.2</text>
+<text x="182" y="232" text-anchor="middle" font-size="13">Higher tier</text>
+<rect x="430" y="105" width="60" height="105" fill="#f08c00"/><text x="460" y="97" text-anchor="middle" font-size="13">41.9</text>
+<rect x="495" y="54" width="60" height="156" fill="#4c6ef5"/><text x="525" y="46" text-anchor="middle" font-size="13">62.6</text>
+<text x="492" y="232" text-anchor="middle" font-size="13">Low tier</text>
+<rect x="100" y="244" width="12" height="12" fill="#f08c00"/><text x="118" y="255" font-size="13">English to Indic (write)</text>
+<rect x="360" y="244" width="12" height="12" fill="#4c6ef5"/><text x="378" y="255" font-size="13">Indic to English (read)</text>
+</svg></p>
+<p><strong>Try it yourself.</strong> The widget computes token overlap F1 and exact match, the metric used for the three QA tasks.</p>
+<div class="widget" data-w="metric-f1"></div>
+
+<p>What to try: gold "31 August 1997". Predict "31 August 1997 in Paris" (F1 0.75), then "1997" (F1 0.5, since recall is only 1/3). Then predict the answer in English when the gold is in Telugu: shared tokens are 0, so F1 is 0. That is why one QA variant tests answering in the right language.</p>
+<p><strong>Check yourself.</strong></p>
+<ol>
+<li>Why does the benchmark use the same items in every language?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>So differences between languages come from the language itself, because item difficulty is the same everywhere.</p>
+</details>
+<ol start="2">
+<li>What if a model answers a Telugu question in correct English? What does token F1 give, and why?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>Zero, since no tokens overlap with the Telugu gold answer.</p>
+</details>
+<ol start="3">
+<li>Fertility is 4.1. How many words fit in 1920 tokens?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>$1920/4.1\approx468$ words.</p>
+</details>
+<p><strong>Where to go next.</strong> In the deep chapter, read "Intuition first", then "The math, step by step" sections 2 (chrF) and 3 (token F1), then section 6 for the tier-drop and asymmetry numbers.</p></section><div class="deeptag">Deep chapter starts here: the full math and the paper details</div>
+<blockquote>
+<p><strong>One-line idea:</strong> take four trusted English-source generation benchmarks (CrossSum, FLORES-200, XQuAD, XOR-TyDi), pay professional translators to extend them into up to 29 Indic languages so the data is multi-way parallel, and use the result to measure how well prompted or fine-tuned LLMs <em>generate</em> text (summaries, translations, short answers) in each language.</p>
+<p><strong>Citation:</strong> Harman Singh, Nitish Gupta, Shikhar Bharadwaj, Dinesh Tewari, Partha Talukdar (Google Research India). <em>IndicGenBench: A Multilingual Benchmark to Evaluate Generation Capabilities of LLMs on Indic Languages.</em> ACL 2024 (Long Papers), pp. 11047-11073. arXiv:2404.16816 (v2, 7 Aug 2024).</p>
+<p><strong>Where it sits:</strong> the IndicXTREME chapter built a <em>human-supervised NLU</em> benchmark: classification, tagging, extractive QA and retrieval, scored zero-shot after fine-tuning an encoder (IndicBERT v2) on English. That tells you whether a model <em>understands</em> Indic text. It cannot tell you whether a decoder LLM can <em>produce</em> fluent, faithful Hindi, Santali or Tibetan, and producing text is what users actually see. IndicGenBench fills that gap: generation tasks, decoder LLMs (GPT, PaLM-2, LLaMA, BLOOMZ, Gemma, mT5), in-context prompting as the main protocol, and a strict split into higher / medium / low resource tiers. It also makes tokenizer fertility visible as a cost, which links back to the decoding-sampling chapter (context budget) and forward to the DeepSeek chapters, where long generations and reasoning are evaluated (the authors name long-form generation and reasoning as what IndicGenBench does <em>not</em> cover).</p>
+</blockquote>
+<hr />
+<h2>Intuition first</h2>
+<p><strong>The story.</strong> Suppose a farmer in Chhattisgarh asks a chatbot, in Chhattisgarhi, to summarise a government notice written in English. Three things must go right:</p>
+<ol>
+<li>the model must <em>understand</em> the English notice;</li>
+<li>it must <em>decide what matters</em> (summarisation);</li>
+<li>it must <em>write</em> correct Chhattisgarhi: right words, right verb inflections, right script, and not slip into Hindi.</li>
+</ol>
+<p>An NLU benchmark like IndicXTREME tests a version of step 1 (and some of step 2) in the <em>Indic</em> language: "is this review positive?", "which span answers the question?". The model never has to write a sentence. Step 3 is where low-resource languages break down, and only a <strong>generation</strong> benchmark can see it. IndicGenBench's headline finding is exactly this asymmetry: PaLM-2-L's translation quality <em>into</em> low-resource languages drops from 56.9 to 41.9 chrF (higher tier to lower tier), but <em>out of</em> those languages into English it only drops from 68.2 to 62.6. In the paper's words, current LLMs are better at understanding than at generation in these languages (Section 3.2).</p>
+<p><strong>Toy example (the measurement problem).</strong> Gold Hindi summary fragment: "vah ghar jaata hai" ("he goes home"). The model writes "vah ghar jaatii hai" (feminine "she goes home"; one vowel sign differs). How wrong is that?</p>
+<ul>
+<li>Word-level matching (BLEU-style): one of four words is wrong, so the 4-gram match collapses. Sentence BLEU = 35.4.</li>
+<li>Character-level matching (chrF): almost every character n-gram still matches. chrF = 62.9.</li>
+</ul>
+<p>Both numbers are computed below with <code>sacrebleu</code>. Which is "right" depends on what you want to reward. For morphologically rich languages with poorly tuned tokenizers, the paper argues that word/token-level metrics are unreliable (following Bapna et al., 2022), so it uses chrF for the two long-output tasks. That metric choice is one of the design decisions an examiner will ask you to defend.</p>
+<p><strong>Why translate instead of writing fresh data?</strong> If the <em>same</em> 500 BBC articles appear in all 29 languages, then a score difference between Hindi and Santali cannot come from "Santali got harder articles". It must come from the language (or the tokenizer, or the training data). Multi-way parallel data turns the benchmark into a controlled experiment: the task is held fixed and only the language varies.</p>
+<hr />
+<h2>Visual map</h2>
+<p><strong>Diagram 1: from four English-source datasets to five tasks.</strong> Each source supplies English examples. IndicGenBench reuses existing Indic translations where the source already had them and pays for human translation for the rest.</p>
+<p><svg viewBox="0 0 860 430" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <defs>
+    <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#444"/></marker>
+  </defs>
+  <text x="430" y="22" text-anchor="middle" font-size="16" font-weight="bold">IndicGenBench construction: reuse where possible, translate where not</text>
+  <text x="110" y="50" text-anchor="middle" font-weight="bold">Source (English side)</text>
+  <text x="430" y="50" text-anchor="middle" font-weight="bold">Extension step</text>
+  <text x="730" y="50" text-anchor="middle" font-weight="bold">Task (input -> output)</text>
+  <g>
+    <rect x="20" y="65" width="180" height="58" rx="6" fill="#e7f0ff" stroke="#4c6ef5"/>
+    <text x="110" y="88" text-anchor="middle">CrossSum (BBC, XL-Sum)</text>
+    <text x="110" y="106" text-anchor="middle" font-size="12">already has 9 of 29 langs</text>
+    <rect x="20" y="145" width="180" height="58" rx="6" fill="#e7f0ff" stroke="#4c6ef5"/>
+    <text x="110" y="168" text-anchor="middle">FLORES-200</text>
+    <text x="110" y="186" text-anchor="middle" font-size="12">already has 22 of 29 langs</text>
+    <rect x="20" y="225" width="180" height="58" rx="6" fill="#e7f0ff" stroke="#4c6ef5"/>
+    <text x="110" y="248" text-anchor="middle">XQuAD (from SQuAD)</text>
+    <text x="110" y="266" text-anchor="middle" font-size="12">only Hindi among Indic</text>
+    <rect x="20" y="305" width="180" height="58" rx="6" fill="#e7f0ff" stroke="#4c6ef5"/>
+    <text x="110" y="328" text-anchor="middle">XOR-TyDi QA</text>
+    <text x="110" y="346" text-anchor="middle" font-size="12">only Bengali, Telugu</text>
+  </g>
+  <g>
+    <rect x="290" y="65" width="280" height="58" rx="6" fill="#fff4e0" stroke="#f08c00"/>
+    <text x="430" y="88" text-anchor="middle">translate English summary into 20 langs;</text>
+    <text x="430" y="106" text-anchor="middle">resample 100/100/500 for the 9 existing</text>
+    <rect x="290" y="145" width="280" height="58" rx="6" fill="#fff4e0" stroke="#f08c00"/>
+    <text x="430" y="168" text-anchor="middle">translate 997 dev + 1012 devtest</text>
+    <text x="430" y="186" text-anchor="middle">sentences into 7 new langs</text>
+    <rect x="290" y="225" width="280" height="58" rx="6" fill="#fff4e0" stroke="#f08c00"/>
+    <text x="430" y="248" text-anchor="middle">translate 280 passages, 1390 QA pairs</text>
+    <text x="430" y="266" text-anchor="middle">into 12 Indic langs</text>
+    <rect x="290" y="305" width="280" height="58" rx="6" fill="#fff4e0" stroke="#f08c00"/>
+    <text x="430" y="328" text-anchor="middle">two-stage: Bn/Te question -> English</text>
+    <text x="430" y="346" text-anchor="middle">-> 28 langs (question and answer)</text>
+  </g>
+  <g>
+    <rect x="640" y="65" width="200" height="58" rx="6" fill="#e6fcf5" stroke="#0ca678"/>
+    <text x="740" y="88" text-anchor="middle">CrossSum-IN</text>
+    <text x="740" y="106" text-anchor="middle" font-size="12">En article -> Xx summary</text>
+    <rect x="640" y="145" width="200" height="58" rx="6" fill="#e6fcf5" stroke="#0ca678"/>
+    <text x="740" y="168" text-anchor="middle">FLORES-IN</text>
+    <text x="740" y="186" text-anchor="middle" font-size="12">En -> Xx and Xx -> En</text>
+    <rect x="640" y="225" width="200" height="58" rx="6" fill="#e6fcf5" stroke="#0ca678"/>
+    <text x="740" y="248" text-anchor="middle">XQuAD-IN</text>
+    <text x="740" y="266" text-anchor="middle" font-size="12">Xx passage+Q -> Xx answer</text>
+    <rect x="640" y="295" width="200" height="40" rx="6" fill="#e6fcf5" stroke="#0ca678"/>
+    <text x="740" y="312" text-anchor="middle">XorQA-IN-XX</text>
+    <text x="740" y="328" text-anchor="middle" font-size="12">Xx Q + En passage -> Xx ans</text>
+    <rect x="640" y="345" width="200" height="40" rx="6" fill="#e6fcf5" stroke="#0ca678"/>
+    <text x="740" y="362" text-anchor="middle">XorQA-IN-EN</text>
+    <text x="740" y="378" text-anchor="middle" font-size="12">Xx Q + En passage -> En ans</text>
+  </g>
+  <g stroke="#444" stroke-width="1.5" marker-end="url(#a1)">
+    <line x1="200" y1="94" x2="288" y2="94"/>
+    <line x1="200" y1="174" x2="288" y2="174"/>
+    <line x1="200" y1="254" x2="288" y2="254"/>
+    <line x1="200" y1="334" x2="288" y2="334"/>
+    <line x1="570" y1="94" x2="638" y2="94"/>
+    <line x1="570" y1="174" x2="638" y2="174"/>
+    <line x1="570" y1="254" x2="638" y2="254"/>
+    <line x1="570" y1="326" x2="638" y2="315"/>
+    <line x1="570" y1="342" x2="638" y2="363"/>
+  </g>
+  <text x="430" y="410" text-anchor="middle" font-size="13">Metrics: chrF for CrossSum-IN and FLORES-IN; SQuAD token-F1 for the three QA tasks</text>
+</svg></p>
+<p>So "4 tasks" in casual speech means 4 <em>source datasets / task types</em> (summarisation, MT, multilingual QA, cross-lingual QA). The paper counts <strong>5 tasks</strong>, because XorQA-IN is scored in two variants.</p>
+<p><strong>Diagram 2: XorQA-IN's two-stage translation.</strong> Routing through English costs 1 translation per target language per item, instead of a translator for every (Bengali or Telugu) -&gt; target pair.</p>
+<p><svg viewBox="0 0 820 300" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <defs>
+    <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#444"/></marker>
+  </defs>
+  <text x="410" y="22" text-anchor="middle" font-size="16" font-weight="bold">XorQA-IN: normalise through English, then fan out</text>
+  <rect x="20" y="60" width="170" height="70" rx="6" fill="#e7f0ff" stroke="#4c6ef5"/>
+  <text x="105" y="85" text-anchor="middle">XOR-TyDi dev</text>
+  <text x="105" y="103" text-anchor="middle" font-size="12">302 Bn + 237 Te questions</text>
+  <text x="105" y="120" text-anchor="middle" font-size="12">En passage, En answer</text>
+  <rect x="270" y="60" width="160" height="70" rx="6" fill="#fff4e0" stroke="#f08c00"/>
+  <text x="350" y="85" text-anchor="middle">Stage 1</text>
+  <text x="350" y="105" text-anchor="middle" font-size="12">human: Bn/Te Q -> En Q</text>
+  <rect x="510" y="40" width="290" height="50" rx="6" fill="#fff4e0" stroke="#f08c00"/>
+  <text x="655" y="62" text-anchor="middle">Stage 2a: En Q -> Xx Q</text>
+  <text x="655" y="80" text-anchor="middle" font-size="12">28 Indic langs (no Nepali)</text>
+  <rect x="510" y="100" width="290" height="50" rx="6" fill="#fff4e0" stroke="#f08c00"/>
+  <text x="655" y="122" text-anchor="middle">Stage 2b: En answer -> Xx answer</text>
+  <text x="655" y="140" text-anchor="middle" font-size="12">same 28 langs</text>
+  <g stroke="#444" stroke-width="1.5" marker-end="url(#a2)">
+    <line x1="190" y1="95" x2="268" y2="95"/>
+    <line x1="430" y1="85" x2="508" y2="65"/>
+    <line x1="430" y1="105" x2="508" y2="125"/>
+  </g>
+  <rect x="120" y="200" width="270" height="70" rx="6" fill="#e6fcf5" stroke="#0ca678"/>
+  <text x="255" y="225" text-anchor="middle" font-weight="bold">XorQA-IN-EN</text>
+  <text x="255" y="245" text-anchor="middle" font-size="12">(Xx Q, En passage) -> En answer</text>
+  <text x="255" y="262" text-anchor="middle" font-size="12">mirrors original XOR-TyDi</text>
+  <rect x="440" y="200" width="270" height="70" rx="6" fill="#e6fcf5" stroke="#0ca678"/>
+  <text x="575" y="225" text-anchor="middle" font-weight="bold">XorQA-IN-XX</text>
+  <text x="575" y="245" text-anchor="middle" font-size="12">(Xx Q, En passage) -> Xx answer</text>
+  <text x="575" y="262" text-anchor="middle" font-size="12">new: answer in user language</text>
+  <g stroke="#444" stroke-width="1.5" marker-end="url(#a2)">
+    <line x1="600" y1="150" x2="300" y2="198"/>
+    <line x1="655" y1="150" x2="590" y2="198"/>
+  </g>
+  <text x="410" y="185" text-anchor="middle" font-size="12">recombine</text>
+</svg></p>
+<p><strong>Diagram 3: the understanding-vs-generation asymmetry</strong> (PaLM-2-L, one-shot FLORES-IN chrF, Table 3). Bar heights are proportional to chrF.</p>
+<p><svg viewBox="0 0 760 330" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <text x="380" y="22" text-anchor="middle" font-size="16" font-weight="bold">PaLM-2-L FLORES-IN chrF by resource tier (one-shot)</text>
+  <line x1="70" y1="270" x2="720" y2="270" stroke="#333"/>
+  <line x1="70" y1="270" x2="70" y2="50" stroke="#333"/>
+  <text x="60" y="274" text-anchor="end" font-size="12">0</text>
+  <text x="60" y="174" text-anchor="end" font-size="12">40</text>
+  <text x="60" y="99" text-anchor="end" font-size="12">70</text>
+  <line x1="66" y1="170" x2="720" y2="170" stroke="#ddd"/>
+  <line x1="66" y1="95" x2="720" y2="95" stroke="#ddd"/>
+  <!-- scale: 2.5 px per chrF point -->
+  <rect x="110" y="127.75" width="50" height="142.25" fill="#f08c00"/>
+  <text x="135" y="122" text-anchor="middle" font-size="12">56.9</text>
+  <rect x="165" y="99.5" width="50" height="170.5" fill="#4c6ef5"/>
+  <text x="190" y="94" text-anchor="middle" font-size="12">68.2</text>
+  <text x="162" y="290" text-anchor="middle">Higher</text>
+  <rect x="320" y="155.25" width="50" height="114.75" fill="#f08c00"/>
+  <text x="345" y="150" text-anchor="middle" font-size="12">45.9</text>
+  <rect x="375" y="106" width="50" height="164" fill="#4c6ef5"/>
+  <text x="400" y="101" text-anchor="middle" font-size="12">65.6</text>
+  <text x="372" y="290" text-anchor="middle">Medium</text>
+  <rect x="530" y="165.25" width="50" height="104.75" fill="#f08c00"/>
+  <text x="555" y="160" text-anchor="middle" font-size="12">41.9</text>
+  <rect x="585" y="113.5" width="50" height="156.5" fill="#4c6ef5"/>
+  <text x="610" y="108" text-anchor="middle" font-size="12">62.6</text>
+  <text x="582" y="290" text-anchor="middle">Low</text>
+  <rect x="200" y="305" width="14" height="14" fill="#f08c00"/>
+  <text x="220" y="317">en -> xx (generate Indic): drop 15.0</text>
+  <rect x="470" y="305" width="14" height="14" fill="#4c6ef5"/>
+  <text x="490" y="317">xx -> en (understand Indic): drop 5.6</text>
+</svg></p>
+<p><strong>Diagram 4: tokenizer fertility eats the context window.</strong> Fertility $\phi$ is subword tokens per word (OpenAI BPE, Figure 2). Same English content, fixed budget of 1920 tokens (Figure 3).</p>
+<p><svg viewBox="0 0 780 260" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <text x="390" y="22" text-anchor="middle" font-size="16" font-weight="bold">How many words fit in a 1920-token context?  words = 1920 / fertility</text>
+  <rect x="160" y="50" width="580" height="40" fill="#f1f3f5" stroke="#868e96"/>
+  <rect x="160" y="50" width="580" height="40" fill="#4c6ef5" opacity="0.85"/>
+  <text x="150" y="75" text-anchor="end">English (phi ~1.3, assumed)</text>
+  <text x="450" y="75" text-anchor="middle" fill="#fff">~1477 words: room for several exemplars</text>
+  <rect x="160" y="110" width="580" height="40" fill="#f1f3f5" stroke="#868e96"/>
+  <rect x="160" y="110" width="184" height="40" fill="#f08c00"/>
+  <text x="150" y="135" text-anchor="end">Pashto (phi = 4.1)</text>
+  <text x="352" y="135">~468 words</text>
+  <rect x="160" y="170" width="580" height="40" fill="#f1f3f5" stroke="#868e96"/>
+  <rect x="160" y="170" width="38" height="40" fill="#e03131"/>
+  <text x="150" y="195" text-anchor="end">Tibetan (phi = 19.9)</text>
+  <text x="206" y="195">~96 words: often not even one XQuAD passage</text>
+  <text x="390" y="240" text-anchor="middle" font-size="12">Bar length = words that fit (1920 / phi), relative to English. Pashto 4.1 and Tibetan 19.9 are from the paper.</text>
+</svg></p>
+<hr />
+<h2>The math, step by step</h2>
+<p>This is an evaluation paper, so the "math" is metric math, averaging and gap arithmetic. Every number below was computed in Python (<code>sacrebleu</code> 2.6.0 for chrF and BLEU; a re-implementation of SQuAD token-F1).</p>
+<h3>1. Notation</h3>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+<th>Shape / range</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$\mathcal{L}$</td>
+<td>set of languages in a task</td>
+<td>$\lvert\mathcal{L}\rvert \le 29$</td>
+</tr>
+<tr>
+<td>$\mathcal{L}_H,\mathcal{L}_M,\mathcal{L}_L$</td>
+<td>higher / medium / low tiers</td>
+<td>sizes 9 / 7 / 13 overall</td>
+</tr>
+<tr>
+<td>$D_\ell$</td>
+<td>test set for language $\ell$</td>
+<td>$N_\ell$ examples</td>
+</tr>
+<tr>
+<td>$y, \hat y$</td>
+<td>reference and model output</td>
+<td>strings</td>
+</tr>
+<tr>
+<td>$s(\hat y, y)$</td>
+<td>per-example metric (chrF or token-F1)</td>
+<td>$[0,100]$</td>
+</tr>
+<tr>
+<td>$S_\ell$</td>
+<td>language score</td>
+<td>$[0,100]$</td>
+</tr>
+<tr>
+<td>$\phi_\ell$</td>
+<td>tokenizer fertility of language $\ell$</td>
+<td>tokens per word, $\ge 1$</td>
+</tr>
+<tr>
+<td>$k$</td>
+<td>number of in-context exemplars ("shots")</td>
+<td>$0,1,2,3,5$</td>
+</tr>
+</tbody>
+</table>
+<h3>2. chrF (Popovic, 2015), used for CrossSum-IN and FLORES-IN</h3>
+<p>For each character n-gram order $n=1,\dots,N$ (default $N=6$; whitespace is removed first in the <code>sacrebleu</code> implementation), let $C_n(\cdot)$ be the multiset of character n-grams. Define clipped matches and the per-order precision and recall:</p>
+<p>$$
+m_n = \lvert C_n(\hat y)\cap C_n(y)\rvert,\qquad
+P_n = \frac{m_n}{\lvert C_n(\hat y)\rvert},\qquad
+R_n = \frac{m_n}{\lvert C_n(y)\rvert}.
+$$</p>
+<p>Here $\cap$ is multiset intersection (min of counts), so a hypothesis cannot get credit for repeating an n-gram more often than the reference has it. Average over orders:</p>
+<p>$$
+\bar P = \frac1N\sum_{n=1}^N P_n,\qquad \bar R=\frac1N\sum_{n=1}^N R_n,
+$$</p>
+<p>and combine with an $F_\beta$ score, $\beta=2$:</p>
+<p>$$
+\text{chrF}_\beta = 100\cdot\frac{(1+\beta^2)\,\bar P\,\bar R}{\beta^2\bar P+\bar R}.
+$$</p>
+<p><strong>Why $\beta=2$?</strong> $F_\beta$ is the weighted harmonic mean in which recall counts $\beta^2=4$ times as much as precision: $\frac{1+\beta^2}{F}=\frac{1}{\bar P}+\frac{\beta^2}{\bar R}$. Missing content (low recall) is punished more than extra characters. For translation that is a sensible bias: dropping "to shop" (one of the paper's Assamese errors) should hurt.</p>
+<p><strong>Worked example A (English morphology).</strong> Reference "the cats sat", hypothesis "the cat sat". After whitespace removal: ref = <code>thecatssat</code> (10 chars), hyp = <code>thecatsat</code> (9 chars).</p>
+<table>
+<thead>
+<tr>
+<th>$n$</th>
+<th>matches $m_n$</th>
+<th>hyp n-grams</th>
+<th>ref n-grams</th>
+<th>$P_n$</th>
+<th>$R_n$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>9</td>
+<td>9</td>
+<td>10</td>
+<td>1.000</td>
+<td>0.900</td>
+</tr>
+<tr>
+<td>2</td>
+<td>8</td>
+<td>8</td>
+<td>9</td>
+<td>1.000</td>
+<td>0.889</td>
+</tr>
+<tr>
+<td>3</td>
+<td>6</td>
+<td>7</td>
+<td>8</td>
+<td>0.857</td>
+<td>0.750</td>
+</tr>
+<tr>
+<td>4</td>
+<td>4</td>
+<td>6</td>
+<td>7</td>
+<td>0.667</td>
+<td>0.571</td>
+</tr>
+<tr>
+<td>5</td>
+<td>3</td>
+<td>5</td>
+<td>6</td>
+<td>0.600</td>
+<td>0.500</td>
+</tr>
+<tr>
+<td>6</td>
+<td>2</td>
+<td>4</td>
+<td>5</td>
+<td>0.500</td>
+<td>0.400</td>
+</tr>
+</tbody>
+</table>
+<p>$\bar P = 0.7706$, $\bar R=0.6684$, so</p>
+<p>$$
+\text{chrF}_2 = 100\cdot\frac{5\cdot 0.7706\cdot 0.6684}{4\cdot 0.7706+0.6684}=68.66 .
+$$</p>
+<p><code>sacrebleu.sentence_chrf</code> returns the same 68.66. Sentence BLEU for the same pair is 34.67: one wrong <em>word</em> kills every word 4-gram, while most <em>character</em> n-grams survive.</p>
+<p><strong>Worked example B (Devanagari inflection).</strong> Reference "वह घर जाता है" (he goes home), hypothesis "वह घर जाती है" (she goes home); one vowel sign differs. chrF = <strong>62.90</strong> (here $\bar P=\bar R=0.6290$ because both strings have the same length), BLEU = <strong>35.36</strong>. This is the error class the paper's native speakers found for Awadhi and Chhattisgarhi: incorrectly inflected verbs (Section 3.7). chrF gives partial credit for a near-miss in inflection. A word-level metric treats it like a completely wrong word.</p>
+<p><strong>Worked example C (hand-sized, $N=2$).</strong> ref <code>ghar</code>, hyp <code>ghara</code>. Unigrams: hyp has 5, ref 4, matches 4 → $P_1=0.8$, $R_1=1$. Bigrams: hyp 4, ref 3, matches 3 → $P_2=0.75$, $R_2=1$. $\bar P=0.775$, $\bar R=1$, so $\text{chrF}_2 = 100\cdot 5(0.775)(1)/(4\cdot0.775+1)=94.51$. Extra characters only cost precision, and precision is down-weighted.</p>
+<p><strong>Why not ROUGE/BLEU?</strong> (The brief mentions ROUGE. The paper does <em>not</em> report ROUGE for CrossSum-IN. It explicitly says token-level metrics like ROUGE and BLEU are not reliable for low-resource languages and reports chrF instead.) Two reasons, both visible above:
+1. <em>Tokenization dependence.</em> ROUGE/BLEU need word segmentation. For scripts with no good tokenizer, or for agglutinative/inflecting languages, a single "word" carries many morphemes, so word matches are rare and noisy.
+2. <em>Granularity.</em> Partial morphological correctness (right stem, wrong suffix) gets zero word credit but substantial character credit.</p>
+<h3>3. SQuAD-style token-F1, used for XQuAD-IN, XorQA-IN-XX, XorQA-IN-EN</h3>
+<p>Normalise both strings: lowercase, strip punctuation, remove English articles (a/an/the), split on whitespace. With bags of tokens $T(\hat y)$ and $T(y)$:</p>
+<p>$$
+o=\lvert T(\hat y)\cap T(y)\rvert,\quad P=\frac{o}{\lvert T(\hat y)\rvert},\quad R=\frac{o}{\lvert T(y)\rvert},\quad F_1=\frac{2PR}{P+R}\ (=0 \text{ if } o=0).
+$$</p>
+<p>Worked examples (computed):</p>
+<table>
+<thead>
+<tr>
+<th>prediction</th>
+<th>gold</th>
+<th>overlap</th>
+<th>P</th>
+<th>R</th>
+<th>F1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"in the year 1997"</td>
+<td>"1997"</td>
+<td>1</td>
+<td>0.333</td>
+<td>1.0</td>
+<td>0.500</td>
+</tr>
+<tr>
+<td>"31 August 1997 in Paris"</td>
+<td>"31 August 1997"</td>
+<td>3</td>
+<td>0.600</td>
+<td>1.0</td>
+<td>0.750</td>
+</tr>
+<tr>
+<td>"Princess Diana of Wales"</td>
+<td>"Diana, Princess of Wales"</td>
+<td>4</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>1.000 (exact match = no)</td>
+</tr>
+<tr>
+<td>"1997 ఆగస్టు" (Telugu)</td>
+<td>"ఆగస్టు 1997"</td>
+<td>2</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>1.000</td>
+</tr>
+</tbody>
+</table>
+<p>Consequences to remember:
+- <strong>Verbosity is penalised.</strong> A correct but chatty answer ("in the year 1997") scores only 0.5. This matters for instruction-tuned chat models, which tend to answer in full sentences. It is a plausible (not paper-stated) reason why GPT-4's <em>English</em> XorQA score (37.9) is below its <em>Indic</em> average (46.0) in Table 2.
+- <strong>Word order is ignored</strong> (bag of tokens), so F1 is more lenient than exact match.
+- <strong>Wrong language = zero.</strong> In XorQA-IN-XX, an English answer to a Telugu question shares no tokens with the Telugu gold answer, so F1 = 0 even if the content is right. XorQA-IN-XX therefore tests <em>answering in the right language</em>, not just finding the answer.
+- <strong>Normalisation is English-centric.</strong> Article removal and punctuation stripping were designed for English. For Indic scripts the tokenizer is whitespace, so a split or fused clitic changes overlap. (This is a general metric caveat, not one the paper discusses.)</p>
+<p>The paper reports SQuAD-style token-F1 for both QA tasks (the Table 10 caption says "F1/EM" anyway; see Errata E3).</p>
+<h3>4. How the reported averages are formed (macro over languages)</h3>
+<p>Each task score is a per-language mean of per-example scores, $S_\ell=\frac{1}{N_\ell}\sum_{i\in D_\ell}s(\hat y_i,y_i)$. The "Avg." in Table 2 is a <strong>macro average over languages</strong>:</p>
+<p>$$
+\bar S=\frac{1}{\lvert\mathcal L\rvert}\sum_{\ell\in\mathcal L}S_\ell ,\qquad
+\bar S_T=\frac{1}{\lvert\mathcal L_T\rvert}\sum_{\ell\in\mathcal L_T}S_\ell\ \ (T\in\{H,M,L\}).
+$$</p>
+<p>Because every language has the same number of test items in a parallel benchmark, macro (per-language) and micro (per-example) averaging coincide <em>within</em> a task. The difference that matters is between the overall average and the <em>mean of tier means</em>:</p>
+<p>$$
+\bar S=\frac{9\bar S_H+7\bar S_M+13\bar S_L}{29}\ \neq\ \frac{\bar S_H+\bar S_M+\bar S_L}{3}.
+$$</p>
+<p><strong>Check with real numbers.</strong> Recomputing PaLM-2-L CrossSum-IN from the 29 per-language scores in Table 16: $\bar S_H=25.20$, $\bar S_M=23.06$, $\bar S_L=17.52$, overall $21.24$ (paper: 25.2 / 23.1 / 17.5 / 21.2). The tier-weighted mean gives 21.24 exactly, but the mean of tier means would give 21.92. So the headline average is dominated by the 13 low-resource languages, which make up 45% of CrossSum-IN.</p>
+<h3>5. Dataset-size arithmetic (Section 2, Table 1), all verified</h3>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>per language</th>
+<th>languages</th>
+<th>total</th>
+<th>Table 1 split check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CrossSum-IN</td>
+<td>100 / 100 / 500 = 700</td>
+<td>29</td>
+<td>20,300 ("20.3k")</td>
+<td>train $100\times29=2.9$k, test $500\times29=14.5$k</td>
+</tr>
+<tr>
+<td>FLORES-IN</td>
+<td>997 dev + 1012 devtest = 2009</td>
+<td>29</td>
+<td>58,261 ("58.2k")</td>
+<td>dev 28.9k, test 29.3k; no train</td>
+</tr>
+<tr>
+<td>XQuAD-IN</td>
+<td>280 passages, 1390 QA (100/100/1190)</td>
+<td>12</td>
+<td>3,360 passages, 16,680 QA</td>
+<td>train 1.2k, test $1190\times12=14.3$k</td>
+</tr>
+<tr>
+<td>XorQA-IN (each variant)</td>
+<td>100 train + 500 dev + 539 test = 1139</td>
+<td>28</td>
+<td>31,892 ("32k")</td>
+<td>train 2.8k, dev 14k, test 15.1k</td>
+</tr>
+</tbody>
+</table>
+<p>Here 539 = 302 Bengali + 237 Telugu test questions. <strong>Paper:</strong> XQuAD-IN covers 12 Indic languages, the 9 higher tier plus Assamese, Odia and Punjabi (Section 2, footnote 3; Table 19). <strong>Slide:</strong> "covers only 11" (slide error, not used).</p>
+<h3>6. Gap quantities used in the analysis</h3>
+<p><strong>English gap</strong> (Figure 1, Table 2), absolute and relative:</p>
+<p>$$
+\Delta_{\text{EN}} = S_{\text{en}}-\bar S_{\text{Indic}},\qquad \rho = \Delta_{\text{EN}}/S_{\text{en}}.
+$$</p>
+<p>PaLM-2-L: CrossSum-IN $41.1-21.2=19.9$ ($\rho=48.4\%$); XQuAD-IN $83.7-69.3=14.4$ ($\rho=17.2\%$); XorQA-IN-EN $71.4-55.9=15.5$. The paper's "20+ points room for improvement" is about the best model per task versus English. It does not hold in every cell: for PaLM-2-L on XQuAD-IN the gap is 14.4.</p>
+<p><strong>Tier drop</strong> and <strong>direction asymmetry</strong> (Table 3):</p>
+<p>$$
+\delta_{\text{gen}} = S^{H}_{en\to xx}-S^{L}_{en\to xx},\qquad
+\delta_{\text{und}} = S^{H}_{xx\to en}-S^{L}_{xx\to en}.
+$$</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>$\delta_{\text{gen}}$</th>
+<th>$\delta_{\text{und}}$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PaLM-2-L</td>
+<td>56.9 − 41.9 = <strong>15.0</strong> (26.4%)</td>
+<td>68.2 − 62.6 = <strong>5.6</strong> (8.2%)</td>
+</tr>
+<tr>
+<td>GPT-4</td>
+<td>36.2 − 29.9 = 6.3 (17.4%)</td>
+<td>59.6 − 50.5 = 9.1 (15.3%)</td>
+</tr>
+<tr>
+<td>BLOOMZ-7B</td>
+<td>67.7 − 22.9 = <strong>44.8</strong> (66.2%)</td>
+<td>59.1 − 40.0 = 19.1 (32.3%)</td>
+</tr>
+</tbody>
+</table>
+<p>So the asymmetry claim holds strongly for PaLM-2-L and BLOOMZ but <strong>not</strong> for GPT-4 in absolute points. That is a good critique point: the paper states it as a general finding using PaLM-2-L as the example.</p>
+<p><strong>Exemplar-language recovery fraction</strong> (Table 5). How much of the benefit of an in-language exemplar does a Hindi exemplar recover, measured from an English-exemplar baseline?</p>
+<p>$$
+r=\frac{S_{\text{Hi}}-S_{\text{En}}}{S_{\text{Lang}}-S_{\text{En}}}.
+$$</p>
+<p>PaLM-2-L CrossSum-IN low tier: $(13.8-0.6)/(17.5-0.6)=0.78$. High tier: $(4.7-0.4)/(25.2-0.4)=0.17$. PaLM-2-S XorQA-IN-EN high tier: $(58.3-48.6)/(60.1-48.6)=0.84$. Note $r>1$ or $r\lt 0$ when Hindi beats the in-language exemplar. PaLM-2-XXS XQuAD-IN medium: En 31.9, Hi 33.3, Lang 26.8, so Hindi is the <em>best</em> exemplar there. This is the paper's "even better sometimes" (Section 3.4).</p>
+<p><strong>Fertility and context budget</strong> (Section 3.6). If a word costs $\phi_\ell$ tokens on average and the context budget is $B$ tokens, the number of words that fit is $B/\phi_\ell$. If one exemplar (passage + question + answer) has $W$ words, the number of exemplars that fit, <em>including the test item</em>, is</p>
+<p>$$
+n_\ell=\Big\lfloor \frac{B}{W\phi_\ell}\Big\rfloor,\qquad k_{\max}=n_\ell-1 .
+$$</p>
+<p>With $B=1920$ (Figure 3's budget) and an illustrative $W=170$ words: $\phi=1.3$ gives 221 tokens per exemplar and $k_{\max}=7$ shots; $\phi=4.1$ (Pashto) gives 697 tokens and $k_{\max}=1$; $\phi=19.9$ (Tibetan) gives 3383 tokens, so <em>not even the test item fits</em>. $W=170$ and English $\phi\approx1.3$ are my illustrative assumptions. The paper gives only the Indic fertilities (4.1 to 19.9) and plots the fraction of XQuAD-IN that fits. Tibetan/Pashto ratio is $19.9/4.1=4.85$.</p>
+<hr />
+<h2>Why it works: proofs &amp; intuitions</h2>
+<h3>1. Why multi-way parallel data isolates the language effect</h3>
+<p>Model a per-example score as $s_{i\ell}=\mu+a_i+b_\ell+\varepsilon_{i\ell}$, where $a_i$ is the difficulty of item $i$ (the article, the question), $b_\ell$ the language effect, and $\varepsilon$ noise. Two designs for comparing languages $\ell$ and $\ell'$:</p>
+<ul>
+<li><em>Independent data</em> (different items $I_\ell$, $I_{\ell'}$): $\bar s_\ell-\bar s_{\ell'} = (b_\ell-b_{\ell'}) + (\bar a_{I_\ell}-\bar a_{I_{\ell'}}) + \text{noise}$. The item-difficulty term does not cancel. Its variance is $\sigma_a^2(1/N_\ell+1/N_{\ell'})$.</li>
+<li><em>Parallel data</em> (same items $I$): $\bar s_\ell-\bar s_{\ell'}=(b_\ell-b_{\ell'})+\frac1N\sum_i(\varepsilon_{i\ell}-\varepsilon_{i\ell'})$. The $a_i$ cancel exactly.</li>
+</ul>
+<p>So parallel data removes item-difficulty variance from every cross-language comparison. This is the paired-design argument behind the paper's first reason for translating: it lets you separate "task knowledge vs. language understanding". The assumption is that translation preserves difficulty ($a_i$ the same in every language). Translation artefacts and culturally foreign entities (BBC/Wikipedia topics) break that assumption, and the paper names this as its main limitation.</p>
+<h3>2. Why character-level metrics are fairer across scripts</h3>
+<p>A word-level metric gives credit only when the whole word matches. If a language encodes person, number, gender, tense and case in suffixes, a hypothesis can get the lemma right and one affix wrong and still score zero for that word. Character n-grams of order 1 to 6 decompose a word into overlapping pieces, so partial correctness earns proportional credit (examples A and B: chrF ≈ 63-69 vs BLEU ≈ 35). A second reason: chrF needs no tokenizer, so it is not affected by the very tokenization problems Section 3.6 documents. The cost is that chrF can reward surface-similar but wrong output. Hindi words in an Awadhi translation share many character n-grams with the true Awadhi words, because the languages are related and share a script. So chrF likely <em>under-penalises</em> "bleeding into Hindi" (this is my inference, not a paper claim).</p>
+<h3>3. Why generation degrades faster than understanding</h3>
+<p>To score well on xx→en, the model needs a mapping from noisy Indic input to an English meaning, and then fluent English output. English output is the model's strongest skill, and the input side is helped by shared script, cognates and named entities. For en→xx the model must place probability mass on the correct target-language token sequence. Writing $p(y\mid x)=\prod_t p(y_t\mid y_{\lt t},x)$, every one of the $T$ target tokens must be right. High fertility makes $T$ large, and if the per-token probability of the correct token is $q$, sequence-level correctness decays like $q^{T}$. A low-resource language has both a smaller $q$ (little training text) and a larger $T$ (high fertility), so generation is hit twice. Understanding only needs enough signal to recover the meaning. That is consistent with Table 3 (PaLM-2-L: 15.0 vs 5.6 point drops; XorQA-IN-XX low tier 34.6 vs XorQA-IN-EN 53.9). The $q^T$ argument is an intuition and is not in the paper.</p>
+<h3>4. Why the lower-tier drop is sometimes <em>smaller</em> than the medium-tier drop</h3>
+<p>Section 3.2(b): many low-tier languages (Awadhi, Haryanvi, Chhattisgarhi, Rajasthani, Marwari, Malvi, Maithili, Garhwali, Konkani, Bodo) are written in Devanagari, and most are close to Hindi. Transfer from Hindi helps them. The medium tier includes Odia, Punjabi (Gurmukhi) and Pashto (Arabic), which have their own scripts and less overlap with Hindi. Per-language FLORES-IN evidence (Table 17): PaLM-2-L en→xx is 52.2 for Marwari (low tier, Devanagari) vs 37.6 for Pashto (medium tier, Arabic script). Real outliers are the low-tier languages with their own scripts: Santali (Ol Chiki) 27.9, Manipuri (Meitei) 19.5. And in FLORES-IN, LLaMA-65B and Gemma-7B-IT actually score <em>higher</em> on the low tier than on the high tier (LLaMA en→xx 19.5 vs 18.2). That only makes sense through Devanagari/Hindi transfer. Script matters as much as "resource".</p>
+<h3>5. Why the first exemplar matters most</h3>
+<p>Table 4: PaLM-2-XXS on FLORES-IN en→xx goes from 0.8 (0-shot) to 24.0 (1-shot) to 26.9 (5-shot): +23.2 for the first shot, then +0.72 per additional shot on average. The 0-shot failure is mostly a <em>format</em> failure. Without an example, a small model does not know it should output only a translation in the target language and script. One exemplar fixes the format. Further shots add only a little content knowledge. The same pattern holds for every PaLM-2 size (0→1 gains of 16-23 points, 1→5 gains of 1.6-2.9). LLaMA-65B barely moves (+4.1 then +0.2), because it lacks the underlying language ability, so showing the format cannot help much. The prompts are in Table 15. CrossSum-IN and XQuAD-IN only allow 0 and 1 shots because their passages are long.</p>
+<h3>6. Why few-shot can beat fine-tuning (and why not for summarisation)</h3>
+<p>With ~100 training examples per language (on a vendor budget), fine-tuning a large model is a high-variance estimate. Gradient updates can overwrite general abilities and overfit the small set, and the paper does only one fine-tuning run per configuration. In-context learning leaves the weights untouched and uses the exemplar mostly for format, as above. As model capacity grows, ICL draws on more pre-trained ability. Table 6: the XorQA-IN-XX few-shot minus fine-tuned gap grows from +1.4 to +4.6 (XXS) to +8.4 to +9.9 (XS). On XQuAD-IN, PaLM-2-XS few-shot beats fine-tuning by +24.9 (high) and +36.4 (medium). Summarisation is different: the output is long, the target style (BBC one-sentence summary in the target language) is specific, and one exemplar of a long article barely fits. Fine-tuning wins there by 5.8 to 14.8 chrF, though the gap shrinks with size (XXS: 14.8/12.1/9.8, XS: 10.1/9.2/5.8). From that trend the authors argue that even larger models may prefer ICL.</p>
+<hr />
+<h2>What the paper actually did</h2>
+<h3>Languages and tiers (Section 2, Table 7, Appendix A)</h3>
+<p>29 Indic languages, 13 scripts, 4 families (Indo-European, Dravidian, Sino-Tibetan, Austroasiatic). Tiers are based on web-text availability, Google Translate support, and the Doddapaneni et al. (2023) classification, which in turn uses Joshi et al. (2020):</p>
+<ul>
+<li><strong>Higher (9):</strong> Bengali, Gujarati, Hindi, Kannada, Malayalam, Marathi, Tamil, Telugu, Urdu.</li>
+<li><strong>Medium (7):</strong> Assamese, Bhojpuri, Nepali, Odia, Punjabi, Pashto, Sanskrit.</li>
+<li><strong>Low (13):</strong> Awadhi, Haryanvi, Tibetan, Garhwali, Konkani, Chhattisgarhi, Rajasthani, Maithili, Manipuri (Meitei script), Malvi, Marwari, Santali (Ol Chiki), Bodo.</li>
+</ul>
+<p>"Higher" is relative. English Wikipedia has 6.6M+ articles and Hindi about 160K, a ratio of about 41×. For CrossSum-IN, IndicGenBench gives the first-ever evaluation data for up to 18 of these languages.</p>
+<p>Coverage (Table 9): CrossSum-IN and FLORES-IN cover all 29. XQuAD-IN covers 12. XorQA-IN covers 28 (no Nepali).</p>
+<h3>Annotation</h3>
+<p>Professional data labellers (contractors at Google and through a vendor), paid market rates that varied by language from USD 2.80/h (Pashto) to USD 15.90/h (Tibetan), a 5.68× range. Only translation quality into the target language was managed. The task-design quality control is inherited from the source datasets (the third reason for translating).</p>
+<h3>Construction per task</h3>
+<ul>
+<li><strong>CrossSum-IN</strong> (from CrossSum, which comes from XL-Sum, a 45-language set built from BBC articles). Sample 700 English article-summary pairs (100 train / 100 dev / 500 test). Humans translate the <em>summary</em> into each target language, while the article stays in English. For the 9 languages CrossSum already covers, they resample 100/100/500 so every language gets the same size ("equity"). Task: English article in, target-language summary out.</li>
+<li><strong>FLORES-IN</strong> (from FLORES-200, human multi-way parallel MT, which covers 22 of the 29). Translate the 997 dev + 1012 devtest sentences into the 7 missing languages (the 992-sentence test set is not public). 2009 sentences per language. No training split. Evaluated in both directions, en→xx and xx→en.</li>
+<li><strong>XQuAD-IN</strong> (from XQuAD, built from SQuAD v1.1 dev). The 240 passages / 1190 QA pairs become the test set. They add 20 passages / 100 QA pairs from SQuAD train (as train) and 20 / 100 from SQuAD dev (as dev). All 280 passages / 1390 QA pairs are translated into 12 Indic languages. Monolingual task: passage, question and answer are all in the same Indic language.</li>
+<li><strong>XorQA-IN</strong> (from XOR-TyDi QA, where questions are in a non-English language and passages and answers are English). Test: 302 Bengali + 237 Telugu examples from the dev set (the XOR-TyDi test set is not public). Train/dev: 600 sampled from XOR-TyDi train (100/500), equally Bengali and Telugu. Two-stage translation (Diagram 2). Two tasks: <strong>-EN</strong> (Xx question, En passage, En answer), and <strong>-XX</strong> (Xx question, En passage, Xx answer).</li>
+</ul>
+<p>Why these tasks? They are user-facing (summarise for me, translate for me, answer my question), they cover both monolingual and cross-lingual settings, and they mix short outputs (QA spans) with long ones (summaries).</p>
+<h3>Models (Section 3)</h3>
+<p>Open: mT5 (B, L, XL, XXL; fine-tuned only), LLaMA-7B/13B/65B (LLaMA-2 not used because of its licence), BLOOM-7B, BLOOMZ-7B, Gemma-7B-PT and -IT, and in Appendix B.5 the Hindi-English model Airavata. Proprietary: GPT-3.5, GPT-4, PaLM-2-XXS/XS/S/L. <strong>Gemini is not evaluated.</strong> It appears only in the related-work list of multilingual LLMs. PaLM-2 parameter counts are not public, so the paper warns that mT5-vs-PaLM-2 differences cannot be attributed to size.</p>
+<h3>Settings and hyperparameters (Appendix C, D)</h3>
+<ul>
+<li><strong>One-shot prompting</strong> is the main protocol (Tables 2, 3, 10, 16-19). Exemplars are drawn at random from the train split (from dev for FLORES-IN). One fixed prompt per dataset for all models; there is no prompt search, and the authors list that as a limitation.</li>
+<li><strong>Zero-shot / few-shot sweeps</strong> (Tables 4, 11-14): 0 and 1 shot for CrossSum-IN and XQuAD-IN (long inputs), 0-3 for XorQA, and 0, 1 and 5 for FLORES-IN.</li>
+<li><strong>Cross-lingual exemplars</strong> (Table 5): 1-shot exemplar in English, Hindi, or the test language.</li>
+<li><strong>Fine-tuning</strong> (Table 6): mT5 and PaLM-2-XXS/XS, trained on all languages including English, with dev-set early stopping. Grid over batch {16, 32, 64}. LR for mT5: {5e-3, 1e-3, 5e-4, 1e-4, 5e-5, 1e-5}; for PaLM-2: {5e-4, 1e-4, 5e-5, 1e-5}. One run each.</li>
+<li><strong>Decoding:</strong> temperature 0 for PaLM-2 and GPT. Temperature 0.1 for LLaMA, because at 0 its scores were "close to 0 for many datasets".</li>
+<li><strong>Compute:</strong> TPU-v3 (4-64) for mT5, up to 256 TPU-v4 for PaLM-2, V100 16GB for open models.</li>
+</ul>
+<h3>Result 1: overall one-shot comparison (Table 2)</h3>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>CrossSum-IN chrF</th>
+<th>FLORES-IN en→xx / xx→en chrF</th>
+<th>XQuAD-IN F1</th>
+<th>XorQA-IN-XX F1</th>
+<th>XorQA-IN-EN F1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>English: GPT-4</em></td>
+<td>30.3</td>
+<td>–</td>
+<td>64.8</td>
+<td>–</td>
+<td>37.9</td>
+</tr>
+<tr>
+<td><em>English: PaLM-2-L</em></td>
+<td>41.1</td>
+<td>–</td>
+<td>83.7</td>
+<td>–</td>
+<td>71.4</td>
+</tr>
+<tr>
+<td>LLaMA-7B</td>
+<td>3.7</td>
+<td>11.5 / 21.6</td>
+<td>3.8</td>
+<td>7.4</td>
+<td>10.4</td>
+</tr>
+<tr>
+<td>LLaMA-13B</td>
+<td>4.1</td>
+<td>13.3 / 24.1</td>
+<td>4.5</td>
+<td>10.4</td>
+<td>12.1</td>
+</tr>
+<tr>
+<td>LLaMA-65B</td>
+<td>4.6</td>
+<td>18.1 / 32.7</td>
+<td>7.1</td>
+<td>16.5</td>
+<td>16.3</td>
+</tr>
+<tr>
+<td>BLOOM-7B</td>
+<td>3.8</td>
+<td>18.3 / 31.2</td>
+<td>13.8</td>
+<td>7.9</td>
+<td>23.6</td>
+</tr>
+<tr>
+<td>BLOOMZ-7B</td>
+<td>1.2</td>
+<td>40.8 / 48.4</td>
+<td>53.7</td>
+<td>7.0</td>
+<td>49.0</td>
+</tr>
+<tr>
+<td>Gemma-7B-PT</td>
+<td>0.0</td>
+<td>32.1 / 50.4</td>
+<td>0.5</td>
+<td>11.7</td>
+<td>23.8</td>
+</tr>
+<tr>
+<td>Gemma-7B-IT</td>
+<td>11.6</td>
+<td>18.6 / 29.2</td>
+<td>35.3</td>
+<td>13.5</td>
+<td>24.8</td>
+</tr>
+<tr>
+<td>GPT-3.5</td>
+<td>16.3</td>
+<td>29.2 / 47.7</td>
+<td>33.2</td>
+<td>21.6</td>
+<td>35.5</td>
+</tr>
+<tr>
+<td>GPT-4</td>
+<td>17.6</td>
+<td>32.1 / 54.5</td>
+<td>55.7</td>
+<td>23.4</td>
+<td>46.0</td>
+</tr>
+<tr>
+<td>PaLM-2-XXS</td>
+<td>7.2</td>
+<td>24.0 / 43.4</td>
+<td>34.6</td>
+<td>13.5</td>
+<td>36.8</td>
+</tr>
+<tr>
+<td>PaLM-2-XS</td>
+<td>15.5</td>
+<td>40.7 / 58.3</td>
+<td>62.2</td>
+<td>29.5</td>
+<td>47.8</td>
+</tr>
+<tr>
+<td>PaLM-2-S</td>
+<td>18.5</td>
+<td>43.5 / 61.6</td>
+<td>66.7</td>
+<td>31.6</td>
+<td><strong>57.4</strong></td>
+</tr>
+<tr>
+<td>PaLM-2-L</td>
+<td><strong>21.2</strong></td>
+<td><strong>47.5 / 65.1</strong></td>
+<td><strong>69.3</strong></td>
+<td><strong>37.4</strong></td>
+<td>55.9</td>
+</tr>
+</tbody>
+</table>
+<p><em>What it proves:</em> (i) the benchmark separates models. Within each family, bigger is better, and PaLM-2-L is best on every task except XorQA-IN-EN, where PaLM-2-S edges it out (57.4 vs 55.9). (ii) LLaMA-65B is below even PaLM-2-XXS on every task, so English-centric pre-training does not give Indic generation for free. (iii) Instruction tuning on multilingual data (BLOOMZ) gives large gains on short-output tasks (XQuAD-IN 53.7 vs BLOOM 13.8) but almost nothing on summarisation (1.2) or Indic-language answers to cross-lingual questions (XorQA-IN-XX 7.0). The paper says BLOOMZ "works the best on three out of five tasks". This is a comparison among the open models (BLOOMZ is below PaLM-2-L everywhere); see Errata E4. (iv) Gemma-7B-PT scoring 0.0 on CrossSum-IN but 32.1/50.4 on FLORES-IN shows that a base model can know the language and still fail to follow the summarisation format; instruction tuning (IT) gets it to 11.6.</p>
+<p><em>Examiner angle:</em> "Why is GPT-4's English XorQA-IN-EN (37.9) below its Indic average (46.0)?" The paper does not explain it. A plausible reason is verbose English answers being penalised by token-F1.</p>
+<h3>Result 2: resource tiers (Table 3; all models in Table 10)</h3>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>CrossSum-IN H/M/L</th>
+<th>FLORES en→xx H/M/L</th>
+<th>FLORES xx→en H/M/L</th>
+<th>XQuAD-IN H/M</th>
+<th>XorQA-XX H/M/L</th>
+<th>XorQA-EN H/M/L</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LLaMA-65B</td>
+<td>4.4/4.6/4.7</td>
+<td>18.2/15.4/19.5</td>
+<td>31.5/30.0/35.0</td>
+<td>8.8/1.9</td>
+<td>17.7/13.5/17.1</td>
+<td>16.4/14.0/17.3</td>
+</tr>
+<tr>
+<td>Gemma-7B-IT</td>
+<td>13.9/11.5/10.0</td>
+<td>17.6/15.0/21.3</td>
+<td>33.7/26.1/27.7</td>
+<td>38.8/24.8</td>
+<td>18.9/8.3/12.2</td>
+<td>29.5/23.9/21.9</td>
+</tr>
+<tr>
+<td>BLOOMZ-7B</td>
+<td>1.5/1.7/0.6</td>
+<td>67.7/39.4/22.9</td>
+<td>59.1/50.2/40.0</td>
+<td>55.5/48.1</td>
+<td>10.8/2.8/6.2</td>
+<td>64.7/45.8/39.5</td>
+</tr>
+<tr>
+<td>GPT-4</td>
+<td>19.4/17.9/16.3</td>
+<td>36.2/30.7/29.9</td>
+<td>59.6/55.2/50.5</td>
+<td>56.1/54.6</td>
+<td>25.8/21.6/22.6</td>
+<td>49.4/50.0/41.8</td>
+</tr>
+<tr>
+<td>PaLM-2-L</td>
+<td>25.2/23.1/17.5</td>
+<td>56.9/45.9/41.9</td>
+<td>68.2/65.6/62.6</td>
+<td>72.5/59.8</td>
+<td>41.9/36.7/34.6</td>
+<td>57.3/57.9/53.9</td>
+</tr>
+</tbody>
+</table>
+<p><em>What it proves:</em> for the stronger models, scores fall from higher to medium to low resource. Generation (en→xx, XorQA-XX) falls faster than understanding (xx→en, XorQA-EN) for PaLM-2-L and BLOOMZ. BLOOMZ's en→xx collapse from 67.7 to 22.9 is the most striking: BLOOM's pre-training covers the higher-tier languages but not most low-tier ones (BLOOM's coverage is an outside fact, not stated in this paper). The non-monotone cells (medium below low, e.g. GPT-4 XorQA-XX 21.6 vs 22.6, LLaMA FLORES) are the Devanagari/Hindi-similarity effect from Section 3.2(b).</p>
+<p>Per-language extremes worth memorising (PaLM-2-L, one-shot): CrossSum-IN best Hindi 30.4, worst Santali 7.4 and Tibetan 10.0. FLORES-IN en→xx worst Bodo 11.3 and Manipuri 19.5. XQuAD-IN Odia 52.0 vs Hindi 76.7.</p>
+<h3>Result 3: number of in-context examples (Table 4, Tables 11-14)</h3>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>FLORES-IN en→xx 0 / 1 / 5</th>
+<th>XorQA-IN-XX 0 / 1 / 2 / 3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LLaMA-7B</td>
+<td>8.0 / 11.5 / 11.4</td>
+<td>5.0 / 7.4 / 9.0 / 9.2</td>
+</tr>
+<tr>
+<td>LLaMA-13B</td>
+<td>8.6 / 13.3 / 13.4</td>
+<td>6.3 / 10.4 / 12.2 / 13.1</td>
+</tr>
+<tr>
+<td>LLaMA-65B</td>
+<td>14.0 / 18.1 / 18.3</td>
+<td>12.3 / 16.5 / 18.7 / 19.4</td>
+</tr>
+<tr>
+<td>PaLM-2-XXS</td>
+<td>0.8 / 24.0 / 26.9</td>
+<td>8.9 / 13.5 / 15.8 / 17.5</td>
+</tr>
+<tr>
+<td>PaLM-2-XS</td>
+<td>20.1 / 40.7 / 42.3</td>
+<td>21.4 / 29.5 / 32.2 / 33.2</td>
+</tr>
+<tr>
+<td>PaLM-2-S</td>
+<td>24.9 / 43.5 / 45.2</td>
+<td>22.7 / 31.6 / 33.4 / 35.4</td>
+</tr>
+<tr>
+<td>PaLM-2-L</td>
+<td>31.1 / 47.5 / 49.3</td>
+<td>31.9 / 37.4 / 39.7 / 41.1</td>
+</tr>
+</tbody>
+</table>
+<p>Appendix: CrossSum-IN 0→1 for PaLM-2-L is 7.7→21.2 (LLaMA-65B 5.1→4.6, a slight <em>drop</em>). XQuAD-IN PaLM-2-L 50.6→69.3. XorQA-IN-EN PaLM-2-L 31.4→55.9→66.3→70.3, while PaLM-2-XS zero-shot (15.6) is oddly below XXS (31.0). The paper does not comment. FLORES xx→en 0/1/5 for PaLM-2-L is 62.2/65.1/65.7.</p>
+<p><em>What it proves:</em> more supervision in context helps, with steeply diminishing returns after the first shot. LLaMA's flat curve shows ICL cannot make up for missing language knowledge.</p>
+<h3>Result 4: exemplar language (Table 5, PaLM-2 sizes)</h3>
+<p>Order everywhere: test language &gt; Hindi &gt; English. Selected rows:</p>
+<table>
+<thead>
+<tr>
+<th>PaLM-2-L exemplar</th>
+<th>CrossSum H/M/L</th>
+<th>XQuAD H/M</th>
+<th>XorQA-XX H/M/L</th>
+<th>XorQA-EN H/M/L</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>English</td>
+<td>0.4/0.2/0.6</td>
+<td>71.7/69.8</td>
+<td>37.7/33.2/29.7</td>
+<td>28.7/27.5/26.2</td>
+</tr>
+<tr>
+<td>Hindi</td>
+<td>4.7/7.0/13.8</td>
+<td>72.6/71.0</td>
+<td>39.7/34.6/31.2</td>
+<td>45.5/44.8/41.5</td>
+</tr>
+<tr>
+<td>Test lang</td>
+<td>25.2/23.1/17.5</td>
+<td>72.5/59.8</td>
+<td>41.9/36.7/34.6</td>
+<td>57.3/57.9/53.9</td>
+</tr>
+</tbody>
+</table>
+<p><em>What it proves:</em> the prompt language should be as <em>related</em> to the test language as possible. Hindi helps most in the low tier (Devanagari, Hindi-related): the CrossSum low-tier recovery fraction is 0.78 vs 0.17 for the high tier, whose languages mostly use their own scripts. The English-exemplar CrossSum scores (~0.2-0.6 chrF) are essentially zero: with an English exemplar summary, the model writes an English summary, and that scores near zero against an Indic reference. This is a language-of-output failure, not a summarisation failure. XQuAD-IN medium tier: an English or Hindi exemplar (69.8 / 71.0) beats the in-language one (59.8) for PaLM-2-L. The paper does not explain this. A possible reason is that the medium-tier exemplar passages cost more tokens or are less familiar.</p>
+<h3>Result 5: fine-tuning vs few-shot (Table 6)</h3>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>CrossSum H/M/L</th>
+<th>XQuAD H/M</th>
+<th>XorQA-XX H/M/L</th>
+<th>XorQA-EN H/M/L</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>mT5-B FT</td>
+<td>19.5/18.9/15.1</td>
+<td>46.2/30.9</td>
+<td>3.8/4.0/5.5</td>
+<td>31.7/31.4/30.8</td>
+</tr>
+<tr>
+<td>mT5-L FT</td>
+<td>20.5/19.9/15.5</td>
+<td>54.3/38.6</td>
+<td>11.8/11.0/10.4</td>
+<td>56.8/53.7/45.4</td>
+</tr>
+<tr>
+<td>mT5-XL FT</td>
+<td>22.7/21.1/15.3</td>
+<td>57.4/40.5</td>
+<td>20.7/13.5/15.6</td>
+<td>58.2/56.2/46.5</td>
+</tr>
+<tr>
+<td>mT5-XXL FT</td>
+<td>25.9/24.2/10.4</td>
+<td><strong>62.0/44.4</strong></td>
+<td>28.8/23.6/<strong>21.9</strong></td>
+<td><strong>70.3/68.9/59.1</strong></td>
+</tr>
+<tr>
+<td>PaLM-2-XXS FT</td>
+<td>22.5/19.7/16.5</td>
+<td>41.2/18.1</td>
+<td>18.1/10.9/12.9</td>
+<td>60.2/56.9/50.9</td>
+</tr>
+<tr>
+<td>PaLM-2-XS FT</td>
+<td><strong>28.5/25.6/18.8</strong></td>
+<td>40.2/16.9</td>
+<td><strong>30.4</strong>/23.6/19.6</td>
+<td>69.1/66.6/56.6</td>
+</tr>
+<tr>
+<td>PaLM-2-XXS few-shot</td>
+<td>7.7/7.6/6.7</td>
+<td>37.2/26.8</td>
+<td>22.7/12.3/16.4</td>
+<td>51.6/47.1/38.4</td>
+</tr>
+<tr>
+<td>PaLM-2-XS few-shot</td>
+<td>18.4/16.4/13.0</td>
+<td>65.1/53.3</td>
+<td>39.2/32.0/29.5</td>
+<td>67.0/65.3/56.5</td>
+</tr>
+</tbody>
+</table>
+<p><em>What it proves:</em> (i) among fine-tuned models, mT5 (an encoder-decoder trained with span corruption) wins short-span QA, while PaLM-2 wins long-form summarisation. Size cannot explain this, because PaLM-2 sizes are unknown. (ii) For QA, few-shot PaLM-2-XS matches or beats its own fine-tuned version, and the margin grows with size. (iii) For CrossSum-IN, fine-tuning still wins, but the margin shrinks with size. Note mT5-XXL's odd low-tier CrossSum drop (10.4, below mT5-B's 15.1). Table 21 shows that Santali 5.9 and Tibetan 7.0 drive it. The paper does not discuss it. The few-shot CrossSum-IN and XQuAD-IN rows are the Table 5 1-shot numbers. The XorQA rows are higher than 1-shot, so they use more exemplars; see Errata E5.</p>
+<h3>Result 6: tokenizer analysis (Section 3.6, Figures 2-3)</h3>
+<p>Using OpenAI's BPE tokenizer (PaLM-2's is not public), fertility ranges from 4.1 (Pashto, lowest among Indic) to 19.9 (Tibetan). Figure 3: at a 1920-token budget, high-fertility medium-tier languages such as Odia and Punjabi fit far fewer XQuAD-IN exemplars than Hindi or Marathi. The slides read the figure as English fitting 5 exemplars for over 80% of its test set, while Odia/Punjabi fall to about 0% by 2-3 exemplars. Those are read off a plot; the text gives no exact numbers (see Errata E7). The authors point to MYTE (morphology-driven byte encoding) as one route to fairer tokenization.</p>
+<p><em>What it proves:</em> part of the low-resource gap is a tax built into the pipeline. The same content costs more tokens, so these languages get fewer exemplars, more truncation and higher API cost, independent of model "knowledge".</p>
+<h3>Result 7: Indic-specific LLM (Appendix B.5, Table 8)</h3>
+<p>Airavata (Hindi+English instruction-tuned) vs LLaMA vs BLOOMZ, one-shot. Hindi FLORES en→xx: 55.9 / 19.0 / 66.8. Hindi XorQA-XX: Airavata is best at 46.8 (LLaMA 30.3, BLOOMZ 18.6). Bengali FLORES en→xx: 8.5 / 9.6 / 73.9. Specialising in one Indic language does not transfer to the others, and BLOOMZ beats Airavata on most Hindi tasks too. The paper notes that no LLM yet covers most of the 29 languages.</p>
+<h3>Result 8: qualitative analysis (Section 3.7, Figures 4-5)</h3>
+<p>Native speakers reviewed 20 random PaLM-2-L outputs per task (CrossSum-IN, FLORES-IN) for Awadhi, Haryanvi, Chhattisgarhi, Konkani and Assamese. They found three error types:
+- <strong>Mixed language / wrong inflection:</strong> Hindi words and wrong verb forms in Awadhi and Chhattisgarhi.
+- <strong>Hallucination</strong> in summaries: a "new garden opened" by the princes in Haryanvi; an invented age of 31 in Awadhi.
+- <strong>Missing information and polysemy</strong> in MT: in Konkani, "hearing" (the court sense) is translated in the "listening" sense; in Assamese, "to shop" is dropped.</p>
+<h3>Limitations</h3>
+<p><em>Stated by the authors:</em> translation-based data may miss India-specific entities and nuances (they suggest "translocalization" in future); no long-form generation or reasoning tasks; one fixed prompt and random exemplars, with no prompt search (Appendix C); one fine-tuning run per setting.</p>
+<p><em>Further critiques an examiner may raise:</em> XorQA-IN-XX gold answers are translations of English spans, so the gold string is one translator's choice and token-F1 penalises valid paraphrases. CrossSum-IN keeps the article in English, so it tests "English to Indic" summarisation and never Indic-source reading. Contamination: FLORES, XQuAD/SQuAD and XL-Sum are public and old, so their English sides (and some Indic sides) may be in pre-training data. The new human translations reduce but do not remove this risk. The paper does not analyse contamination. Fertility is measured with a tokenizer that belongs to only some of the evaluated models. The qualitative study is small (20 items × 2 tasks × 5 languages). Licences are inherited: XQuAD-IN and FLORES-IN CC BY-SA 4.0, CrossSum-IN CC BY-NC-SA 4.0 (non-commercial), XorQA-IN MIT.</p>
+<h3>IndicGenBench vs IndicXTREME</h3>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>IndicXTREME (Doddapaneni et al., ACL 2023)</th>
+<th>IndicGenBench (Singh et al., ACL 2024)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Question asked</td>
+<td>Do encoders <em>understand</em> Indic text?</td>
+<td>Can LLMs <em>generate</em> Indic text?</td>
+</tr>
+<tr>
+<td>Task type</td>
+<td>NLU: 9 tasks. Classification (IndicSentiment, IndicXNLI, IndicCOPA, IndicXParaphrase, MASSIVE intent), structure prediction (Naamapadam NER, MASSIVE slot-fill), extractive QA (IndicQA), sentence retrieval (FLORES)</td>
+<td>NLG: 5 tasks. Cross-lingual summarisation, MT both directions, multilingual QA, cross-lingual QA (answer in En or in Xx)</td>
+</tr>
+<tr>
+<td>Output</td>
+<td>label, tag sequence, span index, nearest-neighbour sentence</td>
+<td>free-form text in the target language or English</td>
+</tr>
+<tr>
+<td>Languages</td>
+<td>20 languages (the 22 scheduled languages are the target; 7-18 per task)</td>
+<td>29 (9/7/13 tiers), 13 scripts; includes non-scheduled languages such as Awadhi, Haryanvi, Marwari, and Pashto and Tibetan</td>
+</tr>
+<tr>
+<td>Data philosophy</td>
+<td><em>Mixed:</em> some sets built from scratch with Indic-native content (IndicQA from Indic Wikipedia on Indic topics, IndicSentiment, IndicXParaphrase), some translated or tag-projected, all human-verified; 52 of 105 sets new</td>
+<td><em>Translate-extend:</em> human translation of existing English benchmarks into new languages; reuse existing translations; multi-way parallel by design</td>
+</tr>
+<tr>
+<td>Training data shipped</td>
+<td>none in Indic (test and some dev only)</td>
+<td>small train (about 100/language) and dev sets for every task except FLORES-IN</td>
+</tr>
+<tr>
+<td>Evaluation setting</td>
+<td>zero-shot cross-lingual transfer: fine-tune on <em>English</em>, select on English dev, test on Indic</td>
+<td>in-context prompting (0/1/few-shot, exemplar language varied) plus fine-tuning on the small multilingual train set</td>
+</tr>
+<tr>
+<td>Model class</td>
+<td>encoders: mBERT, XLM-R, MuRIL, IndicBERT v1/v2 (278M)</td>
+<td>decoder and encoder-decoder LLMs: LLaMA, BLOOM(Z), Gemma, GPT-3.5/4, PaLM-2, mT5, Airavata</td>
+</tr>
+<tr>
+<td>Metrics</td>
+<td>accuracy (classification, retrieval), F1 (NER, slot, QA)</td>
+<td>chrF (summarisation, MT), SQuAD token-F1 (QA)</td>
+</tr>
+<tr>
+<td>Transfer finding</td>
+<td>Hindi is a better transfer language than English (gold zero-shot +3.5 NER, +10.6 slot-fill)</td>
+<td>Hindi exemplars beat English exemplars; test-language exemplars are best</td>
+</tr>
+<tr>
+<td>Resource finding</td>
+<td>Left-Behind languages drop sharply (e.g. Santali 25.9% below Hindi on IndicCOPA)</td>
+<td>low &gt; medium &gt; high drop; generation drops more than understanding; Devanagari-script low-tier languages partly rescued by Hindi</td>
+</tr>
+<tr>
+<td>Cultural grounding</td>
+<td>stronger (IndicQA, IndicSentiment use Indic topics and products)</td>
+<td>weaker (BBC, Wikipedia, English-origin questions); acknowledged limitation</td>
+</tr>
+<tr>
+<td>Also contributes</td>
+<td>IndicCorp v2 (20.9B tokens) and the IndicBERT v2 model</td>
+<td>tokenizer-fertility analysis and an LLM leaderboard</td>
+</tr>
+</tbody>
+</table>
+<p>Read the table as two complementary lenses. IndicXTREME measures the representation (can an encoder carry English task skill into Indic input?). IndicGenBench measures the user-visible output (can a generator write correct Indic text?). One shared finding, "related high-resource Indic language &gt; English as the transfer source", appears in both, in different evaluation regimes. That makes it more credible.</p>
+<hr />
+<h2>Examiner questions</h2>
+<h3>Reasoning questions</h3>
+<p><strong>Q1. Why did the authors translate existing benchmarks instead of collecting native data, and what does that choice cost?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>The paper gives three reasons (Section 2). (1) Translation gives multi-way parallel data. The same items appear in every language, so item difficulty cancels in cross-language comparisons (paired design, see the proof section) and you can separate task knowledge from language ability. (2) Many low-tier languages have no clean source corpus such as Wikipedia to draw new items from. (3) The source datasets' task-design quality control is inherited, so annotators only need to get the translation right.</p>
+<p>Costs: (a) content is English-centric (BBC, Wikipedia, SQuAD topics), so India-specific entities and nuances are missing; the authors list this as a limitation and suggest translocalization. (b) "Translationese": human translations of English can be more literal than native text, so a model that translates literally may score well. (c) Gold answers and summaries reflect one translator's choices, which matters for overlap metrics. (d) Licence inheritance (CrossSum-IN is non-commercial). (e) Contamination risk from public English sources. Compare IndicXTREME, which built IndicQA from scratch on Indic topics: stronger cultural grounding but no parallelism.</p>
+</details>
+<p><strong>Q2. Why chrF for CrossSum-IN and FLORES-IN but token-F1 for QA? Would ROUGE-L have been fine for CrossSum-IN?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Summaries and translations are long, free-form outputs in morphologically rich languages, often with poor tokenizers. Word/token-level metrics (ROUGE, BLEU) depend on segmentation and give zero credit to a partly correct inflected word. The paper cites Bapna et al. (2022) for their unreliability in low-resource languages. chrF works on character n-grams, needs no tokenizer and gives partial credit (worked example B: one wrong vowel sign gives chrF 62.9 vs BLEU 35.4). QA answers are short spans, where SQuAD token-F1 is the convention, so using it keeps results comparable with the XQuAD/XOR-TyDi literature. ROUGE-L for CrossSum-IN would suffer the same segmentation issue: an LCS over badly segmented words is noisy and inconsistent across scripts. So it would not be "fine" for cross-language comparison. Within one high-resource language it would be acceptable.</p>
+</details>
+<p><strong>Q3. PaLM-2-L's en→xx chrF drops 15.0 points from higher to lower tier, but xx→en drops only 5.6. Give two explanations and one piece of evidence that complicates the paper's general claim.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>(1) <em>Output-side difficulty:</em> en→xx requires producing every target token correctly in a language with little training text. With high fertility, the sequence is also longer, so errors compound ($q^T$ intuition). xx→en outputs English, which the model writes best. (2) <em>Input-side robustness:</em> understanding can rely on partial cues (named entities, numbers, cognates shared with Hindi, script overlap), so a model can get the meaning without full mastery. This is consistent with XorQA-IN-XX vs -EN (low tier 34.6 vs 53.9).</p>
+<p>Complication: GPT-4 shows the <em>reverse</em> in absolute points (en→xx drop 6.3, xx→en drop 9.1, Table 3), though its en→xx level is much lower to begin with (36.2). So "better at understanding than generation" holds in levels for every model, but the claim that generation <em>degrades faster</em> with resource level is not universal.</p>
+</details>
+<p><strong>Q4. Hindi exemplars beat English exemplars for almost every PaLM-2 size and task, and for small models they sometimes beat in-language exemplars. Why? When would you expect Hindi to help <em>least</em>?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>The exemplar mainly teaches format and output language/script. Hindi shares Devanagari with most low-tier languages (Awadhi, Haryanvi, Marwari, ...) and is lexically close to them, so a Hindi exemplar nearly sets the right output distribution. An English exemplar pulls the model toward English output. That is fatal under chrF against an Indic reference (CrossSum with English exemplar is about 0.2-0.6 chrF). For small models, the in-language exemplar may itself be costly (high fertility) or the model may not handle it well, so the familiar Hindi exemplar can win (PaLM-2-XXS XQuAD medium: Hi 33.3 &gt; Lang 26.8).</p>
+<p>Hindi helps least for languages with their own scripts and little relation to Hindi, for example Dravidian higher-tier languages (Tamil, Telugu, Kannada, Malayalam) or Santali (Ol Chiki). That is why the CrossSum recovery fraction is 0.17 for the high tier vs 0.78 for the low tier (PaLM-2-L).</p>
+</details>
+<p><strong>Q5. In Table 6, mT5-XXL beats fine-tuned PaLM-2-XS on XQuAD-IN (62.0 vs 40.2 high) but loses on CrossSum-IN (25.9 vs 28.5 high). Can we conclude mT5's architecture is better for QA?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Not safely. (1) PaLM-2 parameter counts are not public, so the paper itself warns that the difference cannot be attributed to size. PaLM-2-XS could be smaller or larger than mT5-XXL's 13B. (2) One run per configuration, so there is no variance estimate, and small data (100 examples per language) makes fine-tuning noisy. (3) Pre-training differs: mT5's span-corruption objective is close to short-span generation, while PaLM-2 is a causal LM trained on different data. Different objective and different data are confounded with architecture. (4) Fine-tuned PaLM-2-XS on XQuAD-IN (40.2) is far <em>below</em> its own few-shot score (65.1). That suggests fine-tuning damaged the model or was poorly tuned, not that PaLM-2 lacks QA skill. The safe claim is: under this small-data fine-tuning protocol, mT5 is the better fine-tuning base for short-span QA.</p>
+</details>
+<p><strong>Q6. Gemma-7B-PT scores 0.0 chrF on CrossSum-IN but 32.1/50.4 on FLORES-IN. Gemma-7B-IT gets 11.6 on CrossSum-IN but only 18.6/29.2 on FLORES-IN. Explain both.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>The pretrained (PT) model has learned the languages and does fine on a short, pattern-like translation prompt ("To Hindi: ... Output:"). But with one long English article, it does not produce a target-language summary in the right format. It may continue the article in English or ramble, which gives about 0 chrF against an Indic summary. Instruction tuning (IT) teaches it to follow "summarise in X" instructions, so CrossSum rises to 11.6. However, IT models often add chat-style framing or explanations, or answer in English, and that hurts the strict MT prompt (FLORES drops). So the benchmark separates <em>language ability</em> from <em>instruction following</em>, and a single score can hide which one failed. This is also why the first in-context example matters so much.</p>
+</details>
+<p><strong>Q7. Critique: is IndicGenBench's "low resource" tier really measuring low resource?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Partly. The tier mixes three factors: (a) web data volume, (b) script (Devanagari vs unique scripts such as Ol Chiki, Meitei, Tibetan), and (c) relatedness to Hindi. Ten of the 13 low-tier languages use Devanagari and most are Hindi-related, so they borrow Hindi's competence. This is why the medium tier (Odia, Punjabi, Pashto with their own scripts) is sometimes <em>worse</em> than the low tier (Section 3.2b), and why LLaMA and Gemma score higher on low than high in FLORES. A cleaner analysis would regress scores on data size, script-sharing and lexical similarity separately, or report script-grouped averages. Also, "higher" is relative: Hindi has about 41× fewer Wikipedia articles than English.</p>
+</details>
+<p><strong>Q8. What-if: the benchmark had used BLEU instead of chrF for FLORES-IN. How might the low-tier conclusions change?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>BLEU requires exact word n-gram matches. Low-tier outputs that are partly right (right stem, wrong inflection, Hindi word instead of the Awadhi cognate) would get close to zero credit. So all low-tier scores would shrink toward 0, the measured tier gap would be compressed or distorted, and differences between models would be harder to resolve (floor effect). Languages with poor tokenization (Tibetan has no spaces between words) would be measured inconsistently. On the other hand, BLEU would penalise "bleeding into Hindi" more harshly than chrF does, since chrF still rewards shared character n-grams between related words. So chrF probably <em>flatters</em> Hindi-mixed outputs somewhat, which is a trade-off worth naming.</p>
+</details>
+<h3>Math problems</h3>
+<p><strong>M1. chrF by hand.</strong> Reference <code>abab</code>, hypothesis <code>aba</code>. Compute chrF with $N=2$, $\beta=2$.</p>
+<details>
+<summary>Solution</summary>
+<p>Unigrams: ref {a:2, b:2} (4), hyp {a:2, b:1} (3). Matches $\min$: a 2, b 1, total 3. $P_1=3/3=1$, $R_1=3/4=0.75$.
+Bigrams: ref {ab:2, ba:1} (3), hyp {ab:1, ba:1} (2). Matches 2. $P_2=1$, $R_2=2/3$.
+$\bar P=1$, $\bar R=(0.75+0.6667)/2=0.7083$.</p>
+<p>$$
+\text{chrF}_2=100\cdot\frac{5\cdot1\cdot0.7083}{4\cdot1+0.7083}=100\cdot\frac{3.5417}{4.7083}=75.22 .
+$$</p>
+<p>With $\beta=1$ it would be $2(0.7083)/(1.7083)=82.93$. A short hypothesis is penalised more under $\beta=2$ because recall carries more weight. (Computed in Python with the same chrF implementation that reproduces <code>sacrebleu</code> in worked examples A and B.)</p>
+</details>
+<p><strong>M2. Token-F1.</strong> Gold answer "Kensington Palace gardens"; prediction "the white garden at Kensington Palace". Compute SQuAD token-F1. Then compute it for prediction "Kensington Palace".</p>
+<details>
+<summary>Solution</summary>
+<p>Normalise: gold = [kensington, palace, gardens] (3). Prediction 1 after removing "the" = [white, garden, at, kensington, palace] (5). Overlap = {kensington, palace} = 2 ("garden" ≠ "gardens"; no stemming). $P=2/5=0.4$, $R=2/3=0.667$, $F_1=2(0.4)(0.667)/(1.067)=0.5$.
+Prediction 2: [kensington, palace], overlap 2, $P=1$, $R=2/3$, $F_1=0.8$.
+Lesson: the shorter, more precise answer scores higher, and missing plural morphology costs a whole token. In inflecting Indic languages this effect is much stronger.</p>
+</details>
+<p><strong>M3. Averages.</strong> A model scores $\bar S_H=60$, $\bar S_M=40$, $\bar S_L=20$ on a 29-language task (9/7/13). (a) What overall average does the paper's convention report? (b) What would the mean of tier means be? (c) If a new model improves <em>only</em> the low tier by 10 points, how much does the reported average rise?</p>
+<details>
+<summary>Solution</summary>
+<p>(a) $\bar S=(9\cdot60+7\cdot40+13\cdot20)/29=(540+280+260)/29=1080/29=37.24$.
+(b) $(60+40+20)/3=40.0$.
+(c) $\Delta\bar S=13\cdot10/29=4.48$ points. By comparison, improving only the high tier by 10 gives $90/29=3.10$. The reported average rewards low-tier progress more because there are more low-tier languages. (This weighting matches the paper: recomputing PaLM-2-L CrossSum-IN from Table 16 gives 21.24 vs 21.92 for the mean of tier means.)</p>
+</details>
+<p><strong>M4. Context budget.</strong> With a 1920-token window, XQuAD-IN exemplars of 150 words (passage + Q + A), and fertility 4.1 (Pashto) vs 19.9 (Tibetan): how many total examples (exemplars + test) fit for each? What is the largest word count per example that would still allow a 1-shot prompt in Tibetan?</p>
+<details>
+<summary>Solution</summary>
+<p>Tokens per example $=W\phi$. Pashto: $150\times4.1=615$, so $\lfloor1920/615\rfloor=3$ examples, i.e. 2 shots plus the test item. Tibetan: $150\times19.9=2985>1920$, so 0 examples fit and even a zero-shot test item overflows (it would be truncated). For 1-shot you need 2 examples: $2W\phi\le1920 \Rightarrow W\le1920/(2\cdot19.9)=48.2$, so at most 48 words per example. This is the mechanism behind Figure 3 and the "fewer exemplars for high-fertility languages" argument (Section 3.6). Fertilities are from the paper; $W$ is illustrative.</p>
+</details>
+<p><strong>M5. Gaps and recovery.</strong> Using Table 5 (PaLM-2-L, XorQA-IN-EN, low tier: En 26.2, Hi 41.5, Lang 53.9) compute the Hindi recovery fraction $r$. Then compute the relative English gap $\rho$ for PaLM-2-L CrossSum-IN (English 41.1, Indic avg 21.2) and XQuAD-IN (83.7 vs 69.3). Which task is relatively harder in Indic?</p>
+<details>
+<summary>Solution</summary>
+<p>$r=(41.5-26.2)/(53.9-26.2)=15.3/27.7=0.552$. A Hindi exemplar recovers 55% of the gain from an in-language exemplar.
+CrossSum: $\rho=(41.1-21.2)/41.1=19.9/41.1=48.4\%$. XQuAD: $\rho=14.4/83.7=17.2\%$.
+Summarisation loses almost half its English quality, extractive-style QA less than a fifth. Long-form Indic generation is relatively much harder than producing short spans copied or adapted from a same-language passage. That fits the paper's own limitation that long-form generation is the real frontier.</p>
+</details>
+<p><strong>M6. Shot efficiency.</strong> From Table 4 (FLORES-IN en→xx), compute the gain from 0→1 shot and the average gain per extra shot from 1→5 for PaLM-2-XXS and PaLM-2-L. What ratio of first-shot gain to marginal-shot gain do you get, and what does it suggest?</p>
+<details>
+<summary>Solution</summary>
+<p>XXS: 0→1 $=24.0-0.8=23.2$. 1→5 $=26.9-24.0=2.9$, i.e. $2.9/4=0.725$ per shot. Ratio $\approx32$.
+L: 0→1 $=47.5-31.1=16.4$. 1→5 $=1.8$, i.e. $0.45$ per shot. Ratio $\approx36$.
+The first exemplar is worth about 30-36 later exemplars. It mainly fixes task format and output language. Later exemplars add little content. Since high-fertility languages may fit only 0-1 exemplars, having <em>one</em> exemplar matters a great deal for them, and losing it to the context limit is costly.</p>
+</details>
+<p><strong>M7. Paired vs unpaired variance.</strong> Suppose item-difficulty variance is $\sigma_a^2=100$ and noise variance $\sigma_\varepsilon^2=25$ (per example, chrF² units), with $N=500$ items per language. Compare the variance of the estimated difference between two languages for independent vs parallel test sets.</p>
+<details>
+<summary>Solution</summary>
+<p>Independent: $\mathrm{Var}=(\sigma_a^2+\sigma_\varepsilon^2)(1/N+1/N)=125\cdot2/500=0.5$, so SD $=0.707$ chrF.
+Parallel (item effects cancel): $\mathrm{Var}=2\sigma_\varepsilon^2/N=50/500=0.1$, so SD $=0.316$ chrF.
+Parallel data cuts the standard error by $\sqrt5\approx2.24\times$ here, so smaller language differences can be detected with the same 500 items. (The numbers are illustrative; the derivation is in the proof section.)</p>
+</details>
+<hr />
+<h2>Cheat-sheet lines</h2>
+<ul>
+<li><strong>IndicGenBench (Singh et al., ACL 2024, Google Research India):</strong> 29 Indic langs (9 higher / 7 medium / 13 low), 13 scripts, 4 families; 5 generation tasks from 4 sources: CrossSum-IN (En article → Xx summary, 700/lang, 20.3k), FLORES-IN (2009 sent/lang, 58.2k, both directions, no train), XQuAD-IN (12 langs, 1390 QA/lang), XorQA-IN-EN / -XX (28 langs, Xx Q + En passage → En / Xx answer).</li>
+<li><strong>Build:</strong> reuse existing translations, human-translate the rest; XorQA uses a 2-stage pivot (Bn/Te → En → Xx). Translators paid USD 2.80-15.90/h.</li>
+<li><strong>chrF:</strong> $P_n=m_n/\lvert C_n(\hat y)\rvert$, $R_n=m_n/\lvert C_n(y)\rvert$, average over $n=1..6$, $\text{chrF}=100\frac{(1+\beta^2)\bar P\bar R}{\beta^2\bar P+\bar R}$, $\beta=2$ (recall weighted 4×). Tokenizer-free, partial credit for inflections.</li>
+<li><strong>Token-F1:</strong> normalise, bag of tokens, $F_1=2PR/(P+R)$. Verbose answers and wrong-language answers are penalised.</li>
+<li><strong>Averages:</strong> macro over languages, $\bar S=(9\bar S_H+7\bar S_M+13\bar S_L)/29$ when all 29 are present (not the mean of tier means).</li>
+<li><strong>Headline numbers (one-shot):</strong> PaLM-2-L CrossSum 21.2 (En 41.1), FLORES 47.5/65.1, XQuAD 69.3 (En 83.7), XorQA-XX 37.4, XorQA-EN 55.9 (PaLM-2-S 57.4 best). GPT-4: 17.6, 32.1/54.5, 55.7, 23.4, 46.0. LLaMA-65B is below PaLM-2-XXS everywhere.</li>
+<li><strong>Asymmetry:</strong> PaLM-2-L en→xx 56.9→41.9 (−15.0) vs xx→en 68.2→62.6 (−5.6), so understanding beats generation.</li>
+<li><strong>Shots:</strong> the first shot dominates (PaLM-2-XXS FLORES 0.8→24.0→26.9). <strong>Exemplar language:</strong> Lang &gt; Hindi &gt; English.</li>
+<li><strong>FT vs ICL:</strong> mT5 wins fine-tuned QA, PaLM-2 wins fine-tuned summarisation; ICL ≥ FT for QA as size grows; FT still wins CrossSum.</li>
+<li><strong>Fertility (OpenAI BPE):</strong> 4.1 (Pashto) to 19.9 (Tibetan). Words in budget $=B/\phi$, shots $=\lfloor B/(W\phi)\rfloor-1$.</li>
+<li><strong>vs IndicXTREME:</strong> NLU vs NLG; encoders fine-tuned on English and tested zero-shot vs LLMs prompted 0/1/few-shot or fine-tuned on small multilingual train sets; accuracy/F1 vs chrF/token-F1; mixed native+translated data vs translate-extend parallel data.</li>
+</ul>
+<p><strong>Five takeaways</strong>
+1. Generation is the harder and more user-relevant test. Even the best model loses 14-20 points against English (48% relative on summarisation).
+2. Resource tier is confounded with script and Hindi-relatedness. Devanagari low-tier languages get partly rescued, while unique-script languages (Santali, Manipuri, Tibetan, Bodo) are the true floor.
+3. Models understand low-resource languages better than they write them (en→xx degrades faster than xx→en for PaLM-2-L and BLOOMZ).
+4. Prompt with the closest related language: one in-language or Hindi exemplar is worth far more than an English one or extra shots.
+5. Tokenizer fertility is a hidden tax: fewer exemplars, more truncation, higher cost. Fixing it needs new encodings (e.g. MYTE), not just more data.</p>
+<hr />
+<h2>Errata and verification notes</h2>
+<p>Paper checks below use arXiv v2 (7 Aug 2024), which is the ACL 2024 version (ACL Anthology 2024.acl-long.595, pp. 11047-11073, DOI 10.18653/v1/2024.acl-long.595).</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Where</th>
+<th>What the chapter/paper/slide says</th>
+<th>Verified value and source (URL)</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1</td>
+<td>Citation</td>
+<td>arXiv id 2404.16816, which the extracted text did not print</td>
+<td>The arXiv listing for 2404.16816 has this exact title and authors (v1 25 Apr 2024, v2 7 Aug 2024). The v2 header prints "arXiv:2404.16816v2". The ACL Anthology confirms pp. 11047-11073 (https://arxiv.org/abs/2404.16816, https://aclanthology.org/2024.acl-long.595/)</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E2</td>
+<td>Task count ("4 vs 5 tasks")</td>
+<td>Paper: 5 tasks. In casual speech, 4</td>
+<td>The paper says "three out of five tasks" (Sec. 3.1). The official repo lists <strong>4 datasets</strong>: CrossSum-IN (29 langs), Flores-IN (29), XQuAD-IN (12), XorQA-IN (28). The 5th task comes from scoring XorQA-IN in its -EN and -XX variants (https://github.com/google-research-datasets/indic-gen-bench)</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E3</td>
+<td>Math, QA metric</td>
+<td>Table 10 caption says "F1/EM" but each QA cell holds one number</td>
+<td>The v2 caption still reads "For question answering we measure the F1/EM score". The main text says "we report SQuAD-style Token-F1", and the appendix Tables 12/13 say "F1 scores are reported". So the QA numbers are token-F1, and "/EM" in the caption is a leftover. The paired "x / y" cells in Table 10 are FLORES en→xx / xx→en (https://arxiv.org/abs/2404.16816)</td>
+<td>Paper typo (token-F1 stated)</td>
+</tr>
+<tr>
+<td>E4</td>
+<td>Result 1, BLOOMZ</td>
+<td>"works the best on three out of five tasks"</td>
+<td>In v2 the sentence sits in a paragraph about the open models (after LLaMA and Gemma), and the next sentence reads "On CrossSum-In and XorQA-In-Xx it falls behind LLaMA and Gemma." So it means best among the open-source LLMs, not overall (https://arxiv.org/html/2404.16816v2)</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E5</td>
+<td>Result 5, Table 6 shot count</td>
+<td>Few-shot rows assumed to use "up to 3" shots</td>
+<td>The Table 6 caption and Sec. 3.5 give no shot count. Sec. 3.3: XorQA-IN-XX/-EN use 0-to-3-shot prompting, and CrossSum-IN/XQuAD-IN allow only 0- and 1-shot because their passages are long. Table 6's PaLM-2-XS few-shot CrossSum (18.4/16.4/13.0) and XQuAD (65.1/53.3) equal Table 5's 1-shot (Lang) row exactly. Its XorQA rows are above 1-shot, so they use more exemplars (at most 3), but the exact number is not stated (https://arxiv.org/html/2404.16816v2)</td>
+<td>Could not verify (exact XorQA shot count)</td>
+</tr>
+<tr>
+<td>E6</td>
+<td>Cheat-sheet, XQuAD-IN</td>
+<td>12 languages; 1,390 QA per language; splits</td>
+<td>The repo confirms 12 languages and approx. 1.2k train / 1.2k dev / 14.2k test. CrossSum-IN is 2.9k / 2.9k / 14.5k (= 20.3k), and Flores-IN has dev/devtest only (https://github.com/google-research-datasets/indic-gen-bench)</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E7</td>
+<td>Fertility, Figure 3</td>
+<td>Slides: English fits 5 exemplars for &gt;80% of the test set, while Odia/Punjabi drop to about 0% by 2-3 exemplars</td>
+<td>Figure 3 is a plot only. The text gives no numbers, and the repo has no tokenization analysis</td>
+<td>Could not verify</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Links worth bookmarking</strong>
+- arXiv (v2 = ACL version): https://arxiv.org/abs/2404.16816 ; ACL Anthology: https://aclanthology.org/2024.acl-long.595/
+- Official dataset repo (task list, languages, splits; now archived): https://github.com/google-research-datasets/indic-gen-bench</p><div class="pager"><a href="20-indicxtreme.html">&larr; IndicXTREME</a><a href="30-rl-rlhf-rlvr-grpo.html">RL, RLHF, RLVR, GRPO (Ch.6 notebook) &rarr;</a></div></main><script defer src="widgets.js"></script><script defer src="katex/katex.min.js"></script><script defer src="katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>

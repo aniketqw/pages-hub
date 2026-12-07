@@ -1,0 +1,987 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>SWE-Gym: Training Software-Engineering Agents and Verifiers on Real GitHub Issues</title><link rel=stylesheet href="katex/katex.min.css"><style>body{margin:0;font:16px/1.65 Georgia,serif;color:#1d1d1f;display:flex}nav{width:290px;min-width:290px;height:100vh;position:sticky;top:0;overflow:auto;background:#f4f5f8;padding:16px;box-sizing:border-box;font:14px/1.4 system-ui}nav a{display:block;padding:6px 8px;color:#333;text-decoration:none;border-radius:6px}nav a:hover{background:#e2e6ef}main{max-width:860px;padding:24px 40px 80px}h1{border-bottom:3px solid #3b5bdb;padding-bottom:6px}h2{margin-top:2em;color:#3b5bdb}h3{color:#364fc7}code{background:#eef;padding:1px 4px;border-radius:3px}pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px}table{border-collapse:collapse}td,th{border:1px solid #ccd;padding:4px 10px}blockquote{border-left:4px solid #3b5bdb;background:#eef2ff;margin:1em 0;padding:4px 16px}details{background:#fff8e1;border:1px solid #f0d58a;border-radius:6px;padding:6px 14px;margin:10px 0}summary{cursor:pointer;font-weight:600}svg{max-width:100%;height:auto;display:block;margin:12px auto}.katex-display{overflow-x:auto;overflow-y:hidden}div.refs{background:#eef7ee;border:1px solid #b5dbb5;border-radius:8px;padding:8px 14px;font:14px/1.5 system-ui;margin:10px 0 18px}nav .grp{font:700 11px system-ui;letter-spacing:.06em;color:#3b5bdb;margin:14px 8px 2px;text-transform:uppercase}nav a .n{display:inline-block;min-width:22px;color:#889;font-size:12px}nav a.cur{background:#3b5bdb;color:#fff}nav a.cur .n{color:#cfd8ff}nav a.home{font-weight:600}.crumb{font:13px system-ui;color:#667;margin-bottom:6px}.pager{display:flex;justify-content:space-between;gap:12px;font:14px system-ui;margin:14px 0}.pager a{color:#3b5bdb;text-decoration:none;border:1px solid #cdd5f5;border-radius:6px;padding:6px 10px}.toc h2{margin-top:1.4em}.toc li{margin:4px 0}section.warmup{background:#fffbea;border:2px solid #f2c94c;border-radius:10px;padding:6px 20px 14px;margin:14px 0}section.warmup h3{color:#8a6100;margin-top:.4em}.wtag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#8a6100;margin:10px 0 0}.deeptag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#3b5bdb;border-top:3px solid #3b5bdb;padding-top:6px;margin:26px 0 4px}@media print{nav{display:none}}</style><body><nav><a class=home href=index.html><b>CS G569 Guide</b> &middot; contents</a><div class="grp">START HERE: how to use this guide</div><a href="00-roadmap.html"><span class="n">1</span>Roadmap: the story and the study loop</a><a href="02-study-references.html"><span class="n">2</span>Educative sections to read first</a><div class="grp">STAGE 0: Math you need</div><a href="01-math-prereqs.html"><span class="n">3</span>Math toolkit (softmax, KL, policy gradient, SVD, Adam)</a><div class="grp">STAGE 1: Build, shrink, adapt, decode a model</div><a href="03-atlas-foundations.html"><span class="n">4</span>Walkthrough of the 6 papers (read first)</a><a href="10-transformer.html"><span class="n">5</span>Transformer</a><a href="11-bert.html"><span class="n">6</span>BERT and Jev-like decision models</a><a href="12-lora-peft.html"><span class="n">7</span>LoRA / PEFT</a><a href="13-quantization.html"><span class="n">8</span>Quantization</a><a href="14-minillm-distillation.html"><span class="n">9</span>MiniLLM distillation</a><a href="15-decoding-sampling.html"><span class="n">10</span>Decoding and nucleus sampling</a><div class="grp">STAGE 2: Measure it (Indic evaluation)</div><a href="04-atlas-evals-and-rl.html"><span class="n">11</span>Walkthrough of Stage 2-3 readings (read first)</a><a href="20-indicxtreme.html"><span class="n">12</span>IndicXTREME</a><a href="21-indicgenbench.html"><span class="n">13</span>IndicGenBench</a><div class="grp">STAGE 3: Improve it with reward (RL for LLMs)</div><a href="30-rl-rlhf-rlvr-grpo.html"><span class="n">14</span>RL, RLHF, RLVR, GRPO (Ch.6 notebook)</a><a href="31-deepseekmath.html"><span class="n">15</span>DeepSeekMath</a><a href="32-deepseek-r1.html"><span class="n">16</span>DeepSeek-R1</a><div class="grp">STAGE 4: Make it act (agentic RL)</div><a href="05-atlas-agentic-rl-environments.html"><span class="n">17</span>Walkthrough of Stage 4-5 readings (read first)</a><a href="40-agentic-rl.html"><span class="n">18</span>Agentic RL: Wolfe blog + Kimi-Researcher</a><div class="grp">STAGE 5: Give it worlds to learn in (RL environments)</div><a href="50-reasoning-gym.html"><span class="n">19</span>Reasoning Gym</a><a class="cur" href="51-swe-gym.html"><span class="n">20</span>SWE-Gym</a><a href="52-multiturn-tooluse-art-e.html"><span class="n">21</span>Multi-turn tool use + ART-E</a><a href="53-agent-world-model.html"><span class="n">22</span>Agent World Model</a><a href="54-infiniteweb.html"><span class="n">23</span>InfiniteWeb</a><div class="grp">STAGE 6: Let it improve itself</div><a href="06-atlas-self-improvement-multiagent.html"><span class="n">24</span>Walkthrough of Stage 6-7 readings (read first)</a><a href="60-gepa.html"><span class="n">25</span>GEPA</a><a href="61-darwin-godel-machine.html"><span class="n">26</span>Darwin Godel Machine</a><a href="62-meta-harness.html"><span class="n">27</span>Meta-Harness</a><div class="grp">STAGE 7: Many agents together</div><a href="70-s3-multiagent.html"><span class="n">28</span>s3: cooperative multi-agent RL</a><div class="grp">FINAL: exam drill</div><a href="98-cross-paper.html"><span class="n">29</span>Cross-paper comparisons</a><a href="97-slide-errata.html"><span class="n">30</span>Errata: slide mistakes and paper typos</a><a href="99-cheatsheet.html"><span class="n">31</span>Cheat sheet (1 page, 2 sides)</a></nav><main><div class="pager"><a href="50-reasoning-gym.html">&larr; Reasoning Gym</a><a href="52-multiturn-tooluse-art-e.html">Multi-turn tool use + ART-E &rarr;</a></div><div class="crumb">STAGE 5: Give it worlds to learn in (RL environments) &middot; step 20 of 31</div><h1>SWE-Gym: Training Software-Engineering Agents and Verifiers on Real GitHub Issues</h1><div class="refs"><b>Read alongside:</b> <a href="https://arxiv.org/abs/2412.21139">Paper (arXiv)</a> &middot; <a href="../../papers/11_SWE-Gym.pdf">PDF copy</a> &middot; <a href="https://kudhru.github.io/m26-agentic-ai-cm/rl-env-case-studies/swe-smith-and-swe-gym.pdf">Class slides</a> &middot; <a href="05-atlas-agentic-rl-environments.html">Plain-language walkthrough (Paper Atlas)</a> &middot; <a href="02-study-references.html">Educative sections</a></div><section class="warmup"><div class="wtag">100-level warm-up: read this first</div><h3>100-level warm-up: practice houses with a pressure gauge (SWE-Gym)</h3>
+<p><strong>The problem in one story.</strong> You want to train an apprentice plumber. You could show photos of finished pipework, but that does not teach how to find a leak. Better: a workshop of real broken houses, each with a pressure gauge that says "fixed" or "still leaking". A master plumber works in each house while you record everything. You keep only the recordings where the gauge says "fixed", and the apprentice learns from those. Later you can also train an inspector who watches a recording and guesses whether the gauge will say "fixed". Then the apprentice can try 16 times and the inspector picks one attempt to hand in.</p>
+<p><strong>Words you need first.</strong>
+- <strong>issue</strong> = a bug report or feature request written by a person on GitHub.
+- <strong>repository</strong> = the project's code folder (a snapshot at a given commit).
+- <strong>unit test</strong> = a small program that checks one behaviour and says pass or fail.
+- <strong>FAIL_TO_PASS</strong> = tests that fail now and must pass after the fix.
+- <strong>PASS_TO_PASS</strong> = tests that pass now and must still pass (nothing may break).
+- <strong>Docker image</strong> = a sealed box holding the code and every library, so tests run the same everywhere.
+- <strong>trajectory</strong> = the full record of an agent's steps: commands it ran, outputs it saw, edits it made.
+- <strong>rejection sampling</strong> = generate many attempts, keep only the ones that pass a check.
+- <strong>verifier</strong> = a model that reads a trajectory and says how likely it is to be correct.
+- <strong>Pass@k / Best@k</strong> = Pass@k: at least one of k attempts is right (a perfect judge). Best@k: the attempt the verifier picked is right.</p>
+<p><strong>The idea in small steps.</strong>
+1. <strong>Turn an issue into a task.</strong> A task is the repository, the issue text, the two test lists and a Docker image. Why: with all four, a program can try a fix and get a verdict with no human.
+2. <strong>Grade by tests.</strong> The reward is 1 only if all FAIL_TO_PASS and all PASS_TO_PASS tests pass, else 0. Why both lists: with only the first, deleting code that causes a failure could "win"; with only the second, doing nothing wins.
+3. <strong>Keep only tasks with a real signal.</strong> The human fix must pass more tests than the broken code. Why: otherwise an empty patch would score 1.
+4. <strong>Let strong models attempt the tasks, then filter.</strong> GPT-4o and Claude 3.5 Sonnet produced 6,048 trajectories. Only 491 passed, so roughly 1 in 12 became training data. Why: the tests are a free filter. Those 491 covered only 294 distinct tasks.
+5. <strong>Fine-tune on the survivors.</strong> This is rejection-sampling fine-tuning, a form of copying the successful behaviour. Why: it is cheap and needs no new RL algorithm. Result in the paper: a 32B model went from 7.0% to 20.6% on SWE-Bench Verified.
+6. <strong>Train a verifier and use it at inference.</strong> The verifier was trained on 1,318 successful and 1,318 failed trajectories. The agent tries k times and the verifier picks the best. Why: picking beats guessing. The paper reports 20.6% to 32.0% at k = 16, while a perfect judge (Pass@16) would give 42.8%.
+7. <strong>Notice the ceiling.</strong> Toy numbers: an agent solves a task with probability 0.3 per try. With 8 tries and a perfect judge you succeed $1-0.7^8=0.942$. A realistic verifier (says YES to 80% of correct and 20% of wrong attempts) gives about 0.620 at 8 tries. More tries cannot beat the verifier's precision, which here is 0.632.</p>
+<p>Two honest caveats from the paper: self-training on the agent's own successes made one setup worse (15.3% to 8.7% on Lite), and online RL is left as future work.</p>
+<p><strong>Picture it.</strong></p>
+<p><svg viewBox="0 0 760 230" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="14">
+<defs><marker id="w51" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+<rect x="10" y="20" width="140" height="60" rx="8" fill="#e7ecff" stroke="#3b5bdb"/><text x="80" y="46" text-anchor="middle">Task: issue +</text><text x="80" y="66" text-anchor="middle">code + tests</text>
+<rect x="200" y="20" width="140" height="60" rx="8" fill="#e6f7ea" stroke="#2b8a3e"/><text x="270" y="46" text-anchor="middle">Agent tries</text><text x="270" y="66" text-anchor="middle">6,048 times</text>
+<rect x="390" y="20" width="140" height="60" rx="8" fill="#ffe3e3" stroke="#c92a2a"/><text x="460" y="46" text-anchor="middle">Run the tests</text><text x="460" y="66" text-anchor="middle">pass = 1</text>
+<rect x="580" y="20" width="170" height="60" rx="8" fill="#fff4e0" stroke="#e8890c"/><text x="665" y="46" text-anchor="middle">Keep 491</text><text x="665" y="66" text-anchor="middle">successes</text>
+<line x1="150" y1="50" x2="198" y2="50" stroke="#333" stroke-width="2" marker-end="url(#w51)"/>
+<line x1="340" y1="50" x2="388" y2="50" stroke="#333" stroke-width="2" marker-end="url(#w51)"/>
+<line x1="530" y1="50" x2="578" y2="50" stroke="#333" stroke-width="2" marker-end="url(#w51)"/>
+<rect x="580" y="130" width="170" height="60" rx="8" fill="#e6f7ea" stroke="#2b8a3e"/><text x="665" y="156" text-anchor="middle">Fine-tune the</text><text x="665" y="176" text-anchor="middle">model on them</text>
+<line x1="665" y1="80" x2="665" y2="128" stroke="#333" stroke-width="2" marker-end="url(#w51)"/>
+<rect x="300" y="130" width="200" height="60" rx="8" fill="#f3e8ff" stroke="#7048e8"/><text x="400" y="156" text-anchor="middle">Verifier: reads a run,</text><text x="400" y="176" text-anchor="middle">scores it 0 to 1</text>
+<line x1="580" y1="160" x2="502" y2="160" stroke="#333" stroke-width="2" marker-end="url(#w51)"/>
+<text x="150" y="215" font-size="13">At test time: k attempts, the verifier picks the highest score</text>
+</svg></p>
+<p><strong>Try it yourself.</strong> See how extra tries help and where they stop.</p>
+<div class="widget" data-w="passk"></div>
+
+<p>What to try: set the single-try success rate to 0.3 and raise k to 8; compare pass@k with your hand calculation of 0.942. Then notice that real systems sit below pass@k because the verifier makes mistakes. Caution: the widget assumes independent tries and one fixed success rate, while real tasks differ a lot in difficulty, which is why the paper's measured Pass@8 (37.8%) is far below the simple formula.</p>
+<p><strong>Check yourself.</strong></p>
+<ol>
+<li>Why must a task keep the PASS_TO_PASS tests?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>They make sure the fix does not break anything else. Without them, a patch that does nothing useful or damages other code could still be rewarded.</p>
+</details>
+<ol start="2">
+<li>What if you doubled the number of attempts from 8 to 16 with the same verifier?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>Gains shrink. The paper's Best@k grew about 3.3 points per doubling, and the verifier's precision caps the result. A better verifier helps more than more samples.</p>
+</details>
+<ol start="3">
+<li>An agent succeeds with probability 0.2 per try. What is pass@3?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>$1-0.8^3=1-0.512=0.488$.</p>
+</details>
+<p><strong>Where to go next.</strong> In the deep chapter, read "Intuition first" (the plumbing table), then "The math, step by step" Steps 1 (task and reward), 5 (Pass@k) and 7 (Best@k and the ceiling). Caution: everything the chapter says about SWE-smith is slide-only and unverified, so skip it for now.</p></section><div class="deeptag">Deep chapter starts here: the full math and the paper details</div>
+<blockquote>
+<p><strong>One-line idea.</strong> Turn real GitHub issues into <em>executable</em> training tasks (repository snapshot + issue text + unit tests + a Docker image with every dependency installed). The tests then act as a free, automatic outcome grader. That grader does two jobs: it filters agent trajectories for fine-tuning (rejection-sampling fine-tuning), and it labels trajectories for a learned verifier that picks the best of $k$ attempts at inference time.</p>
+<p><strong>Citation.</strong> Jiayi Pan, Xingyao Wang, Graham Neubig, Navdeep Jaitly, Heng Ji, Alane Suhr, Yizhe Zhang. <em>Training Software Engineering Agents and Verifiers with SWE-Gym.</em> ICML 2025 (PMLR 267). arXiv:2412.21139 (v2, 6 Jun 2025). Affiliations: UC Berkeley, UIUC, CMU, Apple. Course slides: "SWE-smith and SWE-Gym: How to build coding RL environments at scale".</p>
+<p><strong>Where it sits.</strong> The RL/RLHF/RLVR/GRPO, DeepSeekMath and DeepSeek-R1 chapters showed that a <em>verifiable</em> reward can drive learning, but only for single-turn maths or code where checking is trivial. Their open problem: real software engineering is multi-turn, happens inside a large repository, and needs an executable environment before any reward exists. SWE-Bench had an evaluation split with environments, but its 19k-instance training split had only final patches (no runtime, no reward). SWE-Gym supplies the missing piece, a <em>training</em> environment with a test-based reward. It also shows what the reward buys even without online RL: filtered behaviour cloning and learned verifiers. Next comes SWE-smith (the second half of the same lecture), which keeps the task format but synthesises bugs so that one Docker image serves a whole repository. That gives about 20x more tasks for about a tenth of the human time (SWE-smith paper; see Errata E6). Beyond that lie online RL on coding environments and automatic environment synthesis, which the authors list as future work.</p>
+</blockquote>
+<hr />
+<h2>Intuition first</h2>
+<h3>The story</h3>
+<p>Imagine teaching an apprentice plumber. You can lecture them, or show them photos of finished pipework (that is SWE-Bench's training split: only the final patch). What you really want is a workshop full of <em>real broken houses</em>, each with a pressure gauge that tells you if the leak is fixed. Then a master plumber can work in each house while you record everything they do, and you keep the recordings only where the gauge says "fixed". The apprentice watches those recordings. Later, you can also train an inspector who looks at a recording and guesses whether the gauge would read "fixed". Then the apprentice can try 16 times and the inspector picks the attempt to submit.</p>
+<p>That is SWE-Gym:</p>
+<table>
+<thead>
+<tr>
+<th>Plumbing story</th>
+<th>SWE-Gym</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>broken house</td>
+<td>a GitHub issue + repository snapshot at that commit</td>
+</tr>
+<tr>
+<td>pressure gauge</td>
+<td>unit tests: FAIL_TO_PASS must start passing, PASS_TO_PASS must keep passing</td>
+</tr>
+<tr>
+<td>the house's plumbing supplies</td>
+<td>a Docker image with all dependencies pinned to that date (6 TB in total)</td>
+</tr>
+<tr>
+<td>master plumber</td>
+<td>GPT-4o and Claude 3.5 Sonnet acting inside the OpenHands scaffold</td>
+</tr>
+<tr>
+<td>keeping only "fixed" recordings</td>
+<td>rejection sampling: 491 successful trajectories kept</td>
+</tr>
+<tr>
+<td>apprentice watching recordings</td>
+<td>fine-tuning Qwen2.5-Coder-Instruct 7B/14B/32B on them</td>
+</tr>
+<tr>
+<td>inspector</td>
+<td>a 32B outcome reward model (verifier) trained on 1,318 successes + 1,318 failures</td>
+</tr>
+<tr>
+<td>try 16 times, inspector picks one</td>
+<td>Best@k inference-time scaling: 20.6% to 32.0% on SWE-Bench Verified</td>
+</tr>
+</tbody>
+</table>
+<p>The slides put the central lesson in one sentence: <strong>"The grader chooses the training data."</strong></p>
+<h3>A motivating toy example</h3>
+<p>Take one task and an agent that solves it with probability $p=0.3$ per attempt.</p>
+<ul>
+<li><strong>One attempt</strong> succeeds 30% of the time.</li>
+<li><strong>Eight attempts plus an oracle</strong> that knows which attempt passed: succeeds if any one passes, $1-0.7^8 = 0.942$ (computed in code). This is <strong>Pass@8</strong>.</li>
+<li><strong>Eight attempts plus a realistic verifier</strong> that says YES to 80% of correct attempts and to 20% of wrong ones, then picks a random YES: succeeds <strong>0.620</strong> of the time (computed exactly in code, Section "The math", Step 7). This is <strong>Best@8</strong>.</li>
+<li>With <em>infinitely</em> many attempts, that verifier tops out at <strong>0.632</strong>, which is its <em>precision</em> on the pool. Adding samples cannot push you past the verifier's precision. That single fact explains why the paper's Best@k curve (32.0% at $k=16$) sits so far below Pass@k (42.8%), and why the authors say the gap "is room for a better verifier".</li>
+</ul>
+<p>The second toy: a 7B model tries each of 230 easy tasks 30 times. It solves 36 distinct tasks but produces 172 successful trajectories. 20 of those 36 tasks (the easy ones) supply <strong>87%</strong> of the data (derived from Table 6 in code). If you train on everything, the apprentice mostly learns to fix the easiest leaks. Capping at 2 successes per task fixes this, and it gave the best score (9.7% vs 9.3% uncapped).</p>
+<hr />
+<h2>Visual map</h2>
+<h3>1. Building the environment: from 64,689 raw issues to 2,438 executable tasks</h3>
+<p><svg viewBox="0 0 900 430" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="13">
+  <defs>
+    <marker id="a1" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker>
+  </defs>
+  <text x="450" y="24" text-anchor="middle" font-size="16" font-weight="bold">SWE-Gym construction funnel (Sec. 3.1)</text>
+  <rect x="20" y="50" width="190" height="90" rx="8" fill="#e8f0fe" stroke="#3367d6"/>
+  <text x="115" y="75" text-anchor="middle" font-weight="bold">SEART GitHub search</text>
+  <text x="115" y="95" text-anchor="middle">Python, created before</text>
+  <text x="115" y="111" text-anchor="middle">1 Jul 2022, 500+ stars,</text>
+  <text x="115" y="127" text-anchor="middle">500+ PRs, 100+ contributors</text>
+  <rect x="245" y="50" width="190" height="90" rx="8" fill="#e8f0fe" stroke="#3367d6"/>
+  <text x="340" y="80" text-anchor="middle" font-weight="bold">358 repositories</text>
+  <text x="340" y="102" text-anchor="middle">SWE-Bench extraction script</text>
+  <text x="340" y="120" text-anchor="middle">PR + linked issue + tests</text>
+  <rect x="470" y="50" width="190" height="90" rx="8" fill="#fff4e5" stroke="#e8710a"/>
+  <text x="565" y="80" text-anchor="middle" font-weight="bold">SWE-Gym Raw</text>
+  <text x="565" y="102" text-anchor="middle">64,689 instances</text>
+  <text x="565" y="120" text-anchor="middle">no runtime, no reward</text>
+  <rect x="695" y="50" width="185" height="90" rx="8" fill="#fff4e5" stroke="#e8710a"/>
+  <text x="787" y="80" text-anchor="middle" font-weight="bold">pick 11 repos</text>
+  <text x="787" y="102" text-anchor="middle">with many instances</text>
+  <text x="787" y="120" text-anchor="middle">(none from SWE-Bench)</text>
+  <line x1="210" y1="95" x2="243" y2="95" stroke="#333" marker-end="url(#a1)"/>
+  <line x1="435" y1="95" x2="468" y2="95" stroke="#333" marker-end="url(#a1)"/>
+  <line x1="660" y1="95" x2="693" y2="95" stroke="#333" marker-end="url(#a1)"/>
+  <line x1="787" y1="140" x2="787" y2="180" stroke="#333" marker-end="url(#a1)"/>
+  <rect x="610" y="182" width="270" height="95" rx="8" fill="#fce8e6" stroke="#c5221f"/>
+  <text x="745" y="205" text-anchor="middle" font-weight="bold">Version the instances</text>
+  <text x="745" y="225" text-anchor="middle">map each to a release (1.2.3) via</text>
+  <text x="745" y="243" text-anchor="middle">pyproject.toml, git tags, scripts</text>
+  <text x="745" y="263" text-anchor="middle">so setup is done once per version</text>
+  <line x1="610" y1="230" x2="577" y2="230" stroke="#333" marker-end="url(#a1)"/>
+  <rect x="300" y="182" width="275" height="95" rx="8" fill="#fce8e6" stroke="#c5221f"/>
+  <text x="437" y="205" text-anchor="middle" font-weight="bold">Hand-configure dependencies</text>
+  <text x="437" y="225" text-anchor="middle">from requirements.txt, CI scripts,</text>
+  <text x="437" y="243" text-anchor="middle">docs AT THE ISSUE DATE</text>
+  <text x="437" y="263" text-anchor="middle">about 200 human hours</text>
+  <line x1="300" y1="230" x2="267" y2="230" stroke="#333" marker-end="url(#a1)"/>
+  <rect x="20" y="182" width="245" height="95" rx="8" fill="#fce8e6" stroke="#c5221f"/>
+  <text x="142" y="205" text-anchor="middle" font-weight="bold">Execution-based validation</text>
+  <text x="142" y="225" text-anchor="middle">gold patch must pass MORE</text>
+  <text x="142" y="243" text-anchor="middle">tests than the original code</text>
+  <text x="142" y="263" text-anchor="middle">10,000 CPU core hours</text>
+  <line x1="142" y1="277" x2="142" y2="312" stroke="#333" marker-end="url(#a1)"/>
+  <rect x="20" y="314" width="400" height="100" rx="8" fill="#e6f4ea" stroke="#137333"/>
+  <text x="220" y="340" text-anchor="middle" font-weight="bold" font-size="15">SWE-Gym: 2,438 tasks, 11 repos</text>
+  <text x="220" y="362" text-anchor="middle">one Docker image per task, 6 TB in total</text>
+  <text x="220" y="382" text-anchor="middle">SWE-Gym Lite: 230 easier, single-file tasks</text>
+  <text x="220" y="402" text-anchor="middle">pandas 737 ... bokeh 26 (long tail)</text>
+  <rect x="460" y="314" width="420" height="100" rx="8" fill="#f1f3f4" stroke="#5f6368"/>
+  <text x="670" y="338" text-anchor="middle" font-weight="bold">One task = (R, q, F2P, P2P, image)</text>
+  <text x="670" y="360" text-anchor="middle">R: repo at base commit, q: issue text (prompt)</text>
+  <text x="670" y="380" text-anchor="middle">F2P: tests that fail now and must pass</text>
+  <text x="670" y="400" text-anchor="middle">P2P: tests that pass now and must still pass</text>
+</svg></p>
+<p><strong>What to notice.</strong> The expensive step is the red row. SWE-Gym builds one environment <em>per task version</em>, by hand, from the files of that date. SWE-smith's later fix (arXiv:2504.21798) is to build one environment <em>per repository</em> and create many tasks inside it.</p>
+<h3>2. The training and inference pipeline</h3>
+<p><svg viewBox="0 0 900 470" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="13">
+  <defs>
+    <marker id="a2" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker>
+  </defs>
+  <text x="450" y="24" text-anchor="middle" font-size="16" font-weight="bold">Two uses of one grader: filtering for SFT, labelling for a verifier</text>
+  <rect x="20" y="50" width="200" height="80" rx="8" fill="#e8f0fe" stroke="#3367d6"/>
+  <text x="120" y="75" text-anchor="middle" font-weight="bold">Teachers</text>
+  <text x="120" y="95" text-anchor="middle">GPT-4o, Claude 3.5 Sonnet</text>
+  <text x="120" y="113" text-anchor="middle">in OpenHands (bash + editor)</text>
+  <rect x="270" y="50" width="200" height="80" rx="8" fill="#f1f3f4" stroke="#5f6368"/>
+  <text x="370" y="75" text-anchor="middle" font-weight="bold">SWE-Gym tasks</text>
+  <text x="370" y="95" text-anchor="middle">Docker runtime per task</text>
+  <text x="370" y="113" text-anchor="middle">about 6,048 trajectories</text>
+  <line x1="220" y1="90" x2="268" y2="90" stroke="#333" marker-end="url(#a2)"/>
+  <text x="244" y="82" text-anchor="middle" font-size="12">act</text>
+  <rect x="520" y="50" width="170" height="80" rx="8" fill="#fce8e6" stroke="#c5221f"/>
+  <text x="605" y="75" text-anchor="middle" font-weight="bold">Unit tests</text>
+  <text x="605" y="95" text-anchor="middle">R(tau) = 1 if F2P and</text>
+  <text x="605" y="113" text-anchor="middle">P2P all pass, else 0</text>
+  <line x1="470" y1="90" x2="518" y2="90" stroke="#333" marker-end="url(#a2)"/>
+  <line x1="690" y1="75" x2="740" y2="60" stroke="#137333" marker-end="url(#a2)"/>
+  <text x="712" y="55" text-anchor="middle" font-size="12" fill="#137333">R=1</text>
+  <line x1="690" y1="105" x2="740" y2="120" stroke="#c5221f" marker-end="url(#a2)"/>
+  <text x="712" y="133" text-anchor="middle" font-size="12" fill="#c5221f">R=0</text>
+  <rect x="742" y="38" width="145" height="40" rx="6" fill="#e6f4ea" stroke="#137333"/>
+  <text x="814" y="63" text-anchor="middle">491 successes</text>
+  <rect x="742" y="102" width="145" height="40" rx="6" fill="#fce8e6" stroke="#c5221f"/>
+  <text x="814" y="127" text-anchor="middle">5,557 failures</text>
+  <line x1="814" y1="78" x2="814" y2="180" stroke="#137333" marker-end="url(#a2)"/>
+  <rect x="640" y="182" width="250" height="85" rx="8" fill="#e6f4ea" stroke="#137333"/>
+  <text x="765" y="205" text-anchor="middle" font-weight="bold">Rejection-sampling FT</text>
+  <text x="765" y="225" text-anchor="middle">SFT Qwen2.5-Coder 7B/14B/32B</text>
+  <text x="765" y="245" text-anchor="middle">on successes only</text>
+  <text x="765" y="262" text-anchor="middle" font-size="12">32B Verified: 7.0 to 20.6%</text>
+  <line x1="640" y1="225" x2="560" y2="225" stroke="#333" marker-end="url(#a2)"/>
+  <rect x="330" y="182" width="228" height="85" rx="8" fill="#e8f0fe" stroke="#3367d6"/>
+  <text x="444" y="205" text-anchor="middle" font-weight="bold">Fine-tuned 32B policy</text>
+  <text x="444" y="225" text-anchor="middle">samples on-policy rollouts</text>
+  <text x="444" y="245" text-anchor="middle">(875 successes kept for</text>
+  <text x="444" y="262" text-anchor="middle">verifier, within 32k tokens)</text>
+  <line x1="444" y1="267" x2="444" y2="310" stroke="#333" marker-end="url(#a2)"/>
+  <text x="560" y="300" font-size="12">443 off-policy successes + 875 on-policy successes</text>
+  <text x="560" y="318" font-size="12">+ 1,318 sampled failures = 2,636 (balanced 50/50)</text>
+  <rect x="330" y="312" width="228" height="80" rx="8" fill="#fff4e5" stroke="#e8710a"/>
+  <text x="444" y="337" text-anchor="middle" font-weight="bold">32B verifier (ORM)</text>
+  <text x="444" y="357" text-anchor="middle">reads whole trajectory</text>
+  <text x="444" y="375" text-anchor="middle">r = P(YES) in [0, 1]</text>
+  <rect x="20" y="312" width="260" height="140" rx="8" fill="#f1f3f4" stroke="#5f6368"/>
+  <text x="150" y="337" text-anchor="middle" font-weight="bold">Inference: Best@k</text>
+  <text x="150" y="359" text-anchor="middle">policy writes k trajectories</text>
+  <text x="150" y="379" text-anchor="middle">(first at t=0, rest at t=0.5)</text>
+  <text x="150" y="399" text-anchor="middle">verifier scores each</text>
+  <text x="150" y="419" text-anchor="middle">submit argmax score</text>
+  <text x="150" y="441" text-anchor="middle" font-size="12">Verified: 20.6 to 32.0% at k=16</text>
+  <line x1="330" y1="352" x2="282" y2="352" stroke="#333" marker-end="url(#a2)"/>
+  <text x="306" y="344" text-anchor="middle" font-size="12">scores</text>
+  <line x1="330" y1="225" x2="150" y2="310" stroke="#3367d6" stroke-dasharray="5,4" marker-end="url(#a2)"/>
+  <text x="200" y="258" font-size="12" fill="#3367d6">k samples</text>
+</svg></p>
+<p><strong>What to notice.</strong> There is no gradient from the reward into the policy in the main experiments. The reward acts only as a <em>filter</em> (keep or drop a trajectory) and as a <em>label</em> (for the verifier). That is why the slides call it a "training environment" and not an RL algorithm. The online-RL step is listed as future work.</p>
+<h3>3. Inference-time scaling: Pass@k (oracle) vs Best@k (learned verifier)</h3>
+<p>Values from the paper's text and Figure 3 (SWE-Bench Verified, 32B agent + 32B verifier, OpenHands). The x-axis is log2 scale.</p>
+<p><svg viewBox="0 0 900 400" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="13">
+  <text x="450" y="24" text-anchor="middle" font-size="16" font-weight="bold">Pass@k vs Best@k on SWE-Bench Verified (Fig. 3)</text>
+  <line x1="100" y1="340" x2="660" y2="340" stroke="#333"/>
+  <line x1="100" y1="340" x2="100" y2="50" stroke="#333"/>
+  <line x1="100" y1="290" x2="660" y2="290" stroke="#ddd"/>
+  <line x1="100" y1="190" x2="660" y2="190" stroke="#ddd"/>
+  <line x1="100" y1="90" x2="660" y2="90" stroke="#ddd"/>
+  <text x="90" y="294" text-anchor="end">20%</text>
+  <text x="90" y="194" text-anchor="end">30%</text>
+  <text x="90" y="94" text-anchor="end">40%</text>
+  <text x="100" y="360" text-anchor="middle">1</text>
+  <text x="230" y="360" text-anchor="middle">2</text>
+  <text x="360" y="360" text-anchor="middle">4</text>
+  <text x="490" y="360" text-anchor="middle">8</text>
+  <text x="620" y="360" text-anchor="middle">16</text>
+  <text x="380" y="385" text-anchor="middle">number of rollouts k (log2 axis)</text>
+  <text x="40" y="200" text-anchor="middle" transform="rotate(-90 40 200)">resolved (%)</text>
+  <polyline points="100,284 230,242 360,174 490,112 620,62" fill="none" stroke="#137333" stroke-width="2.5"/>
+  <polyline points="100,284 230,268 360,231 490,192 620,170" fill="none" stroke="#e8710a" stroke-width="2.5"/>
+  <circle cx="100" cy="284" r="4" fill="#333"/>
+  <circle cx="230" cy="242" r="4" fill="#137333"/><circle cx="360" cy="174" r="4" fill="#137333"/>
+  <circle cx="490" cy="112" r="4" fill="#137333"/><circle cx="620" cy="62" r="4" fill="#137333"/>
+  <circle cx="230" cy="268" r="4" fill="#e8710a"/><circle cx="360" cy="231" r="4" fill="#e8710a"/>
+  <circle cx="490" cy="192" r="4" fill="#e8710a"/><circle cx="620" cy="170" r="4" fill="#e8710a"/>
+  <text x="628" y="58" font-size="12">42.8</text>
+  <text x="628" y="174" font-size="12">32.0</text>
+  <text x="498" y="108" font-size="12">37.8</text>
+  <text x="498" y="210" font-size="12">29.8</text>
+  <text x="108" y="300" font-size="12">20.6</text>
+  <line x1="620" y1="66" x2="620" y2="166" stroke="#c5221f" stroke-dasharray="4,3"/>
+  <text x="640" y="120" font-size="12" fill="#c5221f">gap 10.8 pts:</text>
+  <text x="640" y="136" font-size="12" fill="#c5221f">verifier error</text>
+  <rect x="690" y="60" width="200" height="70" rx="6" fill="#fff" stroke="#999"/>
+  <line x1="700" y1="82" x2="730" y2="82" stroke="#137333" stroke-width="2.5"/>
+  <text x="738" y="86">Pass@k (oracle)</text>
+  <line x1="700" y1="112" x2="730" y2="112" stroke="#e8710a" stroke-width="2.5"/>
+  <text x="738" y="116">Best@k (verifier)</text>
+  <text x="700" y="170" font-size="12">Slopes per doubling of k</text>
+  <text x="700" y="188" font-size="12">(fit on k=2,4,8,16, in code):</text>
+  <text x="700" y="206" font-size="12">Pass@k: +6.0 pts</text>
+  <text x="700" y="224" font-size="12">Best@k: +3.3 pts</text>
+</svg></p>
+<h3>4. Per-instance capping (Table 6, 7B MoatlessTools, SWE-Bench Lite)</h3>
+<p><svg viewBox="0 0 900 330" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="13">
+  <text x="450" y="24" text-anchor="middle" font-size="16" font-weight="bold">Capping successes per task: data size vs data balance</text>
+  <line x1="80" y1="270" x2="520" y2="270" stroke="#333"/>
+  <rect x="110" y="243" width="70" height="27" fill="#3367d6"/>
+  <rect x="210" y="223" width="70" height="47" fill="#3367d6"/>
+  <rect x="310" y="208" width="70" height="62" fill="#3367d6"/>
+  <rect x="410" y="140" width="70" height="130" fill="#3367d6"/>
+  <text x="145" y="236" text-anchor="middle">36</text>
+  <text x="245" y="216" text-anchor="middle">62</text>
+  <text x="345" y="201" text-anchor="middle">82</text>
+  <text x="445" y="133" text-anchor="middle">172</text>
+  <text x="145" y="290" text-anchor="middle">cap 1</text>
+  <text x="245" y="290" text-anchor="middle">cap 2</text>
+  <text x="345" y="290" text-anchor="middle">cap 3</text>
+  <text x="445" y="290" text-anchor="middle">no cap</text>
+  <text x="145" y="310" text-anchor="middle" fill="#137333">RR 9.0</text>
+  <text x="245" y="310" text-anchor="middle" fill="#137333" font-weight="bold">RR 9.7</text>
+  <text x="345" y="310" text-anchor="middle" fill="#137333">RR 7.7</text>
+  <text x="445" y="310" text-anchor="middle" fill="#137333">RR 9.3</text>
+  <text x="300" y="60" text-anchor="middle">training trajectories (bars), resolve rate %</text>
+  <text x="300" y="78" text-anchor="middle">(zero-shot baseline 7.0%)</text>
+  <rect x="560" y="70" width="320" height="200" rx="8" fill="#fff4e5" stroke="#e8710a"/>
+  <text x="720" y="96" text-anchor="middle" font-weight="bold">Derived from the four bar heights</text>
+  <text x="575" y="122">36 tasks solved at least once</text>
+  <text x="575" y="144">26 solved at least twice</text>
+  <text x="575" y="166">20 solved at least three times</text>
+  <text x="575" y="188">those 20 tasks supply 150 of 172</text>
+  <text x="575" y="210">uncapped trajectories = 87%</text>
+  <text x="575" y="238">cap 2: balance vs size sweet spot;</text>
+  <text x="575" y="258">ties broken by fewest model turns</text>
+</svg></p>
+<hr />
+<h2>The math, step by step</h2>
+<p>SWE-Gym itself has almost no equations. The examinable math is the math of <strong>outcome-graded environments</strong>: the reward, rejection-sampling fine-tuning, data yield, pass@k, verifiers as rankers, and cost. Everything numeric below was computed in Python (scripts in the scratchpad; numbers rounded for display).</p>
+<h3>Step 1: A task and its reward (Sec. 3, slides "Anatomy of one coding task")</h3>
+<p>A task instance is</p>
+<p>$$
+x = (R_0,\; q,\; \mathcal{F},\; \mathcal{P},\; E)
+$$</p>
+<ul>
+<li>$R_0$: the repository at the issue's base commit (a tree of files; on average 971 non-test files and about 340k non-test lines in SWE-Gym, Table 2).</li>
+<li>$q$: the issue text, a string (about 240 words on average). This is the prompt.</li>
+<li>$\mathcal{F}$: the FAIL_TO_PASS tests (fail on $R_0$; must pass after the fix). Average 10.0 per task.</li>
+<li>$\mathcal{P}$: the PASS_TO_PASS tests (pass on $R_0$; must still pass). Total tests average 760.8.</li>
+<li>$E$: the Docker image (Python version + pinned dependencies of that date).</li>
+</ul>
+<p>An agent's episode ends with a final repository state $R_T$, equivalently a git patch $\Delta = R_T - R_0$. The reward is binary:</p>
+<p>$$
+\mathcal{R}(\tau) \;=\; \prod_{t\in\mathcal{F}\cup\mathcal{P}} \mathbb{1}\big[\text{test } t \text{ passes on } R_T \text{ inside } E\big] \;\in\{0,1\}.
+$$</p>
+<p>The product is an AND: one broken PASS_TO_PASS test zeroes the reward. <strong>Why both sets?</strong> $\mathcal{F}$ alone rewards "make the new tests pass at any cost" (for example, delete the asserting code path). $\mathcal{P}$ alone rewards doing nothing. Together they encode "fix the bug without breaking anything".</p>
+<p><strong>Validity condition for keeping a task (Sec. 3.1).</strong> Let $\text{pass}(R)$ be the number of tests passing on $R$, and let $R^\star = R_0 + \Delta^\star$ apply the human gold patch. The task is kept iff</p>
+<p>$$
+\text{pass}(R^\star) \;\gt\; \text{pass}(R_0),
+$$</p>
+<p>which guarantees $\mathcal{F}\neq\emptyset$. Without at least one fail-to-pass test the reward would be 1 for the empty patch, so the task would carry no signal.</p>
+<h3>Step 2: The agent as a policy over trajectories (Sec. 4.1, 5.1.1)</h3>
+<p>The scaffold (OpenHands CodeActAgent 2.1, ReAct-style, bash + file editor, browser disabled) turns the LM into a policy over actions. A trajectory is</p>
+<p>$$
+\tau = [o_1, a_1, o_2, a_2, \dots, o_n, a_n],
+$$</p>
+<p>with $o_1$ containing $q$; later $o_k$ are command outputs and error messages, and $a_k$ are bash commands or file edits (the paper's exact notation, Sec. 5.1.1). The LM with parameters $\theta$ defines</p>
+<p>$$
+\pi_\theta(\tau) \;=\; \prod_{k=1}^{n} \pi_\theta(a_k \mid o_1,a_1,\dots,o_k)\;\cdot\;\prod_{k} P_E(o_{k+1}\mid \cdot),
+$$</p>
+<p>where the environment factor $P_E$ does not depend on $\theta$ (it is deterministic execution of the command in $E$). Hence $\nabla_\theta \log \pi_\theta(\tau) = \sum_k \nabla_\theta \log \pi_\theta(a_k\mid h_k)$ with $h_k$ the history. Each $a_k$ is itself a token sequence, so $\log\pi_\theta(a_k\mid h_k)$ is a sum of token log-probs.</p>
+<p>Evaluation limits: 100 turns or the 32k context window, whichever comes first (App. B.2). The average successful teacher trajectory has about 19 turns and about 19,000 tokens (Sec. 4.2). Table 8 gives the mean as 18,578.5 tokens and 39.9 messages for the 491 successes.</p>
+<h3>Step 3: Rejection-sampling fine-tuning (RFT, "filtered behaviour cloning", Sec. 4.1)</h3>
+<p>Sample trajectories from a sampler $q_{\text{s}}$ (teacher models, or the policy itself), keep only $\mathcal{R}=1$:</p>
+<p>$$
+\mathcal{D}^+ = \{\tau_i \sim q_{\text{s}} : \mathcal{R}(\tau_i)=1\},
+\qquad
+\mathcal{L}(\theta) = -\frac{1}{|\mathcal{D}^+|}\sum_{\tau\in\mathcal{D}^+}\sum_{k}\log\pi_\theta(a_k\mid h_k).
+$$</p>
+<p><strong>What does this objective optimise?</strong> In expectation over sampling,</p>
+<p>$$
+\mathbb{E}\big[\mathcal{L}\big] \;=\; -\,\mathbb{E}_{\tau\sim q_{\text{s}}(\cdot\mid \mathcal{R}=1)}\big[\log \pi_\theta(\tau)\big] + \text{const}
+\;=\; \mathrm{KL}\big(q_{\text{s}}(\cdot\mid\mathcal{R}=1)\,\big\Vert\,\pi_\theta\big) + H\big(q_{\text{s}}(\cdot\mid\mathcal{R}=1)\big) + \text{const},
+$$</p>
+<p>with $q_{\text{s}}(\tau\mid\mathcal{R}=1) = q_{\text{s}}(\tau)\mathcal{R}(\tau)/\Pr_{q_{\text{s}}}[\mathcal{R}=1]$. So RFT is <strong>forward-KL behaviour cloning of the teacher's success-conditioned distribution</strong> (forward KL is mass-covering; see the MiniLLM chapter for forward vs reverse KL). The full proof and the link to policy gradient are in "Why it works", P1 and P2.</p>
+<p>Hyper-parameters for the OpenHands runs (App. B.2): torchtune full fine-tuning, learning rate $10^{-4}$, at most 5 epochs, global batch 8, max context 32,768, 2-8 H100s. Whether the loss is masked on observation tokens is not stated in the paper (v2); masking is the standard choice, because observations are produced by the environment, not the policy.</p>
+<h3>Step 4: Rejection-sampling data yield and cost (Table 8, Table 10)</h3>
+<p>Define the <strong>yield</strong> $Y = \Pr_{q_{\text{s}}}[\mathcal{R}=1]$ per rollout. To collect $N^+$ successes you need, in expectation,</p>
+<p>$$
+N_{\text{roll}} = \frac{N^+}{Y}, \qquad \text{tokens spent per kept trajectory} = \frac{\bar L_{\text{all}}\,N_{\text{roll}}}{N^+}.
+$$</p>
+<p>From the paper's tables (computed in code):</p>
+<table>
+<thead>
+<tr>
+<th>Sampling run (Table 10)</th>
+<th>successes / attempts</th>
+<th>yield $Y$</th>
+<th>rollouts per success $1/Y$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GPT-4o, Lite, $t=0$, 30 turns</td>
+<td>19 / 230</td>
+<td>8.26%</td>
+<td>12.1</td>
+</tr>
+<tr>
+<td>GPT-4o, Lite, $t\in\{0.2,\dots,0.8\}$, 30 turns</td>
+<td>87 / 1,150</td>
+<td>7.57%</td>
+<td>13.2</td>
+</tr>
+<tr>
+<td>Claude 3.5 Sonnet, Lite, $t=0$, 50 turns</td>
+<td>67 / 230</td>
+<td>29.1%</td>
+<td>3.4</td>
+</tr>
+<tr>
+<td>GPT-4o, full set, $t=0$ and $t=1$, 50 turns</td>
+<td>299 / 4,876</td>
+<td>6.13%</td>
+<td>16.3</td>
+</tr>
+<tr>
+<td><strong>All (Table 10 accounting)</strong></td>
+<td>491 / 6,716</td>
+<td>7.31%</td>
+<td>13.7</td>
+</tr>
+<tr>
+<td><strong>All (Table 8 accounting)</strong></td>
+<td>491 / 6,048</td>
+<td>8.12%</td>
+<td>12.3</td>
+</tr>
+</tbody>
+</table>
+<p>The two totals differ because Table 10 notes an infrastructure error on one run: some instances "failed to complete" (Table 8 counts 5,557 failed + 491 resolved = 6,048 trajectories). Either way, <strong>roughly 1 rollout in 12-14 becomes training data</strong>.</p>
+<p>Token budget (Table 8 means): $5{,}557\times17{,}218.3 + 491\times18{,}578.5 \approx 104.8$M trajectory tokens produced, of which only 9.1M (8.7%) are kept. That is about <strong>213k trajectory tokens per kept trajectory</strong>. The trajectory length is the <em>final</em> context length. An API bills every turn's input, and the context grows turn by turn. Under a simple linear-growth model with $T=19$ turns ending at $L=19{,}000$ tokens, billed input is $\sum_{t=1}^{T} Lt/T = L(T+1)/2 = 190{,}000$ tokens per trajectory, 10x the final length (an illustrative model, not from the paper). This is why the authors say the 491 trajectories are "limited primarily by computational budget", and why the slides say the bottleneck is "compute to sample rollouts, not the number of tasks".</p>
+<p><strong>Coverage.</strong> The 491 successes cover only 294 unique instances (Table 7 dedup), so $294/2438 = 12.1\%$ of SWE-Gym tasks were ever solved by the teachers, with $491/294 = 1.67$ successful trajectories per solved task.</p>
+<h3>Step 5: Pass@k and its unbiased estimator (Sec. 5.1.1, App. B.1)</h3>
+<p><strong>Definition.</strong> For a task with per-attempt success probability $p$ and $k$ i.i.d. attempts,</p>
+<p>$$
+\text{Pass@}k = \Pr[\text{at least one of } k \text{ succeeds}] = 1-(1-p)^k .
+$$</p>
+<p>Over a benchmark, tasks differ: $p$ has a distribution $f(p)$ across tasks, so</p>
+<p>$$
+\text{Pass@}k = 1 - \mathbb{E}_{p\sim f}\big[(1-p)^k\big].
+$$</p>
+<p><strong>Unbiased estimator from $n\ge k$ samples with $c$ successes</strong> (the same one as in the DeepSeek-R1 chapter):</p>
+<p>$$
+\widehat{\text{Pass@}k} = 1 - \frac{\binom{n-c}{k}}{\binom{n}{k}}.
+$$</p>
+<p><em>Derivation.</em> Choose a uniformly random $k$-subset of the $n$ samples. It contains no success iff all $k$ come from the $n-c$ failures, with probability $\binom{n-c}{k}/\binom{n}{k}$. Averaging over all subsets is the same as averaging over the exchangeable draw, so $\mathbb{E}[\binom{n-c}{k}/\binom nk] = (1-p)^k$ (a hypergeometric identity). The paper instead follows Lightman et al. (2023): it averages over <strong>100 random $k$-subsets</strong> of $M$ rollouts, which is a Monte-Carlo approximation of the same quantity.</p>
+<p><em>Worked example (code).</em> $n=16$, $c=3$: exact $\widehat{\text{Pass@}k}$ = 0.1875, 0.350, 0.607, 0.900, 1.000 for $k=1,2,4,8,16$. The 100-subset Monte-Carlo gave 0.58 ($k=4$) and 0.91 ($k=8$), close to exact as expected.</p>
+<p><strong>Heterogeneity matters (Jensen).</strong> If every Verified task had the same $p=0.206$, the formula would give Pass@8 $=1-0.794^8 = 0.842$ and Pass@16 $=0.975$. The paper observes <strong>37.8%</strong> and <strong>42.8%</strong>. Because $(1-p)^k$ is convex in $p$, Jensen gives $\mathbb{E}[(1-p)^k]\ge(1-\bar p)^k$, so real Pass@k is always <em>below</em> the homogeneous prediction. The gap here is enormous: most tasks have $p\approx0$ for this agent.</p>
+<p><em>Fitting the task-difficulty distribution (code).</em> Model $p\sim\text{Beta}(\alpha,\beta)$. Then</p>
+<p>$$
+\mathbb{E}[(1-p)^k] = \frac{B(\alpha,\beta+k)}{B(\alpha,\beta)} .
+$$</p>
+<p>A least-squares fit of the paper's Pass@k labels for $k=2..16$ gives $\alpha=0.135$, $\beta=0.578$ (mean $\bar p=0.189$, RMSE 0.2 points). The $k=1$ point (20.6%) was greedy $t=0$ and is excluded, as in the paper's own regression. Under this fit, <strong>47% of tasks have $p\lt0.01$</strong>, while 17% have $p\gt0.5$. The fitted curve predicts Pass@8 = 37.5% (observed 37.8%) and Pass@16 = 43.0% (observed 42.8%). Extrapolated: Pass@64 ≈ 52.7%, Pass@128 ≈ 56.9%.</p>
+<h3>Step 6: The verifier as a calibrated classifier (Sec. 5.1.1)</h3>
+<p>The verifier $V_\phi$ is Qwen2.5-Coder-Instruct-32B fine-tuned (LoRA via Unsloth, at most 2 epochs, in the main run) to emit <code>YES</code>/<code>NO</code> after reading the full trajectory. At inference, with next-token log-probs $l_y$ and $l_n$:</p>
+<p>$$
+r(\tau) = \frac{e^{l_y}}{e^{l_y}+e^{l_n}} = \sigma(l_y - l_n), \qquad \sigma(z)=\frac{1}{1+e^{-z}} .
+$$</p>
+<p><em>Worked example (code).</em> $l_y=-0.2$, $l_n=-1.8$: $r=\sigma(1.6)=0.832$. Only the <em>difference</em> of the two log-probs matters, so the probability mass the model puts on other tokens is ignored (the renormalisation is over two tokens).</p>
+<p><strong>Training set.</strong> 443 off-policy successes (teachers) + 875 on-policy successes (fine-tuned 32B, kept within 32k tokens) = 1,318 positives, plus 1,318 negatives sampled to match, so 2,636 trajectories, balanced 50/50. The loss is ordinary cross-entropy on the single judgement token.</p>
+<p><strong>Prior shift.</strong> The training prior is $\pi_{\text{tr}}=0.5$, but at test time the base rate of success is about $0.2$. Bayes' rule says the deployed log-odds should be</p>
+<p>$$
+\operatorname{logit} r_{\text{te}} = \operatorname{logit} r_{\text{tr}} + \operatorname{logit}\pi_{\text{te}} - \operatorname{logit}\pi_{\text{tr}} .
+$$</p>
+<p>With $\pi_{\text{te}}=0.2$: $r_{\text{tr}}=0.9\to0.692$, $0.6\to0.273$, $0.5\to0.200$ (code). The correction is the <em>same constant</em> for every candidate of every task, so <strong>the argmax is unchanged</strong>. Balancing the classes hurts calibration but costs nothing for reranking (proof P6).</p>
+<h3>Step 7: Best@k with a verifier: precision, recall and the ceiling (Sec. 5.1.1)</h3>
+<p><strong>Definitions (paper).</strong> Pass@k = fraction of tasks with at least one success among $k$ samples (an oracle selector). Best@k = success rate of the single trajectory with the highest verifier score. Always $\text{Best@}k\le\text{Pass@}k$, since the selector can only pick a correct candidate if one exists.</p>
+<p><strong>A binary-verifier model you can compute by hand.</strong> Let the verifier say YES to a correct trajectory with probability $\rho$ (recall, true-positive rate) and to an incorrect one with probability $\varphi$ (false-positive rate), independently across candidates. The selector picks uniformly among YES candidates, or uniformly among all if none says YES. For one task with per-attempt success $p$, condition on $c$ correct among $k$, and let $X\sim\text{Bin}(c,\rho)$, $Y\sim\text{Bin}(k-c,\varphi)$ be the YES counts:</p>
+<p>$$
+\Pr[\text{pick correct}\mid c] = \mathbb{E}\Big[\tfrac{X}{X+Y}\,\mathbb{1}[X+Y\gt0]\Big] + \Pr[X+Y=0]\,\frac{c}{k},
+\qquad
+\text{Best@}k = \sum_{c=0}^{k}\binom kc p^c(1-p)^{k-c}\Pr[\text{pick correct}\mid c].
+$$</p>
+<p><strong>$k=2$ in closed form.</strong> If $c=0$ we fail, if $c=2$ we succeed. If $c=1$, the four YES/NO patterns give: both YES ($\rho\varphi$, pick $\tfrac12$), only correct YES ($\rho(1-\varphi)$, win), only wrong YES ($(1-\rho)\varphi$, lose), neither ($(1-\rho)(1-\varphi)$, pick $\tfrac12$). Summing gives $\tfrac12(1+\rho-\varphi)$. Hence</p>
+<p>$$
+\text{Best@}2 = p^2 + 2p(1-p)\cdot\tfrac12(1+\rho-\varphi) = p + p(1-p)\,(\rho-\varphi).
+$$</p>
+<p>The gain over one sample is $p(1-p)J$, where $J=\rho-\varphi$ is <strong>Youden's J</strong> (informedness). A useless verifier ($J=0$) gives Best@2 $=p$. A perfect one ($J=1$) gives $p+p(1-p)=1-(1-p)^2=$ Pass@2.</p>
+<p><strong>The ceiling.</strong> As $k\to\infty$ (with $p\gt0$), the YES pool contains about $kp\rho$ correct and $k(1-p)\varphi$ incorrect candidates, so</p>
+<p>$$
+\lim_{k\to\infty}\text{Best@}k = \frac{p\rho}{p\rho+(1-p)\varphi} = \text{precision of the verifier on this task}.
+$$</p>
+<p><em>Worked example (code).</em> $p=0.3$, $\rho=0.8$, $\varphi=0.2$: precision $=0.632$. Best@k for $k=1,2,4,8,16,32$ is 0.300, 0.426, 0.553, 0.620, 0.631, 0.632, while Pass@k is 0.300, 0.510, 0.760, 0.942, 0.997, 1.000. Best@k saturates at the precision, but Pass@k goes to 1.</p>
+<p><strong>A continuous-score model fitted to the paper (code).</strong> Give correct trajectories score $\sim\mathcal{N}(d',1)$ and incorrect ones $\mathcal{N}(0,1)$. The selector takes the max score. Draw per-task $p$ from the fitted Beta(0.135, 0.578). Solving for the $d'$ that reproduces Best@8 = 29.8% gives $d'=1.27$, i.e. a per-pair AUC $=\Phi(d'/\sqrt2)=0.82$. With no further fitting, the model predicts:</p>
+<table>
+<thead>
+<tr>
+<th>$k$</th>
+<th>Best@k model</th>
+<th>Best@k paper</th>
+<th>Pass@k model</th>
+<th>Pass@k paper</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+<td>22.9</td>
+<td>22.2</td>
+<td>25.2</td>
+<td>24.8</td>
+</tr>
+<tr>
+<td>4</td>
+<td>26.6</td>
+<td>25.9</td>
+<td>31.5</td>
+<td>31.6</td>
+</tr>
+<tr>
+<td>8</td>
+<td>29.9 (fitted)</td>
+<td>29.8</td>
+<td>37.5</td>
+<td>37.8</td>
+</tr>
+<tr>
+<td>16</td>
+<td>32.8</td>
+<td>32.0</td>
+<td>43.0</td>
+<td>42.8</td>
+</tr>
+</tbody>
+</table>
+<p>So the paper's numbers are consistent with <strong>a verifier that ranks a random correct/incorrect pair correctly about 82% of the time</strong>. That sounds high, but at a base rate around 20% with long-tailed difficulty it closes only about half of the oracle gap. Define the <strong>selector efficiency</strong> $\eta_k = (\text{Best@}k - \text{Pass@}1)/(\text{Pass@}k - \text{Pass@}1)$. From the paper's numbers: $\eta_2=0.38$, $\eta_4=0.48$, $\eta_8=0.53$, $\eta_{16}=0.51$ (code).</p>
+<blockquote>
+<p><strong>Data caveat.</strong> Everything above uses the text values Best@8 = 29.8 and Best@16 = 32.0. Figure 3 itself labels Best@8 as 29.3 (see Errata E1).</p>
+</blockquote>
+<h3>Step 8: Log-linear inference scaling (Fig. 1 bottom)</h3>
+<p>The paper reports that Best@k is "roughly log-linear" in $k$ (the $t=0$ first sample is excluded from the regression). Fitting $\text{score}=a+b\log_2 k$ on $k\in\{2,4,8,16\}$ (code):</p>
+<p>$$
+\text{Pass@}k \approx 19.2 + 6.0\log_2 k, \qquad \text{Best@}k \approx 19.15 + 3.33\log_2 k \quad(\text{percentage points}).
+$$</p>
+<p>Each <strong>doubling</strong> of rollouts buys about 3.3 points of Best@k. <strong>Why log-linear?</strong> Under the Beta model, $1-\text{Pass@}k = B(\alpha,\beta+k)/B(\alpha,\beta) \approx \frac{\Gamma(\alpha+\beta)}{\Gamma(\beta)}\,k^{-\alpha}$ for large $k$ (Stirling). This is a <em>power law with a tiny exponent</em> $\alpha=0.135$: $0.829\,k^{-0.135}$ matches the exact value to 3 decimals at $k=16$ (0.570 vs 0.570) and $k=256$ (0.392). For small $\alpha$, $k^{-\alpha} = e^{-\alpha\ln k}\approx 1-\alpha\ln k$, which is linear in $\log k$ over the observed range. So log-linearity is the signature of a heavy mass of near-impossible tasks. The same feature means it cannot continue forever (the curve must bend before 100%).</p>
+<h3>Step 9: Expected cost per resolved issue</h3>
+<p>Let one rollout cost $c_r$ and one verifier call cost $c_v$. Best-of-$k$ costs $k(c_r + c_v)$ per task (no verifier needed at $k=1$), so</p>
+<p>$$
+\text{Cost per resolved issue}(k) = \frac{k\,(c_r + c_v\mathbb{1}[k\gt1])}{\text{Best@}k},
+\qquad
+\text{Marginal cost of one more resolved issue from }k_1\to k_2 = \frac{(k_2-k_1)(c_r+c_v)}{\text{Best@}k_2 - \text{Best@}k_1}.
+$$</p>
+<p>In rollout units ($c_r=1$, $c_v=0$), using the paper's Verified numbers (code):</p>
+<table>
+<thead>
+<tr>
+<th>$k$</th>
+<th>Best@k</th>
+<th>rollouts per resolved issue</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>20.6%</td>
+<td>4.85</td>
+</tr>
+<tr>
+<td>2</td>
+<td>22.2%</td>
+<td>9.01</td>
+</tr>
+<tr>
+<td>4</td>
+<td>25.9%</td>
+<td>15.4</td>
+</tr>
+<tr>
+<td>8</td>
+<td>29.8%</td>
+<td>26.9</td>
+</tr>
+<tr>
+<td>16</td>
+<td>32.0%</td>
+<td>50.0</td>
+</tr>
+</tbody>
+</table>
+<p>The marginal cost per extra resolved issue is 62.5 rollouts ($1\to2$), 103 ($4\to8$) and <strong>364 ($8\to16$)</strong>. Average cost grows roughly linearly in $k$, but the return grows only with $\log k$. So the marginal cost grows roughly linearly in $k$: each doubling of $k$ doubles the spend for a constant ~3.3-point gain. For the teacher-data stage: at USD 1 per rollout (Sec. 3.2 says frontier models usually cost 1 dollar or more per task), each kept training trajectory costs about $6{,}048/491 \approx 12.3$ USD.</p>
+<h3>Step 10: Per-instance capping arithmetic (Sec. 4.3, Table 6, Fig. 6)</h3>
+<p>Let task $i$ have $s_i$ successes among its rollouts. With cap $m$, the dataset size is</p>
+<p>$$
+N(m) = \sum_i \min(s_i, m), \qquad N(m) - N(m-1) = \#\{i : s_i\ge m\}.
+$$</p>
+<p>The differences of Table 6's sizes therefore <em>reveal the success histogram</em>: $N(1)=36$ tasks solved at least once; $N(2)-N(1)=26$ solved at least twice; $N(3)-N(2)=20$ solved at least three times; so 10 tasks were solved exactly once and 6 exactly twice. The uncapped set has $N(\infty)=172$, so the 20 tasks with $s_i\ge3$ supply $3\cdot20 + (172-82) = 150$ trajectories = <strong>87.2%</strong> of the data, though they are 56% of solved tasks (code). Coverage: $36/230 = 15.7\%$ of Lite tasks were solved within 30 samples, and the per-rollout yield was $172/6900=2.5\%$.</p>
+<hr />
+<h2>Why it works: proofs &amp; intuitions</h2>
+<h3>P1. RFT minimises forward KL to the teacher's success-conditioned distribution</h3>
+<p>Let $q^+(\tau) = q_{\text{s}}(\tau)\mathcal{R}(\tau)/Z$ with $Z=\Pr_{q_{\text{s}}}[\mathcal{R}=1]$. The kept data are i.i.d. draws from $q^+$ (rejection sampling is exact sampling from the conditional). Then</p>
+<p>$$
+\mathbb{E}_{\tau\sim q^+}[-\log\pi_\theta(\tau)] = \sum_\tau q^+(\tau)\log\frac{q^+(\tau)}{\pi_\theta(\tau)} - \sum_\tau q^+(\tau)\log q^+(\tau) = \mathrm{KL}(q^+\Vert\pi_\theta) + H(q^+).
+$$</p>
+<p>$H(q^+)$ does not depend on $\theta$, so minimising the SFT loss on $\mathcal{D}^+$ minimises $\mathrm{KL}(q^+\Vert\pi_\theta)$. <strong>Consequences an examiner can ask:</strong>
+- The student is pulled toward <em>the teacher's</em> behaviour on <em>solved</em> tasks. On tasks the teacher never solves ($q^+$ has no mass there; 88% of SWE-Gym tasks), the student gets no signal.
+- Forward KL is mass-covering. A small student that cannot represent the whole teacher distribution spreads probability over all of it (see the MiniLLM chapter for why reverse KL behaves differently). This is one argument for why 7B gains less than 32B.
+- The ceiling of pure RFT from a fixed teacher is roughly the teacher's own behaviour on solvable tasks. Inference-time selection and online RL are ways past it.</p>
+<h3>P2. On-policy RFT is a (biased-normalisation) policy gradient with 0/1 reward</h3>
+<p>If the sampler is the current policy, $q_{\text{s}}=\pi_{\theta_0}$, then the gradient of the RFT loss at $\theta=\theta_0$ is</p>
+<p>$$
+-\nabla_\theta\mathcal{L} \propto \mathbb{E}_{\tau\sim\pi_\theta}\big[\mathcal{R}(\tau)\,\nabla_\theta\log\pi_\theta(\tau)\big] = \nabla_\theta J(\theta), \qquad J(\theta)=\mathbb{E}_{\pi_\theta}[\mathcal{R}].
+$$</p>
+<p>This is the REINFORCE identity (proved in the Stage 0 Math Toolkit chapter). The differences from GRPO (RL/RLHF/RLVR/GRPO chapter) are: (i) the advantage is $\mathcal{R}\in\{0,1\}$ with <strong>no baseline</strong>, so failures contribute zero gradient instead of a negative push; (ii) normalisation is by $|\mathcal{D}^+|$, so it is rescaled by $1/Z$; (iii) several epochs are taken on a fixed batch with <strong>no clipping or KL anchor</strong>, so after the first step the data are off-policy without importance weights. MoatlessTools' iterative RFT (30 rollouts at $t=1.0$ per Lite task, then fine-tune, repeat) is therefore "a crude, batch, baseline-free policy gradient". That explains both its modest gains and why the authors propose PPO as the fix.</p>
+<p><strong>Why did self-improvement <em>hurt</em> in OpenHands (15.3% to 8.7% on Lite)?</strong> The paper only says that "self-improvement is not yet working" and hypothesises that PPO or a stronger base model would help. The P1/P2 lens suggests some reasons, which are <em>our hypotheses, not the paper's findings</em>:
+- The on-policy yield is low: 868 successes from $6\times2438$ rollouts is 5.9%. Successes concentrate on easy tasks (Step 10), and no cap was reported for this OpenHands experiment (Errata E4). The mixture (868 on-policy + 491 teacher) is dominated by the student's own easy-task behaviour. That pulls the model <em>away</em> from the teacher's competent long-horizon behaviour.
+- Without a negative signal (no baseline), the model is never told that loops or empty patches are bad. It only imitates its own lucky runs, which may include sloppy habits that happened to pass.</p>
+<h3>P3. Ordering: Pass@1 ≤ Best@k ≤ Pass@k for any non-adversarial verifier</h3>
+<p>$\text{Best@}k\le\text{Pass@}k$: the picked trajectory can be correct only if some trajectory is correct. For the lower bound, if the verifier's score is independent of correctness (useless), the argmax is a uniformly random candidate, so $\text{Best@}k=\mathbb{E}[c/k]=p=$ Pass@1. Any verifier with $\rho\ge\varphi$ (or scores stochastically larger on correct trajectories) does at least as well, since it can only shift selection mass toward correct candidates. Step 7's $k=2$ formula makes this explicit: the gain is $p(1-p)(\rho-\varphi)\ge0$ iff $J\ge0$.</p>
+<h3>P4. Why Best@k plateaus: precision is the ceiling</h3>
+<p>Proved in Step 7: $\lim_k\text{Best@}k = p\rho/(p\rho+(1-p)\varphi)$ for a binary verifier. More generally, for any score-based selector the limit is set by how often the <em>highest-scoring wrong</em> trajectory beats the best correct one, and with more samples there are more wrong candidates to produce extreme false-positive scores. This explains two paper observations:
+- The 7B MoatlessTools verifier <strong>plateaus after $k=4$</strong> (Fig. 4/7: 19.3, 19.9, 20.5, 20.9, 21.1, 21.2, 21.1, 21.0 for the 32B policy), and even <em>decreases</em> slightly at $k=7,8$. A weaker verifier has a lower ceiling, and at large $k$ there are more wrong candidates to fool it.
+- The 32B verifier keeps rising at $k=8$ (19.1 to 26.0 in the figure), "suggesting that verifier size significantly affects scaling behavior" (Sec. 5.1.2).</p>
+<h3>P5. Why the gap Pass@k − Best@k widens with k</h3>
+<p>With a fixed verifier, the gap is $\text{Pass@}k(1-\Pr[\text{pick correct}\mid\text{some correct}])$. As $k$ grows, the tasks that newly enter Pass@k are <em>hard</em> tasks with typically one correct candidate among many wrong ones. That is exactly where a verifier is most likely to pick wrong (with $c=1$ among $k$, even a good verifier must beat $k-1$ distractors). The observed gaps 2.6, 5.7, 8.0, 10.8 points at $k=2,4,8,16$ (code) follow this pattern. Selector efficiency rises from 0.38 to about 0.5 and then flattens: the verifier converts roughly half of the newly reachable successes.</p>
+<h3>P6. Class balancing does not hurt ranking</h3>
+<p>From Step 6, the Bayes-correct deployed log-odds differ from the trained ones by the constant $\operatorname{logit}\pi_{\text{te}}-\operatorname{logit}\pi_{\text{tr}}$. Since $\sigma$ is strictly increasing and the constant is shared by all candidates, $\arg\max_i r_{\text{te}}(\tau_i)=\arg\max_i r_{\text{tr}}(\tau_i)$. <strong>But</strong> balancing does matter for <em>what the model learns</em>. With 50/50 data it sees as many failures as successes, so it must learn features of failure (loops, unrun tests, empty diffs), not just "say NO". A caveat: if a verifier score is used as a threshold (e.g. "submit only if $r\gt0.5$"), its calibration matters and the prior must be corrected.</p>
+<h3>P7. Why mixing off-policy and on-policy data helps the verifier (Fig. 8)</h3>
+<p>At test time the verifier must rank <em>the fine-tuned policy's</em> trajectories. Training only on teacher trajectories (off-policy) is a covariate shift: GPT-4o/Claude successes and failures look different (style, length, tool use) from the 32B student's. The verifier can learn "teacher-style means success", which does not transfer. The paper sees this as a plateau around 22% for off-policy-only training. Only on-policy data matches the test distribution, but it has fewer and less diverse successes (moderate, limited improvement). The mixture gives both distribution match and diversity: 27% at $k=8$ in the full-fine-tuning ablation. The same logic as importance weighting: train where you will be tested.</p>
+<h3>P8. Why capping helps: a bias-variance trade</h3>
+<p>Without a cap, the empirical training distribution over tasks is $w_i\propto s_i$, i.e. weighted by <em>how easy the task is for the sampler</em>. Since $s_i\approx 30\,p_i$, it effectively up-weights by $p_i$, and 87% of the data come from the easiest 20 tasks (Step 10). This is a <strong>bias</strong> toward easy-task behaviour (the paper cites Tong et al. 2024 seeing the same in maths). Capping at $m$ makes $w_i\propto\min(s_i,m)$, which is closer to uniform over solved tasks, but shrinks $N$ (more <strong>variance</strong>, less data). Table 6 shows both ends losing: cap 1 (36 trajectories) gives 9.0%, uncapped (172) gives 9.3%, cap 2 (62) gives 9.7%. Cap 3 giving 7.7% is an outlier with higher empty-patch rate (43.7%), likely noise at this tiny scale (300 Lite tasks; seeds not reported). Tie-breaking by fewest model turns adds a mild preference for efficient trajectories.</p>
+<h3>P9. Why fine-tuning reduces "stuck in loop" and empty patches</h3>
+<p>A loop is defined as repeating the same action three times in a row (Sec. 4.2). Successful trajectories, by construction, contain very few loops (a looping agent runs out of turns) and always end with an edit (an empty patch cannot pass $\mathcal{F}$). Behaviour cloning on $q^+$ therefore lowers the probability of both behaviours. This is the "grader chooses the data" principle acting on <em>process</em> properties the grader never checks directly.</p>
+<hr />
+<h2>What the paper actually did</h2>
+<h3>Environment and dataset (Sec. 3, Tables 1-2, Fig. 2)</h3>
+<ul>
+<li><strong>Table 1 positioning.</strong> SWE-Gym is the only dataset that is repository-level, executable, real-task <em>and</em> has training instances: CodeFeedback (66,383, not repo-level, not executable), APPS (5,000 train, isolated), HumanEval (0 train), MBPP (374 train), R2E (246, synthetic, 0 train), SWE-Bench train (19,008, not executable), SWE-Gym Raw (64,689, not executable), SWE-Bench test (2,294, 0 train), <strong>SWE-Gym 2,438 train</strong>. <em>What it proves:</em> the gap was environments plus rewards, not raw data. SWE-Gym Raw has more than three times the instances of the SWE-Bench training split and nearly ten times the repositories, but without a runtime it is only useful for imitation.</li>
+<li><strong>Repo selection.</strong> Python, created before 1 July 2022, &gt;500 stars, ≥300 lines of code, &gt;500 PRs, &gt;100 contributors gives 358 repos and 64,689 raw instances. Environments were built for <strong>11</strong> repos with many instances, all disjoint from SWE-Bench's repos (to avoid contamination).</li>
+<li><strong>Cost.</strong> About 200 human annotation hours (done by a subset of the authors) and 10,000 CPU core hours. Pre-built Docker images total 6 TB. Per task, that is about 4.9 human-minutes, 4.1 CPU core-hours and 2.46 GB (code).</li>
+<li><strong>Distribution (Fig. 2).</strong> pandas 737, MONAI 374, moto 343, mypy 257, dvc 225, dask 145, modin 107, pydantic 83, conan 75, hydra 66, bokeh 26 (sum 2,438). pandas is 30.2%, bokeh 1.1%. The effective number of repositories ($1/\sum p_j^2$) is only 6.1 out of 11 (code), so diversity is lower than "11 repos" suggests.</li>
+<li><strong>SWE-Gym Lite.</strong> 230 tasks, built with the SWE-Bench Lite filter (single-file edits, well-described issue, not overly complex diff, no error-message-validation tests).</li>
+<li><strong>Table 2 (SWE-Gym vs SWE-Bench test, averages).</strong> Issue length 239.8 vs 195.1 words. Non-test files 971.2 vs 2,944.2, but non-test lines similar (340,675 vs 363,728). Gold patch: <strong>69.8 vs 32.8 lines edited, 2.5 vs 1.7 files, 4.1 vs 3.0 functions</strong>. F2P tests 10.0 vs 9.0; total tests 760.8 vs 132.5. <em>What it proves:</em> SWE-Gym tasks need bigger patches. Together with consistently lower model scores on SWE-Gym (App. B.4), the authors argue it is <strong>harder</strong> than SWE-Bench, partly because of sophisticated repos (pandas, MONAI) and partly because models and scaffolds may overfit SWE-Bench.</li>
+</ul>
+<h3>Agent training with OpenHands (Sec. 4.2, Table 3)</h3>
+<p>Base models: Qwen2.5-Coder-Instruct 7B, 14B, 32B. Training data: the 491 successful teacher trajectories (Table 10: D0 = 19 from GPT-4o $t=0$ on Lite; D1 adds GPT-4o at $t=0.2..0.8$ to 106; D2 adds 50-turn runs of GPT-4o and Claude on Lite and GPT-4o on the full set, to 491). Evaluation at $t=0$ on SWE-Bench Lite (300) and Verified (500).</p>
+<table>
+<thead>
+<tr>
+<th>Split</th>
+<th>Size</th>
+<th>Resolve zero-shot</th>
+<th>Resolve fine-tuned</th>
+<th>Δ</th>
+<th>Empty patch Δ</th>
+<th>Stuck-in-loop Δ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lite</td>
+<td>7B</td>
+<td>1.0</td>
+<td>10.0</td>
+<td>+9.0</td>
+<td>−10.7</td>
+<td>−16.0</td>
+</tr>
+<tr>
+<td>Lite</td>
+<td>14B</td>
+<td>2.7</td>
+<td>12.7</td>
+<td>+10.0</td>
+<td>−31.6</td>
+<td>−4.6</td>
+</tr>
+<tr>
+<td>Lite</td>
+<td>32B</td>
+<td>3.0</td>
+<td><strong>15.3</strong></td>
+<td>+12.3</td>
+<td>−8.9</td>
+<td>+1.5</td>
+</tr>
+<tr>
+<td>Verified</td>
+<td>7B</td>
+<td>1.8</td>
+<td>10.6</td>
+<td>+8.8</td>
+<td>−12.0</td>
+<td>−18.6</td>
+</tr>
+<tr>
+<td>Verified</td>
+<td>14B</td>
+<td>4.0</td>
+<td>16.4</td>
+<td>+12.4</td>
+<td>−30.4</td>
+<td>−10.7</td>
+</tr>
+<tr>
+<td>Verified</td>
+<td>32B</td>
+<td>7.0</td>
+<td><strong>20.6</strong></td>
+<td>+13.6</td>
+<td>+4.3</td>
+<td>−5.6</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><em>What it proves:</em> a few hundred outcome-filtered trajectories turn a code model that barely functions as an agent into a usable one. Gains grow with model size.</li>
+<li>Reported uncertainties are about ±2 points (e.g. 20.6 ± 2.1). A binomial standard error at $p=0.206$, $n=500$ is 1.81 points (code), so +13.6 is far outside the noise. The ± values' exact definition is not stated in the paper (Errata E5).</li>
+<li><strong>Two anomalies to explain in an exam:</strong> (i) 32B Lite stuck-in-loop <em>rose</em> by 1.5, which the authors attribute to its already low loop rate; (ii) 32B Verified empty patch <em>rose</em> (9.5 to 13.8) while resolve rate tripled. So empty-patch rate is a diagnostic, not the target. Average turns mostly <em>increased</em> after fine-tuning (e.g. 32B Lite 15.5 to 29.3): the trained agent works longer instead of giving up or looping.</li>
+<li><strong>Self-improvement (OpenHands).</strong> The fine-tuned 32B samples 6 trajectories per SWE-Gym task at $t=0.5$, which gives 868 successes. Fine-tuning the base on 868 on-policy + 491 off-policy trajectories <strong>drops Lite from 15.3% to 8.7%</strong>. The authors' conclusion: self-improvement "is not yet working". They suggest PPO or a stronger base model.</li>
+</ul>
+<h3>Self-improvement with MoatlessTools (Sec. 4.3, Table 4, Table 6)</h3>
+<ul>
+<li>The specialised workflow is much stronger zero-shot for open models: Lite 7.0% (7B) and 19.0% (32B), vs 1.0% and 3.0% with OpenHands. <em>What it proves:</em> short-horizon, constrained scaffolds compensate for weak planning.</li>
+<li>Iterative RFT: each iteration runs 30 rollouts per Lite task at $t=1.0$, adds successes, and fine-tunes (7B full FT, lr $2\times10^{-5}$; 32B LoRA rank 64, lr $5\times10^{-4}$, 1 H100; context 10,240; FP8 serving).</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>7B EP</th>
+<th>7B RR</th>
+<th>32B EP</th>
+<th>32B RR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Zero-shot</td>
+<td>56.3</td>
+<td>7.0</td>
+<td>24.3</td>
+<td>19.0</td>
+</tr>
+<tr>
+<td>Iteration 1</td>
+<td>29.0</td>
+<td>9.0</td>
+<td>18.3</td>
+<td>19.7</td>
+</tr>
+<tr>
+<td>Iteration 2</td>
+<td>23.3</td>
+<td>10.0</td>
+<td>9.7</td>
+<td>19.7</td>
+</tr>
+</tbody>
+</table>
+<p>After two iterations gains were negligible. The 32B's tiny gain is attributed to the restricted action space and to the RFT method itself.
+- <strong>Capping ablation (Table 6, 7B):</strong> cap 0 = zero-shot 7.0; cap 1 (36 traj) 9.0; <strong>cap 2 (62) 9.7</strong>; cap 3 (82) 7.7; no cap (172) 9.3. <em>What it proves:</em> data balance matters, and a cap of 2 is slightly better <em>and</em> cheaper to train on. Caveat: differences of 0.4 to 2 points on 300 tasks are within about 1 standard error (binomial SE about 1.7 points at 10%; seeds not reported).</p>
+<h3>Inference-time scaling with verifiers (Sec. 5.1, Figs. 3, 4, 7, 8)</h3>
+<ul>
+<li><strong>OpenHands, Verified (Fig. 3):</strong> Pass@k 20.6 → 37.8 ($k=8$) → 42.8 ($k=16$). Best@k 20.6 → 29.8 ($k=8$) → <strong>32.0</strong> ($k=16$), an 11.4-point absolute gain over the single-sample agent. The first sample is at $t=0$, later ones at $t=0.5$. Means and variances use 100 random subsets (App. B.1).</li>
+<li><strong>LoRA vs full fine-tuning for the verifier:</strong> LoRA (Unsloth) 29.8@8 vs full 27.2@8. The authors suggest regularisation. In selector-efficiency terms that is 0.53 vs 0.38 (code): a big difference for a "mere" implementation choice.</li>
+<li><strong>Verifier data ablation (Fig. 8, full FT):</strong> mixture of off- and on-policy = best (about 27@8). On-policy only: moderate, limited improvement. Off-policy only: plateaus around 22%. An off-policy variant with 2x negatives is also plotted and ends at about 21.6@8, no better than off-policy only (read from Fig. 8). <em>What it proves:</em> the verifier must see the distribution it will judge (P7).</li>
+<li><strong>MoatlessTools, Lite (Figs. 4, 7, $t=0.5$, $k\le8$):</strong> 32B policy: Pass@8 33.3; Best@8 26.0 with 32B ORM, 21.0 with 7B ORM. 7B policy: Pass@8 23.3; Best@8 15.0 (32B ORM), 13.3 (7B ORM). The text summarises this as 7B verifier + 7B policy 10 → 13.3, and 32B + 32B <strong>19.7 → 26.3</strong> (text baselines are $t=0$ numbers, so they differ slightly from the $t=0.5$ figure values; check paper). The 7B verifier plateaus after $k=4$. ORM training data are capped at 2 successes per instance and balanced with an equal number of failures.</li>
+<li><strong>Headline (Table 5, Table 9):</strong> OpenHands 32B agent + 32B verifier gives <strong>26.0% Lite, 32.0% Verified</strong>, a new state of the art for open-weight agents as of Dec 2024. Comparisons: Lingma SWE-GPT 72B 22.0 / 30.2 in Table 5 (open model, closed environment; Table 9 lists the same 72B at 28.8 Verified, see Errata E2); Lingma 7B 18.2 Verified; Golubev et al. (Nebius) 72B agent + verifier 40.6 Verified (with about 80,036 trajectories and a closed model); RAG SWE-Llama 7B/13B 1.4/1.2. The abstract also claims "up to 19% absolute gains"; the main tables give +13.6 for the agent and +11.4 for the verifier on top, so the exact pairing behind "19%" is not spelled out in the paper (Errata E3).</li>
+</ul>
+<h3>Training-time data scaling (Sec. 5.2, Figs. 1 top, 5, 9, Table 7)</h3>
+<ul>
+<li>Three subsampling schemes on the 491 trajectories, at 25/50/100%: random trajectories; one trajectory per unique instance (at most 294); and whole repositories added in alphabetical order.</li>
+<li><strong>Result:</strong> resolve rate rises steadily with more trajectories, especially for 32B, "with no signs of saturation at 491". Deduplicated schemes are comparable up to where dedup bites. Repository-sorted is a bit stronger at 25%. Random-no-dedup ends highest, but it also has more data (491 vs 294). The exact per-point values are only in the figures (not stated in our text).</li>
+<li><em>What it proves (authors' reading):</em> instance and repository diversity are <strong>not yet the bottleneck</strong>. Sampling compute is. This is why the slides list "More rollouts: scores kept rising" and "The bottleneck: compute to sample rollouts, not the number of tasks".</li>
+</ul>
+<h3>Limitations the authors state (Sec. 6) and the slides add</h3>
+<ol>
+<li><strong>Environment diversity:</strong> Python only, 11 repositories, limited task types. Manual environment setup does not scale. Their future work is <em>automatic environment synthesis</em> (environment creation, test generation, task generation), which is exactly what SWE-smith does.</li>
+<li><strong>Self-improvement is modest;</strong> large-scale online RL is the next step.</li>
+<li><strong>No human-in-the-loop</strong> collaboration; they suggest user simulation or offline human-agent data.</li>
+<li>Slides add a caution about the yardstick itself: about 90% of SWE-Bench Verified tasks are small fixes (under an hour for an expert), all 500 tasks come from 12 repositories, and an estimated 5-10% of tasks have errors (citing Epoch AI) (slide-only, unverified; Errata E8).</li>
+<li>Implicit: unit tests are an incomplete specification. A patch can pass $\mathcal{F}\cup\mathcal{P}$ without truly fixing the issue (one of the slides' discussion questions).</li>
+</ol>
+<h3>SWE-smith, as the slides present it (headline numbers checked against arXiv:2504.21798, Errata E6)</h3>
+<p>The lecture's second half is SWE-smith (NeurIPS 2025 spotlight). It starts from working code, breaks it on purpose (LM modification, random change, combining two bugs, LM rewrite, undoing a real PR), and keeps a bug only if it breaks at least one previously passing test. An LM then writes the issue. It builds <strong>one environment per repository</strong> instead of per task. Numbers: 50,137 tasks from 128 repos, USD 1,360 total, 295 GB, about 20 human hours (the paper says 18). Its 32B model reached 40.2% on Verified (vs SWE-Gym's 20.6% agent-only). Side-by-side per-unit numbers (code, from slide figures): USD 0.027 per SWE-smith task; 0.4 vs 82 human-hours per 1,000 tasks; 5.9 MB per task vs 2.46 GB per task (the 6 TB / 295 GB ≈ 20x storage ratio almost equals the 50,137 / 2,438 ≈ 21x task ratio, in the opposite direction). Design rules from both papers (slides): grade with fail-before/pass-after tests; share environments; validate every task automatically; add repositories before harder tasks; cap passing rollouts per task; keep benchmark repos out of training.</p>
+<hr />
+<h2>Examiner questions</h2>
+<h3>Reasoning questions</h3>
+<p><strong>Q1. Is SWE-Gym an RL paper? Defend your answer using the training objective.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>SWE-Gym is an RL <em>environment</em> (states = repository + terminal outputs, actions = bash/edit commands, outcome reward from tests), but the main training algorithm is <strong>rejection-sampling fine-tuning</strong>, which is supervised learning on filtered data. By P1 it minimises $\mathrm{KL}(q^+\Vert\pi_\theta)$, where $q^+$ is the <em>teacher's</em> success-conditioned distribution. That is behaviour cloning, and there is no gradient through the policy's own reward. Only the on-policy variants (OpenHands self-improvement, iterative MoatlessTools RFT) approach RL. By P2, on-policy RFT's first step equals a REINFORCE gradient with 0/1 reward and no baseline, but there is no clipping, no KL anchor and no negative signal. The authors themselves list "large-scale online RL" as future work and suggest PPO. So: an RL-ready environment, evaluated mostly with imitation and selection.</p>
+</details>
+<p><strong>Q2. Why did the authors build environments by hand when a generic setup script (Golubev et al.) yields 6,415 instances automatically?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>A generic script silently <strong>discards instances whose setup fails</strong>, and failures are not random: they concentrate on old issues and repos with complex or fragile dependencies. That biases the environment toward easy-to-install code (App. A: "biases the environment away from tasks with complex dependencies"; Sec. 3.1: ignoring these "could introduce distribution bias"). Manual configuration from the requirements, CI scripts and docs <em>of the issue date</em> keeps those tasks in. The cost is about 200 human hours, and that does not scale. This is exactly the trade-off SWE-smith later attacks by building per-repo environments at the <em>current</em> version and synthesising bugs. That removes per-task historical setup but changes the task distribution (synthetic bugs).</p>
+</details>
+<p><strong>Q3. The 32B fine-tuned agent's self-generated data made it worse (15.3 → 8.7 on Lite) but MoatlessTools self-improvement helped the 7B (7.0 → 10.0). Reconcile these.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Points to make:
+- <strong>Horizon and action space.</strong> MoatlessTools constrains actions to a short workflow. Successful trajectories are short and similar, so imitation of one's own successes generalises. OpenHands trajectories are long (about 19 turns, up to 100), and self-generated successes may contain idiosyncratic or lucky behaviour that does not transfer.
+- <strong>Data balance.</strong> MoatlessTools used per-instance capping (cap 2), which counters easy-task bias. For the OpenHands self-improvement run, a cap is not reported. The 868 on-policy successes outnumber the 491 teacher trajectories, so the mixture shifts the model from teacher behaviour toward its own easy-task behaviour (P1 applied to a degraded $q^+$).
+- <strong>Starting point and teacher gap.</strong> The 7B Moatless model starts at 7% and has room to improve. The 32B OpenHands model was itself distilled from stronger teachers, so replacing teacher data with weaker self data can only <em>regress</em> under P1's "cap = sampler's behaviour" argument.
+- <strong>No negative signal.</strong> Both use baseline-free RFT, and gains vanish after two iterations even for Moatless (32B: 19.0 → 19.7 → 19.7).
+The paper only states the facts and hypothesises PPO or a stronger base. The points above are reasoned explanations, not measured ones.</p>
+</details>
+<p><strong>Q4. Pass@16 is 42.8% but Best@16 is 32.0%. A colleague says "just sample 64 and the verifier will reach 40%". Critique.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Three reasons for doubt:
+(1) <strong>Log-linear slope.</strong> Best@k grows about 3.3 points per doubling (Step 8). Two more doublings give roughly 39% (fit $19.15+3.33\times6=39.1$, code), so 40% is optimistic even if the trend continues. The fitted Gaussian-score model predicts 37.9% at $k=64$ (code).
+(2) <strong>Precision ceiling.</strong> Best@k is bounded by the verifier's precision on the candidate pool (P4). As $k$ grows, more wrong candidates compete, and the weaker 7B verifier even <em>declined</em> after $k=6$ in Fig. 4.
+(3) <strong>Cost.</strong> The marginal cost is already 364 rollouts per extra resolved issue from 8 to 16. From 16 to 64 it would be about $48/(0.379-0.32)\approx 814$ rollouts per extra issue under the model.
+Better options: improve the verifier (the paper says the gap is "room for improvements in reward modeling"; LoRA vs full FT alone moved Best@8 by 2.6 points), use on-policy + off-policy data, or train the policy itself (raise Pass@1).</p>
+</details>
+<p><strong>Q5. Why does training the verifier only on Claude/GPT-4o trajectories plateau at about 22%, while the mixture reaches about 27% (full FT, k=8)?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Covariate shift (P7). At test time the verifier ranks trajectories from the <em>fine-tuned Qwen 32B</em>. Teacher trajectories differ systematically: different phrasing, tool habits, lengths and failure modes. A classifier trained on them can exploit features like "looks like Claude means success" that are absent or misleading on student trajectories. On-policy data matches the test distribution but is less diverse and contains the student's specific error modes only. Combining both gives distribution match plus coverage. The general lesson: a reward model must be trained on the distribution of the policy it will judge. This is the same reason RLHF reward models are refreshed with on-policy samples.</p>
+</details>
+<p><strong>Q6. The SWE-Gym validation rule is "gold patch passes more tests than the original code". What failure modes of the reward remain possible?</strong></p>
+<details>
+<summary>Solution</summary>
+<ul>
+<li><strong>Under-specified tests.</strong> F2P may check only one symptom, so a hacky special-case patch passes (reward hacking; the slides ask "How could a model pass the tests without a real fix?").</li>
+<li><strong>Flaky tests</strong> (timing, randomness, network). They pass or fail nondeterministically and add label noise to both RFT filtering and verifier labels.</li>
+<li><strong>Environment drift.</strong> If a dependency is mis-pinned, tests may fail for reasons unrelated to the patch. The rule only needs <em>more</em> passes, so some pre-existing failures can remain.</li>
+<li><strong>Test leakage.</strong> The agent could locate or edit test files. SWE-Bench-style evaluation re-applies the official tests, but in training the agent's view of the repo should not reveal the F2P tests (not discussed in the paper).</li>
+<li><strong>No credit for partial progress.</strong> The reward is binary (AND over tests), so near-misses get the same zero as nonsense. That is one reason the yield is only about 8%.</li>
+</ul>
+</details>
+<p><strong>Q7. Compare SWE-Gym and SWE-smith on what each optimises: realism, scale, cost. Which would you use to train a model evaluated on SWE-Bench Verified, and why?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>SWE-Gym: real issues written by humans, real fixes, historical environments, so realism is maximal. But it has 2,438 tasks, 11 repos, 6 TB, about 200 human hours, and one image per task. SWE-smith (figures checked against the SWE-smith paper, Errata E6): synthetic bugs that are verified by breaking tests, LM-written issues, one image per repo, 50,137 tasks, 128 repos, 295 GB, about 18 human hours, USD 1,360. Findings: LM-written issues worked about as well as real ones (7.7% vs 7.8%); undone real PRs were the best bug type; more repositories helped roughly log-linearly; harder tasks did not clearly help. SWE-smith's 32B reached 40.2% Verified vs 20.6% for SWE-Gym's agent-only model. That suggests scale and repo diversity beat strict realism at this stage, consistent with SWE-Gym's own finding that sampling more data had not saturated. Caveat: SWE-smith also used a stronger teacher (Claude 3.7) and more trajectories (5,016), so the comparison confounds data source with teacher and quantity. Practical answer: SWE-smith-style data for scale plus SWE-Gym-style real tasks for realism and validation, keeping SWE-Bench repos out of training (slide design rule 6).</p>
+</details>
+<p><strong>Q8. Why is "stuck in loop" a useful diagnostic, and why could empty-patch rate <em>rise</em> while resolve rate triples (32B Verified)?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Loops (the same action three times in a row) signal that the policy has lost track of the state. They waste the 100-turn and 32k-context budget, so they cap the achievable success. The rate falls after fine-tuning (P9) because successful trajectories rarely contain loops. Empty patch can rise with resolve rate because the zero-shot 32B often made <em>some</em> (wrong) edit, whereas the fine-tuned model more often either solves the task or runs out of turns/context while still exploring (average turns 24.6 → 31.6). A run that hits the 32k limit before editing ends with an empty patch (this mechanism is our inference; the paper does not break empty patches down by cause). So the resolve rate is the target, and auxiliary rates must be read together, not in isolation.</p>
+</details>
+<h3>Math problems</h3>
+<p><strong>M1. Pass@k estimation.</strong> A task is attempted $n=10$ times and $c=2$ attempts pass. (a) Compute the unbiased Pass@1, Pass@3, Pass@5. (b) Compare with the naive plug-in $1-(1-c/n)^k$ and explain the direction of the difference.</p>
+<details>
+<summary>Solution</summary>
+<p>(a) $\widehat{\text{Pass@}k}=1-\binom{8}{k}/\binom{10}{k}$.
+- $k=1$: $1-8/10=0.200$.
+- $k=3$: $\binom83=56$, $\binom{10}3=120$, so $1-56/120=0.533$.
+- $k=5$: $\binom85=56$, $\binom{10}5=252$, so $1-56/252=0.778$.</p>
+<p>(b) Plug-in with $\hat p=0.2$: $0.200$, $1-0.8^3=0.488$, $1-0.8^5=0.672$ (code). The unbiased estimator is larger. It samples <em>without replacement</em> from a finite pool that is known to contain 2 successes, so a $k$-subset is more likely to catch one than independent draws at rate 0.2 would be. Also, $1-(1-\hat p)^k$ is a concave function of $\hat p$, so by Jensen it is biased downward for the true Pass@k.</p>
+</details>
+<p><strong>M2. Best-of-k with a binary verifier.</strong> Per-attempt success $p=0.2$. The verifier has recall $\rho=0.9$ and false-positive rate $\varphi=0.1$. (a) Best@2 in closed form. (b) Best@4 and Pass@4. (c) The limit of Best@k as $k\to\infty$. (d) What recall would a verifier with $\varphi=0.1$ need for its ceiling to reach 0.8?</p>
+<details>
+<summary>Solution</summary>
+<p>(a) $\text{Best@}2=p+p(1-p)(\rho-\varphi)=0.2+0.16\times0.8=0.328$ (matches exact enumeration in code).
+(b) By enumeration over $c\sim\text{Bin}(4,0.2)$ and the YES counts (code): Best@4 $=0.493$; Pass@4 $=1-0.8^4=0.590$. For example, with exactly one correct candidate the selector picks it with probability 0.792.
+(c) Precision: $\frac{0.2\cdot0.9}{0.2\cdot0.9+0.8\cdot0.1}=\frac{0.18}{0.26}=0.692$ (Best@64 = 0.6923 in code).
+(d) Need $\frac{0.2\rho}{0.2\rho+0.08}=0.8\Rightarrow0.2\rho=0.8(0.2\rho+0.08)\Rightarrow0.04\rho=0.064\Rightarrow\rho=1.6$. That is impossible: with $\varphi=0.1$ at base rate 0.2, the maximum precision is $0.2/(0.2+0.08)=0.714$. You must lower $\varphi$ instead. Lesson: at low base rates, the <strong>false-positive rate</strong> dominates the ceiling.</p>
+</details>
+<p><strong>M3. Cost per resolved issue.</strong> A rollout costs USD 1.50 and a verifier call USD 0.10 per candidate. Using Best@1 = 20.6%, Best@8 = 29.8%, Best@16 = 32.0%: (a) cost per resolved issue at $k=1,8,16$; (b) marginal cost of each extra resolved issue going from 8 to 16.</p>
+<details>
+<summary>Solution</summary>
+<p>(a) $k=1$: USD 1.50/0.206 = <strong>USD 7.28</strong>. $k=8$: $8\times1.60=12.80$ USD per task, /0.298 = <strong>USD 42.95</strong>. $k=16$: USD 25.60/0.32 = <strong>USD 80.00</strong> (code).
+(b) Extra spend per task $=8\times1.60=12.80$ USD for $+0.022$ resolved per task, so <strong>USD 581.8</strong> per extra resolved issue. Interpretation: past about $k=8$, money is better spent on a better verifier or a better policy than on more samples, unless a resolved issue is worth hundreds of dollars.</p>
+</details>
+<p><strong>M4. Rejection-sampling budget.</strong> You want 2,000 successful trajectories. (a) How many rollouts with the paper's overall teacher yield (7.31%, Table 10 accounting)? With Claude's Lite yield (29.1%)? (b) At about 17,300 trajectory tokens per rollout, how many trajectory tokens is that? (c) Why might Claude's higher yield <em>not</em> translate to the full set?</p>
+<details>
+<summary>Solution</summary>
+<p>(a) $2000/0.0731\approx27{,}360$ rollouts; $2000/0.291\approx6{,}873$ (code).
+(b) $27{,}360\times17{,}300\approx473$M tokens vs $\approx119$M (final-context tokens; billed tokens are several times higher because of re-reading context each turn, about 10x under the linear-growth model of Step 4).
+(c) 29.1% was measured on <strong>SWE-Gym Lite</strong> (easier, single-file tasks). GPT-4o's yield dropped from 8.3% on Lite to 4.6-7.7% on the full set, so Claude's full-set yield would likely drop too. Also, a high yield concentrated on easy tasks adds near-duplicate easy trajectories, so per-instance capping would discard many of them.</p>
+</details>
+<p><strong>M5. Capping.</strong> Ten solved tasks have success counts $s=(30,12,6,4,3,2,2,1,1,1)$. Compute the dataset size and the share held by the top task for caps 1, 2, 3 and no cap.</p>
+<details>
+<summary>Solution</summary>
+<p>$N(m)=\sum\min(s_i,m)$ (code):
+- cap 1: 10, top share 0.100
+- cap 2: $2\cdot7+1\cdot3=17$, top share 0.118
+- cap 3: $3\cdot5+2\cdot2+3\cdot1=22$, top share 0.136
+- no cap: 62, top share <strong>0.484</strong></p>
+<p>Uncapped, almost half the data is one easy task. Cap 2 keeps 27% of the trajectories but makes the task weights nearly uniform. This is the same trade-off as Table 6.</p>
+</details>
+<p><strong>M6. Recovering the histogram from Table 6.</strong> Using $N(1)=36$, $N(2)=62$, $N(3)=82$, $N(\infty)=172$, find how many tasks were solved exactly once, exactly twice, and at least three times, and the share of uncapped data from the last group.</p>
+<details>
+<summary>Solution</summary>
+<p>$\#\{s\ge1\}=36$, $\#\{s\ge2\}=62-36=26$, $\#\{s\ge3\}=82-62=20$. Exactly once: $36-26=10$. Exactly twice: $26-20=6$. The $\ge3$ group contributes $3\times20$ trajectories up to the cap plus $172-82=90$ above it, i.e. $150/172=87.2\%$ (code).</p>
+</details>
+<p><strong>M7. Verifier calibration.</strong> A verifier trained on 50/50 data outputs $r=0.7$ for a candidate. The real success base rate is 0.2. (a) What is the Bayes-corrected probability? (b) Does correction change which of two candidates with $r=0.7$ and $r=0.4$ is selected?</p>
+<details>
+<summary>Solution</summary>
+<p>(a) $\operatorname{logit}0.7=0.847$; $\operatorname{logit}0.2=-1.386$; the sum is $-0.539$, so $\sigma(-0.539)=0.368$ (code).
+(b) No. $r=0.4$ maps to 0.143, and the order is preserved because the same constant is added to every logit (P6). Correction matters only for thresholds (e.g. "abstain if $r\lt0.5$"), not for argmax.</p>
+</details>
+<p><strong>M8. Heterogeneity.</strong> Show that if every task had the same success probability $\bar p=0.206$, Pass@8 would be 84.2%, and explain what the observed 37.8% says about the difficulty distribution.</p>
+<details>
+<summary>Solution</summary>
+<p>$1-(1-0.206)^8=1-0.794^8=0.842$ (code). Observed Pass@8 is $1-\mathbb{E}[(1-p)^8]$. Jensen (convexity of $(1-p)^8$) gives $\mathbb{E}[(1-p)^8]\ge(1-\bar p)^8$, so heterogeneity can only lower Pass@k, and a large drop means the distribution is very spread. The Beta fit gives $\alpha=0.135,\beta=0.578$: about 47% of tasks have $p\lt0.01$ (essentially unsolvable for this agent), while about 17% have $p\gt0.5$. Most of the 20.6% Pass@1 comes from a minority of easy tasks, so the $1-0.794^k$ intuition fails badly.</p>
+</details>
+<hr />
+<h2>Cheat-sheet lines</h2>
+<p><strong>Formulas</strong>
+- Task $x=(R_0,q,\mathcal F,\mathcal P,E)$. Reward $\mathcal R=\prod_{t\in\mathcal F\cup\mathcal P}\mathbb 1[\text{pass}]$. Keep a task iff the gold patch passes more tests than $R_0$.
+- RFT: $\mathcal L=-\sum_{\tau\in\mathcal D^+}\log\pi_\theta(\tau)$, which minimises $\mathrm{KL}(q_{\text s}(\cdot\mid\mathcal R=1)\Vert\pi_\theta)$. On-policy first step = REINFORCE with 0/1 reward and no baseline.
+- Yield: $N_{\text{roll}}=N^+/Y$. SWE-Gym $Y\approx7.3$-$8.1\%$ (491 / 6,048-6,716); Claude on Lite 29.1%; GPT-4o on full set 4.6-7.7%.
+- Pass@k $=1-\mathbb E_p[(1-p)^k]$. Unbiased estimator $1-\binom{n-c}k/\binom nk$. Beta model: $1-B(\alpha,\beta+k)/B(\alpha,\beta)\approx 1-Ck^{-\alpha}$.
+- Verifier $r=\sigma(l_y-l_n)$. Prior shift adds a constant to the logit, so the argmax is unchanged.
+- Best@2 $=p+p(1-p)(\rho-\varphi)$. $\lim_k$ Best@k = precision $=p\rho/(p\rho+(1-p)\varphi)$. Pass@1 ≤ Best@k ≤ Pass@k.
+- Cost per resolved $=k(c_r+c_v)/\text{Best@}k$. Verified: 4.85 → 26.9 → 50 rollouts at $k=1,8,16$; marginal 364 rollouts per extra issue from 8 to 16.
+- Capping: $N(m)=\sum_i\min(s_i,m)$, and $N(m)-N(m-1)=\#\{s_i\ge m\}$.</p>
+<p><strong>Numbers</strong>
+- 358 repos → 64,689 raw → 11 repos → <strong>2,438</strong> tasks (Lite 230); 200 human-h, 10k CPU core-h, 6 TB.
+- 491 teacher trajectories (294 unique tasks), about 19 turns / 19k tokens each.
+- Verified: 7B 1.8→10.6, 14B 4.0→16.4, 32B <strong>7.0→20.6</strong>. Lite 32B 3.0→15.3. Self-training: Lite 15.3→<strong>8.7</strong>.
+- Verifier on 2,636 trajectories (1,318+1,318): Pass@8/16 = 37.8/42.8 vs Best@8/16 = 29.8/<strong>32.0</strong>; Lite 26.0. LoRA 29.8@8 vs full FT 27.2@8.
+- MoatlessTools 7B 7.0→9.0→10.0; 32B 19.0→19.7→19.7. Cap 2: 9.7% (best).</p>
+<p><strong>Five takeaways</strong>
+1. The environment (executable runtime + tests) was the missing ingredient. Once it exists, even simple imitation of filtered data gives large gains: <strong>the grader chooses the training data.</strong>
+2. RFT is behaviour cloning of the sampler's successes. It inherits the sampler's ceiling and easy-task bias, so cap per task and prefer strong teachers. Naive self-training can regress.
+3. A learned verifier turns sampling into accuracy only up to its precision. Best@k grows about log-linearly (+3.3 points per doubling) and closes only about half the Pass@k gap. Better reward models are the lever.
+4. Verifiers must be trained on the distribution they judge (on-policy + off-policy mix). Class balancing is harmless for ranking.
+5. Scaling showed no saturation at 491 trajectories. The bottleneck is sampling compute and hand-built environments, which motivates SWE-smith's synthetic tasks (one image per repo, about 20x the tasks) and online RL.</p>
+<hr />
+<h2>Errata and verification notes</h2>
+<p>Checked online on 7 Dec 2026 against arXiv:2412.21139v2 (6 Jun 2025, the latest version), the SWE-Gym datasets on Hugging Face, and the SWE-smith paper (arXiv:2504.21798v2).</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Where</th>
+<th>What the chapter/paper/slide says</th>
+<th>Verified value and source (URL)</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1</td>
+<td>Step on Best@k, data caveat</td>
+<td>Text: Best@8 = 29.8, Best@16 = 32.0. Fig. 3 label at k = 8 read as 29.3 (thought to be an extraction artefact)</td>
+<td>The v2 Fig. 3 SVG has 16 Best@k labels for k = 1..16: 20.6, 22.2, 24.4, 25.9, 26.9, 28.0, 28.7, <strong>29.3</strong>, 29.8, 30.2, 30.6, 30.9, 31.2, 31.5, 31.8, 32.0. So the figure really plots Best@8 = 29.3 and Best@9 = 29.8. The text (Sec. 5.1.1 and App. B.2) says 29.8@8, and Pass@8 = 37.8 matches in both. Not an extraction error; v2 did not fix it. The chapter keeps the text value. https://arxiv.org/html/2412.21139v2</td>
+<td>Paper typo (paper-supported value stated: text 29.8; figure 29.3)</td>
+</tr>
+<tr>
+<td>E2</td>
+<td>Headline</td>
+<td>Lingma SWE-GPT 72B: Table 5 = 30.2 Verified, Table 9 = 28.8</td>
+<td>Both values are still in v2: Table 5 "Ma et al. (2024), 72B 22.0 / 30.2"; Table 9 "Lingma SWE-GPT (v0925) 72B ... 28.8" (Table 9 cites swebench.com, accessed 21 Dec 2024). The paper does not explain the gap. https://arxiv.org/html/2412.21139v2</td>
+<td>Paper typo (inconsistency kept in v2; neither value can be preferred from the paper)</td>
+</tr>
+<tr>
+<td>E3</td>
+<td>Headline</td>
+<td>Abstract: "up to 19% absolute gains"</td>
+<td>v2 abstract unchanged. Stated gains are +12.3 (Lite), +13.6 (Verified) for the agent and +11.4 from the verifier; the paper never names the pair behind "19%". https://arxiv.org/abs/2412.21139</td>
+<td>Could not verify</td>
+</tr>
+<tr>
+<td>E4</td>
+<td>Self-improvement, data balance</td>
+<td>No cap reported for the OpenHands on-policy run</td>
+<td>Confirmed: v2 states caps only for MoatlessTools RFT (cap 2) and verifier training (2 successes per instance). https://arxiv.org/html/2412.21139v2</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E5</td>
+<td>Main-results notes</td>
+<td>Meaning of the ± values (e.g. 20.6 ± 2.1)</td>
+<td>Table 3 does not define them. App. B.1 defines mean and variance for the Pass@N/Best@N curves only (100 random subsamples, following Lightman et al. 2023).</td>
+<td>Could not verify</td>
+</tr>
+<tr>
+<td>E6</td>
+<td>Where it sits, SWE-smith subsection, Q answer, takeaways</td>
+<td>SWE-smith numbers slide-only: 50,137 tasks, 128 repos, 295 GB, about 20 human hours, USD 1,360, 40.2%, 5,016 Claude 3.7 trajectories, 7.7% vs 7.8%</td>
+<td>SWE-smith paper: 50,137 instances (Table 1), 128 repos, 295 GBs vs SWE-Gym 6 TBs (Table 2), "an estimated 18 human hours" for 128 repos, "$1360 to create", 5,016 trajectories from claude-3-7-sonnet, SWE-agent-LM-32B 40.2% Pass@1 on Verified, LM-written vs original issues 7.7 vs 7.8 (Table 5). 18 h vs SWE-Gym's 200 h matches "a tenth of the human time"; 50,137 / 2,438 = 20.6x. https://arxiv.org/abs/2504.21798</td>
+<td>Confirmed online (hours corrected 20 to 18)</td>
+</tr>
+<tr>
+<td>E7</td>
+<td>Dataset facts</td>
+<td>2,438 tasks, 11 repos, Lite 230, about 200 annotation hours, 6 TB</td>
+<td>HF dataset viewer: SWE-Gym train 2,438 rows, SWE-Gym-Lite 230 rows. Paper: "approximately 200 human annotation hours", Docker images "totaling 6 TB". https://huggingface.co/datasets/SWE-Gym/SWE-Gym</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E8</td>
+<td>Limitations</td>
+<td>Slides: 90% of Verified are small fixes, 12 repos, 5-10% erroneous tasks (citing Epoch AI)</td>
+<td>Not checked against Epoch AI's own write-up (outside this paper's sources).</td>
+<td>Could not verify</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Links worth bookmarking</strong>
+- Paper (v2, HTML with figures): https://arxiv.org/html/2412.21139v2
+- Code and data: https://github.com/SWE-Gym/SWE-Gym , https://huggingface.co/datasets/SWE-Gym/SWE-Gym
+- SWE-smith paper: https://arxiv.org/abs/2504.21798</p><div class="pager"><a href="50-reasoning-gym.html">&larr; Reasoning Gym</a><a href="52-multiturn-tooluse-art-e.html">Multi-turn tool use + ART-E &rarr;</a></div></main><script defer src="widgets.js"></script><script defer src="katex/katex.min.js"></script><script defer src="katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>

@@ -1,0 +1,1395 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Reinforcement Learning for LLMs: RLHF, RLVR and GRPO</title><link rel=stylesheet href="katex/katex.min.css"><style>body{margin:0;font:16px/1.65 Georgia,serif;color:#1d1d1f;display:flex}nav{width:290px;min-width:290px;height:100vh;position:sticky;top:0;overflow:auto;background:#f4f5f8;padding:16px;box-sizing:border-box;font:14px/1.4 system-ui}nav a{display:block;padding:6px 8px;color:#333;text-decoration:none;border-radius:6px}nav a:hover{background:#e2e6ef}main{max-width:860px;padding:24px 40px 80px}h1{border-bottom:3px solid #3b5bdb;padding-bottom:6px}h2{margin-top:2em;color:#3b5bdb}h3{color:#364fc7}code{background:#eef;padding:1px 4px;border-radius:3px}pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px}table{border-collapse:collapse}td,th{border:1px solid #ccd;padding:4px 10px}blockquote{border-left:4px solid #3b5bdb;background:#eef2ff;margin:1em 0;padding:4px 16px}details{background:#fff8e1;border:1px solid #f0d58a;border-radius:6px;padding:6px 14px;margin:10px 0}summary{cursor:pointer;font-weight:600}svg{max-width:100%;height:auto;display:block;margin:12px auto}.katex-display{overflow-x:auto;overflow-y:hidden}div.refs{background:#eef7ee;border:1px solid #b5dbb5;border-radius:8px;padding:8px 14px;font:14px/1.5 system-ui;margin:10px 0 18px}nav .grp{font:700 11px system-ui;letter-spacing:.06em;color:#3b5bdb;margin:14px 8px 2px;text-transform:uppercase}nav a .n{display:inline-block;min-width:22px;color:#889;font-size:12px}nav a.cur{background:#3b5bdb;color:#fff}nav a.cur .n{color:#cfd8ff}nav a.home{font-weight:600}.crumb{font:13px system-ui;color:#667;margin-bottom:6px}.pager{display:flex;justify-content:space-between;gap:12px;font:14px system-ui;margin:14px 0}.pager a{color:#3b5bdb;text-decoration:none;border:1px solid #cdd5f5;border-radius:6px;padding:6px 10px}.toc h2{margin-top:1.4em}.toc li{margin:4px 0}section.warmup{background:#fffbea;border:2px solid #f2c94c;border-radius:10px;padding:6px 20px 14px;margin:14px 0}section.warmup h3{color:#8a6100;margin-top:.4em}.wtag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#8a6100;margin:10px 0 0}.deeptag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#3b5bdb;border-top:3px solid #3b5bdb;padding-top:6px;margin:26px 0 4px}@media print{nav{display:none}}</style><body><nav><a class=home href=index.html><b>CS G569 Guide</b> &middot; contents</a><div class="grp">START HERE: how to use this guide</div><a href="00-roadmap.html"><span class="n">1</span>Roadmap: the story and the study loop</a><a href="02-study-references.html"><span class="n">2</span>Educative sections to read first</a><div class="grp">STAGE 0: Math you need</div><a href="01-math-prereqs.html"><span class="n">3</span>Math toolkit (softmax, KL, policy gradient, SVD, Adam)</a><div class="grp">STAGE 1: Build, shrink, adapt, decode a model</div><a href="03-atlas-foundations.html"><span class="n">4</span>Walkthrough of the 6 papers (read first)</a><a href="10-transformer.html"><span class="n">5</span>Transformer</a><a href="11-bert.html"><span class="n">6</span>BERT and Jev-like decision models</a><a href="12-lora-peft.html"><span class="n">7</span>LoRA / PEFT</a><a href="13-quantization.html"><span class="n">8</span>Quantization</a><a href="14-minillm-distillation.html"><span class="n">9</span>MiniLLM distillation</a><a href="15-decoding-sampling.html"><span class="n">10</span>Decoding and nucleus sampling</a><div class="grp">STAGE 2: Measure it (Indic evaluation)</div><a href="04-atlas-evals-and-rl.html"><span class="n">11</span>Walkthrough of Stage 2-3 readings (read first)</a><a href="20-indicxtreme.html"><span class="n">12</span>IndicXTREME</a><a href="21-indicgenbench.html"><span class="n">13</span>IndicGenBench</a><div class="grp">STAGE 3: Improve it with reward (RL for LLMs)</div><a class="cur" href="30-rl-rlhf-rlvr-grpo.html"><span class="n">14</span>RL, RLHF, RLVR, GRPO (Ch.6 notebook)</a><a href="31-deepseekmath.html"><span class="n">15</span>DeepSeekMath</a><a href="32-deepseek-r1.html"><span class="n">16</span>DeepSeek-R1</a><div class="grp">STAGE 4: Make it act (agentic RL)</div><a href="05-atlas-agentic-rl-environments.html"><span class="n">17</span>Walkthrough of Stage 4-5 readings (read first)</a><a href="40-agentic-rl.html"><span class="n">18</span>Agentic RL: Wolfe blog + Kimi-Researcher</a><div class="grp">STAGE 5: Give it worlds to learn in (RL environments)</div><a href="50-reasoning-gym.html"><span class="n">19</span>Reasoning Gym</a><a href="51-swe-gym.html"><span class="n">20</span>SWE-Gym</a><a href="52-multiturn-tooluse-art-e.html"><span class="n">21</span>Multi-turn tool use + ART-E</a><a href="53-agent-world-model.html"><span class="n">22</span>Agent World Model</a><a href="54-infiniteweb.html"><span class="n">23</span>InfiniteWeb</a><div class="grp">STAGE 6: Let it improve itself</div><a href="06-atlas-self-improvement-multiagent.html"><span class="n">24</span>Walkthrough of Stage 6-7 readings (read first)</a><a href="60-gepa.html"><span class="n">25</span>GEPA</a><a href="61-darwin-godel-machine.html"><span class="n">26</span>Darwin Godel Machine</a><a href="62-meta-harness.html"><span class="n">27</span>Meta-Harness</a><div class="grp">STAGE 7: Many agents together</div><a href="70-s3-multiagent.html"><span class="n">28</span>s3: cooperative multi-agent RL</a><div class="grp">FINAL: exam drill</div><a href="98-cross-paper.html"><span class="n">29</span>Cross-paper comparisons</a><a href="97-slide-errata.html"><span class="n">30</span>Errata: slide mistakes and paper typos</a><a href="99-cheatsheet.html"><span class="n">31</span>Cheat sheet (1 page, 2 sides)</a></nav><main><div class="pager"><a href="21-indicgenbench.html">&larr; IndicGenBench</a><a href="31-deepseekmath.html">DeepSeekMath &rarr;</a></div><div class="crumb">STAGE 3: Improve it with reward (RL for LLMs) &middot; step 14 of 31</div><h1>Reinforcement Learning for LLMs: RLHF, RLVR and GRPO</h1><div class="refs"><b>Read alongside:</b> <a href="https://github.com/rasbt/reasoning-from-scratch/blob/main/ch06/01_main-chapter-code/ch06_main.ipynb">Notebook (GitHub)</a> &middot; <a href="../../web/18_ch06_main.ipynb">Saved copy</a> &middot; <a href="https://kudhru.github.io/m26-agentic-ai-cm/rl-grpo/rl-grpo-slides.pdf">Class slides</a> &middot; <a href="04-atlas-evals-and-rl.html">Plain-language walkthrough (Paper Atlas)</a> &middot; <a href="02-study-references.html">Educative sections</a></div><section class="warmup"><div class="wtag">100-level warm-up: read this first</div><h3>100-level warm-up: learning from scores instead of answers</h3>
+<p><strong>The problem in one story.</strong> A teacher grades an essay class on a curve. She does not hand out a perfect model essay. She reads everyone's essay on the same topic, finds the class average, and tells each student only "above average" or "below average". Students who beat the average repeat what they did. Students below it change something. If every essay got the same grade, nobody learns anything from that topic. A language model can be trained the same way, with a score for each whole answer and no target text.</p>
+<p><strong>Words you need first</strong></p>
+<ul>
+<li><strong>policy</strong> = the model seen as a decision-maker that picks the next token (the model is the policy).</li>
+<li><strong>rollout</strong> = one full answer the model writes for a prompt (four rollouts means four attempts).</li>
+<li><strong>reward</strong> = a number scoring one rollout (1 for correct, 0 for wrong).</li>
+<li><strong>RLHF</strong> = reinforcement learning from human feedback. A reward model, learned from human preferences, gives the score.</li>
+<li><strong>RLVR</strong> = reinforcement learning with verifiable rewards. A program that checks the answer gives the score.</li>
+<li><strong>advantage</strong> = how much better a rollout was than its group's average (reward minus mean, divided by the spread).</li>
+<li><strong>group</strong> = the $G$ rollouts written for the same prompt (the baseline comes from this group).</li>
+<li><strong>GRPO</strong> = group relative policy optimisation. It uses the group average as the baseline, so it needs no critic network.</li>
+<li><strong>critic (value network)</strong> = an extra model that predicts the expected score, which PPO needs and GRPO drops.</li>
+</ul>
+<p><strong>The idea in 6 small steps</strong></p>
+<ol>
+<li><strong>Imitation needs targets, RL needs only scores.</strong> Humans can often say "A is better than B" but cannot write the perfect answer. A checker can say "83 is right" without dictating the working. A score on the whole answer is enough.</li>
+<li><strong>Sample several answers per prompt.</strong> Take $G$ rollouts for one prompt and score each. Example with $G=4$: rewards $(1,1,0,0)$.</li>
+<li><strong>Compare each answer to its group.</strong> The mean is 0.5. An advantage is (reward minus mean) divided by the group's standard deviation. Here the sample standard deviation is 0.5774, so the advantage of a correct rollout is $0.5/0.5774\approx0.866$ and of a wrong one is $-0.866$. Advantages in a group always add to 0.</li>
+<li><strong>Push up good answers and push down bad ones.</strong> Every token of a rollout gets the same advantage as its weight. A positive advantage is like training on your own good answer. A negative one is the opposite.</li>
+<li><strong>Rare successes teach the most.</strong> With $G=8$ and one success, the success gets $+2.47$ and each failure gets $-0.35$. The model learns most from the surprise.</li>
+<li><strong>Identical scores teach nothing.</strong> If all rollouts score 1, or all score 0, every advantage is zero and the gradient is exactly zero. All correct is fine, because the prompt is solved. All wrong is a problem, because it is the prompt the model most needs help on. If the chance of success is $p$, the chance of a useless group is $p^G+(1-p)^G$. For $p=0.05$ and $G=8$ that is about 0.66, so two out of three groups give no signal.</li>
+</ol>
+<p><strong>Picture it</strong></p>
+<p><svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <defs><marker id="wg1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#555"/></marker></defs>
+  <rect x="10" y="90" width="90" height="40" rx="6" fill="#eef2ff" stroke="#3b5bdb"/><text x="30" y="115">prompt</text>
+  <g stroke="#555" marker-end="url(#wg1)"><line x1="100" y1="100" x2="200" y2="40"/><line x1="100" y1="108" x2="200" y2="95"/><line x1="100" y1="115" x2="200" y2="150"/><line x1="100" y1="122" x2="200" y2="205"/></g>
+  <text x="104" y="68" font-size="12">sample G=4</text>
+  <g font-size="13">
+    <rect x="200" y="25" width="130" height="30" rx="4" fill="#d9f2d0" stroke="#333"/><text x="210" y="45">answer 1: r=1</text>
+    <rect x="200" y="80" width="130" height="30" rx="4" fill="#d9f2d0" stroke="#333"/><text x="210" y="100">answer 2: r=1</text>
+    <rect x="200" y="135" width="130" height="30" rx="4" fill="#f9d6d6" stroke="#333"/><text x="210" y="155">answer 3: r=0</text>
+    <rect x="200" y="190" width="130" height="30" rx="4" fill="#f9d6d6" stroke="#333"/><text x="210" y="210">answer 4: r=0</text>
+  </g>
+  <g stroke="#555" marker-end="url(#wg1)"><line x1="330" y1="40" x2="420" y2="40"/><line x1="330" y1="95" x2="420" y2="95"/><line x1="330" y1="150" x2="420" y2="150"/><line x1="330" y1="205" x2="420" y2="205"/></g>
+  <text x="425" y="45" fill="#2f9e44">advantage +0.87: push up</text>
+  <text x="425" y="100" fill="#2f9e44">advantage +0.87: push up</text>
+  <text x="425" y="155" fill="#b03030">advantage -0.87: push down</text>
+  <text x="425" y="210" fill="#b03030">advantage -0.87: push down</text>
+  <text x="200" y="237" font-size="12" fill="#555">group mean = 0.5 is the baseline</text>
+</svg></p>
+<p>One prompt, four answers, one shared baseline. No critic network appears anywhere in the figure.</p>
+<p><strong>Try it yourself</strong></p>
+<div class="widget" data-w="grpo-adv"></div>
+
+<p>What to try: edit the rewards in the group. Make one answer the only success and watch its advantage jump up. Then set all rewards equal and watch every advantage drop to zero.</p>
+<div class="widget" data-w="zero-signal"></div>
+
+<p>What to try: set the success rate $p$ low, around 0.05, and raise the group size $G$. Watch the chance of a no-signal group fall slowly. Then move $p$ to 0.5 and see how much a group of 4 or 8 helps.</p>
+<p><strong>Check yourself</strong></p>
+<ol>
+<li>What is the baseline in GRPO, and what does it replace from PPO?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>The baseline is the mean reward of the group of rollouts for the same prompt. It replaces PPO's learned critic (the value network).</p>
+</details>
+<ol start="2">
+<li>What if all four rollouts are wrong? What does the model learn from that prompt, and what can help?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>Nothing. All advantages are zero, so the gradient is zero. Larger $G$, filtering toward prompts of moderate difficulty, or resampling zero-variance groups can help.</p>
+</details>
+<ol start="3">
+<li>With $p=0.5$ and $G=4$, what is the chance that a group gives no signal?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>$p^G+(1-p)^G=0.5^4+0.5^4=0.0625+0.0625=0.125$, so one group in eight.</p>
+</details>
+<p><strong>Where to go next.</strong> In the deep chapter, read "Toy example: grading on a curve" first, then "6. GRPO" and the worked advantages table in "The math, step by step". Leave the RLHF reward model, PPO clipping and the KL estimator for a second pass.</p></section><div class="deeptag">Deep chapter starts here: the full math and the paper details</div>
+<blockquote>
+<p><strong>One-line idea.</strong> Treat the LLM as a policy that picks one token at a time. Score whole responses, either with a learned reward model of human preferences (RLHF) or with a deterministic checker (RLVR). Then push up the log-probability of responses that beat their siblings. GRPO does this with no value network: the baseline is the mean reward of a group of answers to the same prompt.</p>
+<p><strong>Assigned reading.</strong> Sebastian Raschka, <em>Build a Reasoning Model (From Scratch)</em>, Chapter 6, "Training Reasoning Models with Reinforcement Learning" (Manning, code notebook <code>ch06/01_main-chapter-code</code>, repo <code>rasbt/reasoning-from-scratch</code>, package version 0.1.16). Class slides: Dhruv Kumar, "Reinforcement Learning for LLMs: RL, RLHF, RLVR, GRPO" (BITS Pilani). Primary sources the notebook and slides lean on: Ouyang et al., <em>InstructGPT</em>, NeurIPS 2022, arXiv:2203.02155 (RLHF); Schulman et al., <em>PPO</em>, arXiv:1707.06347, 2017; Schulman et al., <em>GAE</em>, ICLR 2016, arXiv:1506.02438; Shao et al., <em>DeepSeekMath</em>, arXiv:2402.03300, 2024 (introduces GRPO); DeepSeek-AI, <em>DeepSeek-R1</em>, arXiv:2501.12948, 2025.</p>
+<p><strong>Where it sits.</strong> MiniLLM already turned distillation into a policy-gradient problem, with the teacher acting as the reward. The Decoding and Nucleus Sampling chapter showed that what we sample (temperature, top-p) sets the data a policy sees. What was still missing is a general recipe for improving a model with a <em>score</em> rather than with target tokens. This chapter supplies it: RLHF (learned reward), then RLVR (checkable reward), then GRPO (no critic). The DeepSeekMath chapter (where GRPO comes from) and the DeepSeek-R1 chapter (pure RL produces long reasoning) build directly on it, and so do the agentic-RL and RL-environment chapters, which change <em>where</em> the reward comes from.</p>
+</blockquote>
+<hr />
+<h2>Intuition first</h2>
+<h3>The story</h3>
+<p>Pre-training and SFT teach a model by imitation. At every position there is a "correct next token" and cross-entropy pulls the model toward it. That works when someone can write the target. It fails in two common situations:</p>
+<ol>
+<li><strong>We can judge but not write.</strong> A human can say "answer A is more helpful than answer B" much faster than they can write the perfect answer. That is the RLHF setting.</li>
+<li><strong>We can check but don't want to dictate.</strong> For a maths problem we know the final answer is 83. We do not want to force one particular chain of reasoning; the model should find its own. That is the RLVR setting. The notebook deliberately uses only the <code>problem</code> and <code>answer</code> fields of MATH and drops the <code>solution</code> field "to let the model explore solutions freely".</li>
+</ol>
+<p>Either way the signal is a <strong>number attached to a whole response</strong>, not a target token at each position. Reinforcement learning turns such a number into a gradient. The one identity behind all of it (proved in the Math Prereqs chapter) is the log-derivative trick:</p>
+<p>$$
+\nabla_\theta\,\mathbb{E}_{y\sim\pi_\theta}[R(y)] = \mathbb{E}_{y\sim\pi_\theta}\big[R(y)\,\nabla_\theta\log\pi_\theta(y)\big].
+$$</p>
+<p>Read it as "sample an answer, then make it more likely in proportion to how good it was". Everything else in this chapter (reward models, PPO, value networks, GAE, clipping, KL penalties, groups) is engineering to make that noisy estimate cheaper, safer and lower-variance.</p>
+<h3>The chef analogy (notebook Sec. 6.2.1, slides)</h3>
+<p>A chef (the <strong>policy</strong>) cooks several versions of a dish (<strong>rollouts</strong>, also called completions) from the same recipe (<strong>prompt</strong>). Each one is tasted and scored (<strong>rewards</strong>). The chef then adjusts technique according to which dishes beat <em>the average of this batch</em> (<strong>advantages</strong>), not some fixed external standard. That relative, within-batch comparison is the "group relative" in GRPO.</p>
+<h3>Toy example: grading on a curve</h3>
+<p>Prompt: "Half the value of $3x-9$ is $x+37$. What is $x$?" (answer 83). The notebook assumes four rollouts:</p>
+<table>
+<thead>
+<tr>
+<th>rollout</th>
+<th>verifier says</th>
+<th>reward</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>\boxed{83}</code></td>
+<td>boxed and correct</td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>The correct answer is \boxed{83}</code></td>
+<td>boxed and correct</td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>The final answer is 83</code></td>
+<td>correct but <strong>not boxed</strong></td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>We get \boxed{38}</code></td>
+<td>boxed but wrong</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>The mean reward is 0.5. The two correct rollouts are above the curve and get pushed up; the two others are below it and get pushed down. The third rollout is mathematically right but still gets pushed down. The reward function contains an <strong>implicit format reward</strong>, and the model learns that format is part of the job.</p>
+<p>Now imagine all four had been correct. Everyone is "average", every advantage is zero, and nothing is learned from this prompt. The slides call this a <strong>built-in stopping signal</strong>: once the model reliably solves a prompt, that prompt stops costing gradient. The flip side is that a prompt the model <em>never</em> solves also teaches nothing. This one fact explains a large share of GRPO's practical behaviour and of the follow-up work (DAPO's dynamic sampling, for instance).</p>
+<hr />
+<h2>Visual map</h2>
+<h3>Diagram 1: where RL sits, and RLHF vs RLVR</h3>
+<p><svg viewBox="0 0 860 400" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica,Arial,sans-serif" font-size="13">
+<defs><marker id="ar1" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#444"/></marker></defs>
+<rect x="0" y="0" width="860" height="400" fill="#fff"/>
+<rect x="20" y="40" width="150" height="56" rx="8" fill="#e7ecff" stroke="#3b5bdb"/>
+<text x="95" y="64" text-anchor="middle">Pre-training</text><text x="95" y="82" text-anchor="middle" font-size="12">next-token CE</text>
+<rect x="210" y="40" width="150" height="56" rx="8" fill="#e7ecff" stroke="#3b5bdb"/>
+<text x="285" y="64" text-anchor="middle">SFT / instruct</text><text x="285" y="82" text-anchor="middle" font-size="12">next-token CE on demos</text>
+<line x1="170" y1="68" x2="208" y2="68" stroke="#444" marker-end="url(#ar1)"/>
+<line x1="360" y1="60" x2="420" y2="40" stroke="#444" marker-end="url(#ar1)"/>
+<line x1="360" y1="78" x2="420" y2="230" stroke="#444" marker-end="url(#ar1)"/>
+<path d="M95,96 C95,320 300,330 418,300" fill="none" stroke="#2b8a3e" stroke-dasharray="6,4" marker-end="url(#ar1)"/>
+<text x="120" y="300" fill="#2b8a3e" font-size="12">R1-Zero: RLVR straight on the base model</text>
+<rect x="420" y="12" width="420" height="170" rx="10" fill="#fff4e0" stroke="#e8890c"/>
+<text x="630" y="32" text-anchor="middle" font-weight="bold">RLHF (InstructGPT 2022)</text>
+<rect x="436" y="46" width="120" height="50" rx="6" fill="#fff" stroke="#e8890c"/>
+<text x="496" y="66" text-anchor="middle" font-size="12">humans rank</text><text x="496" y="84" text-anchor="middle" font-size="12">y_w over y_l</text>
+<rect x="576" y="46" width="120" height="50" rx="6" fill="#fff" stroke="#e8890c"/>
+<text x="636" y="66" text-anchor="middle" font-size="12">reward model</text><text x="636" y="84" text-anchor="middle" font-size="12">Bradley-Terry loss</text>
+<rect x="716" y="46" width="110" height="50" rx="6" fill="#fff" stroke="#e8890c"/>
+<text x="771" y="66" text-anchor="middle" font-size="12">PPO on policy</text><text x="771" y="84" text-anchor="middle" font-size="12">+ KL to SFT</text>
+<line x1="556" y1="71" x2="574" y2="71" stroke="#444" marker-end="url(#ar1)"/>
+<line x1="696" y1="71" x2="714" y2="71" stroke="#444" marker-end="url(#ar1)"/>
+<text x="630" y="122" text-anchor="middle" font-size="12">reward = learned LLM score r_phi(x, y)</text>
+<text x="630" y="142" text-anchor="middle" font-size="12">good for: style, helpfulness, harmlessness</text>
+<text x="630" y="162" text-anchor="middle" font-size="12">risk: reward hacking the learned scorer</text>
+<rect x="420" y="210" width="420" height="170" rx="10" fill="#e6f7ea" stroke="#2b8a3e"/>
+<text x="630" y="230" text-anchor="middle" font-weight="bold">RLVR (DeepSeek-R1 2025)</text>
+<rect x="436" y="244" width="120" height="50" rx="6" fill="#fff" stroke="#2b8a3e"/>
+<text x="496" y="264" text-anchor="middle" font-size="12">sample G</text><text x="496" y="282" text-anchor="middle" font-size="12">rollouts</text>
+<rect x="576" y="244" width="120" height="50" rx="6" fill="#fff" stroke="#2b8a3e"/>
+<text x="636" y="264" text-anchor="middle" font-size="12">verifier</text><text x="636" y="282" text-anchor="middle" font-size="12">answer / tests</text>
+<rect x="716" y="244" width="110" height="50" rx="6" fill="#fff" stroke="#2b8a3e"/>
+<text x="771" y="264" text-anchor="middle" font-size="12">GRPO (or PPO)</text><text x="771" y="282" text-anchor="middle" font-size="12">update</text>
+<line x1="556" y1="269" x2="574" y2="269" stroke="#444" marker-end="url(#ar1)"/>
+<line x1="696" y1="269" x2="714" y2="269" stroke="#444" marker-end="url(#ar1)"/>
+<text x="630" y="320" text-anchor="middle" font-size="12">reward = deterministic rule, e.g. 1 if boxed answer == 83</text>
+<text x="630" y="340" text-anchor="middle" font-size="12">good for: maths, code, anything checkable</text>
+<text x="630" y="360" text-anchor="middle" font-size="12">no reward model, no preference data</text>
+</svg></p>
+<h3>Diagram 2: which networks are in memory? PPO vs GRPO vs the notebook</h3>
+<p><svg viewBox="0 0 860 330" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica,Arial,sans-serif" font-size="13">
+<defs><marker id="ar2" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#444"/></marker></defs>
+<rect x="0" y="0" width="860" height="330" fill="#fff"/>
+<text x="140" y="24" text-anchor="middle" font-weight="bold">PPO (RLHF): 4 LLM-sized nets</text>
+<rect x="20" y="40" width="110" height="44" rx="6" fill="#ffe3e3" stroke="#c92a2a"/><text x="75" y="66" text-anchor="middle">policy (train)</text>
+<rect x="150" y="40" width="110" height="44" rx="6" fill="#ffe3e3" stroke="#c92a2a"/><text x="205" y="66" text-anchor="middle">value (train)</text>
+<rect x="20" y="100" width="110" height="44" rx="6" fill="#f1f3f5" stroke="#868e96"/><text x="75" y="126" text-anchor="middle">reference (frozen)</text>
+<rect x="150" y="100" width="110" height="44" rx="6" fill="#f1f3f5" stroke="#868e96"/><text x="205" y="126" text-anchor="middle">reward (frozen)</text>
+<text x="140" y="170" text-anchor="middle" font-size="12">token rewards: r_phi at end minus beta KL per token</text>
+<text x="140" y="188" text-anchor="middle" font-size="12">advantage: GAE from V_psi, per token</text>
+<line x1="290" y1="20" x2="290" y2="310" stroke="#ccc"/>
+<text x="430" y="24" text-anchor="middle" font-weight="bold">GRPO (DeepSeekMath): 2 nets + rule</text>
+<rect x="320" y="40" width="110" height="44" rx="6" fill="#ffe3e3" stroke="#c92a2a"/><text x="375" y="66" text-anchor="middle">policy (train)</text>
+<rect x="450" y="40" width="110" height="44" rx="6" fill="#f1f3f5" stroke="#868e96"/><text x="505" y="66" text-anchor="middle">reference (frozen)</text>
+<rect x="320" y="100" width="240" height="44" rx="6" fill="#e6f7ea" stroke="#2b8a3e"/><text x="440" y="126" text-anchor="middle">verifier or reward model</text>
+<text x="440" y="170" text-anchor="middle" font-size="12">advantage: (r_i - mean) / std over G rollouts</text>
+<text x="440" y="188" text-anchor="middle" font-size="12">KL moved from reward into the loss (k3 estimator)</text>
+<line x1="580" y1="20" x2="580" y2="310" stroke="#ccc"/>
+<text x="715" y="24" text-anchor="middle" font-weight="bold">Notebook ch06: 1 net + rule</text>
+<rect x="610" y="40" width="210" height="44" rx="6" fill="#ffe3e3" stroke="#c92a2a"/><text x="715" y="66" text-anchor="middle">policy Qwen3-0.6B base (train)</text>
+<rect x="610" y="100" width="210" height="44" rx="6" fill="#e6f7ea" stroke="#2b8a3e"/><text x="715" y="126" text-anchor="middle">reward_rlvr: boxed and correct</text>
+<text x="715" y="170" text-anchor="middle" font-size="12">no KL (beta = 0), no old policy</text>
+<text x="715" y="188" text-anchor="middle" font-size="12">one update per batch, so ratio = 1</text>
+<rect x="20" y="220" width="820" height="90" rx="8" fill="#fffbe6" stroke="#e8890c"/>
+<text x="430" y="244" text-anchor="middle">Removing the value net is what saves memory and compute: in PPO it is another model</text>
+<text x="430" y="264" text-anchor="middle">of comparable size to the policy that must be trained alongside it (DeepSeekMath Sec. 4.1.1).</text>
+<text x="430" y="288" text-anchor="middle">GRPO replaces the learned baseline V(s) with a Monte Carlo baseline: the group mean.</text>
+</svg></p>
+<h3>Diagram 3: one GRPO step, as the notebook implements it (stages match its code comments)</h3>
+<p><svg viewBox="0 0 860 300" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica,Arial,sans-serif" font-size="13">
+<defs><marker id="ar3" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#444"/></marker></defs>
+<rect x="0" y="0" width="860" height="300" fill="#fff"/>
+<rect x="15" y="110" width="100" height="60" rx="8" fill="#e7ecff" stroke="#3b5bdb"/><text x="65" y="136" text-anchor="middle">prompt x</text><text x="65" y="154" text-anchor="middle" font-size="12">MATH problem</text>
+<g fill="#fff" stroke="#3b5bdb"><rect x="160" y="30" width="150" height="40" rx="6"/><rect x="160" y="90" width="150" height="40" rx="6"/><rect x="160" y="150" width="150" height="40" rx="6"/><rect x="160" y="210" width="150" height="40" rx="6"/></g>
+<text x="235" y="55" text-anchor="middle" font-size="12">y1 = boxed 83</text><text x="235" y="115" text-anchor="middle" font-size="12">y2 = ... boxed 83</text><text x="235" y="175" text-anchor="middle" font-size="12">y3 = ... is 83</text><text x="235" y="235" text-anchor="middle" font-size="12">y4 = ... boxed 38</text>
+<g stroke="#444" marker-end="url(#ar3)"><line x1="115" y1="130" x2="158" y2="50"/><line x1="115" y1="135" x2="158" y2="110"/><line x1="115" y1="145" x2="158" y2="170"/><line x1="115" y1="150" x2="158" y2="230"/></g>
+<text x="135" y="20" font-size="12">1 sample (T=0.8, top-p 0.9)</text>
+<rect x="350" y="30" width="110" height="220" rx="8" fill="#e6f7ea" stroke="#2b8a3e"/>
+<text x="405" y="22" text-anchor="middle" font-size="12">2 verifier</text>
+<text x="405" y="55" text-anchor="middle">r = 1</text><text x="405" y="115" text-anchor="middle">r = 1</text><text x="405" y="175" text-anchor="middle">r = 0</text><text x="405" y="235" text-anchor="middle">r = 0</text>
+<rect x="500" y="30" width="120" height="220" rx="8" fill="#fff4e0" stroke="#e8890c"/>
+<text x="560" y="22" text-anchor="middle" font-size="12">3 group-normalise</text>
+<text x="560" y="55" text-anchor="middle">A = +0.866</text><text x="560" y="115" text-anchor="middle">A = +0.866</text><text x="560" y="175" text-anchor="middle">A = -0.866</text><text x="560" y="235" text-anchor="middle">A = -0.866</text>
+<rect x="660" y="30" width="80" height="220" rx="8" fill="#f3e8ff" stroke="#7048e8"/>
+<text x="700" y="22" text-anchor="middle" font-size="12">4 sum log p</text>
+<text x="700" y="55" text-anchor="middle">-7.92</text><text x="700" y="115" text-anchor="middle">-20.15</text><text x="700" y="175" text-anchor="middle">-16.61</text><text x="700" y="235" text-anchor="middle">-23.37</text>
+<rect x="770" y="100" width="80" height="80" rx="8" fill="#ffe3e3" stroke="#c92a2a"/>
+<text x="810" y="125" text-anchor="middle" font-size="12">5 loss</text><text x="810" y="145" text-anchor="middle" font-size="12">-mean(A lp)</text><text x="810" y="165" text-anchor="middle" font-size="12">= -2.5764</text>
+<g stroke="#444" marker-end="url(#ar3)"><line x1="310" y1="140" x2="348" y2="140"/><line x1="460" y1="140" x2="498" y2="140"/><line x1="620" y1="140" x2="658" y2="140"/><line x1="740" y1="140" x2="768" y2="140"/></g>
+<text x="430" y="285" text-anchor="middle" font-size="12">6 backward, clip grad norm to 1.0, AdamW step (lr 1e-5); then next prompt</text>
+</svg></p>
+<h3>Diagram 4: the PPO/GRPO clipped surrogate, per sample, as a function of the ratio rho</h3>
+<p><svg viewBox="0 0 860 300" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica,Arial,sans-serif" font-size="13">
+<rect x="0" y="0" width="860" height="300" fill="#fff"/>
+<text x="210" y="22" text-anchor="middle" font-weight="bold">A greater than 0 (good sample)</text>
+<line x1="40" y1="250" x2="390" y2="250" stroke="#333"/><line x1="40" y1="250" x2="40" y2="40" stroke="#333"/>
+<text x="390" y="270" text-anchor="end">rho</text><text x="48" y="48">min(rho A, clip(rho) A)</text>
+<line x1="160" y1="245" x2="160" y2="255" stroke="#333"/><text x="160" y="270" text-anchor="middle">1-eps</text>
+<line x1="200" y1="245" x2="200" y2="255" stroke="#333"/><text x="200" y="270" text-anchor="middle">1</text>
+<line x1="240" y1="245" x2="240" y2="255" stroke="#333"/><text x="240" y="270" text-anchor="middle">1+eps</text>
+<polyline points="40,250 240,130 390,130" fill="none" stroke="#1c7ed6" stroke-width="3"/>
+<text x="300" y="120" fill="#c92a2a" font-size="12">flat: zero gradient</text>
+<text x="70" y="200" fill="#1c7ed6" font-size="12">slope A: gradient flows</text>
+<line x1="470" y1="20" x2="470" y2="290" stroke="#ccc"/>
+<text x="660" y="22" text-anchor="middle" font-weight="bold">A less than 0 (bad sample)</text>
+<line x1="490" y1="60" x2="840" y2="60" stroke="#333"/><line x1="490" y1="60" x2="490" y2="280" stroke="#333"/>
+<text x="840" y="50" text-anchor="end">rho</text>
+<line x1="610" y1="55" x2="610" y2="65" stroke="#333"/><text x="610" y="50" text-anchor="middle">1-eps</text>
+<line x1="650" y1="55" x2="650" y2="65" stroke="#333"/><text x="650" y="50" text-anchor="middle">1</text>
+<line x1="690" y1="55" x2="690" y2="65" stroke="#333"/><text x="690" y="50" text-anchor="middle">1+eps</text>
+<polyline points="490,150 610,150 840,270" fill="none" stroke="#1c7ed6" stroke-width="3"/>
+<text x="500" y="140" fill="#c92a2a" font-size="12">flat: zero gradient</text>
+<text x="700" y="215" fill="#1c7ed6" font-size="12">slope A: still pushed down</text>
+<text x="660" y="295" text-anchor="middle" font-size="12">clipping only removes the incentive to move further in the direction already taken</text>
+</svg></p>
+<hr />
+<h2>The math, step by step</h2>
+<h3>1. LLM generation as an MDP</h3>
+<p>Notation (shapes in brackets):</p>
+<ul>
+<li>Prompt $x$: a token sequence of length $P$. Response $y=(y_1,\dots,y_T)$, each $y_t\in\mathcal V$ with $|\mathcal V|=151{,}936$ for Qwen3 (the notebook's <code>out_head</code> is <code>Linear(1024, 151936)</code>).</li>
+<li><strong>State</strong> $s_t=(x,y_{\lt t})$: the prompt plus the prefix generated so far.</li>
+<li><strong>Action</strong> $a_t=y_t$: the next token.</li>
+<li><strong>Policy</strong> $\pi_\theta(a_t\mid s_t)=\mathrm{softmax}(z_t)_{a_t}$, where $z_t\in\mathbb{R}^{|\mathcal V|}$ are the logits at position $t$. In practice they are modified by temperature and top-p during sampling (Decoding chapter).</li>
+<li><strong>Transition</strong>: deterministic, $s_{t+1}=s_t\Vert a_t$ (concatenation). The episode ends at EOS or at <code>max_new_tokens</code>.</li>
+<li><strong>Reward</strong>: sparse and terminal. $r_t=0$ for $t\lt T$, and $r_T=R(x,y)$. Discount $\gamma=1$, because episodes are finite and we care about the final answer only.</li>
+<li><strong>Sequence probability</strong> (chain rule):</li>
+</ul>
+<p>$$
+\pi_\theta(y\mid x)=\prod_{t=1}^{T}\pi_\theta(y_t\mid x,y_{\lt t}),\qquad \log\pi_\theta(y\mid x)=\sum_{t=1}^{T}\log\pi_\theta(y_t\mid x,y_{\lt t}).
+$$</p>
+<p>The deterministic transition is why LLM RL is "easy" as RL goes: there is no unknown environment model, and a trajectory <em>is</em> a response. It is also why we can treat the whole response as a single action of a one-step bandit, with $\pi_\theta(y\mid x)$ as the policy. The notebook and GRPO both take this view: one reward and one advantage per response.</p>
+<p><strong>Objective.</strong></p>
+<p>$$
+J(\theta)=\mathbb{E}_{x\sim\mathcal D}\;\mathbb{E}_{y\sim\pi_\theta(\cdot\mid x)}\big[R(x,y)\big].
+$$</p>
+<h3>2. Policy gradient (restated from the Math Prereqs chapter)</h3>
+<p>The Math Prereqs chapter proves (P6, P7, P8) that</p>
+<p>$$
+\nabla_\theta J=\mathbb{E}\Big[\sum_{t=1}^{T}\nabla_\theta\log\pi_\theta(y_t\mid s_t)\,\big(G_t-b(s_t)\big)\Big],\qquad G_t=\sum_{k\ge t}r_k ,
+$$</p>
+<p>for any baseline $b(s_t)$ that does not depend on $a_t$. With a terminal-only reward and $\gamma=1$, $G_t=R$ for every $t$. So <strong>every token of a response receives the same weight</strong> $R-b$:</p>
+<p>$$
+\nabla_\theta J=\mathbb{E}\big[(R-b)\,\nabla_\theta\log\pi_\theta(y\mid x)\big].
+$$</p>
+<p>The surrogate loss whose gradient is minus this (treating $R-b$ as a constant, which is what <code>.detach()</code> does in code) is</p>
+<p>$$
+\mathcal L_{\mathrm{PG}}(\theta)=-\frac1N\sum_{i=1}^{N}A_i\sum_{t=1}^{T_i}\log\pi_\theta\big(y^{(i)}_t\mid x^{(i)},y^{(i)}_{\lt t}\big).
+$$</p>
+<p>This is exactly the notebook's equation in Sec. 6.9, with $A_i$ the advantage of rollout $i$ and $N$ the number of rollouts. The minus sign is there because optimisers minimise.</p>
+<p><strong>Per-token reading.</strong> $\partial\mathcal L_{\mathrm{PG}}/\partial\log\pi(y_t^{(i)}\mid\cdot)=-A_i/N$ for every token of rollout $i$. With the softmax score $\nabla_z\log\pi(a)=e_a-\pi$ (Math Prereqs 0.6), each token takes a cross-entropy step toward itself, scaled by $A_i/N$. A positive advantage is like SFT on your own sample; a negative one is "anti-SFT". For the notebook batch, $-A/4=(-0.2165,-0.2165,+0.2165,+0.2165)$ (computed): the first two rollouts are pushed up, the last two down.</p>
+<h3>3. RLHF, stage 1 and 2: SFT and the reward model</h3>
+<p><strong>Stage 1 (SFT).</strong> Fine-tune the pre-trained model on human demonstrations with the usual next-token cross-entropy. This gives $\pi^{\mathrm{SFT}}$, which also serves as the reference policy $\pi_{\mathrm{ref}}$ later.</p>
+<p><strong>Stage 2 (reward model).</strong> Humans compare two responses $y_w$ (preferred) and $y_l$ (rejected) to the same prompt $x$. A reward model $r_\phi(x,y)\in\mathbb{R}$ is usually the SFT model with its LM head replaced by a scalar head reading the last token's hidden state.</p>
+<p><em>Bradley-Terry derivation.</em> Assume each response has a latent "quality" $r$, and that the probability a human prefers $y_w$ follows a Luce choice rule over $e^{r}$:</p>
+<p>$$
+P(y_w\succ y_l\mid x)=\frac{e^{r(x,y_w)}}{e^{r(x,y_w)}+e^{r(x,y_l)}}.
+$$</p>
+<p>Divide numerator and denominator by $e^{r(x,y_w)}$:</p>
+<p>$$
+P(y_w\succ y_l\mid x)=\frac{1}{1+e^{-(r(x,y_w)-r(x,y_l))}}=\sigma\big(r(x,y_w)-r(x,y_l)\big).
+$$</p>
+<p>Maximum likelihood over a dataset $\mathcal D_{\mathrm{pref}}$ of triples $(x,y_w,y_l)$ means minimising the negative log-likelihood:</p>
+<p>$$
+\mathcal L_{\mathrm{RM}}(\phi)=-\,\mathbb{E}_{(x,y_w,y_l)}\Big[\log\sigma\big(r_\phi(x,y_w)-r_\phi(x,y_l)\big)\Big].
+$$</p>
+<p>Gradient, with $\Delta=r_w-r_l$ and $\frac{d}{d\Delta}\log\sigma(\Delta)=1-\sigma(\Delta)=\sigma(-\Delta)$:</p>
+<p>$$
+\nabla_\phi\mathcal L_{\mathrm{RM}}=-\,\sigma(-\Delta)\,\big(\nabla_\phi r_\phi(x,y_w)-\nabla_\phi r_\phi(x,y_l)\big).
+$$</p>
+<p>The weight $\sigma(-\Delta)$ is large when the model currently ranks the pair the wrong way round and goes to 0 once the pair is confidently correct. It works like logistic regression on reward differences.</p>
+<p><em>Worked numbers (computed).</em></p>
+<table>
+<thead>
+<tr>
+<th>$r_w$</th>
+<th>$r_l$</th>
+<th>$P(y_w\succ y_l)$</th>
+<th>loss</th>
+<th>$\partial\mathcal L/\partial r_w$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.5</td>
+<td>0.3</td>
+<td>0.7685</td>
+<td>0.2633</td>
+<td>-0.2315</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>1.5</td>
+<td>0.2315</td>
+<td>1.4633</td>
+<td>-0.7685</td>
+</tr>
+<tr>
+<td>2.0</td>
+<td>2.0</td>
+<td>0.5</td>
+<td>0.6931</td>
+<td>-0.5</td>
+</tr>
+<tr>
+<td>11.5</td>
+<td>10.3</td>
+<td>0.7685</td>
+<td>0.2633</td>
+<td>-0.2315</td>
+</tr>
+</tbody>
+</table>
+<p>The first and last rows are identical: <strong>the reward is identified only up to an additive constant per prompt</strong>. Only differences matter. That is one reason RL on top of a reward model always uses a baseline or normalisation. InstructGPT collected rankings of $K$ responses per prompt and used all $\binom K2$ pairs from a ranking together, with $K$ between 4 and 9 (see Errata E1).</p>
+<h3>4. RLHF, stage 3: the KL-regularised objective and PPO</h3>
+<p><strong>Objective.</strong> Maximise reward while staying close to the SFT model:</p>
+<p>$$
+\max_\theta\;\mathbb{E}_{x}\,\mathbb{E}_{y\sim\pi_\theta}\big[r_\phi(x,y)\big]-\beta\,\mathrm{KL}\big(\pi_\theta(\cdot\mid x)\,\Vert\,\pi_{\mathrm{ref}}(\cdot\mid x)\big).
+$$</p>
+<p>Why the KL term? $r_\phi$ is a learned model that is only accurate near the distribution it was trained on. A policy that wanders far away will find inputs where $r_\phi$ is wrong and high: <strong>reward hacking</strong> (over-optimisation). The KL term is an anchor that keeps the policy where the reward model can be trusted, and it keeps the text fluent.</p>
+<p><strong>PPO's per-token reward</strong> (DeepSeekMath Eq. 2, describing standard RLHF-PPO):</p>
+<p>$$
+r_t=r_\phi(q,o_{\le t})\,\mathbb 1[t=T]-\beta\log\frac{\pi_\theta(o_t\mid q,o_{\lt t})}{\pi_{\mathrm{ref}}(o_t\mid q,o_{\lt t})}.
+$$</p>
+<p>Summed over $t$, the second term is $-\beta\log\frac{\pi_\theta(o\mid q)}{\pi_{\mathrm{ref}}(o\mid q)}$, a one-sample estimate of $-\beta\,\mathrm{KL}$. So the KL is folded into the reward.</p>
+<p><strong>Value network and GAE.</strong> PPO trains a critic $V_\psi(s_t)$ to predict the return from each prefix. Generalised Advantage Estimation (Schulman et al. 2015) forms TD errors and mixes them geometrically:</p>
+<p>$$
+\delta_t=r_t+\gamma V_\psi(s_{t+1})-V_\psi(s_t),\qquad \hat A_t=\sum_{l\ge0}(\gamma\lambda)^l\,\delta_{t+l}.
+$$</p>
+<p>$\lambda=0$ gives $\hat A_t=\delta_t$ (low variance, biased by critic errors). $\lambda=1$ gives $\hat A_t=G_t-V(s_t)$ (unbiased Monte Carlo, high variance). The value target is $\hat A_t+V_\psi(s_t)$.</p>
+<p><em>Worked GAE example (computed).</em> A 4-token response, $\beta=0.1$, per-token log-ratios $(0.02,-0.01,0.03,0.01)$, reward model score 1.0 at the end, $\gamma=1$, critic values $V=(0.5,0.55,0.6,0.8)$ and $V(s_5)=0$ (terminal).</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>$t=1$</th>
+<th>$t=2$</th>
+<th>$t=3$</th>
+<th>$t=4$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$r_t$</td>
+<td>-0.002</td>
+<td>0.001</td>
+<td>-0.003</td>
+<td>0.999</td>
+</tr>
+<tr>
+<td>$\delta_t$</td>
+<td>0.048</td>
+<td>0.051</td>
+<td>0.197</td>
+<td>0.199</td>
+</tr>
+<tr>
+<td>$\hat A_t$, $\lambda=0$</td>
+<td>0.048</td>
+<td>0.051</td>
+<td>0.197</td>
+<td>0.199</td>
+</tr>
+<tr>
+<td>$\hat A_t$, $\lambda=0.95$</td>
+<td>0.4449</td>
+<td>0.4177</td>
+<td>0.3861</td>
+<td>0.199</td>
+</tr>
+<tr>
+<td>$\hat A_t$, $\lambda=1$</td>
+<td>0.495</td>
+<td>0.447</td>
+<td>0.396</td>
+<td>0.199</td>
+</tr>
+</tbody>
+</table>
+<p>With $\lambda=1$, $\hat A_1=\sum_t r_t-V(s_1)=0.995-0.5$. The critic lets PPO give <em>different</em> credit to different tokens. GRPO gives up this per-token credit assignment and hands the same advantage to every token of a response.</p>
+<p><strong>PPO clipped objective</strong> (DeepSeekMath Eq. 1, from Schulman et al. 2017):</p>
+<p>$$
+\mathcal J_{\mathrm{PPO}}(\theta)=\mathbb{E}_{q,\,o\sim\pi_{\theta_{\mathrm{old}}}}\frac1{|o|}\sum_{t=1}^{|o|}\min\Big[\rho_t\hat A_t,\;\mathrm{clip}(\rho_t,1-\varepsilon,1+\varepsilon)\,\hat A_t\Big],\qquad \rho_t=\frac{\pi_\theta(o_t\mid q,o_{\lt t})}{\pi_{\theta_{\mathrm{old}}}(o_t\mid q,o_{\lt t})}.
+$$</p>
+<p>$\rho_t$ is an importance weight (Math Prereqs 0.8). It lets PPO take several gradient steps on one batch sampled from $\pi_{\theta_{\mathrm{old}}}$. Clipping stops those steps from moving the policy too far from the one that produced the data.</p>
+<p><strong>Why RLHF-PPO is heavy.</strong> Per step: generate with the policy; run the reward model on each response; run the reference model on every token (for the KL); run the critic on every token; backprop through policy <em>and</em> critic. Four LLM-sized networks, two being trained, each needing optimiser state (Adam keeps two extra copies per trained parameter). The critic must also learn to predict the value of a <em>partial</em> answer from a sparse terminal reward, which is hard and noisy, and a bad critic gives bad advantages.</p>
+<h3>5. RLVR: verifiable rewards</h3>
+<p>Replace $r_\phi$ with a deterministic program. For maths, the notebook's <code>reward_rlvr</code>:</p>
+<p>$$
+R(x,y)=\begin{cases}1 &amp; \text{if }y\text{ contains a }\texttt{\textbackslash boxed\{}\cdot\texttt{\}}\text{ and its content matches the ground truth}\\0&amp;\text{otherwise.}\end{cases}
+$$</p>
+<p>For code, the reward is "compiles and passes tests". Properties:</p>
+<ul>
+<li><strong>No reward model</strong>: one LLM fewer, and no preference data.</li>
+<li><strong>Hard to hack in the usual way</strong>: the checker has no "off-distribution" region where it is wrong. It can still be hacked through loopholes in the checker (a too-lenient answer parser, or tests that do not cover the spec). It is also only as broad as what can be checked.</li>
+<li><strong>Binary and sparse</strong>: most information-theoretic problems come from here, such as zero-signal groups and no partial credit.</li>
+<li>DeepSeek-R1 tried process reward models that score intermediate steps; per the notebook and slides, these attempts were unsuccessful, and final-answer rewards alone worked better.</li>
+</ul>
+<h3>6. GRPO</h3>
+<p><strong>Full objective</strong> (DeepSeekMath Eq. 3, outcome supervision). For each question $q$, sample a group $\{o_1,\dots,o_G\}\sim\pi_{\theta_{\mathrm{old}}}(\cdot\mid q)$ and score them $r_1,\dots,r_G$:</p>
+<p>$$
+\mathcal J_{\mathrm{GRPO}}(\theta)=\mathbb{E}\,\frac1G\sum_{i=1}^{G}\frac1{|o_i|}\sum_{t=1}^{|o_i|}\Big\{\min\Big[\rho_{i,t}\hat A_{i,t},\ \mathrm{clip}(\rho_{i,t},1-\varepsilon,1+\varepsilon)\hat A_{i,t}\Big]-\beta\,\mathbb{D}_{\mathrm{KL}}\big[\pi_\theta\Vert\pi_{\mathrm{ref}}\big]\Big\},
+$$</p>
+<p>with</p>
+<p>$$
+\rho_{i,t}=\frac{\pi_\theta(o_{i,t}\mid q,o_{i,\lt t})}{\pi_{\theta_{\mathrm{old}}}(o_{i,t}\mid q,o_{i,\lt t})},\qquad \hat A_{i,t}=\tilde r_i=\frac{r_i-\mathrm{mean}(r)}{\mathrm{std}(r)}\quad\text{for all }t.
+$$</p>
+<p><strong>KL estimator</strong> (DeepSeekMath Eq. 4, Schulman's "k3"), per token, with $u=\pi_{\mathrm{ref}}(o_{i,t}\mid\cdot)/\pi_\theta(o_{i,t}\mid\cdot)$:</p>
+<p>$$
+\mathbb{D}_{\mathrm{KL}}=u-\log u-1\ \ge 0 .
+$$</p>
+<p>Three differences from PPO:</p>
+<ol>
+<li><strong>No critic.</strong> The baseline is the group mean, a Monte Carlo estimate of $V(q)=\mathbb{E}_{o\sim\pi}[R(q,o)]$ computed from samples we needed anyway.</li>
+<li><strong>KL moves from the reward into the loss.</strong> That keeps the advantage clean: it is a pure function of the task rewards, so the group normalisation is not polluted by per-token KL terms.</li>
+<li><strong>Normalisation by the group's std.</strong> This makes advantages scale-free per prompt (more on its side effects below).</li>
+</ol>
+<p><strong>Notebook formula</strong> (Sec. 6.7), with $\epsilon=10^{-4}$ and <code>torch.std</code> (sample std, divisor $G-1$):</p>
+<p>$$
+A_i=\frac{r_i-\mu_r}{\sigma_r+\epsilon}.
+$$</p>
+<p><strong>Worked advantages (computed, sample std, $\epsilon=10^{-4}$).</strong></p>
+<table>
+<thead>
+<tr>
+<th>$G$</th>
+<th>rewards</th>
+<th>advantages</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4</td>
+<td>(1,1,0,0)</td>
+<td>(0.8659, 0.8659, -0.8659, -0.8659)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>(1,0,0,0)</td>
+<td>(1.4997, -0.4999, -0.4999, -0.4999)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>(1,1,1,0)</td>
+<td>(0.4999, 0.4999, 0.4999, -1.4997)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>(1,0,0,0,0,0)</td>
+<td>(2.0407, -0.4081 x5)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>(1,1,0,0,0,0)</td>
+<td>(1.2907 x2, -0.6454 x4)</td>
+</tr>
+<tr>
+<td>8</td>
+<td>(1,0,...,0)</td>
+<td>(2.4742, -0.3535 x7)</td>
+</tr>
+<tr>
+<td>8</td>
+<td>(1,...,1,0)</td>
+<td>(0.3535 x7, -2.4742)</td>
+</tr>
+<tr>
+<td>8</td>
+<td>(1,1,1,1,0,0,0,0)</td>
+<td>(0.9352 x4, -0.9352 x4)</td>
+</tr>
+<tr>
+<td>any</td>
+<td>all 0 or all 1</td>
+<td>all 0</td>
+</tr>
+<tr>
+<td>5</td>
+<td>(0.9,0.2,0.5,0.5,0.1) continuous</td>
+<td>(1.4689, -0.7664, 0.1916, 0.1916, -1.0857)</td>
+</tr>
+</tbody>
+</table>
+<p>With the population std (divisor $G$), $(1,1,0,0)$ gives $\pm0.9998$ instead of $\pm0.8659$. The slides note the notebook uses the sample std. Advantages always sum to 0 within a group.</p>
+<p>Pattern: <strong>a rare success gets a large positive advantage and the failures a small negative one, and vice versa.</strong> For $G=8$ with one success, $+2.47$ vs $-0.35$. The model learns most from the surprising outcome.</p>
+<h3>7. The notebook's specialisation of GRPO</h3>
+<p>The notebook implements the special case</p>
+<ul>
+<li>$\beta=0$ (no KL term; Chapter 7 adds one),</li>
+<li>one gradient step per batch, so $\pi_{\theta_{\mathrm{old}}}=\pi_\theta$ at the moment of the update. The ratio is then $\rho=1$ with gradient $\nabla\rho=\nabla\log\pi_\theta$, and the min/clip are inactive. DeepSeekMath's appendix notes the same simplification: with a single update after each exploration stage, the min and clip can be removed,</li>
+<li>sequence-sum log-probabilities with a plain mean over rollouts, instead of DeepSeekMath's per-response $1/|o_i|$ average.</li>
+</ul>
+<p>So the notebook's loss is exactly $\mathcal L_{\mathrm{PG}}$ from Sec. 2 with $A_i$ from Sec. 6. That is REINFORCE with a group-normalised baseline.</p>
+<p><strong>Full numeric check of the notebook's batch (computed).</strong> $A=(0.8659,0.8659,-0.8659,-0.8659)$ and sequence log-probs $(-7.9243,-20.1546,-16.6130,-23.3677)$:</p>
+<p>$$
+\mathcal L_{\mathrm{PG}}=-\tfrac14\big[0.8659(-7.9243-20.1546)-0.8659(-16.6130-23.3677)\big]=-2.5764 ,
+$$</p>
+<p>which matches the notebook output <code>tensor(-2.5764)</code>. The slides add Chapter 7's KL term, $-0.0075$, to give a total of $-2.5839$ (arithmetic checked; see Errata E2 for the KL value).</p>
+<h3>8. A full GRPO step with clipping and KL, $G=6$ (all numbers computed in code)</h3>
+<p>Suppose we take more than one gradient step per batch, so $\pi_\theta\ne\pi_{\theta_{\mathrm{old}}}$, and use <strong>sequence-level</strong> ratios (the DeepSeek-R1 convention per the slides) with $\varepsilon=0.2$ and $\beta=0.04$. Rewards $(1,0,1,0,0,1)$ give $A=\pm0.9127$.</p>
+<table>
+<thead>
+<tr>
+<th>$i$</th>
+<th>$r$</th>
+<th>$A$</th>
+<th>$\log\pi_{\mathrm{old}}$</th>
+<th>$\log\pi_\theta$</th>
+<th>$\rho$</th>
+<th>clip$(\rho)$</th>
+<th>$\rho A$</th>
+<th>clip$\cdot A$</th>
+<th>min</th>
+<th>gradient?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>+0.9127</td>
+<td>-12.0</td>
+<td>-11.7</td>
+<td>1.3499</td>
+<td>1.2</td>
+<td>1.2320</td>
+<td>1.0952</td>
+<td>1.0952</td>
+<td><strong>zero</strong> (good sample already pushed up past $1+\varepsilon$)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0</td>
+<td>-0.9127</td>
+<td>-30.0</td>
+<td>-30.4</td>
+<td>0.6703</td>
+<td>0.8</td>
+<td>-0.6118</td>
+<td>-0.7302</td>
+<td>-0.7302</td>
+<td><strong>zero</strong> (bad sample already pushed down past $1-\varepsilon$)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1</td>
+<td>+0.9127</td>
+<td>-25.0</td>
+<td>-24.6</td>
+<td>1.4918</td>
+<td>1.2</td>
+<td>1.3616</td>
+<td>1.0952</td>
+<td>1.0952</td>
+<td><strong>zero</strong></td>
+</tr>
+<tr>
+<td>4</td>
+<td>0</td>
+<td>-0.9127</td>
+<td>-8.0</td>
+<td>-7.6</td>
+<td>1.4918</td>
+<td>1.2</td>
+<td>-1.3616</td>
+<td>-1.0952</td>
+<td>-1.3616</td>
+<td>flows (bad sample became <em>more</em> likely: pessimistic term kept)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>0</td>
+<td>-0.9127</td>
+<td>-40.0</td>
+<td>-40.05</td>
+<td>0.9512</td>
+<td>0.9512</td>
+<td>-0.8682</td>
+<td>-0.8682</td>
+<td>-0.8682</td>
+<td>flows (inside the trust region)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>1</td>
+<td>+0.9127</td>
+<td>-18.0</td>
+<td>-18.5</td>
+<td>0.6065</td>
+<td>0.8</td>
+<td>0.5536</td>
+<td>0.7302</td>
+<td>0.5536</td>
+<td>flows (good sample became <em>less</em> likely: allowed to recover)</td>
+</tr>
+</tbody>
+</table>
+<p>Surrogate $\frac16\sum\min=-0.0360$, so the policy loss is $+0.0360$.</p>
+<p>KL with reference log-probs $(-12.2,-29.5,-25.3,-8.3,-39.0,-18.1)$: $u=\exp(\log\pi_{\mathrm{ref}}-\log\pi_\theta)=(0.6065,2.4596,0.4966,0.4966,2.8577,1.4918)$ and $k3=u-\log u-1=(0.1065,0.5596,0.1966,0.1966,0.8077,0.0918)$, mean $0.3265$. The naive estimator $\log\pi_\theta-\log\pi_{\mathrm{ref}}$ has mean $-0.075$ here. It is <em>negative</em>, an impossible value for a KL, which is why the always-non-negative k3 is preferred. Total loss $=0.0360+0.04\times0.3265=0.0490$.</p>
+<p><strong>The slides' example with DeepSeek-R1's loose clipping, $\varepsilon=10$:</strong> a log-prob increase of 3 nats gives $\rho=e^3=20.09$, clamped to $1+\varepsilon=11.0$ (computed). R1 used $\varepsilon=10$, very weak clipping (DeepSeek-R1 paper, Sec. 3.2.1), whereas other pipelines commonly use a much smaller value such as 0.1 to 0.2 (see Errata E3).</p>
+<h3>9. Token-level vs sequence-level ratios (slides table, see Errata E4)</h3>
+<table>
+<thead>
+<tr>
+<th>paper</th>
+<th>ratio level</th>
+<th>form</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DeepSeekMath GRPO (2024)</td>
+<td>token</td>
+<td>$\rho_{i,t}=\pi_\theta(o_{i,t}\mid q,o_{i,\lt t})/\pi_{\mathrm{old}}(o_{i,t}\mid q,o_{i,\lt t})$</td>
+</tr>
+<tr>
+<td>DeepSeek-R1 GRPO (2025)</td>
+<td>sequence</td>
+<td>$\rho_i=\pi_\theta(o_i\mid q)/\pi_{\mathrm{old}}(o_i\mid q)$</td>
+</tr>
+<tr>
+<td>DAPO (2025)</td>
+<td>token</td>
+<td>as DeepSeekMath</td>
+</tr>
+<tr>
+<td>GSPO (2025)</td>
+<td>sequence, length-normalised</td>
+<td>$s_i=\big(\pi_\theta(y_i\mid x)/\pi_{\mathrm{old}}(y_i\mid x)\big)^{1/\lvert y_i\rvert}$</td>
+</tr>
+</tbody>
+</table>
+<p>A sequence ratio is a product of $|o|$ token ratios, so it swings exponentially with length. GSPO takes the geometric mean, the $1/|y|$ power, to keep it on a per-token scale.</p>
+<hr />
+<h2>Why it works: proofs &amp; intuitions</h2>
+<h3>P1. The group mean is a biased-but-harmless baseline; leave-one-out is unbiased</h3>
+<p>Setup: one prompt, $G$ i.i.d. samples $y_i\sim\pi_\theta$, rewards $r_i$, scores $s_i=\nabla_\theta\log\pi_\theta(y_i)$. Let $g^\star=\nabla J=\mathbb{E}[r s]$.</p>
+<p><strong>Mean baseline (includes self).</strong> Estimator $\hat g=\frac1G\sum_i(r_i-\bar r)s_i$ with $\bar r=\frac1G\sum_jr_j$. For one term:</p>
+<p>$$
+\mathbb{E}[(r_i-\bar r)s_i]=\Big(1-\tfrac1G\Big)\mathbb{E}[r_is_i]-\tfrac1G\sum_{j\ne i}\mathbb{E}[r_j]\,\mathbb{E}[s_i]=\Big(1-\tfrac1G\Big)g^\star ,
+$$</p>
+<p>because $r_j$ is independent of $s_i$ for $j\ne i$ and $\mathbb{E}[s_i]=0$ (score-zero lemma, Math Prereqs P8). So $\mathbb{E}[\hat g]=(1-\frac1G)\,g^\star$. It is biased, but <strong>only in scale, not in direction</strong>. The bias comes from the sample's own reward sitting inside its baseline.</p>
+<p><strong>Leave-one-out (LOO) baseline.</strong> $b_i=\frac1{G-1}\sum_{j\ne i}r_j$ is independent of $y_i$, so $\mathbb{E}[(r_i-b_i)s_i]=g^\star$ exactly (unbiased, as in RLOO).</p>
+<p><strong>They are the same thing up to a constant.</strong> Algebra:</p>
+<p>$$
+r_i-\bar r=r_i-\frac{r_i+(G-1)b_i}{G}=\frac{G-1}{G}\,(r_i-b_i).
+$$</p>
+<p>For $(1,0,0,0)$: mean-centred $(0.75,-0.25,-0.25,-0.25)$, LOO $(1,-1/3,-1/3,-1/3)$, ratio $0.75=(G-1)/G$ (computed). A learning rate absorbs the factor, so in practice mean-centring is LOO with a slightly smaller step.</p>
+<p><strong>Simulation (computed, 400k groups, $G=4$, 5-answer softmax bandit, $J=0.524$).</strong></p>
+<table>
+<thead>
+<tr>
+<th>baseline</th>
+<th>mean of $\hat g$ (first coord; true 0.2039)</th>
+<th>total variance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>none</td>
+<td>0.2037</td>
+<td>0.0551</td>
+</tr>
+<tr>
+<td>true $V=\mathbb{E}r$</td>
+<td>0.2038</td>
+<td>0.0279</td>
+</tr>
+<tr>
+<td>group mean</td>
+<td>0.1529 $=0.75\times0.2039$</td>
+<td>0.0273</td>
+</tr>
+<tr>
+<td>leave-one-out</td>
+<td>0.2038</td>
+<td>0.0485</td>
+</tr>
+</tbody>
+</table>
+<p>LOO variance rescaled by $0.75^2$ gives $0.0273$, identical to the group mean, as the algebra predicts. Both are noisier than the oracle $V$ once on the same scale, because the baseline is estimated from only $G-1=3$ samples. That is the price of having no critic. It shrinks as $G$ grows.</p>
+<h3>P2. What dividing by the std does</h3>
+<p><strong>Within one prompt</strong> the group std is a positive scalar shared by all samples in that group. It does not change which samples go up or down. In the simulation the std-normalised estimator has mean $(0.2853,\dots)$, cosine similarity $0.9999996$ with $g^\star$. It is a rescaled gradient.</p>
+<p><strong>Across prompts</strong> it reweights. With binary rewards and success probability $p$ on a prompt, $\sigma=\sqrt{p(1-p)}$ (population form), so</p>
+<p>$$
+A_{\text{correct}}=\frac{1-p}{\sqrt{p(1-p)}}=\sqrt{\frac{1-p}{p}},\qquad A_{\text{wrong}}=-\sqrt{\frac{p}{1-p}} .
+$$</p>
+<table>
+<thead>
+<tr>
+<th>$p$</th>
+<th>$A_{\text{correct}}$</th>
+<th>$A_{\text{wrong}}$</th>
+<th>$1/\sigma$ multiplier</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.5</td>
+<td>1.0</td>
+<td>-1.0</td>
+<td>2.0</td>
+</tr>
+<tr>
+<td>0.25</td>
+<td>1.7321</td>
+<td>-0.5774</td>
+<td>2.3094</td>
+</tr>
+<tr>
+<td>0.1</td>
+<td>3.0</td>
+<td>-0.3333</td>
+<td>3.3333</td>
+</tr>
+<tr>
+<td>0.01</td>
+<td>9.9499</td>
+<td>-0.1005</td>
+<td>10.0504</td>
+</tr>
+</tbody>
+</table>
+<p>Very easy and very hard prompts (low reward variance) get their gradients multiplied up to about 10x. The slides' rationale is "grading on a curve": a spread-out group should not dominate just because its raw rewards vary more. The counter-argument (Dr. GRPO's "question-level difficulty bias", see Errata E5) is that it <strong>over-weights low-variance groups</strong>, so a few lucky successes on a nearly impossible prompt get a huge push. That is a bias in the per-prompt weighting of the overall objective. Dr. GRPO drops the std division.</p>
+<h3>P3. All-correct or all-wrong groups give exactly zero signal</h3>
+<p>If $r_1=\dots=r_G$ then $r_i-\bar r=0$ for all $i$. The numerator vanishes (the $\epsilon$ keeps the division defined), so $\mathcal L_{\mathrm{PG}}=0$ and its gradient is zero. Probability of this for a prompt with success rate $p$: $p^G+(1-p)^G$ (computed):</p>
+<table>
+<thead>
+<tr>
+<th>$G$</th>
+<th>$p=0.05$</th>
+<th>$p=0.1$</th>
+<th>$p=0.3$</th>
+<th>$p=0.5$</th>
+<th>$p=0.9$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+<td>0.905</td>
+<td>0.82</td>
+<td>0.58</td>
+<td>0.5</td>
+<td>0.82</td>
+</tr>
+<tr>
+<td>4</td>
+<td>0.8145</td>
+<td>0.6562</td>
+<td>0.2482</td>
+<td>0.125</td>
+<td>0.6562</td>
+</tr>
+<tr>
+<td>8</td>
+<td>0.6634</td>
+<td>0.4305</td>
+<td>0.0577</td>
+<td>0.0078</td>
+<td>0.4305</td>
+</tr>
+<tr>
+<td>16</td>
+<td>0.4401</td>
+<td>0.1853</td>
+<td>0.0033</td>
+<td>0.0</td>
+<td>0.1853</td>
+</tr>
+</tbody>
+</table>
+<p>Consequences:</p>
+<ul>
+<li>With $G=2$ (the notebook's default), even a perfectly balanced prompt wastes half its steps. The notebook's own <code>compute_grpo_loss</code> demo shows exactly this: two rollouts, both reward 0, advantages <code>[0.0, 0.0]</code>, loss <code>-0.0</code>. The first three steps of its training log are also zero-loss steps with <code>reward_avg=0.000</code>.</li>
+<li>A weak base model on hard problems ($p\approx0.05$) learns almost nothing from most prompts. This is why the notebook says a good model needs at least <code>num_rollouts=8</code>, and why DAPO filters zero-signal groups and resamples (dynamic sampling; see Errata E6).</li>
+<li>At the top end, zero signal is good news. The slides make this point when monitoring: an advantage std near 0 together with a reward near 1.0 means the prompt is solved.</li>
+<li><strong>Interaction with KL</strong> (slides, from Raschka Ch. 7): when advantages collapse to 0, the KL term becomes the <em>only</em> gradient. A naive KL then dominated and the run collapsed shortly after step 50 into nonsense (see Errata E7).</li>
+</ul>
+<h3>P4. Length bias: what per-token weighting does</h3>
+<p>Each token of rollout $i$ gets gradient weight $w_{i}$ on $\nabla\log\pi(o_{i,t})$:</p>
+<ul>
+<li><strong>DeepSeekMath GRPO</strong> ($\frac1G\sum_i\frac1{|o_i|}\sum_t$): $w_i=A_i/(G|o_i|)$.</li>
+<li><strong>Notebook</strong> (sequence sum, mean over rollouts): $w_i=A_i/G$.</li>
+</ul>
+<p>Take $A=-1$ (a wrong answer), lengths 10 and 100 (computed): with $1/|o|$ the per-token push-down is $-0.1$ vs $-0.01$. <strong>A long wrong answer is penalised 10x less per token than a short wrong one</strong>, so the policy drifts toward long wrong answers. For correct answers the $1/|o|$ form favours short ones. This is the length bias Dr. GRPO identified, and the reason DAPO uses a token-level loss (average over all tokens in the batch, not per sequence). With the notebook's sequence sum, every token gets the same weight regardless of length. The total push on a response then grows with its length (10 vs 100 in the example), so long rollouts dominate the batch gradient in <em>both</em> directions.</p>
+<p>The notebook also argues that summed log-probs "favor concise and correct outputs", since a longer answer has a more negative sum. That statement is about the <strong>value</strong> of $\log\pi(y)$ used as a score: in its four-rollout example the shortest correct answer has the highest value. The <strong>gradient</strong> effect is the per-token weighting above. An examiner may probe the difference.</p>
+<p>The KL term has a length problem of its own (slides): computed on summed log-probs, its magnitude grows with length, which further destabilises training (see Errata E7).</p>
+<h3>P5. Why the clipped surrogate is a safe, pessimistic objective</h3>
+<p>Write $f(\rho)=\min(\rho A,\ \mathrm{clip}(\rho,1-\varepsilon,1+\varepsilon)A)$.</p>
+<ul>
+<li>$A\gt0$: $f(\rho)=\min(\rho,1+\varepsilon)A$. Increasing $\rho$ helps until $1+\varepsilon$, then the objective is flat, with zero gradient. For $\rho\lt1-\varepsilon$, $\rho A\lt(1-\varepsilon)A$, so the unclipped term is the min and the gradient flows: a good sample that became less likely can be pulled back.</li>
+<li>$A\lt0$: $f(\rho)=\max(\rho,1-\varepsilon)A$. Decreasing $\rho$ helps until $1-\varepsilon$, then it is flat. For $\rho\gt1+\varepsilon$ the unclipped term wins and the gradient keeps pushing down.</li>
+</ul>
+<p>So $f(\rho)\le\rho A$ everywhere: it is a lower bound on the importance-sampled surrogate, equal to it inside $[1-\varepsilon,1+\varepsilon]$. Optimising a pessimistic bound that is tight near $\rho=1$ means you never get credit for moving far from $\pi_{\mathrm{old}}$. The importance weights, whose variance blows up when $\pi_\theta$ and $\pi_{\mathrm{old}}$ diverge (Math Prereqs P9), stay in a trustworthy range. Rows 1 to 6 of the $G=6$ table show all four cases. The slides' intuition: with only 4 to 8 rollouts, one sample can look dramatically more likely by chance, and clipping is a seatbelt that keeps it from dominating the update.</p>
+<p>At $\rho\equiv1$ (the notebook: one step per batch), $\nabla f=A\nabla\log\pi_\theta$, plain REINFORCE.</p>
+<h3>P6. The KL-regularised optimum, and what $\beta$ trades</h3>
+<p>Claim: for a fixed prompt, $\max_\pi\ \mathbb{E}_\pi[r]-\beta\,\mathrm{KL}(\pi\Vert\pi_{\mathrm{ref}})$ is solved by</p>
+<p>$$
+\pi^\star(y)=\frac{1}{Z}\,\pi_{\mathrm{ref}}(y)\,e^{r(y)/\beta},\qquad Z=\sum_y\pi_{\mathrm{ref}}(y)e^{r(y)/\beta}.
+$$</p>
+<p>Proof: rewrite the objective as</p>
+<p>$$
+\sum_y\pi(y)\Big[r(y)-\beta\log\frac{\pi(y)}{\pi_{\mathrm{ref}}(y)}\Big]=-\beta\sum_y\pi(y)\log\frac{\pi(y)}{\pi_{\mathrm{ref}}(y)e^{r(y)/\beta}}=-\beta\,\mathrm{KL}(\pi\Vert\pi^\star)+\beta\log Z .
+$$</p>
+<p>$\beta\log Z$ does not depend on $\pi$, and $\mathrm{KL}\ge0$ with equality iff $\pi=\pi^\star$ (Gibbs' inequality, Math Prereqs P3). So the maximum is $\beta\log Z$, attained at $\pi^\star$. $\blacksquare$</p>
+<p><em>Numbers (computed)</em>, $\pi_{\mathrm{ref}}=(0.5,0.3,0.2)$, $r=(0,1,2)$:</p>
+<table>
+<thead>
+<tr>
+<th>$\beta$</th>
+<th>$\pi^\star$</th>
+<th>$\mathbb{E}r$</th>
+<th>KL</th>
+<th>objective $=\beta\log Z$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.5</td>
+<td>(0.0367, 0.1626, 0.8008)</td>
+<td>1.7641</td>
+<td>0.9155</td>
+<td>1.3064</td>
+</tr>
+<tr>
+<td>1</td>
+<td>(0.179, 0.2919, 0.5291)</td>
+<td>1.3501</td>
+<td>0.3228</td>
+<td>1.0272</td>
+</tr>
+<tr>
+<td>2</td>
+<td>(0.325, 0.3215, 0.3534)</td>
+<td>1.0284</td>
+<td>0.0835</td>
+<td>0.8613</td>
+</tr>
+<tr>
+<td>10</td>
+<td>(0.4648, 0.3082, 0.2271)</td>
+<td>0.7623</td>
+<td>0.0031</td>
+<td>0.7309</td>
+</tr>
+</tbody>
+</table>
+<p>Small $\beta$ chases reward and drifts; large $\beta$ barely moves from $\pi_{\mathrm{ref}}$. Two further points follow. The optimum keeps support only where $\pi_{\mathrm{ref}}\gt0$: RL with KL reweights what the base model can already say, it does not invent new outputs. And rearranging gives $r=\beta\log\frac{\pi^\star}{\pi_{\mathrm{ref}}}+\beta\log Z$, the starting point of DPO.</p>
+<h3>P7. Why the k3 KL estimator is unbiased and non-negative</h3>
+<p>With $u=\pi_{\mathrm{ref}}(o)/\pi_\theta(o)$ and $o\sim\pi_\theta$: $\mathbb{E}_{\pi_\theta}[u]=\sum_o\pi_{\mathrm{ref}}(o)=1$. So $\mathbb{E}[u-1]=0$, and $\mathbb{E}[-\log u]=\mathbb{E}[\log\frac{\pi_\theta}{\pi_{\mathrm{ref}}}]=\mathrm{KL}(\pi_\theta\Vert\pi_{\mathrm{ref}})$. Hence $\mathbb{E}[k3]=\mathrm{KL}$. Non-negativity: $h(u)=u-\log u-1$ has $h(1)=0$, $h'(u)=1-1/u$ and $h''=1/u^2\gt0$, so its minimum is 0 at $u=1$. The naive one-sample estimator $-\log u$ is also unbiased but can be negative per sample, as in the $G=6$ example. $u-1$ is a zero-mean control variate that cancels much of that noise.</p>
+<h3>P8. Why a critic is unnecessary here, and when you would miss it</h3>
+<p>A critic earns its keep when rewards arrive along the trajectory and credit must be assigned to particular steps. In RLVR the reward is terminal and binary. All tokens of a response share $G_t=R$, and a learned $V(s_t)$ would have to predict success probability from a partial maths solution, a hard regression from a sparse signal. The group mean estimates $V(q)$ directly at the prompt, which is all that a terminal-reward, response-level advantage needs. It also scales with nothing but compute you already spend (rollouts). You lose per-token credit assignment: every token of a correct answer is reinforced, including irrelevant or wrong intermediate steps. Long multi-turn agent episodes with intermediate rewards are where that loss starts to hurt (see the agentic-RL chapters).</p>
+<h3>P9. A tiny end-to-end check: GRPO learns, then goes quiet</h3>
+<p>A softmax policy over 5 answers, with the wrong answer favoured initially ($P(\text{correct})=0.088$). REINFORCE with group advantages, learning rate 0.5, 300 steps (computed):</p>
+<table>
+<thead>
+<tr>
+<th>setting</th>
+<th>P(correct) at step 0 / 50 / 100 / 200 / 299</th>
+<th>zero-signal steps out of 300</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$G=4$, std-normalised</td>
+<td>0.088 / 0.962 / 0.976 / 0.993 / 0.997</td>
+<td>268</td>
+</tr>
+<tr>
+<td>$G=4$, mean only</td>
+<td>0.088 / 0.842 / 0.963 / 0.984 / 0.991</td>
+<td>247</td>
+</tr>
+<tr>
+<td>$G=8$, std-normalised</td>
+<td>0.088 / 0.977 / 0.991 / 0.997 / 0.997</td>
+<td>265</td>
+</tr>
+<tr>
+<td>$G=8$, mean only</td>
+<td>0.088 / 0.915 / 0.969 / 0.989 / 0.990</td>
+<td>234</td>
+</tr>
+</tbody>
+</table>
+<p>The large zero-signal counts are mostly <em>late</em> steps where every rollout is already correct: the "stopping signal" at work. Std-normalisation sped up early learning here because it inflates the rare-success advantage when $p$ is small (P2).</p>
+<hr />
+<h2>What the notebook does (code walk-through)</h2>
+<p>The notebook trains <strong>Qwen3-0.6B base</strong> with RLVR plus a stripped-down GRPO on MATH. It describes this as similar in spirit to DeepSeek-R1-Zero but tiny, since a comparable full run "would cost multiple hundreds of thousands of dollars in GPU costs".</p>
+<p><strong>Sec. 6.1 (framing).</strong> Inference-time scaling spends compute per answer; training-time scaling (RL) spends it during training, and the two combine. RL is post-training on sequence-level objectives. RLHF dates to InstructGPT (2022) and needs a separate, expensive reward model. RLVR replaces it with deterministic checks, popularised by DeepSeek-R1. PPO would work for RLVR, but GRPO is lighter because it needs no value LLM.</p>
+<p><strong>Sec. 6.3 (model).</strong> <code>load_model_and_tokenizer(which_model="base")</code> loads <code>qwen3-0.6B-base.pth</code>. The printed architecture: 28 transformer blocks, embedding dimension 1024, grouped-query attention (query projection 1024 to 2048, key and value 1024 to 1024), q/k RMSNorm, gated feed-forward 1024 to 3072, vocabulary 151,936. A first generation on the $3x-9$ prompt (temperature 0.9, top-p 0.9) outputs just <code>\boxed{58}</code>, which is wrong. The base model often answers tersely and incorrectly.</p>
+<p><strong>Sec. 6.4 (data).</strong> <code>load_math_train</code> downloads <code>math_full_minus_math500.json</code>: <strong>12,000</strong> MATH problems that <strong>exclude the MATH-500 evaluation set</strong>, to avoid train/test leakage. Each record has <code>problem</code>, <code>solution</code>, <code>answer</code>, <code>level</code>, <code>type</code>. Only <code>problem</code> and <code>answer</code> are used. Training on <code>solution</code> would be SFT on one particular style; RLVR lets the model find its own path.</p>
+<p><strong>Sec. 6.5 (rollouts): <code>sample_response</code>.</strong></p>
+<ul>
+<li>Decorated with <code>@torch.no_grad()</code>. <code>@torch.inference_mode()</code> breaks training, because inference tensors cannot later be saved for backward. Sampling needs no gradient; the log-probs are recomputed with gradients in Stage 4.</li>
+<li>Encodes the prompt, prefills a <code>KVCache</code>, then loops up to <code>max_new_tokens</code>: divide logits by temperature, softmax, <code>top_p_filter</code>, <code>torch.multinomial</code> sample, append, stop at EOS, and otherwise feed the single new token through the cached model.</li>
+<li>Returns <code>(full_token_ids, prompt_len, decoded_text)</code>.</li>
+<li>With seed 0 it outputs <code>\boxed{58}&lt;|endoftext|&gt;</code>. With seed 5 it writes a full step-by-step solution ending in <code>\boxed{83}</code>. <strong>The same model has both behaviours in its sampling distribution.</strong> RL's job is to shift mass toward the second. (Compare P6: RL reweights what the base model can already produce.)</li>
+<li>For the walk-through, four hand-written rollouts are used (the table in Intuition first).</li>
+</ul>
+<p><strong>Sec. 6.6 (rewards): <code>reward_rlvr</code>.</strong></p>
+<pre><code class="language-python">def reward_rlvr(answer_text, ground_truth):
+    extracted = extract_final_candidate(answer_text, fallback=None)  # require \boxed{}
+    if not extracted:
+        return 0.0
+    return float(grade_answer(extracted, ground_truth))
+</code></pre>
+<p><code>fallback=None</code> is the implicit format reward: no <code>\boxed{}</code>, no credit, even if the number is right. Output: rewards <code>1.0, 1.0, 0.0, 0.0</code>.</p>
+<p><strong>Sec. 6.7 (advantages).</strong> <code>advantages = (rewards - rewards.mean()) / (rewards.std() + 1e-4)</code> gives <code>[0.8659, 0.8659, -0.8659, -0.8659]</code>. The notebook notes that identical rewards mean no update.</p>
+<p><strong>Sec. 6.8 (sequence log-probs).</strong></p>
+<ul>
+<li>The Chapter 5 function <code>avg_logprob_answer</code> (mean token log-prob, inference mode) gives <code>-0.0613</code> for the seed-5 answer. Multiplying by the number of answer tokens gives <code>-16.2390</code>.</li>
+<li>GRPO needs the <strong>sum</strong>, not the mean: one advantage per sequence must multiply the log-likelihood of the whole sequence, and averaging "would implicitly rescale the learning signal by sequence length".</li>
+<li><code>sequence_logprob_draft</code>: forward the full sequence, <code>log_softmax</code>, and for positions <code>prompt_len-1 .. len-2</code> pick the log-prob of the actual next token, then sum. Result <code>-16.2998</code> (with <code>grad_fn</code>), close to <code>-16.2390</code>; the gap is floating-point rounding.</li>
+<li><code>sequence_logprob</code> (final version) does the same with <code>gather</code>:</li>
+</ul>
+<pre><code class="language-python">logprobs = torch.log_softmax(logits, dim=-1)
+selected = logprobs[:-1].gather(1, token_ids[1:].unsqueeze(-1)).squeeze(-1)
+return torch.sum(selected[prompt_len - 1:])
+</code></pre>
+<p>The shift by one is because position $t$'s logits predict token $t+1$. Slicing from <code>prompt_len - 1</code> keeps only response tokens. <code>log_softmax</code> is used rather than <code>log(softmax(...))</code> for numerical stability.
+- For the four rollouts: <code>-7.9243, -20.1546, -16.6130, -23.3677</code>. The shortest correct answer scores highest, and the wrong answer lowest.</p>
+<p><strong>Sec. 6.9 (loss).</strong> <code>pg_loss = -(advantages.detach() * logps).mean()</code> gives <code>-2.5764</code>. <code>.detach()</code> makes advantages constants; the minus sign is because optimisers minimise.</p>
+<p><strong>Sec. 6.10 (<code>compute_grpo_loss</code>).</strong> For one MATH example it renders the prompt, switches to <code>eval()</code> mode, and for each of <code>num_rollouts</code> (asserted at least 2): Stage 1 sample, Stage 2 reward, Stage 4 <code>sequence_logprob</code> (with gradients, inside the loop to avoid a second loop). It then restores <code>train()</code> mode, builds advantages (Stage 3) and the loss (Stage 5), with the comment "In the next chapter we add a KL term here". It returns stats plus <code>loss_tensor</code>. The demo on <code>math_train[4]</code> (the Sam 20-day problem, answer 6) with 2 rollouts produces <code>' 14'</code> (4 tokens) and a 256-token truncated derivation. Both have reward 0, so the loss is zero: P3 in action.</p>
+<p><strong>Sec. 6.11 (<code>train_rlvr_grpo</code>).</strong> A standard PyTorch loop around Stage 4:</p>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>AdamW(model.parameters(), lr=1e-5)</code>, <code>model.train()</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>loop over steps; <code>example = math_data[step % len(math_data)]</code> (one prompt per step, no batching)</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>optimizer.zero_grad()</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>compute_grpo_loss(...)</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>loss_tensor.backward()</code>, then <code>clip_grad_norm_(..., 1.0)</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>optimizer.step()</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td>log <code>reward_avg</code>, <code>avg_response_len</code> to CSV</td>
+</tr>
+<tr>
+<td>8</td>
+<td>checkpoint every <code>checkpoint_every</code> steps; on Ctrl-C save an <code>-interrupt</code> checkpoint</td>
+</tr>
+</tbody>
+</table>
+<p>Gradient-norm clipping is a separate safety device from PPO ratio clipping: it bounds the size of the parameter update, not the policy ratio.</p>
+<p><strong>Hyperparameters of the demo run:</strong> 50 steps, <code>num_rollouts=4</code>, <code>max_new_tokens=512</code>, temperature 0.8, top-p 0.9, lr $10^{-5}$, checkpoint every 5 steps, seed 0. Log before it was interrupted at step 6:</p>
+<table>
+<thead>
+<tr>
+<th>step</th>
+<th>loss</th>
+<th>reward_avg</th>
+<th>avg_resp_len</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>-0.0000</td>
+<td>0.000</td>
+<td>88.0</td>
+</tr>
+<tr>
+<td>2</td>
+<td>-0.0000</td>
+<td>0.000</td>
+<td>7.5</td>
+</tr>
+<tr>
+<td>3</td>
+<td>-0.0000</td>
+<td>0.000</td>
+<td>6.5</td>
+</tr>
+<tr>
+<td>4</td>
+<td>0.0909</td>
+<td>0.250</td>
+<td>6.5</td>
+</tr>
+<tr>
+<td>5</td>
+<td>1.1001</td>
+<td>0.500</td>
+<td>300.5</td>
+</tr>
+</tbody>
+</table>
+<p>Reading the log:</p>
+<ul>
+<li>Steps 1 to 3 have zero reward and zero gradient.</li>
+<li><strong>The loss is not a progress metric.</strong> Because advantages sum to 0, $\mathcal L=-\frac1N\sum_iA_i(\log\pi_i-c)$ for any constant $c$. At step 4 (rewards $(1,0,0,0)$, so $A=(1.4997,-0.4999\times3)$, computed), the loss is positive iff $1.5\log\pi_{\text{correct}}\lt0.5\sum\log\pi_{\text{wrong}}$, that is iff the correct rollout's summed log-prob is <em>below the mean of the wrong ones</em>, for example because it is longer. A positive loss just means the good samples are currently less likely than the bad ones.</li>
+<li>At step 5 the average length jumps to 300.5 with two correct rollouts. That is consistent with longer, worked solutions being the ones that earn reward, though the log alone does not prove it.</li>
+</ul>
+<p>The notebook advises lowering <code>num_rollouts</code> to 2 or <code>max_new_tokens</code> to 128 if memory runs short, but says a "relatively good model" needs at least <code>num_rollouts=8</code> and <code>max_new_tokens=512</code>. The code is unbatched on purpose, for readability, and a batched multi-GPU script is provided separately.</p>
+<p><strong>Sec. 6.12 (results, MATH-500).</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>method</th>
+<th>step</th>
+<th>max tokens</th>
+<th>rollouts</th>
+<th>MATH-500 acc</th>
+<th>avg tokens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Base (ch. 3)</td>
+<td>-</td>
+<td></td>
+<td></td>
+<td>15.2%</td>
+<td>78.85</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Reasoning model (ch. 3)</td>
+<td>-</td>
+<td></td>
+<td></td>
+<td>48.2%</td>
+<td>1369.79</td>
+</tr>
+<tr>
+<td>3</td>
+<td>GRPO, no KL (this chapter)</td>
+<td>50</td>
+<td>512</td>
+<td>8</td>
+<td><strong>47.4%</strong></td>
+<td>586.11</td>
+</tr>
+</tbody>
+</table>
+<p>What each row proves:</p>
+<ul>
+<li><strong>Row 1 vs 3:</strong> 50 GRPO steps with only a correctness reward lift accuracy from 15.2% to 47.4% (+32.2 points). No solutions were shown, so the gain comes from reweighting behaviour the base model already had (seed 5 already produced a correct worked solution).</li>
+<li><strong>Row 3 vs 2:</strong> nearly matches the official reasoning variant (48.2%) while using under half its tokens (586 vs 1370), helped by the 512-token cap.</li>
+<li><strong>Length grew</strong> from 79 to 586 tokens: reward for correctness implicitly rewards writing out reasoning. This is the small-scale version of R1-Zero's growing response length (see the DeepSeek-R1 chapter).</li>
+<li><strong>Limitations the notebook states:</strong> training longer "may not improve the model and could even make it worse", because GRPO "can be relatively unstable". The run is unbatched and slow. It has no KL term and no ratio clipping; Chapter 7 adds clipped ratios, KL, format rewards and metric tracking.</li>
+</ul>
+<p><strong>What the slides add from Chapter 7</strong> (useful for "what-if" questions). All items below are checked against the book's Chapter 7 notebook and the original papers in the Errata (E3, E5-E9):</p>
+<ul>
+<li><em>Monitoring.</em> The mean advantage is always 0, so it is only a code sanity check. The advantage std is informative: about 1 is healthy, much less than 1 means a vanishing signal, much more than 1 means spiky updates. Entropy $H=-\sum_vp_v\log p_v$, averaged over answer tokens, flags collapse when low and randomness when high (for a 7-token vocabulary the maximum is $\log7=1.9459$).</li>
+<li><em>Clipped ratio.</em> Borrowed from PPO; $\varepsilon=10$ for DeepSeek-R1 (R1 paper Sec. 3.2.1) vs about 0.1 elsewhere.</li>
+<li><em>KL term.</em> <code>kl_coeff * mean(logprob_new - logprob_ref)</code>. R1 refreshes the reference to the current policy every 400 steps (R1 paper Sec. 3.2.1). A naive KL collapsed training shortly after step 50, for the two reasons in P3 and P4. The common fix is to <strong>drop KL for maths RL</strong> (Dr. GRPO, Olmo 3, DeepSeek V3.2), which also frees the reference-model memory.</li>
+<li><em>Format reward.</em> +1 if <code>&lt;think&gt;&lt;/think&gt;</code> tags appear in order. It helped at first, but performance degraded after about 100 steps alongside shorter responses: the model collected format reward instead of correctness reward. Fixes: weight it 0.1, or make it conditional, <code>format_reward *= rlvr_reward</code>.</li>
+<li><em>Further variants.</em> DAPO (zero-signal filtering, active sampling, token-level loss, clip-higher, no KL), Dr. GRPO (no KL, no std normalisation), truncated importance sampling, DeepSeek V3.2 (domain-specific KL, off-policy sequence masking), GSPO (sequence-level ratios and clipping), CISPO (clip importance weights instead of token updates). (See Errata E9.)</li>
+</ul>
+<h3>Comparison table</h3>
+<p>PPO and GRPO are <em>optimisers</em>; RLHF and RLVR are <em>reward sources and pipelines</em>. Any optimiser can pair with any reward source, though the common pairings are RLHF with PPO and RLVR with GRPO.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>RLHF (InstructGPT)</th>
+<th>RLVR (R1-style)</th>
+<th>PPO</th>
+<th>GRPO</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What it is</td>
+<td>pipeline: SFT, then RM, then RL</td>
+<td>reward design: a checkable rule</td>
+<td>policy-gradient optimiser (actor-critic)</td>
+<td>policy-gradient optimiser (critic-free)</td>
+</tr>
+<tr>
+<td>Reward signal</td>
+<td>learned $r_\phi$ from human comparisons (BT loss)</td>
+<td>deterministic verifier (answer match, unit tests)</td>
+<td>any</td>
+<td>any; typically verifier</td>
+</tr>
+<tr>
+<td>Extra networks</td>
+<td>reward model + reference (+ critic if PPO)</td>
+<td>none for the reward</td>
+<td>value net (+ reference, + RM if RLHF)</td>
+<td>reference only (none if $\beta=0$)</td>
+</tr>
+<tr>
+<td>Baseline / advantage</td>
+<td>from optimiser</td>
+<td>from optimiser</td>
+<td>GAE from learned $V_\psi$, per token</td>
+<td>group mean (and std), per response</td>
+</tr>
+<tr>
+<td>Credit assignment</td>
+<td>depends</td>
+<td>depends</td>
+<td>per token via critic</td>
+<td>same $A$ for every token</td>
+</tr>
+<tr>
+<td>KL handling</td>
+<td>essential (RM hacking)</td>
+<td>optional; often dropped for maths</td>
+<td>in reward, per token (Eq. 2)</td>
+<td>in loss, k3 estimator (Eq. 4)</td>
+</tr>
+<tr>
+<td>Main failure mode</td>
+<td>reward hacking of $r_\phi$</td>
+<td>checker loopholes; sparse/zero signal</td>
+<td>critic error; cost</td>
+<td>zero-signal groups; std and length biases; instability</td>
+</tr>
+<tr>
+<td>Data needed</td>
+<td>preference pairs, demos</td>
+<td>problems + answers / tests</td>
+<td>rollouts</td>
+<td>$G$ rollouts per prompt</td>
+</tr>
+<tr>
+<td>Best for</td>
+<td>open-ended quality, style, safety</td>
+<td>maths, code, verifiable tasks</td>
+<td>dense or long-horizon rewards</td>
+<td>terminal rewards with cheap sampling</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>Examiner questions</h2>
+<h3>Reasoning questions</h3>
+<p><strong>Q1. Why does GRPO not need a value network, and what does it give up?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>The value network's job in PPO is to supply a baseline $V(s_t)$ that lowers variance without biasing the gradient. With a terminal-only reward and $\gamma=1$, all tokens share the return $R$, so a single prompt-level baseline $V(q)=\mathbb{E}_{o\sim\pi}[R]$ is enough. GRPO estimates it by Monte Carlo as the mean of $G$ rewards for the same prompt. Those samples are needed anyway, so the baseline costs no extra model, no training of a critic, and no extra memory (DeepSeekMath Sec. 4.1.1). What it gives up: (i) per-token credit assignment, since every token of a response gets the same advantage, including useless steps in a correct answer; (ii) baseline accuracy, since the estimate from $G-1$ samples is noisier than a good critic (P1 simulation: 0.0273 vs 0.0279 for the oracle on the unrescaled scale but biased; rescaled LOO 0.0485 vs 0.0279); (iii) it needs $G$ rollouts per prompt, so generation cost scales with $G$.</p>
+</details>
+<p><strong>Q2. The notebook calls its method GRPO but has no clipping, no ratio and no KL term. Is it still GRPO? Justify mathematically.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>It is GRPO's special case with $\beta=0$ and one gradient step per batch of rollouts. At the moment of the update, $\pi_{\theta_{\mathrm{old}}}=\pi_\theta$, so $\rho=1$, which lies inside $[1-\varepsilon,1+\varepsilon]$. The min selects $\rho A$, whose gradient is $A\nabla\rho=A\,\rho\,\nabla\log\pi_\theta=A\nabla\log\pi_\theta$. That equals the gradient of $A\log\pi_\theta$, the notebook's loss term. DeepSeekMath's appendix states the same simplification for the single-update case. What remains is GRPO's distinctive part, the group-relative advantage. One genuine difference: the notebook uses sequence-summed log-probs, whereas DeepSeekMath Eq. 3 averages per token within each response ($1/|o_i|$). This changes the length weighting (P4).</p>
+</details>
+<p><strong>Q3. What happens if every one of the $G$ rollouts is correct? If every one is wrong? Is the first a bug or a feature? What practical fixes exist for the second?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>In both cases $r_i-\bar r=0$ for all $i$, so every advantage is 0 and the gradient is exactly zero. All-correct is a feature: the prompt is solved and spending gradient on it would only add noise (the slides' "built-in stopping signal"). All-wrong is a problem: the model gets no signal on exactly the prompts it most needs to learn. The probability is $(1-p)^G$, which is 0.66 for $p=0.05$, $G=8$. Fixes: larger $G$ (the notebook recommends at least 8); curriculum or filtering toward prompts of moderate difficulty; DAPO's dynamic sampling (drop zero-variance groups and resample); partial-credit or format rewards so rewards are not all identical, with the caveat that format rewards can be over-optimised (Errata E8). With a KL term present, all-zero advantages leave KL as the only gradient, which in the book's Chapter 7 run pushed the model toward random output (Errata E7).</p>
+</details>
+<p><strong>Q4. Compare RLHF and RLVR: why could DeepSeek-R1 drop the reward model, and why can a chat assistant not simply do the same?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>RLHF needs a learned reward because "helpful, harmless, well-written" has no program that checks it. Humans can only compare, so a Bradley-Terry reward model generalises their comparisons. That model is a large LLM, expensive to train and run, and exploitable off-distribution, so a strong KL anchor is required. Maths and code have ground-truth checkers: compare the boxed answer, run unit tests. Such a reward is cheap, deterministic, and has no learned region to exploit, so R1 could skip both preference data and the reward model. A chat assistant's main objectives (tone, safety, open-ended helpfulness) are not verifiable, so it still needs RLHF or similar preference methods for them. In practice the two are combined: RLVR for reasoning, preference RL for style. The cost of RLVR is narrowness and binary, sparse rewards. It can also be hacked through checker loopholes, for example a lenient parser.</p>
+</details>
+<p><strong>Q5. Why does the notebook use summed rather than averaged log-probs, and what side effect does that have relative to DeepSeekMath's $1/|o_i|$?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>One reward and one advantage belong to the whole response, so the policy-gradient identity uses $\nabla\log\pi(y\mid x)=\sum_t\nabla\log\pi(y_t\mid\cdot)$, a sum. Averaging divides each response's contribution by its own length, which the notebook says "would implicitly rescale the learning signal by sequence length". With the sum, each token gets weight $A_i/N$, so long responses contribute more total gradient in both directions. With $1/|o_i|$, a long wrong answer is penalised less per token: 10x less for length 100 vs 10 (P4), which biases the policy toward long wrong answers. This is the length bias Dr. GRPO identified. The notebook's separate remark that summed log-probs "favour concise outputs" refers to the value of $\log\pi(y)$ (longer means more negative), not to the gradient weighting.</p>
+</details>
+<p><strong>Q6. Critique the std normalisation of advantages. When does it help and when does it hurt?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Within one prompt it is a positive rescaling and leaves the direction unchanged (P2, cosine 0.9999996 in the simulation). Across prompts it multiplies each prompt's gradient by $1/\sigma=1/\sqrt{p(1-p)}$: 2.0 at $p=0.5$, but 10.05 at $p=0.01$ or $p=0.99$. Helps: puts prompts on a common scale so a high-spread group does not dominate (the slides' "grading on a curve"), and boosts learning from rare successes on hard prompts. In the bandit simulation, std-normalised GRPO reached 0.962 by step 50 vs 0.842 for mean-only, at $G=4$. Hurts: it changes the effective objective by over-weighting near-solved and near-impossible prompts. A single lucky success on a nearly impossible prompt gets advantage of about $+10$ and so has outsized influence, a noisy, high-variance push. Dr. GRPO therefore removes it. Neither choice is unbiased for $\nabla J$ across prompts, but mean-only keeps the original per-prompt weighting.</p>
+</details>
+<p><strong>Q7. In RLHF, why is the KL penalty essential, whereas several maths-RL works drop it entirely?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>In RLHF the reward is a learned approximation trained on SFT-like outputs. Without an anchor, the policy finds outputs where $r_\phi$ is wrongly high (reward hacking) and drifts into odd text. KL to $\pi_{\mathrm{SFT}}$ keeps it where $r_\phi$ is reliable; formally, the optimum $\pi^\star\propto\pi_{\mathrm{ref}}e^{r/\beta}$ stays close to the reference (P6). In RLVR the verifier is exact, so there is less to hack. The KL also has costs there: it needs an extra reference model in memory; summed over long responses it scales with length; and when advantages are zero it becomes the only gradient. The book's Chapter 7 run collapsed shortly after 50 steps for these reasons, and Dr. GRPO, Olmo 3 and DeepSeek V3.2 train without it for maths (Errata E7, E9). Clipping still bounds the step size, so stability is handled per step rather than by long-term drift control.</p>
+</details>
+<p><strong>Q8. What-if: you set <code>num_rollouts=2</code>, as in the notebook's default argument. What does the advantage vector look like and what fraction of steps learns anything?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>With $G=2$ and sample std, rewards $(1,0)$ give mean 0.5, std $\sqrt{0.5}=0.7071$, so $A=\pm0.7070$. Every non-degenerate group yields the same "one up, one down" advantage, a pure pairwise comparison. The probability of a non-zero signal is $1-p^2-(1-p)^2=2p(1-p)$, at most 0.5 (at $p=0.5$) and only 0.18 at $p=0.1$ (table in P3). Most steps are wasted, and the baseline (the other sample) is very noisy. The notebook's own <code>compute_grpo_loss</code> demo with 2 rollouts got rewards <code>[0, 0]</code> and zero loss. Hence its advice: use at least 8 rollouts.</p>
+</details>
+<h3>Math problems</h3>
+<p><strong>M1.</strong> Rewards for $G=5$ rollouts are $(1,0,0,1,0)$. Compute the GRPO advantages with the sample std and $\epsilon=10^{-4}$, then the leave-one-out advantages, and verify their ratio.</p>
+<details>
+<summary>Solution</summary>
+<p>Mean $=0.4$. Deviations: $(0.6,-0.4,-0.4,0.6,-0.4)$. Sample variance $=(2\cdot0.36+3\cdot0.16)/4=1.2/4=0.3$, std $=0.5477$. Advantages $\approx(1.0952,-0.7302,-0.7302,1.0952,-0.7302)$. LOO: for a correct sample, the others average $1/4=0.25$, so $1-0.25=0.75$; for a wrong one, $2/4=0.5$, so $0-0.5=-0.5$. Mean-centred / LOO $=0.6/0.75=-0.4/-0.5=0.8=(G-1)/G$. ✓ (Same identity as in P1, verified in code there for $G=4$.)</p>
+</details>
+<p><strong>M2.</strong> A reward model gives $r_\phi(x,y_w)=0.8$ and $r_\phi(x,y_l)=1.4$. Compute the Bradley-Terry probability, the loss, and $\partial\mathcal L/\partial r_w$. Then add 5 to both rewards: what changes?</p>
+<details>
+<summary>Solution</summary>
+<p>$\Delta=-0.6$. $\sigma(-0.6)=1/(1+e^{0.6})=1/(1+1.8221)=0.3543$. Loss $=-\log0.3543=1.0375$. $\partial\mathcal L/\partial r_w=-(1-\sigma(\Delta))=-0.6457$, and $\partial\mathcal L/\partial r_l=+0.6457$. The model is wrong about this pair, so the gradient is large, pushing $r_w$ up and $r_l$ down. Adding 5 to both leaves $\Delta$, and so everything, unchanged: the reward is identified only up to a per-prompt constant (compare rows 1 and 4 of the table in Sec. 3).</p>
+</details>
+<p><strong>M3.</strong> Use the notebook's batch: $A=(0.8659,0.8659,-0.8659,-0.8659)$, log-probs $(-7.9243,-20.1546,-16.6130,-23.3677)$. (a) Verify $\mathcal L_{\mathrm{PG}}=-2.5764$. (b) Show that adding 100 to every log-prob does not change the gradient, and find the new loss value.</p>
+<details>
+<summary>Solution</summary>
+<p>(a) $\sum_iA_i\ell_i=0.8659[(-7.9243-20.1546)-(-16.6130-23.3677)]=0.8659\times11.9018=10.3058$. Loss $=-10.3058/4=-2.5764$. ✓</p>
+<p>(b) $\sum_iA_i(\ell_i+c)=\sum_iA_i\ell_i+c\sum_iA_i$, and $\sum_iA_i=0$, so the loss value is still $-2.5764$. The gradient depends only on $A_i$ and $\nabla\ell_i$, so it is unchanged too. This is why the loss's absolute value carries no meaning about progress (see the training-log discussion).</p>
+</details>
+<p><strong>M4.</strong> Clipping with $\varepsilon=0.2$. For each case compute $\min(\rho A,\mathrm{clip}(\rho)A)$ and say whether a gradient flows: (a) $A=+1.5$, $\log\pi_\theta-\log\pi_{\mathrm{old}}=0.1$; (b) $A=+1.5$, difference $0.4$; (c) $A=-0.5$, difference $-0.4$; (d) $A=-0.5$, difference $+0.4$.</p>
+<details>
+<summary>Solution</summary>
+<p>(a) $\rho=e^{0.1}=1.1052$, inside the range. Value $1.6578$; gradient flows.
+(b) $\rho=e^{0.4}=1.4918\gt1.2$. $\rho A=2.2377$ vs clip$\cdot A=1.8$, min $=1.8$, clipped, <strong>no gradient</strong>.
+(c) $\rho=e^{-0.4}=0.6703\lt0.8$. $\rho A=-0.3352$ vs clip$\cdot A=-0.4$, min $=-0.4$, clipped, <strong>no gradient</strong> (already pushed down enough).
+(d) $\rho=1.4918$. $\rho A=-0.7459$ vs clip$\cdot A=-0.6$, min $=-0.7459$, unclipped, <strong>gradient flows</strong>: a bad sample that became more likely is still pushed down. (The same four regimes appear, code-verified, in the $G=6$ table.)</p>
+</details>
+<p><strong>M5.</strong> A prompt has success probability $p=0.2$ under the current policy. (a) With $G=8$, what is the probability that the group gives zero gradient? (b) What is the smallest $G$ that makes this at most 5%? (c) Using population-std advantages, what are $A_{\text{correct}}$ and $A_{\text{wrong}}$ in expectation-form?</p>
+<details>
+<summary>Solution</summary>
+<p>(a) $0.2^8+0.8^8=0.00000256+0.16777=0.1678$.
+(b) We need $0.8^G+0.2^G\le0.05$. $0.8^{13}=0.0550$ and $0.8^{14}=0.0440$; the $0.2^G$ term is negligible. So $G=14$.
+(c) $\sigma=\sqrt{0.16}=0.4$. $A_{\text{correct}}=(1-0.2)/0.4=2.0=\sqrt{0.8/0.2}$, and $A_{\text{wrong}}=-0.2/0.4=-0.5$. Check: $\mathbb{E}[A]=0.2\cdot2-0.8\cdot0.5=0$. ✓</p>
+</details>
+<p><strong>M6.</strong> GAE. A 3-token response has rewards $(0,0,1)$, $\gamma=1$, values $V=(0.4,0.5,0.7)$, and terminal value 0. Compute the $\delta_t$ and $\hat A_t$ for $\lambda=0.9$. Compare with $\lambda=1$.</p>
+<details>
+<summary>Solution</summary>
+<p>$\delta_3=1+0-0.7=0.3$; $\delta_2=0+0.7-0.5=0.2$; $\delta_1=0+0.5-0.4=0.1$.
+$\lambda=0.9$: $\hat A_3=0.3$; $\hat A_2=0.2+0.9\times0.3=0.47$; $\hat A_1=0.1+0.9\times0.47=0.523$.
+$\lambda=1$: $\hat A_t=R-V(s_t)=(0.6,0.5,0.3)$. Smaller $\lambda$ trusts the critic more, giving lower variance but bias if $V$ is wrong. GRPO's equivalent would give every token $A=(1-\bar r)/\sigma$ from the group, with no per-token differences. (The method matches the code-verified 4-token example in Sec. 4.)</p>
+</details>
+<p><strong>M7.</strong> KL-regularised optimum. $\pi_{\mathrm{ref}}=(0.6,0.4)$ over two answers, with $r=(0,1)$ and $\beta=0.5$. Find $\pi^\star$ and the achieved $\mathbb{E}[r]$.</p>
+<details>
+<summary>Solution</summary>
+<p>$\pi^\star\propto(0.6e^{0},\,0.4e^{2})=(0.6,\,2.9556)$. $Z=3.5556$, so $\pi^\star=(0.1688,0.8312)$ and $\mathbb{E}r=0.8312$. Optimal objective $=\beta\log Z=0.5\ln3.5556=0.6343$. Check: KL $=0.1688\ln(0.1688/0.6)+0.8312\ln(0.8312/0.4)=-0.2141+0.6081=0.3940$, and $0.8312-0.5\times0.3940=0.6342$. ✓ (Same formula as the code-verified table in P6.)</p>
+</details>
+<p><strong>M8.</strong> k3 estimator. A token has $\pi_\theta=0.30$ and $\pi_{\mathrm{ref}}=0.45$. Compute the naive estimator $\log(\pi_\theta/\pi_{\mathrm{ref}})$ and k3. Repeat with $\pi_\theta=0.45$, $\pi_{\mathrm{ref}}=0.30$.</p>
+<details>
+<summary>Solution</summary>
+<p>Case 1: $u=0.45/0.30=1.5$. Naive $=\ln(0.3/0.45)=-0.4055$, negative. k3 $=1.5-\ln1.5-1=1.5-0.4055-1=0.0945$.
+Case 2: $u=0.6667$. Naive $=+0.4055$. k3 $=0.6667+0.4055-1=0.0721$.
+k3 is always $\ge0$ and second-order small near $u=1$ (about $(u-1)^2/2$), so per-sample values are far less noisy than the naive $\pm0.41$.</p>
+</details>
+<p><strong>M9.</strong> Length weighting. Group of $G=2$: a correct response of 50 tokens and a wrong one of 400 tokens, with sample-std advantages $\pm0.7070$. Compute the per-token gradient weight on $\nabla\log\pi$ for each response under (a) the notebook's loss and (b) DeepSeekMath's $\frac1G\sum_i\frac1{|o_i|}\sum_t$. Under (b), which response's tokens move more?</p>
+<details>
+<summary>Solution</summary>
+<p>(a) Weight $A_i/G$: correct $+0.3535$ per token (total $50\times0.3535=17.7$); wrong $-0.3535$ per token (total $-141.4$). The long wrong answer dominates the batch gradient.
+(b) Weight $A_i/(G|o_i|)$: correct $+0.3535/50=+0.00707$; wrong $-0.3535/400=-0.000884$. Each token of the long wrong answer is pushed down 8x less than each token of the short correct one is pushed up, so long wrong answers are under-penalised: the Dr. GRPO length bias. DAPO's token-level loss divides by the total token count (450) instead: $\pm0.7070/450=\pm0.00157$ per token for both.</p>
+</details>
+<hr />
+<h2>Cheat-sheet lines</h2>
+<ul>
+<li>MDP: $s_t=(x,y_{\lt t})$, $a_t=y_t$, deterministic concat, terminal reward, $\gamma=1$; $\log\pi(y\mid x)=\sum_t\log\pi(y_t\mid x,y_{\lt t})$.</li>
+<li>PG: $\nabla J=\mathbb{E}[(R-b)\nabla\log\pi(y\mid x)]$; loss $\mathcal L_{\mathrm{PG}}=-\frac1N\sum_iA_i\sum_t\log\pi(y^{(i)}_t\mid\cdot)$, with $A$ detached.</li>
+<li>Bradley-Terry: $P(y_w\succ y_l)=\sigma(r_w-r_l)$; $\mathcal L_{\mathrm{RM}}=-\log\sigma(r_w-r_l)$; grad weight $\sigma(r_l-r_w)$; reward defined up to a constant.</li>
+<li>RLHF objective: $\max\ \mathbb{E}[r_\phi]-\beta\mathrm{KL}(\pi\Vert\pi_{\mathrm{ref}})$; optimum $\pi^\star\propto\pi_{\mathrm{ref}}e^{r/\beta}$, value $\beta\log Z$.</li>
+<li>PPO token reward: $r_t=r_\phi\mathbb 1[t=T]-\beta\log\frac{\pi_\theta}{\pi_{\mathrm{ref}}}$; GAE $\hat A_t=\sum_l(\gamma\lambda)^l\delta_{t+l}$, $\delta_t=r_t+\gamma V_{t+1}-V_t$.</li>
+<li>Clip: $\min(\rho A,\mathrm{clip}(\rho,1\pm\varepsilon)A)$; zero grad iff ($A\gt0,\rho\gt1+\varepsilon$) or ($A\lt0,\rho\lt1-\varepsilon$).</li>
+<li>GRPO advantage: $A_i=(r_i-\bar r)/(\sigma_r+\epsilon)$, shared by all tokens. $(1,1,0,0)\to\pm0.8659$ (sample std) or $\pm1$ (population). $(1,0,0,0)\to(1.5,-0.5,-0.5,-0.5)$.</li>
+<li>Mean baseline $\Rightarrow\mathbb{E}\hat g=(1-\frac1G)\nabla J$; $r_i-\bar r=\frac{G-1}{G}(r_i-\text{LOO}_i)$.</li>
+<li>Zero-signal probability $=p^G+(1-p)^G$. Std multiplier $1/\sqrt{p(1-p)}$ (2 at $p=0.5$, 10 at $p=0.01$).</li>
+<li>k3 KL: $u-\log u-1$, $u=\pi_{\mathrm{ref}}/\pi_\theta$; unbiased and $\ge0$.</li>
+<li>Notebook: Qwen3-0.6B base, 12k MATH (minus MATH-500), reward = boxed and correct, AdamW lr $10^{-5}$, grad-clip 1.0, T 0.8, top-p 0.9, 8 rollouts, 512 tokens, 50 steps, no KL: MATH-500 accuracy 15.2% to 47.4% (reasoning model 48.2%), average length 79 to 586 tokens.</li>
+</ul>
+<p><strong>Five takeaways.</strong>
+1. All of LLM RL is the log-derivative trick plus variance control. A baseline turns "reward" into "better than expected".
+2. RLHF gets the reward from a learned preference model (so the KL anchor is needed); RLVR gets it from a checker (cheap, exact, narrow).
+3. GRPO's group mean is a free critic: valid for terminal rewards, loses per-token credit, costs $G$ rollouts per prompt.
+4. Identical rewards in a group mean zero gradient: good when solved, fatal when the task is too hard. Pick $G$ and the prompt difficulty accordingly.
+5. The details shape behaviour: std normalisation reweights prompts, $1/|o|$ creates length bias, and KL and format rewards can destabilise or be gamed. Loss values are not progress; watch reward, advantage std, length and entropy.</p>
+<h2>Errata and verification notes</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Where</th>
+<th>What the chapter/paper/slide says</th>
+<th>Verified value and source (URL)</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1</td>
+<td>Math, reward-model ranking</td>
+<td>InstructGPT ranks $K$ responses per prompt, "4 to 9"</td>
+<td>InstructGPT Sec. 3.5: labelers see "anywhere between K = 4 and K = 9 responses to rank", and all $\binom K2$ pairs from one prompt go in one batch element. https://arxiv.org/abs/2203.02155</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E2</td>
+<td>Math, numeric check of the notebook batch</td>
+<td>Slides add a Chapter 7 KL term of $-0.0075$ to $-2.5764$, giving $-2.5839$</td>
+<td>The policy-gradient part ($-2.5764$, advantages $\pm0.8659$ from <code>rewards.std()</code> with $\epsilon=10^{-4}$) is reproduced exactly by the ch06 notebook output. The $-0.0075$ KL value does not appear in the ch07 notebook or its exercise solutions (the ch07 code uses <code>kl_coeff=0.02</code> by default). https://github.com/rasbt/reasoning-from-scratch/blob/main/ch06/01_main-chapter-code/ch06_main.ipynb , https://github.com/rasbt/reasoning-from-scratch/blob/main/ch07/01_main-chapter-code/ch07_main.ipynb</td>
+<td>Could not verify (KL value only); rest confirmed online</td>
+</tr>
+<tr>
+<td>E3</td>
+<td>Math, clipping example</td>
+<td>$\varepsilon=10$ for R1; "about 0.1 to 0.2" elsewhere; $e^3=20.09$ clamps to 11.0</td>
+<td>ch07 notebook prints <code>Ratio 20.0855 -&gt; Clipped 11.0000</code> with <code>clip_eps = 10.0</code> and says other pipelines use "a much smaller value like 0.1". R1 paper Sec. 3.2.1 sets "the GRPO clip ratio ε to 10". PPO's own default is 0.2. https://github.com/rasbt/reasoning-from-scratch/blob/main/ch07/01_main-chapter-code/ch07_main.ipynb , https://arxiv.org/abs/2501.12948</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E4</td>
+<td>Math, token- vs sequence-level table</td>
+<td>DAPO token-level; GSPO sequence-level and length-normalised, $s_i=(\pi_\theta/\pi_{old})^{1/\lvert y_i\rvert}$</td>
+<td>Same table appears in the ch07 notebook. DAPO lists "Token-Level Policy Gradient Loss" as one of its four techniques; GSPO defines exactly this $s_i$ "to reduce the variance". https://arxiv.org/abs/2503.14476 , https://arxiv.org/abs/2507.18071</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E5</td>
+<td>Proofs, std normalisation</td>
+<td>Dr. GRPO: dividing by std over-weights low-variance (too easy / too hard) prompts</td>
+<td>Dr. GRPO paper names this a "question-level difficulty bias" and removes both the std division and the $1/\lvert o\rvert$ factor; it also sets $\beta=0$. https://arxiv.org/abs/2503.20783</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E6</td>
+<td>Proofs, zero-signal groups</td>
+<td>DAPO dynamic sampling drops zero-variance groups and resamples</td>
+<td>DAPO: "over-sample and filter out prompts with the accuracy equal to 1 and 0". https://arxiv.org/abs/2503.14476</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E7</td>
+<td>Proofs P3/P4; notebook notes; Q answers</td>
+<td>Naive KL run collapses "shortly after step 50"; KL on summed log-probs grows with length</td>
+<td>ch07 notebook (Sec. 7.5): "the training run falls apart shortly after 50 steps", outputs random tokens; reason 1 given is that KL is "computed on summed logprobs", so it grows with length. https://github.com/rasbt/reasoning-from-scratch/blob/main/ch07/01_main-chapter-code/ch07_main.ipynb</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E8</td>
+<td>Notebook notes, format reward</td>
+<td>Format reward helps first, then degrades after ~100 steps with shorter responses; fixes weight 0.1 or <code>format_reward *= rlvr_reward</code></td>
+<td>ch07 notebook Sec. 7.6.2 says exactly this (run on the reasoning variant, 500 steps, <code>kl_coeff 0.0</code>). https://github.com/rasbt/reasoning-from-scratch/blob/main/ch07/01_main-chapter-code/ch07_main.ipynb</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E9</td>
+<td>Notebook notes, further variants</td>
+<td>DAPO, Dr. GRPO, truncated IS, DeepSeek V3.2 (KL zero for maths, off-policy sequence masking), GSPO, CISPO; Olmo 3 / V3.2 / Dr. GRPO drop KL</td>
+<td>The ch07 bonus-scripts README lists all 15 tricks with their papers (V3.2: "KL tuning with domain-specific KL strengths; zero for math"), and the ch07 notebook cites Dr. GRPO, Olmo 3 and DeepSeek V3.2 for training without KL. Dr. GRPO and DAPO primary papers checked (E5, E6); Olmo 3 and V3.2 papers not opened. https://github.com/rasbt/reasoning-from-scratch/tree/main/ch07/03_rlvr_grpo_scripts_advanced</td>
+<td>Confirmed online (via the book's repo; Olmo 3 / V3.2 papers not checked directly)</td>
+</tr>
+<tr>
+<td>E10</td>
+<td>Notebook walk-through</td>
+<td>Notebook uses sample std (<code>torch.std</code>, divisor $G-1$), $\epsilon=10^{-4}$; demo run 50 steps, 4 rollouts, 512 tokens, T 0.8, top-p 0.9, lr 1e-5; "at least <code>num_rollouts=8</code> and <code>max_new_tokens=512</code>"</td>
+<td>All match the ch06 notebook source and outputs (advantages <code>[0.8659, 0.8659, -0.8659, -0.8659]</code>, loss <code>-2.5764</code>). https://github.com/rasbt/reasoning-from-scratch/blob/main/ch06/01_main-chapter-code/ch06_main.ipynb</td>
+<td>Confirmed online</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Links worth bookmarking.</strong>
+- Book code: https://github.com/rasbt/reasoning-from-scratch (ch06: https://github.com/rasbt/reasoning-from-scratch/tree/main/ch06 , ch07: https://github.com/rasbt/reasoning-from-scratch/tree/main/ch07)
+- GRPO tricks list with paper links: https://github.com/rasbt/reasoning-from-scratch/tree/main/ch07/03_rlvr_grpo_scripts_advanced
+- Variants: DAPO https://arxiv.org/abs/2503.14476 · Dr. GRPO https://arxiv.org/abs/2503.20783 · GSPO https://arxiv.org/abs/2507.18071</p><div class="pager"><a href="21-indicgenbench.html">&larr; IndicGenBench</a><a href="31-deepseekmath.html">DeepSeekMath &rarr;</a></div></main><script defer src="widgets.js"></script><script defer src="katex/katex.min.js"></script><script defer src="katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>

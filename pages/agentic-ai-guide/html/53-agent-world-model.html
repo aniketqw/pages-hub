@@ -1,0 +1,1041 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Agent World Model: Infinity Synthetic Environments for Agentic RL</title><link rel=stylesheet href="katex/katex.min.css"><style>body{margin:0;font:16px/1.65 Georgia,serif;color:#1d1d1f;display:flex}nav{width:290px;min-width:290px;height:100vh;position:sticky;top:0;overflow:auto;background:#f4f5f8;padding:16px;box-sizing:border-box;font:14px/1.4 system-ui}nav a{display:block;padding:6px 8px;color:#333;text-decoration:none;border-radius:6px}nav a:hover{background:#e2e6ef}main{max-width:860px;padding:24px 40px 80px}h1{border-bottom:3px solid #3b5bdb;padding-bottom:6px}h2{margin-top:2em;color:#3b5bdb}h3{color:#364fc7}code{background:#eef;padding:1px 4px;border-radius:3px}pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px}table{border-collapse:collapse}td,th{border:1px solid #ccd;padding:4px 10px}blockquote{border-left:4px solid #3b5bdb;background:#eef2ff;margin:1em 0;padding:4px 16px}details{background:#fff8e1;border:1px solid #f0d58a;border-radius:6px;padding:6px 14px;margin:10px 0}summary{cursor:pointer;font-weight:600}svg{max-width:100%;height:auto;display:block;margin:12px auto}.katex-display{overflow-x:auto;overflow-y:hidden}div.refs{background:#eef7ee;border:1px solid #b5dbb5;border-radius:8px;padding:8px 14px;font:14px/1.5 system-ui;margin:10px 0 18px}nav .grp{font:700 11px system-ui;letter-spacing:.06em;color:#3b5bdb;margin:14px 8px 2px;text-transform:uppercase}nav a .n{display:inline-block;min-width:22px;color:#889;font-size:12px}nav a.cur{background:#3b5bdb;color:#fff}nav a.cur .n{color:#cfd8ff}nav a.home{font-weight:600}.crumb{font:13px system-ui;color:#667;margin-bottom:6px}.pager{display:flex;justify-content:space-between;gap:12px;font:14px system-ui;margin:14px 0}.pager a{color:#3b5bdb;text-decoration:none;border:1px solid #cdd5f5;border-radius:6px;padding:6px 10px}.toc h2{margin-top:1.4em}.toc li{margin:4px 0}section.warmup{background:#fffbea;border:2px solid #f2c94c;border-radius:10px;padding:6px 20px 14px;margin:14px 0}section.warmup h3{color:#8a6100;margin-top:.4em}.wtag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#8a6100;margin:10px 0 0}.deeptag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#3b5bdb;border-top:3px solid #3b5bdb;padding-top:6px;margin:26px 0 4px}@media print{nav{display:none}}</style><body><nav><a class=home href=index.html><b>CS G569 Guide</b> &middot; contents</a><div class="grp">START HERE: how to use this guide</div><a href="00-roadmap.html"><span class="n">1</span>Roadmap: the story and the study loop</a><a href="02-study-references.html"><span class="n">2</span>Educative sections to read first</a><div class="grp">STAGE 0: Math you need</div><a href="01-math-prereqs.html"><span class="n">3</span>Math toolkit (softmax, KL, policy gradient, SVD, Adam)</a><div class="grp">STAGE 1: Build, shrink, adapt, decode a model</div><a href="03-atlas-foundations.html"><span class="n">4</span>Walkthrough of the 6 papers (read first)</a><a href="10-transformer.html"><span class="n">5</span>Transformer</a><a href="11-bert.html"><span class="n">6</span>BERT and Jev-like decision models</a><a href="12-lora-peft.html"><span class="n">7</span>LoRA / PEFT</a><a href="13-quantization.html"><span class="n">8</span>Quantization</a><a href="14-minillm-distillation.html"><span class="n">9</span>MiniLLM distillation</a><a href="15-decoding-sampling.html"><span class="n">10</span>Decoding and nucleus sampling</a><div class="grp">STAGE 2: Measure it (Indic evaluation)</div><a href="04-atlas-evals-and-rl.html"><span class="n">11</span>Walkthrough of Stage 2-3 readings (read first)</a><a href="20-indicxtreme.html"><span class="n">12</span>IndicXTREME</a><a href="21-indicgenbench.html"><span class="n">13</span>IndicGenBench</a><div class="grp">STAGE 3: Improve it with reward (RL for LLMs)</div><a href="30-rl-rlhf-rlvr-grpo.html"><span class="n">14</span>RL, RLHF, RLVR, GRPO (Ch.6 notebook)</a><a href="31-deepseekmath.html"><span class="n">15</span>DeepSeekMath</a><a href="32-deepseek-r1.html"><span class="n">16</span>DeepSeek-R1</a><div class="grp">STAGE 4: Make it act (agentic RL)</div><a href="05-atlas-agentic-rl-environments.html"><span class="n">17</span>Walkthrough of Stage 4-5 readings (read first)</a><a href="40-agentic-rl.html"><span class="n">18</span>Agentic RL: Wolfe blog + Kimi-Researcher</a><div class="grp">STAGE 5: Give it worlds to learn in (RL environments)</div><a href="50-reasoning-gym.html"><span class="n">19</span>Reasoning Gym</a><a href="51-swe-gym.html"><span class="n">20</span>SWE-Gym</a><a href="52-multiturn-tooluse-art-e.html"><span class="n">21</span>Multi-turn tool use + ART-E</a><a class="cur" href="53-agent-world-model.html"><span class="n">22</span>Agent World Model</a><a href="54-infiniteweb.html"><span class="n">23</span>InfiniteWeb</a><div class="grp">STAGE 6: Let it improve itself</div><a href="06-atlas-self-improvement-multiagent.html"><span class="n">24</span>Walkthrough of Stage 6-7 readings (read first)</a><a href="60-gepa.html"><span class="n">25</span>GEPA</a><a href="61-darwin-godel-machine.html"><span class="n">26</span>Darwin Godel Machine</a><a href="62-meta-harness.html"><span class="n">27</span>Meta-Harness</a><div class="grp">STAGE 7: Many agents together</div><a href="70-s3-multiagent.html"><span class="n">28</span>s3: cooperative multi-agent RL</a><div class="grp">FINAL: exam drill</div><a href="98-cross-paper.html"><span class="n">29</span>Cross-paper comparisons</a><a href="97-slide-errata.html"><span class="n">30</span>Errata: slide mistakes and paper typos</a><a href="99-cheatsheet.html"><span class="n">31</span>Cheat sheet (1 page, 2 sides)</a></nav><main><div class="pager"><a href="52-multiturn-tooluse-art-e.html">&larr; Multi-turn tool use + ART-E</a><a href="54-infiniteweb.html">InfiniteWeb &rarr;</a></div><div class="crumb">STAGE 5: Give it worlds to learn in (RL environments) &middot; step 22 of 31</div><h1>Agent World Model: Infinity Synthetic Environments for Agentic RL</h1><div class="refs"><b>Read alongside:</b> <a href="https://arxiv.org/abs/2602.10090">Paper (arXiv)</a> &middot; <a href="../../papers/12_Agent_World_Model.pdf">PDF copy</a> &middot; <a href="https://kudhru.github.io/m26-agentic-ai-cm/rl-env-case-studies/agent-world-model.pdf">Class slides</a> &middot; <a href="06-atlas-self-improvement-multiagent.html">Plain-language walkthrough (Paper Atlas)</a> &middot; <a href="02-study-references.html">Educative sections</a></div><section class="warmup"><div class="wtag">100-level warm-up: read this first</div><h3>100-level warm-up: building a thousand practice apps with code</h3>
+<p><strong>The problem in one story.</strong> You want to train a new bank clerk. The real banking system is risky and cannot be undone. Three hand-built practice systems are too few: the clerk memorises them. A colleague who pretends to be the system and improvises each screen contradicts themselves ("balance is 4,000"... later "balance is 3,000"). So try a fourth way: ask a very capable assistant to write the software for a thousand small practice systems. Each has a real database and a real program, so once written it runs without the assistant. A deposit is a database write, a balance is a database read, and resetting means copying the database file back. Agent World Model (AWM) does this for language-model agents.</p>
+<p><strong>Words you need first.</strong>
+- <strong>environment</strong> = a small world the agent acts in (a music app, a smart-home app).
+- <strong>database (SQLite)</strong> = tables of rows that hold the world's state ("playlists", "tracks").
+- <strong>tool / API</strong> = a function the agent can call (<code>add_track_to_playlist</code>).
+- <strong>MCP</strong> = a standard way to expose tools to a model, so any agent can call them.
+- <strong>verification code</strong> = a program that compares the database before and after and reports evidence.
+- <strong>LLM judge</strong> = a model that reads that evidence plus the agent's steps and gives a label.
+- <strong>GRPO group</strong> = the 16 attempts at one task that get compared with each other.
+- <strong>pass@k</strong> = the chance that at least one of k attempts solves the task.</p>
+<p><strong>The idea in small steps.</strong>
+1. <strong>Start from names.</strong> 100 seed site names are expanded to 1,000 scenarios (a music app, an auction site). Why: you want variety without writing each by hand.
+2. <strong>Write tasks first.</strong> Each scenario gets 10 tasks, so 10,000 in total. Why: the tasks say what the world must support.
+3. <strong>Then the database, then the tools.</strong> The schema (about 18.5 tables on average) and sample data are built so every task is possible. Then an API (about 35 tools on average) and its code. Why: building in this order keeps tasks feasible. The paper's audit found 14.0% blocked tasks versus 57.1% for a comparable method.
+4. <strong>Run it and repair it.</strong> Every generated piece is executed. If it crashes, the error is summarised and the model rewrites it, with at most 5 retries. Why: the first try works about 87% to 88% of the time, and retries recover most of the rest. If each attempt succeeds with probability $p$, the expected number of attempts is $1/p$; for $p=0.868$ that is about 1.15.
+5. <strong>Grade with evidence plus a judge.</strong> The verification code reports what changed in the database. The judge reads that and the steps. Reward: 1.0 for Completed, 0.1 for Partially Completed, 0 for errors, and $-1$ for a malformed tool call (which also stops that attempt). Why both: code alone can miss a task whose success leaves no change, and a judge alone can believe a wrong claim.
+6. <strong>Compare attempts and train.</strong> With GRPO, each task gets 16 attempts and each is scored against its group. Why: no critic network is needed. Toy: rewards 1, 0, 0, 0 give the success $+1.73$ with population std (0.433).
+7. <strong>Train as you will deploy.</strong> At test time the agent sees only the last few turns, so training does the same. Result: the 8B model went from 53.83 to 65.94 on BFCLv3 and from 6.70 to 11.17 on MCP-Universe, benchmarks it never saw.</p>
+<p>One honest wrinkle: difficulty is very uneven. On the tau-squared benchmark the 8B model's Pass@1 is 33.45% and Pass@4 is 55.40%. If every task had the same chance, Pass@4 would be about 80.4%. So many tasks are almost never solved and a few are easy.</p>
+<p><strong>Picture it.</strong></p>
+<p><svg viewBox="0 0 760 230" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="14">
+<defs><marker id="w53" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+<rect x="5" y="40" width="130" height="56" rx="8" fill="#e7ecff" stroke="#3b5bdb"/><text x="70" y="64" text-anchor="middle">1 Scenario</text><text x="70" y="84" text-anchor="middle" font-size="13">1,000</text>
+<rect x="155" y="40" width="130" height="56" rx="8" fill="#e6f7ea" stroke="#2b8a3e"/><text x="220" y="64" text-anchor="middle">2 Tasks</text><text x="220" y="84" text-anchor="middle" font-size="13">10 each</text>
+<rect x="305" y="40" width="130" height="56" rx="8" fill="#fff4e0" stroke="#e8890c"/><text x="370" y="64" text-anchor="middle">3 Database</text><text x="370" y="84" text-anchor="middle" font-size="13">tables + rows</text>
+<rect x="455" y="40" width="130" height="56" rx="8" fill="#ffe3e3" stroke="#c92a2a"/><text x="520" y="64" text-anchor="middle">4 Tools</text><text x="520" y="84" text-anchor="middle" font-size="13">API code</text>
+<rect x="605" y="40" width="150" height="56" rx="8" fill="#f3e8ff" stroke="#7048e8"/><text x="680" y="64" text-anchor="middle">5 Verification</text><text x="680" y="84" text-anchor="middle" font-size="13">check + judge</text>
+<line x1="135" y1="68" x2="153" y2="68" stroke="#333" stroke-width="2" marker-end="url(#w53)"/>
+<line x1="285" y1="68" x2="303" y2="68" stroke="#333" stroke-width="2" marker-end="url(#w53)"/>
+<line x1="435" y1="68" x2="453" y2="68" stroke="#333" stroke-width="2" marker-end="url(#w53)"/>
+<line x1="585" y1="68" x2="603" y2="68" stroke="#333" stroke-width="2" marker-end="url(#w53)"/>
+<rect x="155" y="140" width="430" height="56" rx="8" fill="#f1f3f5" stroke="#868e96"/><text x="370" y="164" text-anchor="middle">Run it. Crash? Summarise the error, rewrite.</text><text x="370" y="184" text-anchor="middle" font-size="13">at most 5 retries per code stage</text>
+<line x1="370" y1="96" x2="370" y2="138" stroke="#333" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#w53)"/>
+<text x="380" y="122" font-size="13">repair loop</text>
+</svg></p>
+<p><strong>Try it yourself.</strong> Explore how extra attempts raise the chance of at least one success.</p>
+<div class="widget" data-w="passk"></div>
+
+<p>What to try: set the single-attempt success to about 0.33 and raise k to 4. A task with that chance everywhere would reach about 0.80, yet the paper measured 0.554. The gap shows that tasks are not equally hard. Caution: the widget treats every task as equally hard and all attempts as independent.</p>
+<p><strong>Check yourself.</strong></p>
+<ol>
+<li>Why does AWM write tasks before the database?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>Tasks act as requirements, so the database and tools are built to make every task possible. Building the world first risks tasks the world cannot satisfy, which always score 0 and give a misleading signal.</p>
+</details>
+<ol start="2">
+<li>What if the agent calls a tool and the app itself crashes with a server error?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>The reward for that step is 0 and the attempt stops. The agent is not punished with $-1$ for the app's bug.</p>
+</details>
+<ol start="3">
+<li>A first attempt succeeds with probability 0.8 and you retry until success. What is the expected number of attempts?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>$1/p=1/0.8=1.25$.</p>
+</details>
+<p><strong>Where to go next.</strong> In the deep chapter, read "Intuition first" (the Spotify toy), then "The math, step by step" sections 3 (retries and yield), 4 (reward design), 5 (GRPO and affine invariance) and 7 (pass@k and heterogeneity). Caution: the Spotify table and tool counts quoted on the slides are slide-only and unverified, so use the paper's averages (18.5 tables, 35.1 tools) instead.</p></section><div class="deeptag">Deep chapter starts here: the full math and the paper details</div>
+<blockquote>
+<p><strong>One-line idea.</strong> Have an LLM build practice apps the way a software team would: requirements (tasks), then a database, then an API, then tests. Run every piece and repair it when it crashes. The result is 1,000 executable, SQL-backed, MCP-exposed environments. Train small agents in them with GRPO, using a reward that combines verification code with an LLM judge. The agents generalise to benchmarks they never saw.</p>
+<p><strong>Citation.</strong> Zhaoyang Wang, Canwen Xu, Boyi Liu, Yite Wang, Siwei Han, Zhewei Yao, Huaxiu Yao, Yuxiong He (UNC Chapel Hill and Snowflake). <em>Agent World Model: Infinity Synthetic Environments for Agentic Reinforcement Learning.</em> ICML 2026 (PMLR 306). arXiv:2602.10090 (our text is v3, 22 May 2026). Code: github.com/Snowflake-Labs/agent-world-model.</p>
+<p><strong>Where it sits.</strong> The agentic-RL environment readings (Wolfe's overview, Reasoning Gym, SWE-Gym, Bespoke Labs' multi-turn tool use, ART-E) showed that GRPO-style RL works for multi-turn tool use <em>given an environment</em>. Each of those environments, though, is either hand-built (a few domains) or tied to one task family (repositories, an email inbox, puzzles). The open problem is <strong>where the environments come from</strong>: real apps lack public APIs and cannot be reset thousands of times, and hand-built benchmarks are tiny (τ²-bench has 3 environments, TheMCPCompany 5). LLM-simulated environments hallucinate state and cost one LLM call per step. AWM's answer is <em>environment synthesis at scale with code + database as the world's physics</em>. This opens the "environment synthesis" line (InfiniteWeb and similar work), and later self-evolving pipelines in which the agent helps build its own worlds (the paper's first stated limitation).</p>
+</blockquote>
+<hr />
+<h2>Intuition first</h2>
+<h3>The story</h3>
+<p>Imagine teaching a new bank clerk. You could put them on the real core-banking system (risky, slow, cannot be "undone"). You could give them three training mock-ups built by hand over months (too few: they memorise the mock-ups). Or you could have a colleague <em>pretend</em> to be the system, improvising every screen ("sure, the transfer went through, your balance is now... uh... 4,000"). That colleague contradicts themselves, and you need a colleague for every keystroke.</p>
+<p>AWM takes a fourth route. It asks an LLM to <em>write the software</em> for a thousand simplified practice systems. Each one has a real SQLite database, a real Python API server and real tests. Once the code is written, the "world" runs with no LLM in the loop. A deposit is an <code>INSERT</code>, a balance is a <code>SELECT</code>, and the same action from the same state always gives the same result. Resetting the world means copying back the database file. Running 1,024 worlds in parallel means starting 1,024 small servers.</p>
+<p>The paper calls this a <strong>"world model"</strong> by analogy with model-based RL. There a learned network $\hat T(s,a)\to s'$ predicts the next state. In AWM the dynamics $T$ is <strong>code</strong>: deterministic, inspectable, and consistent by construction (foreign keys and constraints forbid impossible states). The word "model" is therefore a little misleading. Nothing is <em>learned</em> about the dynamics. It is <em>synthesised</em> once, then executed.</p>
+<h3>A motivating toy example</h3>
+<p>Scenario: "Spotify". One of its 10 generated tasks: <em>Add "Blinding Lights" by The Weeknd to my playlist "Driving Vibes".</em></p>
+<ol>
+<li><strong>State.</strong> A database with tables <code>users</code>, <code>artists</code>, <code>tracks</code>, <code>playlists</code>, <code>playlist_tracks</code>, ... (the full Spotify environment has 25 database models, App. Fig. 23; see Errata E1). The sample data was generated <em>so that this task is possible</em>: the track exists, and the playlist exists for user 1.</li>
+<li><strong>Actions.</strong> The agent first calls <code>list_tools</code> (it sees 45 tools, App. Fig. 25, such as <code>search_tracks</code> and <code>add_track_to_playlist</code>), then <code>call_tool(name, json_args)</code>.</li>
+<li><strong>Transition.</strong> <code>add_track_to_playlist</code> runs an ORM <code>INSERT INTO playlist_tracks</code>. The observation is the JSON response.</li>
+<li><strong>Reward.</strong> A synthesised <code>verify_task(initial_db, final_db)</code> checks "is the track in the final playlist and <em>not</em> in the initial one?" and returns evidence such as <code>{"blinding_lights_added_to_playlist": true, "playlist_tracks_before": 12, "playlist_tracks_after": 13}</code>. A GPT-5 judge reads this evidence together with the trajectory and outputs <code>Completed</code>, which gives reward 1.0.</li>
+</ol>
+<p>Compare an LLM-simulated Spotify. On step 3 the simulator might say "added", and on step 5 "playlist has 12 tracks". It has contradicted itself, and no ground-truth database exists to check either claim.</p>
+<hr />
+<h2>Visual map</h2>
+<h3>1. The five-stage synthesis pipeline (Fig. 2, Sec. 3)</h3>
+<p><svg viewBox="0 0 900 430" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="13">
+<defs><marker id="awa1" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#444"/></marker></defs>
+<text x="450" y="22" text-anchor="middle" font-weight="bold" font-size="15">AWM pipeline: each stage is conditioned on all earlier ones</text>
+<rect x="10" y="50" width="160" height="110" rx="8" fill="#e7ecff" stroke="#3b5bdb"/>
+<text x="90" y="72" text-anchor="middle" font-weight="bold">1 Scenario</text>
+<text x="90" y="92" text-anchor="middle">100 seed site names</text>
+<text x="90" y="110" text-anchor="middle">Self-Instruct expand</text>
+<text x="90" y="128" text-anchor="middle">CRUD filter, dedup 0.85</text>
+<text x="90" y="146" text-anchor="middle">-> 1,000 scenarios</text>
+<rect x="190" y="50" width="160" height="110" rx="8" fill="#e6f7ea" stroke="#2b8a3e"/>
+<text x="270" y="72" text-anchor="middle" font-weight="bold">2 Tasks</text>
+<text x="270" y="92" text-anchor="middle">k = 10 per scenario</text>
+<text x="270" y="110" text-anchor="middle">API-solvable</text>
+<text x="270" y="128" text-anchor="middle">post-login (user_id=1)</text>
+<text x="270" y="146" text-anchor="middle">-> 10,000 tasks</text>
+<rect x="370" y="50" width="160" height="110" rx="8" fill="#fff9db" stroke="#e8890c"/>
+<text x="450" y="72" text-anchor="middle" font-weight="bold">3 Database</text>
+<text x="450" y="92" text-anchor="middle">SQLite DDL (state S)</text>
+<text x="450" y="110" text-anchor="middle">+ sample rows (s0)</text>
+<text x="450" y="128" text-anchor="middle">18.5 tables, 129 rows</text>
+<text x="450" y="146" text-anchor="middle">(means, Table 2)</text>
+<rect x="550" y="50" width="160" height="110" rx="8" fill="#fde2e1" stroke="#c92a2a"/>
+<text x="630" y="72" text-anchor="middle" font-weight="bold">4 Interface</text>
+<text x="630" y="92" text-anchor="middle">4a: API spec (JSON)</text>
+<text x="630" y="110" text-anchor="middle">4b: FastAPI + MCP code</text>
+<text x="630" y="128" text-anchor="middle">35.1 tools, 1,985 lines</text>
+<text x="630" y="146" text-anchor="middle">defines A, O, T</text>
+<rect x="730" y="50" width="160" height="110" rx="8" fill="#f3e8ff" stroke="#7048e8"/>
+<text x="810" y="72" text-anchor="middle" font-weight="bold">5 Verification</text>
+<text x="810" y="92" text-anchor="middle">verify_task(db0, dbT)</text>
+<text x="810" y="110" text-anchor="middle">+ success/failure text</text>
+<text x="810" y="128" text-anchor="middle">-> LLM judge</text>
+<text x="810" y="146" text-anchor="middle">defines R_tau</text>
+<line x1="170" y1="105" x2="188" y2="105" stroke="#444" stroke-width="1.6" marker-end="url(#awa1)"/>
+<line x1="350" y1="105" x2="368" y2="105" stroke="#444" stroke-width="1.6" marker-end="url(#awa1)"/>
+<line x1="530" y1="105" x2="548" y2="105" stroke="#444" stroke-width="1.6" marker-end="url(#awa1)"/>
+<line x1="710" y1="105" x2="728" y2="105" stroke="#444" stroke-width="1.6" marker-end="url(#awa1)"/>
+<text x="450" y="190" text-anchor="middle" font-style="italic">tasks decide tables -> tables decide tools -> tasks + tables decide checks</text>
+<rect x="250" y="220" width="400" height="120" rx="10" fill="#f1f3f5" stroke="#868e96"/>
+<text x="450" y="244" text-anchor="middle" font-weight="bold">Execution-based self-correction (every code stage)</text>
+<text x="450" y="266" text-anchor="middle">run in sandbox -> traceback -> 2nd LLM call: 200-500 token summary</text>
+<text x="450" y="286" text-anchor="middle">-> regenerate with summary appended; at most 5 retries</text>
+<text x="450" y="306" text-anchor="middle">accept if failures under 10% (schema/data) or 0% (server start)</text>
+<text x="450" y="326" text-anchor="middle">else keep the best attempt; first-try success over 85%</text>
+<path d="M450,160 L450,218" stroke="#868e96" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#awa1)"/>
+<text x="460" y="205">error?</text>
+<rect x="160" y="365" width="580" height="50" rx="8" fill="#e6fcf5" stroke="#0ca678"/>
+<text x="450" y="386" text-anchor="middle" font-weight="bold">Output: 1,000 envs, 35,062 tools, 10,000 tasks with verification code</text>
+<text x="450" y="404" text-anchor="middle">cost about USD 57.09 per 100 samples with GPT-5 (Table 1)</text>
+</svg></p>
+<h3>2. One environment as a POMDP, inside the RL loop (Sec. 3, 4, App. A.4-A.5)</h3>
+<p><svg viewBox="0 0 900 420" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="13">
+<defs><marker id="awa2" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#444"/></marker></defs>
+<rect x="20" y="40" width="190" height="130" rx="10" fill="#e7ecff" stroke="#3b5bdb"/>
+<text x="115" y="64" text-anchor="middle" font-weight="bold">Agent pi_theta</text>
+<text x="115" y="86" text-anchor="middle">Qwen3 4B / 8B / 14B</text>
+<text x="115" y="106" text-anchor="middle">sees: task + replies only</text>
+<text x="115" y="126" text-anchor="middle">history window w = 3</text>
+<text x="115" y="146" text-anchor="middle">max 20 turns</text>
+<rect x="330" y="40" width="220" height="130" rx="10" fill="#fde2e1" stroke="#c92a2a"/>
+<text x="440" y="64" text-anchor="middle" font-weight="bold">MCP server (Python)</text>
+<text x="440" y="86" text-anchor="middle">meta-tools: list_tools,</text>
+<text x="440" y="104" text-anchor="middle">call_tool(name, json)</text>
+<text x="440" y="124" text-anchor="middle">action space A, observations O</text>
+<text x="440" y="144" text-anchor="middle">handler code = transition T</text>
+<rect x="670" y="40" width="210" height="130" rx="10" fill="#fff9db" stroke="#e8890c"/>
+<text x="775" y="64" text-anchor="middle" font-weight="bold">SQLite DB copy</text>
+<text x="775" y="86" text-anchor="middle">state s_t (hidden)</text>
+<text x="775" y="106" text-anchor="middle">keys + constraints</text>
+<text x="775" y="126" text-anchor="middle">reset = restore file</text>
+<text x="775" y="146" text-anchor="middle">1 copy per instance</text>
+<line x1="210" y1="85" x2="328" y2="85" stroke="#444" stroke-width="1.6" marker-end="url(#awa2)"/>
+<text x="270" y="78" text-anchor="middle">a_t (tool call)</text>
+<line x1="328" y1="130" x2="212" y2="130" stroke="#444" stroke-width="1.6" marker-end="url(#awa2)"/>
+<text x="270" y="148" text-anchor="middle">o_t (JSON reply)</text>
+<line x1="550" y1="85" x2="668" y2="85" stroke="#444" stroke-width="1.6" marker-end="url(#awa2)"/>
+<text x="610" y="78" text-anchor="middle">SQL read/write</text>
+<line x1="668" y1="130" x2="552" y2="130" stroke="#444" stroke-width="1.6" marker-end="url(#awa2)"/>
+<text x="610" y="148" text-anchor="middle">rows</text>
+<rect x="20" y="230" width="270" height="110" rx="10" fill="#f1f3f5" stroke="#868e96"/>
+<text x="155" y="254" text-anchor="middle" font-weight="bold">Per-step format validator</text>
+<text x="155" y="276" text-anchor="middle">bad think tag / tool name / JSON /</text>
+<text x="155" y="294" text-anchor="middle">protocol: r_t = -1, stop now</text>
+<text x="155" y="314" text-anchor="middle">server 5xx / timeout: r_t = 0, stop</text>
+<rect x="370" y="230" width="230" height="110" rx="10" fill="#f3e8ff" stroke="#7048e8"/>
+<text x="485" y="254" text-anchor="middle" font-weight="bold">verify_task(s_0, s_T)</text>
+<text x="485" y="276" text-anchor="middle">read-only SQL diff</text>
+<text x="485" y="294" text-anchor="middle">returns evidence dict</text>
+<text x="485" y="314" text-anchor="middle">+ success/failure criteria</text>
+<rect x="660" y="230" width="220" height="110" rx="10" fill="#e6fcf5" stroke="#0ca678"/>
+<text x="770" y="254" text-anchor="middle" font-weight="bold">GPT-5 judge</text>
+<text x="770" y="276" text-anchor="middle">evidence + trajectory</text>
+<text x="770" y="294" text-anchor="middle">Completed 1.0 / Partial 0.1</text>
+<text x="770" y="314" text-anchor="middle">Agent or Env Error 0</text>
+<line x1="775" y1="170" x2="520" y2="228" stroke="#444" stroke-width="1.4" marker-end="url(#awa2)"/>
+<text x="680" y="205" text-anchor="middle">final DB</text>
+<line x1="600" y1="285" x2="658" y2="285" stroke="#444" stroke-width="1.6" marker-end="url(#awa2)"/>
+<line x1="115" y1="170" x2="115" y2="228" stroke="#444" stroke-width="1.4" marker-end="url(#awa2)"/>
+<path d="M770,340 L770,380 L115,380 L115,342" fill="none" stroke="#0ca678" stroke-width="1.6" marker-end="url(#awa2)"/>
+<text x="440" y="400" text-anchor="middle">R_tau broadcast to every action step -> GRPO group advantage (G = 16 rollouts per task)</text>
+</svg></p>
+<h3>3. History-aware training: sample splitting (Sec. 4.2, App. A.5)</h3>
+<p><svg viewBox="0 0 900 330" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="13">
+<text x="450" y="22" text-anchor="middle" font-weight="bold" font-size="15">One rollout with T = 6 turns becomes 6 training samples (w = 3)</text>
+<text x="20" y="60" font-weight="bold">Usual (Eq. 2)</text>
+<rect x="140" y="44" width="90" height="26" fill="#ced4da"/><text x="185" y="62" text-anchor="middle">header</text>
+<g font-size="12">
+<rect x="230" y="44" width="100" height="26" fill="#ffd8a8" stroke="#fff"/><text x="280" y="62" text-anchor="middle">turn 1</text>
+<rect x="330" y="44" width="100" height="26" fill="#ffd8a8" stroke="#fff"/><text x="380" y="62" text-anchor="middle">turn 2</text>
+<rect x="430" y="44" width="100" height="26" fill="#ffd8a8" stroke="#fff"/><text x="480" y="62" text-anchor="middle">turn 3</text>
+<rect x="530" y="44" width="100" height="26" fill="#ffd8a8" stroke="#fff"/><text x="580" y="62" text-anchor="middle">turn 4</text>
+<rect x="630" y="44" width="100" height="26" fill="#ffd8a8" stroke="#fff"/><text x="680" y="62" text-anchor="middle">turn 5</text>
+<rect x="730" y="44" width="100" height="26" fill="#ffd8a8" stroke="#fff"/><text x="780" y="62" text-anchor="middle">turn 6</text>
+</g>
+<text x="485" y="92" text-anchor="middle">one forward pass, loss on all action tokens, each turn sees the FULL past</text>
+<text x="20" y="130" font-weight="bold">AWM (Eq. 3)</text>
+<text x="20" y="150">sample t = 6:</text>
+<rect x="140" y="135" width="90" height="24" fill="#ced4da"/><text x="185" y="152" text-anchor="middle" font-size="12">header</text>
+<rect x="430" y="135" width="100" height="24" fill="#e9ecef" stroke="#adb5bd"/><text x="480" y="152" text-anchor="middle" font-size="12">turn 3 (ctx)</text>
+<rect x="530" y="135" width="100" height="24" fill="#e9ecef" stroke="#adb5bd"/><text x="580" y="152" text-anchor="middle" font-size="12">turn 4 (ctx)</text>
+<rect x="630" y="135" width="100" height="24" fill="#e9ecef" stroke="#adb5bd"/><text x="680" y="152" text-anchor="middle" font-size="12">turn 5 (ctx)</text>
+<rect x="730" y="135" width="100" height="24" fill="#ff922b"/><text x="780" y="152" text-anchor="middle" font-size="12">turn 6 LOSS</text>
+<text x="20" y="190">sample t = 4:</text>
+<rect x="140" y="175" width="90" height="24" fill="#ced4da"/><text x="185" y="192" text-anchor="middle" font-size="12">header</text>
+<rect x="230" y="175" width="100" height="24" fill="#e9ecef" stroke="#adb5bd"/><text x="280" y="192" text-anchor="middle" font-size="12">turn 1 (ctx)</text>
+<rect x="330" y="175" width="100" height="24" fill="#e9ecef" stroke="#adb5bd"/><text x="380" y="192" text-anchor="middle" font-size="12">turn 2 (ctx)</text>
+<rect x="430" y="175" width="100" height="24" fill="#e9ecef" stroke="#adb5bd"/><text x="480" y="192" text-anchor="middle" font-size="12">turn 3 (ctx)</text>
+<rect x="530" y="175" width="100" height="24" fill="#ff922b"/><text x="580" y="192" text-anchor="middle" font-size="12">turn 4 LOSS</text>
+<text x="20" y="230">sample t = 1:</text>
+<rect x="140" y="215" width="90" height="24" fill="#ced4da"/><text x="185" y="232" text-anchor="middle" font-size="12">header</text>
+<rect x="230" y="215" width="100" height="24" fill="#ff922b"/><text x="280" y="232" text-anchor="middle" font-size="12">turn 1 LOSS</text>
+<text x="450" y="272" text-anchor="middle">header = system prompt + task + the list_tools exchange (always kept)</text>
+<text x="450" y="292" text-anchor="middle">every sample uses the SAME advantage A(k) of its rollout; cost: T forward passes instead of 1</text>
+<text x="450" y="312" text-anchor="middle">at inference the agent also sees header + last 3 turns, so train and test contexts match</text>
+</svg></p>
+<h3>4. Why the reward needs both code and judge (App. B.4, Figs. 28-30)</h3>
+<p><svg viewBox="0 0 900 260" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="13">
+<rect x="10" y="10" width="880" height="36" fill="#343a40"/>
+<text x="150" y="33" text-anchor="middle" fill="#fff" font-weight="bold">Case</text>
+<text x="420" y="33" text-anchor="middle" fill="#fff" font-weight="bold">Code only</text>
+<text x="590" y="33" text-anchor="middle" fill="#fff" font-weight="bold">Judge only</text>
+<text x="770" y="33" text-anchor="middle" fill="#fff" font-weight="bold">Code + judge</text>
+<rect x="10" y="46" width="880" height="64" fill="#f8f9fa" stroke="#dee2e6"/>
+<text x="20" y="70">1 Auction: read bid history</text>
+<text x="20" y="90" font-size="12">clean DB-grounded success</text>
+<text x="420" y="78" text-anchor="middle" fill="#2b8a3e">right</text>
+<text x="590" y="78" text-anchor="middle" fill="#2b8a3e">right</text>
+<text x="770" y="78" text-anchor="middle" fill="#2b8a3e">right</text>
+<rect x="10" y="110" width="880" height="70" fill="#fff" stroke="#dee2e6"/>
+<text x="20" y="134">2 Smart home: create gives 500,</text>
+<text x="20" y="154" font-size="12">routine already existed (idempotent)</text>
+<text x="420" y="140" text-anchor="middle" fill="#c92a2a">wrong: no diff = fail</text>
+<text x="420" y="160" text-anchor="middle" fill="#c92a2a" font-size="12">(false negative)</text>
+<text x="590" y="144" text-anchor="middle" fill="#2b8a3e">right</text>
+<text x="770" y="144" text-anchor="middle" fill="#2b8a3e">right</text>
+<rect x="10" y="180" width="880" height="70" fill="#f8f9fa" stroke="#dee2e6"/>
+<text x="20" y="204">3 Events: 422 error, agent makes</text>
+<text x="20" y="224" font-size="12">duplicate event id 6, edits it</text>
+<text x="420" y="214" text-anchor="middle" fill="#2b8a3e">right</text>
+<text x="590" y="208" text-anchor="middle" fill="#c92a2a">wrong: says success</text>
+<text x="590" y="228" text-anchor="middle" fill="#c92a2a" font-size="12">(false positive)</text>
+<text x="770" y="214" text-anchor="middle" fill="#2b8a3e">right</text>
+</svg></p>
+<hr />
+<h2>The math, step by step</h2>
+<p>Throughout, the RL basics (policy gradient, PPO clipping, KL penalty, GRPO's group-normalised advantage) are taken from the RL/RLHF/RLVR/GRPO chapter and the DeepSeekMath chapter. Here they are restated and used, not re-derived.</p>
+<h3>1. Each environment is a POMDP (Sec. 3, opening)</h3>
+<p>Environment $E_i$, for $i = 1,\dots,N$ with $N = 1000$, is the tuple</p>
+<p>$$
+E_i = \big(\mathcal S_{E_i},\ \mathcal A_{E_i},\ \mathcal O_{E_i},\ \mathcal T_{E_i},\ \{R_\tau\}_{\tau \in \mathcal T_{E_i}}\big),
+\qquad \mathcal T_{E_i}: \mathcal S_{E_i}\times\mathcal A_{E_i} \to \mathcal S_{E_i}\times\mathcal O_{E_i}.
+$$</p>
+<p>Careful: the paper uses the calligraphic letter $\mathcal T$ both for the transition function and for the task set $\mathcal T_{E_i} = \{\tau_{i,j}\}_{j=1}^{k}$. Context disambiguates.</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning in AWM</th>
+<th>"Shape"</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$s \in \mathcal S_{E_i}$</td>
+<td>a full SQLite database instance that conforms to the generated schema</td>
+<td>about 18.5 tables, about 129 rows initially (means)</td>
+</tr>
+<tr>
+<td>$s_0$</td>
+<td>synthesised sample data, built so every task is executable</td>
+<td>one DB file</td>
+</tr>
+<tr>
+<td>$a_t \in \mathcal A_{E_i}$</td>
+<td>one tool call: <code>list_tools</code> or <code>call_tool(name, json_args)</code></td>
+<td>a token string wrapped in <code>&lt;tool_call&gt;</code> tags</td>
+</tr>
+<tr>
+<td>$o_t \in \mathcal O_{E_i}$</td>
+<td>the tool's JSON reply (or an error message)</td>
+<td>a token string</td>
+</tr>
+<tr>
+<td>$\mathcal T_{E_i}$</td>
+<td>the Python handler code: ORM reads and writes</td>
+<td>deterministic function</td>
+</tr>
+<tr>
+<td>$R_\tau$</td>
+<td>verification code + judge, giving a label and then a scalar</td>
+<td>value in $\{1, 0.1, 0\}$, plus the format penalty $-1$</td>
+</tr>
+<tr>
+<td>$h_t = (o_1,a_1,\dots,o_t)$</td>
+<td>interaction history</td>
+<td>sequence of turns</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Why "partially observable".</strong> The agent never sees $s_t$. It sees only what tools return. Other users' rows, unreturned columns, even which tools exist (until it calls <code>list_tools</code>) are all hidden. The policy must therefore condition on the history $h_t$, not on a state. That is exactly why history management (Sec. 4.2) matters.</p>
+<p><strong>Determinism.</strong> Given $s_t$ and $a_t$, the code produces one $(s_{t+1}, o_t)$. An LLM simulator instead <em>samples</em> $(s_{t+1},o_t) \sim p_{\text{LLM}}(\cdot \mid h_t, a_t)$. It has no explicit $s$, so consistency across steps is not guaranteed. The comparison is made precise in "Why it works" below.</p>
+<h3>2. Combinatorial scale (Sec. 3.1-3.3, Tables 2-3)</h3>
+<p>Let $N$ be the number of environments and $k$ the number of tasks per environment.</p>
+<p>$$
+|\text{tasks}| = N \cdot k = 1000 \times 10 = 10{,}000.
+$$</p>
+<p>Tools: $\sum_i |\text{tools}(E_i)| = 35{,}062$, so the mean is $35{,}062/1000 = 35.06$ tools per environment (Table 2 reports 35.1). Per <em>rollout</em> the agent faces about 35 choices of tool, plus free-form arguments. Even ignoring arguments, the number of ordered tool sequences of length $L$ is $35^L$. For $L = 7$ (the mean number of unique tools per task is 7.1) that is $35^7 \approx 6.4\times10^{10}$. Exploration is not trivial. This is part of why 24-28% of training tasks are never solved even once (Sec. 6.1).</p>
+<p><strong>Training subset.</strong> Because of compute limits, the paper trains on $526$ environments and $3{,}315$ tasks. That is $52.6\%$ of the environments, $33.2\%$ of the tasks, and $3315/526 = 6.30$ tasks per environment. This is fewer than $k = 10$, so tasks were dropped inside the chosen environments. The selection rule is not stated anywhere (see Errata E2).</p>
+<p><strong>Rollouts per run.</strong> With batch size $B = 64$ tasks, group size $G = 16$ and $S = 96$ steps:</p>
+<p>$$
+B\,G = 1024 \text{ live environment instances per step},\qquad B\,G\,S = 98{,}304 \text{ rollouts},
+$$</p>
+<p>$$
+\text{task draws} = B\,S = 6{,}144 \;\Rightarrow\; 6144/3315 \approx 1.85 \text{ passes over the training tasks}.
+$$</p>
+<p>(The 14B model only ran 32 steps, Sec. 6.1.)</p>
+<p><strong>Diversity over scale (Fig. 3, Table 14).</strong> Mean pairwise embedding cosine distance stays roughly flat (about 0.34-0.35, with a spread band of about 0.28-0.41) as the pool grows from 10 to 1,000. Topic coverage keeps rising, from 2,123 unique topic categories at 500 environments to 3,619 at 1,000 (see Errata E3). There are 6,715 category tags in total over 1,000 scenarios, about 6.7 tags per scenario. At code level the AST duplicate-function rate is 0.0%, endpoint-name Jaccard is 0.004, class-name Jaccard 0.009, and token Jaccard has mean 0.183 and max 0.324.</p>
+<h3>3. Synthesis yield and self-correction arithmetic (Table 1, Sec. 3.3.1, App. A.3)</h3>
+<p>Table 1 (GPT-5 as generator):</p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Success (%)</th>
+<th># Trial</th>
+<th>Cost per 100 samples (USD)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scenario</td>
+<td>-</td>
+<td>-</td>
+<td>0.43</td>
+</tr>
+<tr>
+<td>Task</td>
+<td>-</td>
+<td>-</td>
+<td>0.56</td>
+</tr>
+<tr>
+<td>Database</td>
+<td>88.3</td>
+<td>1.12</td>
+<td>3.59</td>
+</tr>
+<tr>
+<td>Sample data</td>
+<td>88.2</td>
+<td>1.12</td>
+<td>13.75</td>
+</tr>
+<tr>
+<td>Toolset schema</td>
+<td>-</td>
+<td>-</td>
+<td>23.74</td>
+</tr>
+<tr>
+<td>Env code</td>
+<td>86.8</td>
+<td>1.13</td>
+<td>12.81</td>
+</tr>
+<tr>
+<td>Verification</td>
+<td>-</td>
+<td>-</td>
+<td>2.21</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td>-</td>
+<td>-</td>
+<td><strong>57.09</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>A geometric model of retries (our interpretation).</strong> Suppose each attempt independently succeeds with probability $p$ and we retry until success. The number of attempts $K$ is geometric, and</p>
+<p>$$
+\mathbb E[K] = \sum_{k\ge1} k\,p(1-p)^{k-1} = \frac{1}{p}.
+$$</p>
+<p><em>Proof.</em> $\sum_{k\ge1}k x^{k-1} = \frac{d}{dx}\sum_{k\ge0}x^k = \frac{1}{(1-x)^2}$ for $|x| \lt 1$. Put $x = 1-p$ and multiply by $p$ to get $p/p^2 = 1/p$. $\square$</p>
+<p>Plug in the reported success rates: $1/0.883 = 1.133$, $1/0.882 = 1.134$, $1/0.868 = 1.152$. Capping at 6 attempts (1 + 5 retries) changes these only in the fourth decimal. The reported "# Trial" values are 1.12, 1.12 and 1.13, so <strong>the table is consistent with "Success" being the first-attempt success rate and retries being nearly independent</strong>. Note that the paper's text says "1.13 iterations on average to repair generation failures", which is phrased slightly differently (check paper for whether trials are averaged over all samples or over failed samples only).</p>
+<p><strong>Chained yield.</strong> If a single environment must pass database, sample data <em>and</em> code on the first try, and the stages were independent:</p>
+<p>$$
+0.883 \times 0.882 \times 0.868 = 0.676 .
+$$</p>
+<p>So only about two-thirds of environments would come out clean with no retries. Retries recover most of the rest. Under independence the chance that a stage fails all 6 attempts is $(1-0.868)^6 \approx 5.3\times10^{-6}$. Real failures are correlated, though (a task that needs an impossible schema fails every time). That is why the authors also <strong>tolerate errors</strong>: up to 10% failed tables or INSERTs for schema and data, 0% for server start-up. After 5 failed retries they keep the best attempt. With a mean of 18.5 tables, the 10% tolerance means up to about $1.85$ broken tables in an accepted schema.</p>
+<p><strong>Cost.</strong> The total is USD 57.09 per 100 samples. If "sample" means environment, that is USD 0.57 per environment and about USD 571 for all 1,000 (check paper; the unit "sample" differs by stage, e.g. verification is per task). The cost shares are revealing. The toolset <em>schema</em> stage is the most expensive at 41.6%, then sample data at 24.1% and code at 22.4%. Writing a good API spec for about 35 tools is the costly thinking step, and generating 2,000 lines of code <em>from</em> that spec is cheaper.</p>
+<h3>4. Reward design (Sec. 4.1, Eq. 1; App. A.4)</h3>
+<p><strong>Task-level outcome</strong> (Eq. 1). The judge's label $\ell \in \{\text{Completed}, \text{Partially Completed}, \text{Agent Error}, \text{Environment Error}\}$ maps to</p>
+<p>$$
+R_\tau =
+\begin{cases}
+1.0 &amp; \ell = \text{Completed}\\
+0.1 &amp; \ell = \text{Partially Completed}\\
+0.0 &amp; \text{otherwise (Agent Error, Environment Error)}
+\end{cases}
+$$</p>
+<p><strong>Step-level reward.</strong> For step $t$ of a rollout,</p>
+<p>$$
+r_t =
+\begin{cases}
+-1.0 &amp; \text{format violation at step } t \text{ (rollout terminated here)}\\
+R_\tau &amp; \text{rollout terminated normally (broadcast to every action step)}\\
+0 &amp; \text{otherwise}
+\end{cases}
+$$</p>
+<p>A format violation is any breach of rules 1-5 in App. A.4: (1) a non-empty <code>&lt;think&gt;</code> block; (2) no hallucinated tool names; (3) arguments are valid JSON that matches the schema; (4) <code>list_tools</code> called exactly once and first; (5) if there are several turns, at least one successful call beyond <code>list_tools</code>. Rule (6), a server error such as a timeout or 5xx, is an <em>environment error</em>. It gives $r_t = 0$, not $-1$, and also ends the rollout early. <strong>The agent is not punished for the app's bugs.</strong></p>
+<p><strong>The judge's label priority</strong> (Fig. 22): Completed, then Environment Error, then Agent Error, then Partially Completed. In other words, if the trajectory shows success <em>and</em> the database confirms it, the label is Completed even if errors occurred along the way. Partially Completed is the catch-all for "unfinished or DB mismatch".</p>
+<p><strong>For GRPO the trajectory needs one scalar $R^{(k)}$.</strong> For a normal termination, $R^{(k)} = R_\tau$. For a format-terminated rollout, the natural reading is $R^{(k)} = -1$ (the paper calls it "an immediate negative reward"; the exact plumbing is not spelled out, check paper). So a group can contain up to four reward levels: $\{1, 0.1, 0, -1\}$.</p>
+<h3>5. GRPO with group-relative advantage (Eq. 3)</h3>
+<p>For each task $\tau$ in $E_i$, sample $G = 16$ rollouts $y^{(k)} = (a^{(k)}_1, \dots, a^{(k)}_{T_k})$ with rewards $R^{(k)}$. Then</p>
+<p>$$
+A^{(k)} = \frac{R^{(k)} - \bar R}{\sigma_R}, \qquad \bar R = \frac1G\sum_j R^{(j)},\quad \sigma_R = \sqrt{\tfrac1G\sum_j (R^{(j)}-\bar R)^2}.
+$$</p>
+<p>Eq. 3 of the paper (written as an objective to <em>maximise</em>, despite the symbol $\mathcal L$):</p>
+<p>$$
+\mathcal L_{\text{GRPO}} = \mathbb E_{\tau, E_i, \{y^{(k)}\}}\left[\frac1G \sum_{k=1}^{G} A^{(k)} \sum_{t=1}^{T_k} \log \pi_\theta\!\left(a^{(k)}_t \,\middle|\, h^{\text{trunc},(k)}_t\right)\right].
+$$</p>
+<p>Eq. 3 shows only the core policy-gradient term. In practice (App. A.5, Table 12) the PPO-style clipped ratio is used with clip-high $0.28$ (from DAPO), a KL coefficient of $0.001$, entropy coefficient $0$, and <strong>sequence-level importance sampling</strong> to correct the rollout-engine vs. training-engine mismatch. The clipping/ratio machinery is the one derived in the GRPO chapter.</p>
+<p><strong>Worked example 1 (computed in code).</strong> A group of 16 rollouts: 4 Completed, 4 Partial, 6 zero (agent or env error), 2 format violations.</p>
+<p>$$
+R = [1,1,1,1,\ 0.1,0.1,0.1,0.1,\ 0,0,0,0,0,0,\ -1,-1],\quad \bar R = 0.15,\quad \sigma_R = 0.596.
+$$</p>
+<table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>$R$</th>
+<th>$A = (R-0.15)/0.596$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Completed</td>
+<td>1.0</td>
+<td><strong>+1.427</strong></td>
+</tr>
+<tr>
+<td>Partial</td>
+<td>0.1</td>
+<td>-0.084</td>
+</tr>
+<tr>
+<td>Error (0)</td>
+<td>0.0</td>
+<td>-0.252</td>
+</tr>
+<tr>
+<td>Format violation</td>
+<td>-1.0</td>
+<td><strong>-1.930</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Note that "Partially Completed" gets a <em>slightly negative</em> advantage here, because the group mean (0.15) is above 0.1. Partial credit is rewarded only <em>relative</em> to worse siblings.</p>
+<p><strong>Worked example 2: GRPO is blind to the magnitude 0.1 in some groups.</strong> Take group A = two Completed and fourteen zero, and group B = two Partial and fourteen zero. Group A has $\bar R = 0.125$, $\sigma = 0.331$, so the advantages are $+2.646$ and $-0.378$. Group B gives <em>exactly</em> the same advantages. This is because standardisation is invariant to positive affine maps:</p>
+<p>$$
+R' = cR + d,\ c \gt 0 \;\Rightarrow\; \frac{R'-\bar R'}{\sigma_{R'}} = \frac{c(R-\bar R)}{c\,\sigma_R} = A.
+$$</p>
+<p>Consequence: <strong>the value 0.1 only matters in groups that mix Completed and Partial rollouts</strong> (or mix Partial with format violations). In a group whose only positive outcome is Partial, partial completion is reinforced exactly as strongly as full completion. This is an examiner-grade subtlety about the choice of 0.1.</p>
+<p><strong>Zero-signal groups.</strong> If all $G$ rewards are equal, $\sigma_R = 0$ and $A$ is set to 0 (no gradient). If a task's per-rollout success probability is $p$ (and no partial or format variation occurs), then</p>
+<p>$$
+\Pr[\text{no Completed in group}] = (1-p)^{16}.
+$$</p>
+<p>This equals $0.44$ for $p = 0.05$, $0.19$ for $p = 0.1$, and $0.003$ for $p = 0.3$. To have even a 50% chance of at least one success you need $p \ge 1 - 0.5^{1/16} = 0.042$. The 27.1% / 23.7% / 28.2% of tasks never solved by the 4B/8B/14B models during training (Sec. 6.1) therefore contribute no "success" signal. They can still teach format through the $-1$ vs. $0$ contrast and partial vs. zero. About $0.237\times64 \approx 15$ of the 64 tasks per 8B step fall in this never-solved pool.</p>
+<h3>6. History-aware training (Sec. 4.2, Eqs. 2-3, App. A.5)</h3>
+<p><strong>The usual one-pass loss (Eq. 2).</strong> Most frameworks (verl, OpenRLHF) compute</p>
+<p>$$
+\mathcal L = -\,r\,\log \pi_\theta(o_1,a_1,o_2,a_2,\dots,o_T,a_T)\cdot\underbrace{[0,1,0,1,\dots,0,1]}_{\text{loss mask}}
+$$</p>
+<p>in a single forward pass. The mask keeps only action tokens (observations are environment-produced, as in the ReTool-style loss masking of the atlas). Inside this pass, action $a_t$ is conditioned on the <strong>full</strong> prefix $h_t$.</p>
+<p><strong>The deployment context.</strong> Agent frameworks truncate context:</p>
+<p>$$
+h^{\text{trunc}}_t = \big(o_{\max(1,t-w+1)},\ a_{\max(1,t-w+1)},\ \dots,\ o_t\big).
+$$</p>
+<p>In the implementation a fixed header (system prompt, the task, and the first <code>list_tools</code> exchange) is always kept. Training then optimises $\pi_\theta(a_t \mid h_t)$ while deployment samples from $\pi_\theta(a_t \mid h^{\text{trunc}}_t)$. These are two different conditional distributions, so the policy is optimised on inputs it will never see.</p>
+<p><strong>The fix: sample splitting.</strong> A rollout with $T$ assistant turns becomes $T$ samples. Sample $t$ has input $\text{header} + \text{last } w = 3 \text{ turns before } t$, and the loss falls only on turn $t$'s tokens. Every sample carries the same $A^{(k)}$.</p>
+<p><strong>Cost arithmetic (hypothetical sizes, computed in code).</strong> Header $H = 1500$ tokens, each turn $u = 400$ tokens, $T = 8$, $w = 3$.</p>
+<ul>
+<li>Full one-pass: $H + Tu = 1500 + 3200 = 4{,}700$ tokens processed once.</li>
+<li>Split: $\sum_{t=1}^{8}\big(H + \min(w,t-1)\,u + u\big) = 22{,}400$ tokens, i.e. $4.77\times$ more compute. Each sample is at most $H + (w+1)u = 3{,}100$ tokens, so the <em>peak</em> sequence length is smaller.</li>
+</ul>
+<p>In general the forward-pass count rises by a factor of $T$ (the paper states this). The token cost is roughly $T\cdot(H + (w+1)u)$ vs. $H + Tu$.</p>
+<h3>7. pass@k, Pass@1 averaging and pass^k (Table 4)</h3>
+<p>τ²-bench is reported as Pass@1 (averaged over 4 runs) and Pass@4. For a task with $n$ samples of which $c$ are correct, the unbiased estimator is</p>
+<p>$$
+\widehat{\text{pass@}k} = 1 - \frac{\binom{n-c}{k}}{\binom{n}{k}}.
+$$</p>
+<p>With $n = 4$ and $c = 1$: pass@1 $= 0.25$, pass@2 $= 0.5$, pass@4 $= 1$. With $n = k = 4$, pass@4 is just "solved at least once in 4 runs". Benchmark numbers average this over tasks.</p>
+<p><strong>A bound that reveals heterogeneity.</strong> Let task $j$ have true success probability $p_j$, with mean $\bar p$ = Pass@1. Then</p>
+<p>$$
+\text{pass@}k = \frac1M\sum_j \big[1-(1-p_j)^k\big] \le 1-(1-\bar p)^k.
+$$</p>
+<p><em>Proof.</em> $f(p) = 1-(1-p)^k$ has $f''(p) = -k(k-1)(1-p)^{k-2} \le 0$, so it is concave. Jensen's inequality gives $\mathbb E[f(p)] \le f(\mathbb E p)$. Equality holds iff all $p_j$ are equal (for $k \ge 2$). $\square$</p>
+<table>
+<thead>
+<tr>
+<th>τ² overall</th>
+<th>Pass@1</th>
+<th>Pass@4 observed</th>
+<th>Homogeneous bound $1-(1-\bar p)^4$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4B Base</td>
+<td>15.83</td>
+<td>34.89</td>
+<td>49.81</td>
+</tr>
+<tr>
+<td>4B AWM</td>
+<td>22.57</td>
+<td>43.89</td>
+<td>64.06</td>
+</tr>
+<tr>
+<td>8B Base</td>
+<td>26.44</td>
+<td>50.72</td>
+<td>70.72</td>
+</tr>
+<tr>
+<td>8B AWM</td>
+<td>33.45</td>
+<td>55.40</td>
+<td>80.38</td>
+</tr>
+<tr>
+<td>14B Base</td>
+<td>36.69</td>
+<td>55.40</td>
+<td>83.93</td>
+</tr>
+<tr>
+<td>14B AWM</td>
+<td>39.03</td>
+<td>57.19</td>
+<td>86.18</td>
+</tr>
+</tbody>
+</table>
+<p>Observed Pass@4 is far below the bound, so <strong>difficulty is very uneven across tasks</strong>: many tasks are near-impossible and some are near-certain. A two-type fit for 8B AWM ("fraction $f$ of tasks solvable with probability $s$, the rest never") solves $fs = 0.3345$ and $f(1-(1-s)^4) = 0.554$, giving $f \approx 0.57$ and $s \approx 0.59$. So roughly 43% of τ² tasks look effectively out of reach for the 8B agent. Note also that RL raises Pass@1 more than Pass@4 at 14B (+2.34 vs +1.79). This is consistent with RL mainly <em>sharpening</em> an existing distribution rather than unlocking new tasks, the same pattern discussed in the DeepSeek-R1 chapter.</p>
+<p>The class slides also mention <strong>pass^k</strong> (τ-bench's "all $k$ trials succeed"). Under homogeneity it would be $\bar p^k$, e.g. $0.3345^4 = 1.25\%$. Reliability is much harsher than capability.</p>
+<h3>8. Judge-reliability metrics (Table 10/13, App. B.2)</h3>
+<p>There are 100 trajectories and each is judged 5 times. Definitions: <em>self-consistency</em> SC = fraction of trajectories with all 5 labels identical; <em>pairwise agreement</em> PA = fraction of the $\binom52 = 10$ trial pairs that agree (averaged); <em>Fleiss' κ</em> $= \frac{\bar P - P_e}{1-P_e}$; <em>reward flip rate</em> = fraction of trajectories where at least one trial disagrees with the majority.</p>
+<p><strong>Check 1: flip = 1 - SC (binary).</strong> With 5 binary votes, "some vote disagrees with the majority" is equivalent to "not unanimous". The table matches exactly: GPT-5.1 $1-0.908 = 0.092$, Claude $1-0.820 = 0.180$, Qwen $1-0.763 = 0.237$. In the <strong>4-class</strong> setting, flip is <em>smaller</em> than $1-\text{SC}$ (GPT-5.1: 11.2% vs 17.3%; Claude 25.0% vs 35.0%; Qwen 18.6% vs 30.5%). This fits the name "<em>reward</em> flip". Agent Error and Environment Error both pay 0, so disagreement between them changes the label but not the reward (our interpretation; check paper).</p>
+<p><strong>Check 2: PA bounds from SC.</strong> A unanimous trajectory contributes PA = 1. A 4-1 split contributes $\binom42/10 = 0.6$, and a 3-2 split $(\binom32+\binom22)/10 = 0.4$. So</p>
+<p>$$
+\text{SC} + 0.4(1-\text{SC}) \le \text{PA} \le \text{SC} + 0.6(1-\text{SC}).
+$$</p>
+<p>GPT-5.1: $[0.945, 0.963]$, observed $0.955$. Claude: $[0.892, 0.928]$, observed $0.918$. Qwen: $[0.858, 0.905]$, observed $0.881$. All are consistent.</p>
+<p><strong>Check 3: back out the label balance from κ.</strong> Treat $\bar P \approx$ PA. Then $P_e = \frac{\bar P - \kappa}{1-\kappa}$. For GPT-5.1: $(0.955-0.891)/0.109 = 0.587$. For binary labels $P_e = q^2 + (1-q)^2$, where $q$ is the share of "Completed" votes, so $q \approx 0.29$ (or 0.71; the formula is symmetric). Roughly 3 in 10 of the sampled 8B training trajectories were judged Completed (or 7 in 10), which is plausible either way for mid-training rollouts.</p>
+<p><strong>Effect of label noise on the gradient (illustrative).</strong> If a binary reward is flipped with probability $\varepsilon$, the observed mean becomes $\varepsilon + (1-2\varepsilon)p$. The <em>slope</em> with respect to true success $p$ shrinks by $(1-2\varepsilon)$: $0.9$ at $\varepsilon = 5\%$, $0.8$ at $10\%$. The signal is attenuated but not reversed, so moderate judge noise slows RL rather than misdirects it. That is the quantitative reason a κ of about 0.89 counts as "high reliability for RL".</p>
+<h3>9. Bucket arithmetic (Table 8)</h3>
+<p>The buckets are defined by required tool calls: Simple (1-3) 35.1%, Medium (4-6) 31.5%, Hard (7-10) 15.7%, Very Hard (11+) 17.7%.</p>
+<ul>
+<li>Sonnet-4.5 weighted Pass@1: $0.351(68.4)+0.315(71.8)+0.157(63.3)+0.177(31.0) = 62.05$. This is close to the stated 62.6.</li>
+<li>GPT-5.1 weighted: $0.351(61.7)+0.315(27.0)+0.157(11.9)+0.177(3.0) = 32.6$, vs the stated <strong>36.1</strong>. This does not reconcile from the table (see Errata E4).</li>
+<li>Inclusion-exclusion holds per bucket: $P(A\cup B) = A + B - \text{Both} = 1 - \text{Neither}$. Simple: $61.7+68.4-45.3 = 84.8 = 100-15.2$. Very Hard: $3.0+31.0-3.0 = 31.0 = 100-69.0$. The table is internally consistent.</li>
+<li>Weighted average steps: $0.351(3.3)+0.315(5.8)+0.157(9.1)+0.177(17.9) = 7.58$, vs Table 2's 8.5 mean agent steps (a different measurement: Sonnet as the agent with a 20-step budget).</li>
+</ul>
+<hr />
+<h2>Why it works: proofs &amp; intuitions</h2>
+<h3>Why code-driven environments beat LLM-simulated ones</h3>
+<ol>
+<li><strong>Consistency.</strong> In code, $s_{t+1} = \mathcal T(s_t, a_t)$ is a function, and the database enforces invariants (foreign keys, uniqueness). A simulator has no persistent $s$. It regenerates the "world" from text each step, so the probability of staying consistent across $T$ steps decays roughly like $\prod_t (1-\epsilon_t)$ for per-step hallucination rates $\epsilon_t$. Long episodes are exactly where this hurts.</li>
+<li><strong>Grounded reward.</strong> A database diff gives <em>evidence</em> independent of what the agent claims. A simulator's "world" is itself text, so a confident agent and a compliant simulator can agree on a fiction. Case 3 (the duplicate event) is the same failure in miniature.</li>
+<li><strong>Cost and latency.</strong> The Simulator baseline needs one GPT-5 call per environment step. At 1,024 rollouts × about 8.5 steps, that is about $8{,}700$ calls per training step and about $835{,}000$ per 96-step run, all on the critical path. AWM needs one judge call per rollout ($98{,}304$ per run), and it runs <em>asynchronously</em> while the next batch is collected. The paper puts the judge's extra cost at about USD 1.80 per step, i.e. about USD 173 for a 96-step run.</li>
+<li><strong>Empirics.</strong> Simulator uses the <em>same tasks and toolsets</em> as AWM, so the comparison isolates "executable vs. simulated dynamics". Simulator is below Base on BFCLv3 at 8B (52.53 vs 53.83) and on τ² Pass@1 at 4B and 14B. AWM beats Base on all three benchmarks at all sizes.</li>
+</ol>
+<h3>Why "tasks first, then database, then API"</h3>
+<p>This is requirements-driven design. If the schema is generated <em>from</em> the tasks, every entity a task needs has a table, and nothing else does. If the sample data is generated <em>from</em> the task preconditions, every task is executable from $s_0$ (e.g. "update stock" implies a product with non-zero stock exists). If the toolset is generated as the <em>minimal</em> set covering all tasks, the environment stays tractable (about 35 tools, not hundreds). Generating in the reverse order (tools first, tasks later, as in tool-doc-based pipelines) risks tasks that the world cannot satisfy. Those are "blocked tasks", which inject systematically wrong negative rewards. Table 6 supports the ordering: AWM has 14.0% blocked tasks vs EnvScaler's 57.1% under the GPT-5.1 audit, about $4.1\times$ fewer.</p>
+<h3>Why spec-then-code</h3>
+<p>Pilot runs showed environments can exceed 3,000 lines, and that generating 30+ tools in one shot gave inconsistent interfaces. The JSON spec fixes names, types, required tables and fields first. The code stage is then mostly translation, and the spec doubles as the agent-facing documentation returned by <code>list_tools</code>. The code prompt also says "the database schema is the source of truth" when the spec conflicts. This gives a clear priority order and so one consistent world.</p>
+<p>A side observation from the prompts (Figs. 18-20): the code-generation prompt <strong>forbids</strong> <code>try/except</code>, <code>HTTPException</code>, comments and "validation beyond types". This keeps code short and executable. It also predicts the main bug class: 44% of bugs are unhandled edge inputs and 14% are database-constraint clashes (Sec. 6.1). That link is our inference, not the authors' claim.</p>
+<h3>Why code + judge, not code alone (Sec. 3.3.1, 6.2)</h3>
+<p>Model the two verifiers' errors. <strong>Code-only</strong> checks "is the expected state delta present?". It fails when success has <em>no</em> delta (idempotent task, Case 2) or when the environment itself misbehaves (a 500 error on a write that already existed). These are false negatives. <strong>Judge-only</strong> reads the trajectory and fails when tool calls "succeed" locally on the wrong entity (Case 3), a false positive. These error modes are roughly complementary. Code sees the state but not the intent, and the judge sees the intent but not the state. Giving the judge the code's evidence (and telling it the evidence "may be empty, erroneous, or inaccurate") lets each cover the other. The authors note that human-written graders fail too: WebArena, τ²-bench and SWE-Bench all had "Verified" re-releases to fix misjudgments.</p>
+<h3>Why the format penalty and early termination help (App. B.1)</h3>
+<ul>
+<li><strong>Credit assignment.</strong> A malformed call is a local, unambiguous error. Assigning $-1$ at that step and ending the episode gives the strongest possible contrast against any well-formed sibling in the GRPO group (in Worked example 1 the advantage was $-1.93$).</li>
+<li><strong>Compute.</strong> A broken rollout would otherwise burn up to 20 turns of generation. Rollouts were about <strong>27% shorter</strong>.</li>
+<li><strong>Empirics.</strong> Without it, the format-error ratio stays above 20% after 50 steps and task completion saturates below 40%. With it, errors fall to about 0.1-0.2 and completion reaches about 0.5 for 8B and 14B (Fig. 5; see Errata E5).</li>
+<li><strong>Cost of this choice.</strong> Rule (5) rewards making at least one real tool call, and the system prompt never offers "refuse". The policy therefore learns to <em>always</em> call tools. That is the stated cause of the BFCLv3 hallucination dip at 8B (76.42 → 70.80) and 4B (73.93 → 73.70).</li>
+</ul>
+<h3>Why Environment Error pays 0, not -1</h3>
+<p>If the app is broken (a 500 error), the agent did nothing wrong. A $-1$ would teach "avoid this tool", generalising an app bug into an agent prior. With 0, an Environment-Error rollout is equivalent to an Agent Error. That still gives a small negative advantage relative to successful siblings, but no <em>extra</em> punishment. About 4% of RL rollouts hit environment errors (about 41 of 1,024 per step).</p>
+<h3>Why history alignment matters (Table 11)</h3>
+<p>A policy is a conditional distribution. Training on $p(a\mid h_t)$ and deploying with $p(a\mid h^{\text{trunc}}_t)$ is covariate shift on the <em>input</em>. The table shows the asymmetry.</p>
+<ul>
+<li>Trained with the window and tested with the window (aligned): 64.50 / 22.57 / 43.89 / 6.70. This is the best result.</li>
+<li>Trained with the window, tested on full history (misaligned): τ² Pass@1 collapses to 9.35, a drop of 13.2 points (Pass@4 drops 28.8). A policy that has never seen long contexts breaks on them.</li>
+<li>Trained on full history: aligned 55.35 / 15.92, misaligned 56.80 / 16.10. It is <em>insensitive</em>, and truncation even helps slightly. Truncation removes irrelevant turns, which a full-history policy can handle but does not need.</li>
+</ul>
+<p>So <strong>context management is part of the policy</strong>, and should be optimised with it rather than bolted on at inference.</p>
+<h3>Why more environments generalise better (Fig. 4)</h3>
+<p>The usual bias-variance story, applied over environments. With 10 environments the policy overfits their idiosyncrasies (tool names, schemas). The 4B model then <em>drops</em> below Base on BFCLv3 (48.0 vs 54.92) and on τ² (14.2 vs 15.83), and MCP is 3.9 vs 6.15. With 100 environments: 57.0 / 16.6 / 6.1. With 526: 64.5 / 22.6 / 6.7, still rising. At a matched 191 environments, AWM beats EnvScaler on BFCLv3 (57.6 vs 54.1) and MCP (6.1 vs 4.5) but <strong>not</strong> on τ² (16.4 vs 29.0). These are the bar labels printed in the paper's Fig. 4 (Base values from Table 4; see Errata E6).</p>
+<hr />
+<h2>What the paper actually did</h2>
+<h3>Setup</h3>
+<ul>
+<li><strong>Generator and judge:</strong> GPT-5 (generation, and the code-augmented judge during training).</li>
+<li><strong>Agents:</strong> Qwen3 thinking models at 4B, 8B and 14B.</li>
+<li><strong>Framework:</strong> AgentFly + verl. Each instance is its own MCP server with its own SQLite copy. Reset = restore the database. <strong>Pre-fetching</strong> sets up the next batch's environments during the gradient update. Judge calls are batched and asynchronous.</li>
+<li><strong>Training data:</strong> 526 environments, 3,315 tasks.</li>
+<li><strong>GRPO hyperparameters (Table 12):</strong> lr $7\times10^{-7}$, batch 64, mini-batch 16, $G = 16$, 1,024 instances per step, at most 96 steps (14B: 32), KL 0.001, entropy 0, clip-high 0.28, rollout temperature 1.0, max response length 2,048, max context 32,000, max 20 turns, window $w = 3$, sequence-level importance sampling.</li>
+<li><strong>Agent interface:</strong> two meta-tools (<code>list_tools</code>, <code>call_tool</code>), Qwen3 <code>&lt;tool_call&gt;</code> XML format, "already logged in, user id 1", one function per step.</li>
+<li><strong>Evaluation:</strong> temperature 0.6, top-k 20, top-p 0.95 (Qwen3 defaults; see the Decoding chapter). Context 131,072 tokens via RoPE scaling. Window loosened to $w = 10$ for long-context tasks. Format converters wrap each benchmark's native tools behind <code>call_tool</code>.</li>
+<li><strong>Benchmarks (all out-of-distribution):</strong> τ²-bench verified (airline, retail, telecom; needs dialogue with a simulated user, which AWM never trains); BFCLv3 (non-live, live, multi-turn, hallucination); MCP-Universe (location, financial, browser, web search, multi-server; 3D-design and GitHub/Notion tasks excluded).</li>
+<li><strong>Baselines:</strong> Base; Simulator (GPT-5 plays the environment, same tasks and tools); EnvScaler (191 programmatic environments, SFT + RL; no 14B released).</li>
+</ul>
+<h3>Pipeline statistics (Tables 1-3)</h3>
+<p>Table 2 (means; medians; top-90%): 18.5 tables (18; 25), 129.3 records (121; 192), 35.1 tools (35; 45), 1,984.7 code lines (1,944; 2,586). Agent steps per task are 8.5 (6; 20) and unique tools per task 7.1 (6; 12), measured with Claude-4.5-Sonnet under a 20-step budget. It completes 62.6% of tasks, and 13.7% hit the step limit.</p>
+<p>Table 3 comparison:</p>
+<table>
+<thead>
+<tr>
+<th>Set</th>
+<th>Synthetic</th>
+<th>Reliance</th>
+<th>SQL</th>
+<th># Envs</th>
+<th>Tools/env</th>
+<th>Code lines</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>τ-bench</td>
+<td>no</td>
+<td>human</td>
+<td>no</td>
+<td>2</td>
+<td>12.5</td>
+<td>-</td>
+</tr>
+<tr>
+<td>τ²-bench</td>
+<td>no</td>
+<td>human</td>
+<td>no</td>
+<td>3</td>
+<td>22.7</td>
+<td>-</td>
+</tr>
+<tr>
+<td>MCP-Universe</td>
+<td>no</td>
+<td>real APIs</td>
+<td>-</td>
+<td>11</td>
+<td>12.1</td>
+<td>-</td>
+</tr>
+<tr>
+<td>AutoForge</td>
+<td>yes</td>
+<td>tool docs</td>
+<td>no</td>
+<td>10</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>EnvScaler</td>
+<td>yes</td>
+<td>task sets</td>
+<td>no</td>
+<td>191</td>
+<td>18.6</td>
+<td>662.1</td>
+</tr>
+<tr>
+<td><strong>AWM</strong></td>
+<td>yes</td>
+<td><strong>names only</strong></td>
+<td><strong>yes</strong></td>
+<td><strong>1,000</strong></td>
+<td><strong>35.1</strong></td>
+<td><strong>1,984.7</strong></td>
+</tr>
+</tbody>
+</table>
+<p>AWM has $1000/191 = 5.2\times$ the environments, $1.9\times$ the tools per environment and $3.0\times$ the code of EnvScaler.</p>
+<h3>Main results (Table 4)</h3>
+<p><strong>BFCLv3 overall:</strong> 4B 54.92 → <strong>64.50</strong> (+9.58), 8B 53.83 → <strong>65.94</strong> (+12.11), 14B 61.25 → <strong>70.18</strong> (+8.93). The gains come from Non-Live and Live. For 8B, Non-Live goes 59.58 → 80.44 and Live 58.03 → 72.39. Multi-turn is roughly flat (43.88 → 45.00), and Hallucination drops (76.42 → 70.80). EnvScaler 8B collapses to 36.83 (Non-Live 33.67) while scoring highest on Hallucination (90.30). It seems to have learned to <em>refrain</em>, not to call. Note that BFCL "Overall" is not the plain mean of the four columns (8B AWM's mean is 67.16); BFCL averages its finer sub-categories, not these four groups (see Errata E7).</p>
+<p><strong>τ²-bench (Pass@1 / Pass@4):</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Base</th>
+<th>Simulator</th>
+<th>EnvScaler</th>
+<th>AWM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4B</td>
+<td>15.83 / 34.89</td>
+<td>13.67 / 35.25</td>
+<td><strong>28.96 / 51.80</strong></td>
+<td>22.57 / 43.89</td>
+</tr>
+<tr>
+<td>8B</td>
+<td>26.44 / 50.72</td>
+<td>31.30 / 54.32</td>
+<td><strong>39.39 / 63.31</strong></td>
+<td>33.45 / 55.40</td>
+</tr>
+<tr>
+<td>14B</td>
+<td>36.69 / 55.40</td>
+<td>31.39 / 55.40</td>
+<td>-</td>
+<td><strong>39.03 / 57.19</strong></td>
+</tr>
+</tbody>
+</table>
+<p>EnvScaler wins τ². The authors suggest it is because EnvScaler synthesises from existing task sets that may overlap with τ²-bench, a contamination-style argument (check the EnvScaler paper). Overall Pass@1 is not the simple mean of the domain columns (8B AWM's domain mean is 34.4 vs 33.45). It is the task-count-weighted mean over 50 airline, 114 retail and 114 telecom tasks: $(50\cdot38.50+114\cdot41.23+114\cdot23.47)/278 = 33.46$ (see Errata E8).</p>
+<p><strong>MCP-Universe overall:</strong> 4B 6.15 → 6.70, 8B 6.70 → <strong>11.17</strong>, 14B 8.38 → <strong>12.29</strong>. AWM is best at every size. The largest gains are in Financial (8B: 22.50 → 35.00) and Location (0 → 8.57). The absolute numbers are tiny: real browser and search tasks are mostly unsolved by these small models.</p>
+<p><strong>EnvScaler vs Base:</strong> BFCL $-0.86$ (4B) and $-17.0$ (8B), average <strong>$-8.93$</strong>. MCP $-1.68$ and $-1.11$, average <strong>$-1.39$</strong>. These match the paper's averages. <em>AWM is the only method that improves over Base on all three benchmarks.</em></p>
+<h3>Ablations and analyses: what each proves</h3>
+<table>
+<thead>
+<tr>
+<th>Analysis</th>
+<th>Key numbers</th>
+<th>What it proves</th>
+<th>Likely exam question</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Complexity strata</strong> (Table 5, 8B)</td>
+<td>BFCL Simple 53.6 → 80.3 (+26.7, +49.8% rel.), Medium 60.0 → 75.3 (+15.3, +25.5%), Hard 43.9 → 45.0 (+1.1, <strong>+2.5%</strong>). τ²: +9.3 / +6.2 / +4.5 (rel. +28% / +27% / +22%)</td>
+<td>Gains are broad but shrink with difficulty. The paper says "relative gain remains substantial", which holds for τ² but <strong>not</strong> for BFCL Hard (+2.5%)</td>
+<td>"Does AWM teach long-horizon planning, or tool-calling hygiene?"</td>
+</tr>
+<tr>
+<td><strong>Env quality vs EnvScaler</strong> (Table 6, 100 envs, GPT-5.1 / Claude judges)</td>
+<td>Feasibility 3.68 vs 2.94 / 3.99 vs 3.14; Data alignment 4.04 vs 3.73 / 4.84 vs 4.11; Toolset completeness 3.65 vs 2.89 / 4.98 vs 4.06; envs with bugs 74% vs 88% / 83% vs 83%; bugs per env <strong>4.13 vs 1.82</strong> / 2.70 vs 2.21; blocked tasks <strong>14.0% vs 57.1%</strong> / 11.5% vs 46.8%</td>
+<td>AWM has <em>more</em> bugs per env (3× the code) but far fewer <em>blocking</em> ones. What matters for RL is blocked tasks, not raw bug count</td>
+<td>"Why is bugs-per-env the wrong metric?"</td>
+</tr>
+<tr>
+<td><strong>Generator swap</strong> (Table 7, 100 envs)</td>
+<td>Env-code success: GPT-5 86.8%, Claude-4.5 99.0%, Qwen3.5-122B-A10B 77.0%. Feasibility 3.99 / 3.84 / 3.15. Envs with bugs 83 / 89 / 100%. Diversity 0.34 / 0.31 / 0.35</td>
+<td>The pipeline is model-agnostic. Diversity comes from the pipeline design, not the generator. An open model works but is bug-heavier</td>
+<td>"Is AWM just distilling GPT-5?"</td>
+</tr>
+<tr>
+<td><strong>Task difficulty</strong> (Table 8)</td>
+<td>Overall Pass@1: GPT-5.1 36.1%, Sonnet-4.5 62.6%. Very Hard (11+ calls): 3.0% / 31.0%, 69% solved by neither</td>
+<td>Synthetic tasks are non-trivial. Pass rate falls monotonically with length. GPT-5.1's lower rate is partly refusals to follow the system prompt</td>
+<td>"Could a strong model trivially solve AWM?"</td>
+</tr>
+<tr>
+<td><strong>Verification strategy</strong> (Table 9)</td>
+<td>8B: LLM-only 55.46 / 26.44 / 52.52 / 10.62; Code-only 60.00 / 29.59 / 52.88 / 5.59; Augmented <strong>65.94 / 33.45 / 55.40 / 11.17</strong>. Augmented ≥ best single strategy everywhere (gain over best other: 4B +8.84 BFCL; 8B +5.94; 14B +4.74)</td>
+<td>Grounded evidence plus trajectory context gives a better reward than either alone. Code-only is worst on MCP at 8B (5.59), i.e. brittle code rewards can hurt transfer</td>
+<td>"Construct a case each single verifier gets wrong."</td>
+</tr>
+<tr>
+<td><strong>Judge reliability</strong> (Tables 10, 13)</td>
+<td>Binary: SC 90.8 / 82.0 / 76.3%, PA 95.5 / 91.8 / 88.1%, κ 0.891 / 0.826 / 0.728, flip 9.2 / 18.0 / 23.7% (GPT-5.1 / Claude / Qwen3.5). 4-class PA 91.2 / 83.5 / 82.7%</td>
+<td>The reward is stable enough for RL. The rubric and evidence, not the specific judge, carry the signal</td>
+<td>"Is κ = 0.89 good enough? What does a 9% flip rate do to GRPO?"</td>
+</tr>
+<tr>
+<td><strong>History-aware</strong> (Table 11, 4B)</td>
+<td>Aligned w/ HL 64.50 / 22.57 / 43.89 / 6.70 vs w/o HL 55.35 / 15.92 / 36.33 / 6.15. Misaligned w/ HL τ² 9.35</td>
+<td>Train-test context mismatch is real. Optimise under the deployed context</td>
+<td>"Why is the windowed model <em>more</em> sensitive to misalignment?"</td>
+</tr>
+<tr>
+<td><strong>Format reward</strong> (App. B.1)</td>
+<td>Without it: format errors above 20% after 50 steps, completion below 40%. With it: rollouts 27% shorter</td>
+<td>Dense, early-terminating penalties fix interface compliance cheaply</td>
+<td>"Downside of always rewarding tool use?"</td>
+</tr>
+<tr>
+<td><strong>Env scaling</strong> (Fig. 4, 4B)</td>
+<td>10 envs below Base; 100 → 526 monotone up</td>
+<td>Diversity of worlds, not task count per world, drives generalisation</td>
+<td>"Why would 10 envs be <em>worse</em> than none?"</td>
+</tr>
+</tbody>
+</table>
+<h3>Reliability in numbers</h3>
+<ul>
+<li>74% of environments have at least one bug (GPT-5.1 audit). Among buggy environments that is $4.13/0.74 \approx 5.6$ bugs each.</li>
+<li>14% of tasks are blocked, about 1.4 of the 10 tasks per environment.</li>
+<li>About 4% of RL rollouts hit environment errors, mostly internal errors triggered by specific agent behaviour.</li>
+</ul>
+<h3>Limitations (as stated by the authors)</h3>
+<ol>
+<li><strong>No self-evolution.</strong> The pipeline is fixed; agents do not help create new environments.</li>
+<li><strong>Pipeline optimisation.</strong> Self-correction is trial-and-error on <em>runtime</em> errors only, with no semantic or logical validation. Human inspection and cross-scenario tasks are left for future work.</li>
+<li><strong>Training scale and model coverage.</strong> 526 of 1,000 environments, and the Qwen3 family only.</li>
+<li><strong>Robustness and safety.</strong> Only incidental noise (74% buggy envs, about 4% error rollouts). No adversarial perturbations (corrupted rows, malicious tool outputs, prompt injection). Always post-authentication, so access-control behaviour is not trained, and an over-eager agent could make unauthorised accesses or irreversible mutations. Sensitive domains (finance, healthcare) appear with asymmetric error costs. These are listed as prerequisites for production.</li>
+</ol>
+<p>Further critiques an examiner may expect: the judge is GPT-5 with no human-agreement study (the slides note this). Training ignores dialogue, refusals and browsing, which are exactly the skills the benchmarks test. EnvScaler's τ² advantage is explained by possible overlap, but not tested. Some table values do not reconcile (GPT-5.1's Table 8 average; "trials" phrasing).</p>
+<hr />
+<h2>Examiner questions</h2>
+<h3>Reasoning questions</h3>
+<p><strong>Q1.</strong> The paper calls AWM a "world model". In what sense is this accurate, and in what sense misleading? Compare with a learned world model in model-based RL.</p>
+<details>
+<summary>Solution</summary>
+<p><em>Accurate.</em> It plays the role of a world model: it provides the dynamics $\mathcal T(s,a)\to(s',o)$ and the reward of a POMDP, so an agent can be trained inside it instead of in the real world (Sec. 1: "analogous to learned world models in model-based RL but realized via code-driven environments rather than neural dynamics").</p>
+<p><em>Misleading.</em> (1) Nothing is learned from interaction. The dynamics are synthesised once by an LLM and then frozen as code. (2) It models <em>simplified, fictional</em> apps, not the real Spotify, so there is no fidelity guarantee to any real system. (3) A learned world model generalises (smoothly, with errors) to unseen state-action pairs. AWM's code either handles an input or crashes (44% of bugs are unhandled edge inputs). Its advantages over a neural model are determinism, consistency enforced by database constraints, cheap reset and parallelism, and an inspectable state for reward computation.</p>
+</details>
+<p><strong>Q2.</strong> Why does the pipeline generate tasks <em>before</em> the database and tools? What would go wrong in the reverse order?</p>
+<details>
+<summary>Solution</summary>
+<p>Tasks act as functional requirements. The schema is inferred as the minimal set of entities and relations that makes every task feasible ("cancel order" implies an Orders table with a status column). Sample data is generated to satisfy each task's preconditions, and tools are the minimal endpoints covering all tasks. Feasibility is therefore designed in.</p>
+<p>In reverse (tools or docs first, tasks sampled afterwards), tasks may reference entities or operations the world lacks, or preconditions that $s_0$ does not satisfy. Those are <em>blocked tasks</em>. In RL a blocked task always yields reward 0, which (a) wastes rollouts and (b) teaches the agent that correct behaviour fails, an incorrect negative signal. Table 6 shows the effect: 14.0% blocked tasks for AWM vs 57.1% for EnvScaler (GPT-5.1 audit). The reverse order also tends to bloat the toolset with endpoints no task uses.</p>
+</details>
+<p><strong>Q3.</strong> Give a concrete scenario where code-only verification gives the wrong reward, another where LLM-only gives the wrong reward, and explain how the code-augmented judge resolves both. Then propose one way an agent could still fool the combined reward.</p>
+<details>
+<summary>Solution</summary>
+<p><em>Code-only false negative (Case 2).</em> Task: create routine "Morning Warm-Up". The create call returns 500, but the routine already exists with the exact configuration. The DB diff is empty, so code says fail, yet the task's intent is satisfied.</p>
+<p><em>LLM-only false positive (Case 3).</em> <code>get_event_by_name</code> returns 422. The agent creates a duplicate event (id 6) and adds the session there. Every call "succeeds" and the agent reports success. A trajectory-only judge says Completed, but the real event id 1 is unchanged.</p>
+<p><em>Combined.</em> The judge gets the code's evidence (the target event unchanged, so not Completed) and the trajectory context (the routine already exists, so Completed despite the 500). It is told the evidence may be wrong, so it weighs the two.</p>
+<p><em>Fooling it.</em> (a) <strong>Reward hacking via the judge:</strong> the agent writes a persuasive final summary claiming success when the verifier's evidence is ambiguous or empty (e.g. read-only tasks where the verifier just re-queries the DB and cannot check what the agent <em>said</em>). (b) <strong>Side-effect blindness:</strong> the verifier checks only task-relevant tables, so an agent that completes the task <em>and</em> deletes unrelated rows may still get Completed. (c) <strong>Label priority:</strong> "Completed" outranks "Environment Error", so a trajectory that hits errors but ends with a plausible state and a claim is favoured. Mitigations: whole-DB diff for unexpected changes, a side-effect penalty, judge prompts that ignore agent self-assessment.</p>
+</details>
+<p><strong>Q4.</strong> "Partially Completed" earns 0.1. Using GRPO's normalisation, explain when this number matters and when it does not. Would 0.5 be better?</p>
+<details>
+<summary>Solution</summary>
+<p>GRPO advantages are invariant to positive affine transforms of the rewards <em>within a group</em>. If a group contains only Partial and zero outcomes (e.g. 2 Partial and 14 zero), the advantages are identical to a group with 2 Completed and 14 zero ($+2.646$ / $-0.378$). The value 0.1 is irrelevant there, and partial progress is reinforced as strongly as full success. The magnitude matters only when Completed and Partial coexist in a group (and against $-1$ format failures). With $\{1,0.1\}$, Partial sits close to failure. In Worked example 1, Partial got a <em>negative</em> advantage ($-0.084$) because the group mean was 0.15.</p>
+<p>0.5 would give hard tasks more shaping (Partial clearly above 0), but it raises the risk of the agent <em>settling</em> for partial completion when full success is achievable, and the judge's Partial label is the least reliable class (it is the catch-all, lowest priority). 0.1 is a conservative choice: a tie-breaker that mostly helps on tasks where no rollout fully succeeds. The paper gives no ablation of this value (an open question also raised in the slides).</p>
+</details>
+<p><strong>Q5.</strong> In Table 11, the model trained <em>with</em> the history window collapses on τ² when tested with full history (22.57 → 9.35), while the full-history model barely changes when truncated. Explain the asymmetry.</p>
+<details>
+<summary>Solution</summary>
+<p>The windowed policy only ever saw inputs of the form "header + at most 3 recent turns". Full-history inputs at test time are out of its training distribution: long contexts, early turns in unfamiliar positions, long-range attention patterns never optimised. On τ², with long multi-turn dialogues, this covariate shift is severe.</p>
+<p>The full-history policy was trained on <em>every</em> prefix length. Early turns of each rollout ($t \le 3$) are themselves short contexts that look like truncated ones, so truncated inputs are partly in-distribution. Truncation also removes irrelevant turns that could distract it, so it even improves slightly (15.92 → 16.10). The lesson: match training to deployment. The best result is the aligned windowed model (22.57), and context management should be optimised with the policy.</p>
+</details>
+<p><strong>Q6.</strong> AWM beats Base on all three benchmarks, yet EnvScaler wins τ²-bench. Give two hypotheses, and design an experiment to separate them.</p>
+<details>
+<summary>Solution</summary>
+<p><em>H1, overlap/contamination.</em> EnvScaler synthesises environments from <em>existing task sets</em>, which may resemble τ²'s airline/retail/telecom domains and policies (the authors' explanation).</p>
+<p><em>H2, missing skills in AWM.</em> τ² requires multi-turn dialogue with a simulated user who reveals information gradually, and adherence to domain policy documents. AWM tasks are single-message, self-contained (all parameters in the task), with no user simulator. EnvScaler's SFT stage may teach conversational behaviour.</p>
+<p><em>Experiment.</em> (a) Compute n-gram/embedding overlap between EnvScaler's source tasks and τ² tasks, then retrain EnvScaler with the overlapping environments removed. If its τ² advantage vanishes, H1. (b) Add a simulated user to AWM (task revealed incrementally) and retrain. If AWM's τ² rises to EnvScaler's level without overlap, H2. The matched-191 scaling point (AWM 16.4 vs EnvScaler 29.0 on τ² at 4B) is a useful baseline for both.</p>
+</details>
+<p><strong>Q7.</strong> Why does training on only 10 environments make the 4B model <em>worse</em> than the untrained base on BFCLv3 (48.0 vs 54.92)?</p>
+<details>
+<summary>Solution</summary>
+<p>RL with 1,024 rollouts per step for up to 96 steps on 10 worlds (at most 100 tasks) strongly optimises for those worlds' specific tool names, schemas, response formats and task phrasing. This is overfitting in environment space. The policy's general function-calling prior (from pre/post-training) is overwritten by narrow habits: always calling <code>list_tools</code> first, expecting MCP-style tools, particular argument conventions. These do not match BFCL's formats. With KL coefficient only 0.001, little anchors the policy to the base. More environments act as regularisation: habits that transfer across 100-526 diverse worlds are more likely to transfer to unseen benchmarks. Performance keeps rising up to 526 environments.</p>
+</details>
+<p><strong>Q8.</strong> Critique the claim "AWM tasks are genuinely challenging" using Table 8 and the RL logs. What else would you want to see?</p>
+<details>
+<summary>Solution</summary>
+<p><em>Support.</em> GPT-5.1 36.1% and Sonnet-4.5 62.6% Pass@1. A monotone decline by bucket (Sonnet 68.4 → 31.0). 69% of Very-Hard tasks solved by neither. 24-28% of tasks never solved during RL.</p>
+<p><em>Caveats.</em> (1) "Hard" may partly mean "broken": 14% of tasks are blocked by environment bugs, and never-solved tasks may include these. Difficulty and infeasibility are confounded. (2) GPT-5.1's low rate is partly refusal to follow the system prompt, i.e. a protocol issue, not difficulty. (3) The bucket-weighted GPT-5.1 average (32.6) does not reproduce the stated 36.1. (4) Pass@1 is measured by the same judge pipeline that produced the rewards, which could share blind spots.</p>
+<p><em>Want.</em> Human-validated solvability on a sample (is there a reference solution?), and difficulty measured only over verified-feasible tasks.</p>
+</details>
+<h3>Math problems</h3>
+<p><strong>M1. Scale and budget.</strong> (a) How many tasks and average tools per environment does AWM produce? (b) In one GRPO run (64 tasks × 16 rollouts × 96 steps), how many rollouts are executed, and how many passes over the 3,315 training tasks is that? (c) At USD 1.80 judge cost per step, what does judging cost per run and per rollout? (d) If an LLM simulator needed one GPT-5 call per environment step at 8.5 steps per rollout, how many calls would a run take?</p>
+<details>
+<summary>Solution</summary>
+<p>(a) $1000\times10 = 10{,}000$ tasks; $35{,}062/1000 = 35.06$ tools per environment.</p>
+<p>(b) $64\times16\times96 = 98{,}304$ rollouts. Task draws $= 64\times96 = 6{,}144$, so $6144/3315 = 1.85$ passes.</p>
+<p>(c) $1.80\times96 = 172.80$, i.e. USD 172.80 per run; $1.80/1024 = 0.00176$, i.e. USD 0.00176 per rollout.</p>
+<p>(d) $1024\times8.5 = 8{,}704$ calls per step; $\times96 = 835{,}584$ calls per run, about $8.5\times$ the number of judge calls ($98{,}304$), and on the latency-critical path.</p>
+</details>
+<p><strong>M2. Retry arithmetic.</strong> Env-code generation succeeds on the first attempt with probability 0.868. (a) Assuming independent attempts and unlimited retries, what is the expected number of attempts? (b) With a cap of 6 attempts (1 + 5 retries), what is the probability of never succeeding? (c) Assuming independence across database (0.883), sample data (0.882) and code (0.868), what fraction of environments pass all three on the first try? (d) Why are (b)'s numbers optimistic?</p>
+<details>
+<summary>Solution</summary>
+<p>(a) $\mathbb E[K] = 1/p = 1/0.868 = 1.152$ (Table 1 reports 1.13). The capped expectation $\sum_{k=1}^{6}k\,p(1-p)^{k-1} + 6(1-p)^6 = 1.152$, essentially unchanged.</p>
+<p>(b) $(1-0.868)^6 = 0.132^6 \approx 5.3\times10^{-6}$.</p>
+<p>(c) $0.883\times0.882\times0.868 = 0.676$.</p>
+<p>(d) Failures are correlated: an attempt that fails because the task set implies a contradictory schema, or because the code exceeds what the model can write consistently, tends to fail again. The error summary helps, but the true residual failure rate is much higher than $10^{-6}$. That is why the pipeline keeps the best attempt and tolerates up to 10% failed statements. It is also why 74% of environments still contain bugs.</p>
+</details>
+<p><strong>M3. GRPO advantages with the AWM reward.</strong> A group of $G = 8$ rollouts has outcomes: 2 Completed, 1 Partially Completed, 3 Agent Error, 1 Environment Error, 1 format violation (reward $-1$). (a) Compute $\bar R$, $\sigma_R$ (population) and every advantage. (b) Which rollouts are pushed up? (c) If the format-violation rollout had instead been an Agent Error, recompute the Completed advantage.</p>
+<details>
+<summary>Solution</summary>
+<p>Rewards: $[1, 1, 0.1, 0, 0, 0, 0, -1]$. (The Environment Error also gives 0.)</p>
+<p>(a) $\bar R = 1.1/8 = 0.1375$. Deviations: $0.8625$ (×2), $-0.0375$, $-0.1375$ (×4), $-1.1375$. Squares: $0.74391$ (×2), $0.00141$, $0.01891$ (×4), $1.29391$; sum $= 2.85875$; $\sigma^2 = 0.35734$, $\sigma = 0.5978$.
+Advantages: Completed $+1.443$; Partial $-0.063$; zero rewards $-0.230$; format violation $-1.903$.</p>
+<p>(b) Only the two Completed rollouts. Partial gets a tiny negative advantage because the mean 0.1375 exceeds 0.1.</p>
+<p>(c) Rewards $[1,1,0.1,0,0,0,0,0]$: $\bar R = 0.2625$; deviations $0.7375$ (×2), $-0.1625$, $-0.2625$ (×5); sum of squares $= 2(0.54391) + 0.02641 + 5(0.06891) = 1.45875$; $\sigma = \sqrt{0.18234} = 0.4270$. Completed advantage $= 0.7375/0.4270 = +1.727$. Removing the $-1$ outlier <em>shrinks</em> $\sigma$, so success stands out more. A format violation in the group dilutes the success signal for everyone else.</p>
+<p>(All values verified in code: <code>R=np.array([1,1,.1,0,0,0,0,-1]); (R-R.mean())/R.std()</code> gives the advantages in (a); the variant in (c) gives +1.727.)</p>
+</details>
+<p><strong>M4. pass@k and heterogeneity.</strong> 8B AWM has τ² Pass@1 $= 33.45\%$ and Pass@4 $= 55.40\%$. (a) What Pass@4 would you expect if every task had the same success probability? (b) Prove that this is an upper bound. (c) Fit a two-type model (fraction $f$ of tasks solvable with probability $s$, the rest never) and interpret. (d) With $n = 4$ runs and $c = 2$ successes on a task, compute the unbiased pass@1 and pass@2.</p>
+<details>
+<summary>Solution</summary>
+<p>(a) $1-(1-0.3345)^4 = 1-0.6655^4 = 0.8038$, i.e. 80.4%.</p>
+<p>(b) $f(p) = 1-(1-p)^4$ is concave ($f'' = -12(1-p)^2 \le 0$). By Jensen, $\frac1M\sum_j f(p_j) \le f(\bar p)$. The observed 55.4 ≪ 80.4, so the $p_j$ are very unequal.</p>
+<p>(c) $fs = 0.3345$ and $f[1-(1-s)^4] = 0.554$. Solving (computed by bisection in code): $s \approx 0.586$, $f \approx 0.571$. About 57% of τ² tasks are "in reach" with a 59% per-try success, and about 43% are essentially never solved. Gains must come from moving tasks into the reachable set, not only from sharpening.</p>
+<p>(d) pass@1 $= 1-\binom{2}{1}/\binom{4}{1} = 1-2/4 = 0.5$. pass@2 $= 1-\binom22/\binom42 = 1-1/6 = 0.833$.</p>
+</details>
+<p><strong>M5. Judge reliability.</strong> GPT-5.1 (binary) has self-consistency 90.8%, pairwise agreement 95.5% and Fleiss' κ 0.891, over 5 trials per trajectory. (a) Show that pairwise agreement must lie in $[0.945, 0.963]$. (b) Back out $P_e$ and the share of "Completed" votes. (c) If the judge's binary label were wrong with probability 5% independently, by what factor would the expected-reward slope with respect to true success shrink?</p>
+<details>
+<summary>Solution</summary>
+<p>(a) Unanimous trajectories (90.8%) have PA = 1. Non-unanimous ones are 4-1 splits (PA $= \binom42/\binom52 = 6/10$) or 3-2 splits (PA $= (3+1)/10 = 0.4$). So PA $\in [0.908 + 0.092(0.4),\ 0.908 + 0.092(0.6)] = [0.945, 0.963]$. The observed 0.955 is inside.</p>
+<p>(b) $P_e = (\bar P - \kappa)/(1-\kappa) = (0.955-0.891)/(0.109) = 0.587$. Binary: $q^2 + (1-q)^2 = 0.587 \Rightarrow 2q^2 - 2q + 0.413 = 0 \Rightarrow q = \frac{1 \pm \sqrt{2(0.587)-1}}{2} = \frac{1\pm0.417}{2}$, so $q \approx 0.29$ or $0.71$.</p>
+<p>(c) $\mathbb E[\hat R] = \varepsilon + (1-2\varepsilon)p$, so the slope is $1-2\varepsilon = 0.90$. Advantages shrink about 10% in expectation (plus added variance), but the direction is unchanged.</p>
+</details>
+<p><strong>M6. History-aware compute.</strong> A rollout has $T = 8$ turns, a fixed header of 1,500 tokens and 400 tokens per turn, with window $w = 3$. (a) Tokens processed by the one-pass Eq. 2 loss? (b) Total tokens over the $T$ split samples? (c) Maximum single-sample length? (d) Why might (c) partly offset (b) in practice?</p>
+<details>
+<summary>Solution</summary>
+<p>(a) $1500 + 8\times400 = 4{,}700$.</p>
+<p>(b) $\sum_{t=1}^{8}\big(1500 + 400\min(3,t-1) + 400\big)$. The context turns contribute $0, 1, 2, 3, 3, 3, 3, 3$ (×400) $= 18\times400 = 7{,}200$, and the 8 headers plus 8 loss turns contribute $8\times1900 = 15{,}200$. Total $22{,}400$ tokens, i.e. $4.77\times$.</p>
+<p>(c) $1500 + 4\times400 = 3{,}100$ tokens, vs 4,700 for the full sequence.</p>
+<p>(d) Attention cost is quadratic in sequence length, and shorter samples pack better into micro-batches. Memory per sample is lower, and samples can be processed in larger batches. The FLOP overhead is real (dominated by re-encoding the header $T$ times; prefix caching could remove that), but it is smaller than the raw token ratio suggests for the attention part.</p>
+</details>
+<p><strong>M7. Zero-signal groups.</strong> With $G = 16$, (a) what per-rollout success probability $p$ gives a 50% chance that a group contains at least one Completed? (b) For $p = 0.1$, what fraction of groups give no success contrast? (c) With 23.7% of 8B training tasks never solved, how many of the 64 tasks per step are wasted for success-learning, and what signal can they still provide?</p>
+<details>
+<summary>Solution</summary>
+<p>(a) $1-(1-p)^{16} = 0.5 \Rightarrow p = 1-0.5^{1/16} = 0.0424$.</p>
+<p>(b) $(0.9)^{16} = 0.185$, i.e. 18.5% of groups.</p>
+<p>(c) $0.237\times64 \approx 15.2$ tasks per step. They can still give contrast between Partial (0.1) and zero (and, by scale invariance, Partial is then reinforced as strongly as success would be), and between well-formed (0) and format-violating ($-1$) rollouts. That signal teaches protocol compliance and partial progress, not task completion. Curriculum or filtering of never-solved tasks (DAPO-style dynamic sampling) is a natural improvement; the paper does not mention it.</p>
+</details>
+<p><strong>M8. Relative vs absolute gains (Table 5).</strong> Compute the relative gains for BFCLv3 and τ² buckets at 8B and evaluate the paper's claim that "the absolute gain shrinks on harder tasks while the relative gain remains substantial".</p>
+<details>
+<summary>Solution</summary>
+<p>BFCLv3: Simple $26.7/53.6 = 49.8\%$, Medium $15.3/60.0 = 25.5\%$, Hard $1.1/43.9 = 2.5\%$.
+τ²: Simple $9.2/32.7 = 28.1\%$ (the table says +9.3, a rounding difference), Medium $6.1/22.7 = 26.9\%$, Hard $4.5/20.5 = 22.0\%$.</p>
+<p>The claim holds for τ² (relative gain is roughly flat at 22-28%) but <strong>fails for BFCLv3 Hard</strong>, where +2.5% relative is negligible. BFCL Hard tasks (many tool calls, often the multi-turn long-context category) barely improve. That fits the flat Multi-Turn column (43.88 → 45.00). The fair summary: AWM mainly improves single-call correctness and tool selection; long-horizon competence still "relies on intrinsic capabilities", as the authors concede.</p>
+</details>
+<hr />
+<h2>Cheat-sheet lines</h2>
+<p><strong>Formulas</strong></p>
+<ul>
+<li>Environment as POMDP: $E_i = (\mathcal S,\mathcal A,\mathcal O,\mathcal T,\{R_\tau\})$; DB → $\mathcal S$; MCP interface → $\mathcal A,\mathcal O,\mathcal T$; verification → $R_\tau$.</li>
+<li>Scale: $1000 \text{ envs} \times 10 = 10{,}000$ tasks; 35,062 tools (35.1/env); 18.5 tables, 129 rows, 1,985 lines per env; trained on 526 envs and 3,315 tasks.</li>
+<li>Outcome reward: $R_\tau = 1$ (Completed), $0.1$ (Partial), $0$ (Agent/Env Error); format violation gives $r_t = -1$ and stops the rollout; server error gives $r_t = 0$ and stops it; $R_\tau$ broadcast to all steps.</li>
+<li>GRPO: $A^{(k)} = (R^{(k)}-\bar R)/\sigma_R$; objective $\frac1G\sum_k A^{(k)}\sum_t \log\pi_\theta(a_t^{(k)}\mid h_t^{\text{trunc},(k)})$; $G = 16$, $B = 64$, 1,024 instances per step, lr $7\times10^{-7}$, KL 0.001, clip-high 0.28, $w = 3$, 20 turns.</li>
+<li>Affine invariance: $A(cR+d) = A(R)$ for $c \gt 0$, so the magnitude 0.1 matters only in mixed groups.</li>
+<li>Retries: $\mathbb E[\text{attempts}] = 1/p$ ($1/0.868 = 1.15$); chained first-try yield $0.883\cdot0.882\cdot0.868 = 0.676$.</li>
+<li>pass@k: $1-\binom{n-c}{k}/\binom nk$; $\text{pass@}k \le 1-(1-\bar p)^k$ by Jensen (8B AWM τ²: 55.4 observed vs 80.4 bound means heterogeneous difficulty).</li>
+<li>Label noise $\varepsilon$ scales the reward slope by $(1-2\varepsilon)$.</li>
+<li>Cost: USD 57.09 per 100 samples (toolset spec 41.6%); judge USD 1.80 per step.</li>
+</ul>
+<p><strong>Key numbers:</strong> BFCL 8B 53.83 → 65.94; τ² 8B Pass@1 26.44 → 33.45 (EnvScaler 39.39); MCP 8B 6.70 → 11.17. Verification at 8B: LLM 55.46 / Code 60.00 / Augmented 65.94 (BFCL). History: aligned 64.50 vs full-history 55.35; misaligned τ² 9.35. Blocked tasks 14% vs 57.1%. Judge κ 0.891.</p>
+<p><strong>Five takeaways</strong></p>
+<ol>
+<li><strong>Code + database is the world's physics.</strong> It gives deterministic, consistent, resettable, parallel environments with an inspectable state, which beats LLM-simulated environments on reliability, cost and transfer.</li>
+<li><strong>Build like software engineers.</strong> Scenario → tasks → schema + data → API spec → code → verification, with run-and-repair at every stage. Task-first ordering keeps tasks feasible (14% blocked vs 57%).</li>
+<li><strong>Reward = state evidence + trajectory judgement.</strong> Code catches false positives (wrong entity), the judge catches false negatives (idempotent or flaky env). Env errors pay 0, not −1.</li>
+<li><strong>Train as you deploy.</strong> Step-level format penalties with early termination fix the protocol cheaply (27% shorter rollouts). Truncated-history sample splitting removes the train-test context mismatch.</li>
+<li><strong>Diversity of worlds drives generalisation.</strong> 10 envs overfit (below Base); 100 → 526 keeps improving. Gains are largest on simple calls and smallest on long-horizon tasks, and AWM leaves dialogue, refusal, access control and adversarial robustness untrained.</li>
+</ol>
+<hr />
+<h2>Errata and verification notes</h2>
+<p>Checked against arXiv 2602.10090 <strong>v3</strong> (22 May 2026, the ICML 2026 version; Table 8 and the complexity analysis are new in v3 and absent from v1), the authors' GitHub repo and the Hugging Face dataset card.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Where</th>
+<th>What the chapter/paper/slide says</th>
+<th>Verified value and source (URL)</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1</td>
+<td>Intuition first (Spotify example)</td>
+<td>Slides: Spotify app has 25 tables and 45 tools. Suspected conflation with Table 2's top-90% column (25 tables / 45 tools)</td>
+<td>The paper's own Spotify example has "25 database models" (App. Fig. 23 caption) and lists "Available MCP Tools (45 tools)" (App. Fig. 25). The coincidence with Table 2's top-90% values is real, but the slide numbers are right. https://arxiv.org/html/2602.10090v3</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E2</td>
+<td>Math, training subset</td>
+<td>526 envs / 3,315 tasks; selection rule not stated</td>
+<td>v3 says only "Due to limited computation budget, we train agents on a subset of AWM". Neither the repo README nor the HF card (1,000 envs, 10 tasks per scenario, 10K verifiers) describes the subset or how it was chosen. https://github.com/Snowflake-Labs/agent-world-model , https://huggingface.co/datasets/Snowflake/AgentWorldModel-1K</td>
+<td>Could not verify</td>
+</tr>
+<tr>
+<td>E3</td>
+<td>Math, diversity (Fig. 3)</td>
+<td>2,123 categories "at an intermediate pool size"; cosine distance "about 0.3-0.4"</td>
+<td>Fig. 3(b) marks 2,123 at <strong>500 environments</strong> and 3,619 at 1,000. Fig. 3(a) mean cosine distance is about 0.344-0.354 across pool sizes 10-1,000 (shaded spread about 0.28-0.41). Read from the figure SVG in the arXiv HTML. https://arxiv.org/html/2602.10090v3</td>
+<td>Corrected</td>
+</tr>
+<tr>
+<td>E4</td>
+<td>Math Step 9 / Table 8</td>
+<td>Bucket-weighted GPT-5.1 Pass@1 = 32.6 vs stated overall 36.1</td>
+<td>v3 text still says 36.1% and 62.6%, and Table 8 still gives 61.7 / 27.0 / 11.9 / 3.0 with ratios 35.1 / 31.5 / 15.7 / 17.7, so the gap remains. v3 adds that GPT-5.1's rate "may be partly due to its occasional refusal to follow the system prompt", but does not explain the arithmetic. https://arxiv.org/html/2602.10090v3</td>
+<td>Could not verify (the inconsistency persists in v3; quote 36.1 as the paper's figure and note that the bucket rows imply about 32.6)</td>
+</tr>
+<tr>
+<td>E5</td>
+<td>Why it works, format reward (Fig. 5)</td>
+<td>Slides: with format reward the error ratio falls to about 0.1-0.2 and completion reaches about 0.5 (8B, 14B); without, error stays high and completion stays below 40%</td>
+<td>Fig. 5 shows: with the reward the error ratio ends near 0.07-0.1 (8B, 14B) and 0.15-0.18 (4B); completion ends near 0.52 (8B), 0.56 (14B), 0.43 (4B). Without the reward, error stays at 0.25-0.5 and completion at 0.21-0.33. https://arxiv.org/html/2602.10090v3 (Fig. 5, figures/step_reward_cmp.png)</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E6</td>
+<td>Why it works, scaling (Fig. 4)</td>
+<td>Slide-only bar values: 10 envs BFCL 48.0; 100 envs 57.0/16.6/6.1; 526 envs 64.5/22.6/6.7; at 191 envs AWM 57.6/16.4/6.1 vs EnvScaler 54.1/29.0/4.5</td>
+<td>All values appear as printed bar labels in the paper's Fig. 4 (4B model). The figure also gives the 10-env τ² 14.2 and MCP 3.9 (added to the main text). https://arxiv.org/html/2602.10090v3/scaling_bar.svg</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E7</td>
+<td>Paper results, BFCLv3 Overall</td>
+<td>Overall is not the mean of the four columns (8B AWM: 67.16 vs 65.94)</td>
+<td>The official BFCL leaderboard defines Overall Accuracy as "the unweighted average of all the sub-categories", that is, the fine-grained test categories (simple, multiple, parallel, ...), not the four group columns. The exact sub-category scores are not in the paper, so 65.94 cannot be recomputed. https://gorilla.cs.berkeley.edu/leaderboard.html</td>
+<td>Confirmed online (method); value not recomputable</td>
+</tr>
+<tr>
+<td>E8</td>
+<td>Paper results, τ²-bench Overall</td>
+<td>Presumed task-count weighted</td>
+<td>Exactly reproduced: τ²-bench has 50 airline, 114 retail and 114 telecom tasks (official repo). Weighting by these counts reproduces every Overall Pass@1 in Table 4 to 0.01 (e.g. 4B Base 15.83, 8B EnvScaler 39.39, 14B AWM 39.03). https://github.com/sierra-research/tau2-bench</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E9</td>
+<td>Several derivations (retries "1.13 iterations", cost unit "per 100 samples", format-terminated reward plumbing, 4-class flip interpretation)</td>
+<td>Marked "check paper" inline</td>
+<td>v3 wording is unchanged on these points, and the repo README does not clarify them.</td>
+<td>Could not verify</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Links worth bookmarking</strong></p>
+<ul>
+<li>Paper (v3, ICML 2026): https://arxiv.org/abs/2602.10090</li>
+<li>Code (Snowflake Labs): https://github.com/Snowflake-Labs/agent-world-model</li>
+<li>Dataset (1,000 environments): https://huggingface.co/datasets/Snowflake/AgentWorldModel-1K</li>
+</ul><div class="pager"><a href="52-multiturn-tooluse-art-e.html">&larr; Multi-turn tool use + ART-E</a><a href="54-infiniteweb.html">InfiniteWeb &rarr;</a></div></main><script defer src="widgets.js"></script><script defer src="katex/katex.min.js"></script><script defer src="katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>

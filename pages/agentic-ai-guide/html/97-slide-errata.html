@@ -1,0 +1,200 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Errata: where the slides and papers disagree, and typos inside papers</title><link rel=stylesheet href="katex/katex.min.css"><style>body{margin:0;font:16px/1.65 Georgia,serif;color:#1d1d1f;display:flex}nav{width:290px;min-width:290px;height:100vh;position:sticky;top:0;overflow:auto;background:#f4f5f8;padding:16px;box-sizing:border-box;font:14px/1.4 system-ui}nav a{display:block;padding:6px 8px;color:#333;text-decoration:none;border-radius:6px}nav a:hover{background:#e2e6ef}main{max-width:860px;padding:24px 40px 80px}h1{border-bottom:3px solid #3b5bdb;padding-bottom:6px}h2{margin-top:2em;color:#3b5bdb}h3{color:#364fc7}code{background:#eef;padding:1px 4px;border-radius:3px}pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px}table{border-collapse:collapse}td,th{border:1px solid #ccd;padding:4px 10px}blockquote{border-left:4px solid #3b5bdb;background:#eef2ff;margin:1em 0;padding:4px 16px}details{background:#fff8e1;border:1px solid #f0d58a;border-radius:6px;padding:6px 14px;margin:10px 0}summary{cursor:pointer;font-weight:600}svg{max-width:100%;height:auto;display:block;margin:12px auto}.katex-display{overflow-x:auto;overflow-y:hidden}div.refs{background:#eef7ee;border:1px solid #b5dbb5;border-radius:8px;padding:8px 14px;font:14px/1.5 system-ui;margin:10px 0 18px}nav .grp{font:700 11px system-ui;letter-spacing:.06em;color:#3b5bdb;margin:14px 8px 2px;text-transform:uppercase}nav a .n{display:inline-block;min-width:22px;color:#889;font-size:12px}nav a.cur{background:#3b5bdb;color:#fff}nav a.cur .n{color:#cfd8ff}nav a.home{font-weight:600}.crumb{font:13px system-ui;color:#667;margin-bottom:6px}.pager{display:flex;justify-content:space-between;gap:12px;font:14px system-ui;margin:14px 0}.pager a{color:#3b5bdb;text-decoration:none;border:1px solid #cdd5f5;border-radius:6px;padding:6px 10px}.toc h2{margin-top:1.4em}.toc li{margin:4px 0}section.warmup{background:#fffbea;border:2px solid #f2c94c;border-radius:10px;padding:6px 20px 14px;margin:14px 0}section.warmup h3{color:#8a6100;margin-top:.4em}.wtag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#8a6100;margin:10px 0 0}.deeptag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#3b5bdb;border-top:3px solid #3b5bdb;padding-top:6px;margin:26px 0 4px}@media print{nav{display:none}}</style><body><nav><a class=home href=index.html><b>CS G569 Guide</b> &middot; contents</a><div class="grp">START HERE: how to use this guide</div><a href="00-roadmap.html"><span class="n">1</span>Roadmap: the story and the study loop</a><a href="02-study-references.html"><span class="n">2</span>Educative sections to read first</a><div class="grp">STAGE 0: Math you need</div><a href="01-math-prereqs.html"><span class="n">3</span>Math toolkit (softmax, KL, policy gradient, SVD, Adam)</a><div class="grp">STAGE 1: Build, shrink, adapt, decode a model</div><a href="03-atlas-foundations.html"><span class="n">4</span>Walkthrough of the 6 papers (read first)</a><a href="10-transformer.html"><span class="n">5</span>Transformer</a><a href="11-bert.html"><span class="n">6</span>BERT and Jev-like decision models</a><a href="12-lora-peft.html"><span class="n">7</span>LoRA / PEFT</a><a href="13-quantization.html"><span class="n">8</span>Quantization</a><a href="14-minillm-distillation.html"><span class="n">9</span>MiniLLM distillation</a><a href="15-decoding-sampling.html"><span class="n">10</span>Decoding and nucleus sampling</a><div class="grp">STAGE 2: Measure it (Indic evaluation)</div><a href="04-atlas-evals-and-rl.html"><span class="n">11</span>Walkthrough of Stage 2-3 readings (read first)</a><a href="20-indicxtreme.html"><span class="n">12</span>IndicXTREME</a><a href="21-indicgenbench.html"><span class="n">13</span>IndicGenBench</a><div class="grp">STAGE 3: Improve it with reward (RL for LLMs)</div><a href="30-rl-rlhf-rlvr-grpo.html"><span class="n">14</span>RL, RLHF, RLVR, GRPO (Ch.6 notebook)</a><a href="31-deepseekmath.html"><span class="n">15</span>DeepSeekMath</a><a href="32-deepseek-r1.html"><span class="n">16</span>DeepSeek-R1</a><div class="grp">STAGE 4: Make it act (agentic RL)</div><a href="05-atlas-agentic-rl-environments.html"><span class="n">17</span>Walkthrough of Stage 4-5 readings (read first)</a><a href="40-agentic-rl.html"><span class="n">18</span>Agentic RL: Wolfe blog + Kimi-Researcher</a><div class="grp">STAGE 5: Give it worlds to learn in (RL environments)</div><a href="50-reasoning-gym.html"><span class="n">19</span>Reasoning Gym</a><a href="51-swe-gym.html"><span class="n">20</span>SWE-Gym</a><a href="52-multiturn-tooluse-art-e.html"><span class="n">21</span>Multi-turn tool use + ART-E</a><a href="53-agent-world-model.html"><span class="n">22</span>Agent World Model</a><a href="54-infiniteweb.html"><span class="n">23</span>InfiniteWeb</a><div class="grp">STAGE 6: Let it improve itself</div><a href="06-atlas-self-improvement-multiagent.html"><span class="n">24</span>Walkthrough of Stage 6-7 readings (read first)</a><a href="60-gepa.html"><span class="n">25</span>GEPA</a><a href="61-darwin-godel-machine.html"><span class="n">26</span>Darwin Godel Machine</a><a href="62-meta-harness.html"><span class="n">27</span>Meta-Harness</a><div class="grp">STAGE 7: Many agents together</div><a href="70-s3-multiagent.html"><span class="n">28</span>s3: cooperative multi-agent RL</a><div class="grp">FINAL: exam drill</div><a href="98-cross-paper.html"><span class="n">29</span>Cross-paper comparisons</a><a class="cur" href="97-slide-errata.html"><span class="n">30</span>Errata: slide mistakes and paper typos</a><a href="99-cheatsheet.html"><span class="n">31</span>Cheat sheet (1 page, 2 sides)</a></nav><main><div class="pager"><a href="98-cross-paper.html">&larr; Cross-paper comparisons</a><a href="99-cheatsheet.html">Cheat sheet (1 page, 2 sides) &rarr;</a></div><div class="crumb">FINAL: exam drill &middot; step 30 of 31</div><h1>Errata: where the slides and papers disagree, and typos inside papers</h1>
+<blockquote>
+<p>Use this page last, as a revision list. In the chapters, discrepancies sit in the "Errata and verification notes" section at the end, so the main text reads cleanly. Rule used everywhere: <strong>the paper (or the authors' official repo) is the authority; the slides are AI-generated and can be wrong.</strong> Values below were checked against the latest arXiv versions, official GitHub repos and project pages unless marked <em>could not verify</em>.</p>
+</blockquote>
+<h2>A. Slide mistakes (use the paper value)</h2>
+<table>
+<thead>
+<tr>
+<th>Chapter</th>
+<th>Slide says</th>
+<th>Paper / official source says</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MiniLLM</td>
+<td>Removing teacher-mixed sampling hurts most (27.4 to 17.4 validation R-L)</td>
+<td>Removing <strong>length normalisation</strong> gives 17.4; removing teacher-mixed sampling gives 22.3</td>
+<td>Table 4, Sec. 3.4</td>
+</tr>
+<tr>
+<td>IndicGenBench</td>
+<td>XQuAD-IN covers 11 languages</td>
+<td><strong>12</strong> languages (9 higher-resource plus Assamese, Odia, Punjabi)</td>
+<td>Sec. 2 fn. 3, Table 19; official repo</td>
+</tr>
+<tr>
+<td>DeepSeekMath, R1, ReTool decks</td>
+<td>GRPO is reused unchanged in DeepSeek-R1</td>
+<td>R1 uses a <strong>sequence-level</strong> ratio, clip epsilon = 10</td>
+<td>R1 Eq. 1, Sec. 3.2.1</td>
+</tr>
+<tr>
+<td>DeepSeek-R1</td>
+<td>800K SFT for 2 epochs</td>
+<td><strong>2-3 epochs</strong></td>
+<td>R1 Supp. B.4.2</td>
+</tr>
+<tr>
+<td>Reasoning Gym</td>
+<td>(slide 105 tasks in 12 groups is actually <strong>right</strong> for the current library)</td>
+<td>The paper's 102 is its own Table 6; the repo GALLERY.md lists 105, of which 102 have a curriculum</td>
+<td>Repo GALLERY.md, arXiv v2</td>
+</tr>
+<tr>
+<td>Reasoning Gym</td>
+<td>Composite dataset allocates a fixed 4/2 split</td>
+<td>Each item's generator is drawn independently by weight; 4/2 is one draw</td>
+<td>Repo code (<code>rng.choices</code>)</td>
+</tr>
+<tr>
+<td>SWE-smith (SWE-Gym deck)</td>
+<td>Human time about 20 hours</td>
+<td><strong>18 hours</strong></td>
+<td>arXiv 2504.21798</td>
+</tr>
+<tr>
+<td>ART-E</td>
+<td>Cost ratio 68.75, break-even 1,476 queries (recomputed in chapter)</td>
+<td>Using the post's exact costs: <strong>64.9x</strong>, break-even <strong>1,472</strong></td>
+<td>OpenPipe post</td>
+</tr>
+<tr>
+<td>Darwin Godel Machine</td>
+<td>The agent reads its own logs and writes the improvement issue</td>
+<td>A <strong>separate foundation model (o1)</strong> writes the issue; the coding agent only implements it</td>
+<td>App. C.3; code <code>diagnose_model</code></td>
+</tr>
+<tr>
+<td>Transformer</td>
+<td>FFN holds about two-thirds of the parameters</td>
+<td>True for an <strong>encoder</strong> layer (66.6%); a <strong>decoder</strong> layer is 50%</td>
+<td>Computed from d=512, d_ff=2048</td>
+</tr>
+<tr>
+<td>Meta-Harness</td>
+<td>"Keep the scorer outside the proposer's folder" (as an author rule)</td>
+<td>Not an author quote; the paper states equivalent separation in its own words</td>
+<td>Paper text</td>
+</tr>
+<tr>
+<td>Chapter fix (BERT)</td>
+<td>NSP "too easy, conflates topic" credited to RoBERTa</td>
+<td>That argument is from <strong>ALBERT</strong>; RoBERTa only found NSP removal matches or helps</td>
+<td>ALBERT 1909.11942; RoBERTa 1907.11692</td>
+</tr>
+</tbody>
+</table>
+<p>Not mistakes, just different design: slides use <strong>GELU</strong> and <strong>pre-LN</strong> while the Transformer paper uses <strong>ReLU</strong> and <strong>post-LN</strong>; slides say BERT vocab 30,522 (true checkpoint size) while the paper says 30,000.</p>
+<p>Slides that were <strong>right</strong> after checking: Agent World Model's Spotify example (25 database models, 45 tools) and its Fig. 4 scaling numbers (both appear in the paper's figures); the DGM Godel Machine "2003" matches the first arXiv preprint (the paper cites 2007).</p>
+<h2>B. Typos or inconsistencies inside the papers (value the evidence supports)</h2>
+<table>
+<thead>
+<tr>
+<th>Paper</th>
+<th>Inconsistency</th>
+<th>Supported value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Attention Is All You Need</td>
+<td>EN-FR BLEU 41.8 (abstract, Table 2) vs 41.0 (Sec. 6.1)</td>
+<td><strong>41.8</strong>: v5 changed abstract and Table 2 only; v1-v4 and NeurIPS say 41.0 everywhere</td>
+</tr>
+<tr>
+<td>LoRA</td>
+<td>Table 10 lists DeBERTa-XXL r=8, alpha=8</td>
+<td>Official scripts use <strong>r=16, alpha=32</strong>; 4.72M params matches 4.7M</td>
+</tr>
+<tr>
+<td>LoRA</td>
+<td>GPT-2 Medium 0.35M vs 0.393M by formula; PreLayer 20.2M vs 18.87M</td>
+<td>Could not verify (README repeats paper)</td>
+</tr>
+<tr>
+<td>MiniLLM</td>
+<td>Eq. 6 normaliser 1/(T-t-1); ExAccErr sums run to T</td>
+<td>Official code takes a true mean; sums should run to l</td>
+</tr>
+<tr>
+<td>Nucleus sampling</td>
+<td>GPT-2 Large 762M (Sec. 4.1) vs 774M (Fig. 1)</td>
+<td><strong>774M</strong> (OpenAI model card)</td>
+</tr>
+<tr>
+<td>IndicXTREME</td>
+<td>21 vs 20 vs 19 languages; "~7.5x" for 278M vs 33M</td>
+<td><strong>20</strong> languages; 278M/33M is about 8.4x; IndicQA totals still inconsistent in v3</td>
+</tr>
+<tr>
+<td>IndicGenBench</td>
+<td>Table 10 caption says "F1/EM"</td>
+<td>Token-<strong>F1</strong> only; "BLOOMZ best on 3 of 5" means best among open models</td>
+</tr>
+<tr>
+<td>DeepSeek-R1</td>
+<td>"600k + 200k" SFT samples; "about 4 days"</td>
+<td>Table 5 sums to <strong>804,745</strong> (626,933 + 177,812); 41K GPU-h supports <strong>~80 hours</strong></td>
+</tr>
+<tr>
+<td>DeepSeek-R1</td>
+<td>QwQ-32B-Preview AIME pass@1 50.0 (paper) vs 44.0 (README)</td>
+<td>Could not settle</td>
+</tr>
+<tr>
+<td>SWE-Gym</td>
+<td>Fig. 3 label 29.3 at k=8</td>
+<td>Text and slides: <strong>29.8</strong></td>
+</tr>
+<tr>
+<td>Reasoning Gym</td>
+<td>"+26.27%" Count Primes</td>
+<td>Table 5: <strong>26.67</strong></td>
+</tr>
+<tr>
+<td>InfiniteWeb</td>
+<td>TCTDD ablation "5.0 points / 80.6%" in text</td>
+<td>Table 6, figure and t=2.82 all give <strong>82.6</strong> (drop 3.0)</td>
+</tr>
+<tr>
+<td>Agent World Model</td>
+<td>Table 8 GPT-5.1 36.1 vs 32.6 implied by buckets</td>
+<td>Could not verify (unchanged in v3)</td>
+</tr>
+<tr>
+<td>GEPA</td>
+<td>Table 1 GRPO aggregate 48.91</td>
+<td>Task scores average <strong>48.97</strong></td>
+</tr>
+<tr>
+<td>GEPA</td>
+<td>Prompts "around 33% shorter" vs "less than 33% of the size"</td>
+<td>Inconsistent in the paper; chapter says "under about a third"</td>
+</tr>
+<tr>
+<td>Darwin Godel Machine</td>
+<td>Claude 3.7 transfer 59.5 (text) vs 59.0 (Fig. 4 bar)</td>
+<td>Text value <strong>59.5</strong> used</td>
+</tr>
+<tr>
+<td>Meta-Harness</td>
+<td>Baseline 64.4% vs leaderboard 74.7%; 88 vs 250 problems</td>
+<td>Both numbers in paper, unexplained</td>
+</tr>
+<tr>
+<td>s3</td>
+<td>N=8 values only given as differences</td>
+<td>Derived: s3 = 105/192 = 54.69%, individual reward 0%, online SFT 4/192 = 2.08%</td>
+</tr>
+</tbody>
+</table>
+<h2>C. Open items nobody could settle online</h2>
+<p>DeepSeekMath: population vs sample std and what "batch size 1024" counts. R1: whether R1-Zero also used epsilon = 10 (Nature tables were behind a login). InfiniteWeb: "600 tasks" vs "600 websites", 12.6 pages per site, Table 1 vs Table 5 baselines. Agent World Model: how the 3,315 training tasks were chosen. Meta-Harness: Table 3 denominators. LoRA: 1.2 TB to 350 GB accounting. IndicXTREME: the HuggingFace dataset card needs authorisation (not read). Transformer: 65M vs 63.1M base parameter count (vocabulary size unknown).</p>
+<h2>D. Agentic RL, Reasoning Gym, SWE-Gym, tool-use and ART-E (verified last)</h2>
+<p><strong>ART-E / Bespoke.</strong> Confirmed from OpenPipe's post: accuracy ART-E 96%, o3 90%, o4-mini 88%, Gemini 2.5 Pro 76%, GPT-4.1 71%; cost per 1,000 runs $0.85 vs $7.88 vs $55.19; latency 1.1 s vs 3.4 s vs 5.6 s; hallucination about 3% vs 4-5% (Gemini 21%). Base model is Qwen 2.5 14B Instruct (the slide was right). Reward weights come from the code, not the post: correct = 1, +0.3 correct sources, +0.1/n_sources, +0.1(1 - t/T); wrong = -1; "I don't know" = 0; format errors -2 to -1.8. The test set is 100 questions, so 96% vs 90% (z about 1.67) is not significant at 5%. Bespoke: G=8, 2,048-token cap and 10 steps per turn are confirmed in code. Could not verify: "one expert-week", the read-only database, which configuration gave 55% to 78%.</p>
+<p><strong>Reasoning Gym.</strong> Paper typo "+26.27" vs Table 5's 26.67 persists in v2. Partial credit len(oracle)/len(answer) confirmed (1, 0.75, 0.375, 0.176). Could not verify which runs used the length reward, and QwQ 40.52 (figure only).</p>
+<p><strong>SWE-Gym.</strong> Fig. 3 is a genuine inconsistency in v2: it plots 29.3 at k=8 and 29.8 at k=9, while the text says 29.8@8; the chapter keeps the text. Lingma 72B: Table 5 says 30.2 on Verified, Table 9 says 28.8, unexplained. Confirmed: 2,438 tasks (230 Lite), about 200 annotation hours, SWE-smith 50,137 tasks and 5,016 trajectories. Could not verify: the baseline for the abstract's "up to 19%", the meaning of the +/- in Table 3.</p>
+<p><strong>Agentic RL.</strong> ReTool's code ratio (about 18% to 98%) and Fig. 5 shares confirmed; ToRL's -0.5 penalty is additive; Kimi Figure 1 values 78.8 / 36 / 93.6. Could not verify: ReTool's PPO clip and critic details, Kimi's reward for incorrect answers and its negative-sample rule.</p><div class="pager"><a href="98-cross-paper.html">&larr; Cross-paper comparisons</a><a href="99-cheatsheet.html">Cheat sheet (1 page, 2 sides) &rarr;</a></div></main><script defer src="widgets.js"></script><script defer src="katex/katex.min.js"></script><script defer src="katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>

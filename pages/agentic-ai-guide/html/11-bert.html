@@ -1,0 +1,1167 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>BERT: Deep Bidirectional Encoders, and Why They Make Cheap Decision Models</title><link rel=stylesheet href="katex/katex.min.css"><style>body{margin:0;font:16px/1.65 Georgia,serif;color:#1d1d1f;display:flex}nav{width:290px;min-width:290px;height:100vh;position:sticky;top:0;overflow:auto;background:#f4f5f8;padding:16px;box-sizing:border-box;font:14px/1.4 system-ui}nav a{display:block;padding:6px 8px;color:#333;text-decoration:none;border-radius:6px}nav a:hover{background:#e2e6ef}main{max-width:860px;padding:24px 40px 80px}h1{border-bottom:3px solid #3b5bdb;padding-bottom:6px}h2{margin-top:2em;color:#3b5bdb}h3{color:#364fc7}code{background:#eef;padding:1px 4px;border-radius:3px}pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px}table{border-collapse:collapse}td,th{border:1px solid #ccd;padding:4px 10px}blockquote{border-left:4px solid #3b5bdb;background:#eef2ff;margin:1em 0;padding:4px 16px}details{background:#fff8e1;border:1px solid #f0d58a;border-radius:6px;padding:6px 14px;margin:10px 0}summary{cursor:pointer;font-weight:600}svg{max-width:100%;height:auto;display:block;margin:12px auto}.katex-display{overflow-x:auto;overflow-y:hidden}div.refs{background:#eef7ee;border:1px solid #b5dbb5;border-radius:8px;padding:8px 14px;font:14px/1.5 system-ui;margin:10px 0 18px}nav .grp{font:700 11px system-ui;letter-spacing:.06em;color:#3b5bdb;margin:14px 8px 2px;text-transform:uppercase}nav a .n{display:inline-block;min-width:22px;color:#889;font-size:12px}nav a.cur{background:#3b5bdb;color:#fff}nav a.cur .n{color:#cfd8ff}nav a.home{font-weight:600}.crumb{font:13px system-ui;color:#667;margin-bottom:6px}.pager{display:flex;justify-content:space-between;gap:12px;font:14px system-ui;margin:14px 0}.pager a{color:#3b5bdb;text-decoration:none;border:1px solid #cdd5f5;border-radius:6px;padding:6px 10px}.toc h2{margin-top:1.4em}.toc li{margin:4px 0}section.warmup{background:#fffbea;border:2px solid #f2c94c;border-radius:10px;padding:6px 20px 14px;margin:14px 0}section.warmup h3{color:#8a6100;margin-top:.4em}.wtag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#8a6100;margin:10px 0 0}.deeptag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#3b5bdb;border-top:3px solid #3b5bdb;padding-top:6px;margin:26px 0 4px}@media print{nav{display:none}}</style><body><nav><a class=home href=index.html><b>CS G569 Guide</b> &middot; contents</a><div class="grp">START HERE: how to use this guide</div><a href="00-roadmap.html"><span class="n">1</span>Roadmap: the story and the study loop</a><a href="02-study-references.html"><span class="n">2</span>Educative sections to read first</a><div class="grp">STAGE 0: Math you need</div><a href="01-math-prereqs.html"><span class="n">3</span>Math toolkit (softmax, KL, policy gradient, SVD, Adam)</a><div class="grp">STAGE 1: Build, shrink, adapt, decode a model</div><a href="03-atlas-foundations.html"><span class="n">4</span>Walkthrough of the 6 papers (read first)</a><a href="10-transformer.html"><span class="n">5</span>Transformer</a><a class="cur" href="11-bert.html"><span class="n">6</span>BERT and Jev-like decision models</a><a href="12-lora-peft.html"><span class="n">7</span>LoRA / PEFT</a><a href="13-quantization.html"><span class="n">8</span>Quantization</a><a href="14-minillm-distillation.html"><span class="n">9</span>MiniLLM distillation</a><a href="15-decoding-sampling.html"><span class="n">10</span>Decoding and nucleus sampling</a><div class="grp">STAGE 2: Measure it (Indic evaluation)</div><a href="04-atlas-evals-and-rl.html"><span class="n">11</span>Walkthrough of Stage 2-3 readings (read first)</a><a href="20-indicxtreme.html"><span class="n">12</span>IndicXTREME</a><a href="21-indicgenbench.html"><span class="n">13</span>IndicGenBench</a><div class="grp">STAGE 3: Improve it with reward (RL for LLMs)</div><a href="30-rl-rlhf-rlvr-grpo.html"><span class="n">14</span>RL, RLHF, RLVR, GRPO (Ch.6 notebook)</a><a href="31-deepseekmath.html"><span class="n">15</span>DeepSeekMath</a><a href="32-deepseek-r1.html"><span class="n">16</span>DeepSeek-R1</a><div class="grp">STAGE 4: Make it act (agentic RL)</div><a href="05-atlas-agentic-rl-environments.html"><span class="n">17</span>Walkthrough of Stage 4-5 readings (read first)</a><a href="40-agentic-rl.html"><span class="n">18</span>Agentic RL: Wolfe blog + Kimi-Researcher</a><div class="grp">STAGE 5: Give it worlds to learn in (RL environments)</div><a href="50-reasoning-gym.html"><span class="n">19</span>Reasoning Gym</a><a href="51-swe-gym.html"><span class="n">20</span>SWE-Gym</a><a href="52-multiturn-tooluse-art-e.html"><span class="n">21</span>Multi-turn tool use + ART-E</a><a href="53-agent-world-model.html"><span class="n">22</span>Agent World Model</a><a href="54-infiniteweb.html"><span class="n">23</span>InfiniteWeb</a><div class="grp">STAGE 6: Let it improve itself</div><a href="06-atlas-self-improvement-multiagent.html"><span class="n">24</span>Walkthrough of Stage 6-7 readings (read first)</a><a href="60-gepa.html"><span class="n">25</span>GEPA</a><a href="61-darwin-godel-machine.html"><span class="n">26</span>Darwin Godel Machine</a><a href="62-meta-harness.html"><span class="n">27</span>Meta-Harness</a><div class="grp">STAGE 7: Many agents together</div><a href="70-s3-multiagent.html"><span class="n">28</span>s3: cooperative multi-agent RL</a><div class="grp">FINAL: exam drill</div><a href="98-cross-paper.html"><span class="n">29</span>Cross-paper comparisons</a><a href="97-slide-errata.html"><span class="n">30</span>Errata: slide mistakes and paper typos</a><a href="99-cheatsheet.html"><span class="n">31</span>Cheat sheet (1 page, 2 sides)</a></nav><main><div class="pager"><a href="10-transformer.html">&larr; Transformer</a><a href="12-lora-peft.html">LoRA / PEFT &rarr;</a></div><div class="crumb">STAGE 1: Build, shrink, adapt, decode a model &middot; step 6 of 31</div><h1>BERT: Deep Bidirectional Encoders, and Why They Make Cheap Decision Models</h1><div class="refs"><b>Read alongside:</b> <a href="https://arxiv.org/abs/1810.04805">Paper (arXiv)</a> &middot; <a href="../../papers/02_BERT.pdf">PDF copy</a> &middot; <a href="https://kudhru.github.io/m26-agentic-ai-cm/bert-and-jev/bert-in-depth.pdf">Slides: BERT in depth</a> &middot; <a href="https://kudhru.github.io/m26-agentic-ai-cm/bert-and-jev/bert-gpt-and-von.pdf">Slides: BERT, GPT and Von</a> &middot; <a href="03-atlas-foundations.html">Plain-language walkthrough (Paper Atlas)</a> &middot; <a href="02-study-references.html">Educative sections</a></div><section class="warmup"><div class="wtag">100-level warm-up: read this first</div><h3>100-level warm-up: BERT, learning by filling in blanks</h3>
+<p><strong>The problem in one story.</strong> A teacher hands you a sentence with a word blanked out: "The man went to the ____ to buy a gallon of milk." You use words on both sides. "went to the" says it is a place, "gallon of milk" says which one. A model that reads only left to right sees "The man went to the" and nothing else. BERT is trained on exactly this blank-filling game, with both sides visible, and the skill it gains turns into a general reading ability.</p>
+<p><strong>Words you need first.</strong>
+- <strong>encoder</strong> = a Transformer stack where every token may look at every other token.
+- <strong>mask token <code>[MASK]</code></strong> = a placeholder that hides a word.
+- <strong>masked language model (MLM)</strong> = the game of predicting hidden words from the rest.
+- <strong>pre-training</strong> = learning from lots of plain text, once.
+- <strong>fine-tuning</strong> = a short extra training for one task, on top of the pre-trained model.
+- <strong><code>[CLS]</code></strong> = a special first token whose final vector summarises the whole input.
+- <strong>Next Sentence Prediction (NSP)</strong> = a yes/no task: does sentence B really follow sentence A?
+- <strong>head</strong> = a tiny output layer added on top for one task.</p>
+<p><strong>The idea in 6 small steps.</strong>
+1. <strong>Hide about 15% of the tokens.</strong> Pick them at random. Why: if nothing is hidden, a token can see itself in its own input and the task is trivial.
+2. <strong>Predict only the hidden ones.</strong> The loss is averaged over the picked positions. Why: those are the only places with a real question. A 512-token input gives about 76.8 targets; a 128-token input about 19.2.
+3. <strong>Not every picked token becomes <code>[MASK]</code>.</strong> Of the picked ones: 80% show <code>[MASK]</code>, 10% show a random word, 10% stay unchanged. Why: <code>[MASK]</code> never appears when you later use the model, so the model must also handle ordinary words, even wrong ones. Per token this is 12% <code>[MASK]</code>, 1.5% random, 1.5% unchanged, 85% untouched.
+4. <strong>Add a sentence-pair game.</strong> Pack two pieces as <code>[CLS] A [SEP] B [SEP]</code>, and half the time make B the true next piece. Why: many tasks compare two texts. Chance on this game is 50%.
+5. <strong>Score the guess with cross-entropy.</strong> The model gives a probability to each vocabulary word; the loss is $-\ln p(\text{true word})$. Example from the chapter: if the true word <code>hairy</code> gets probability 0.476, the loss is $-\ln 0.476 = 0.742$.
+6. <strong>Fine-tune with a tiny head.</strong> Keep the whole network, add one small layer, train a few epochs. Why: the expensive learning is already done. For a 3-way label the new layer is only $3\times768=2{,}304$ weights, against about 110M in BERT-base.</p>
+<p>Does bidirectional matter? The chapter's ablation says yes: switching to left-to-right costs 10.1 F1 on SQuAD and 9.0 on MRPC, versus 0.5 to 3.5 for dropping NSP.</p>
+<p><strong>Picture it.</strong></p>
+<p><svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <defs><marker id="w3" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker></defs>
+  <text x="10" y="22">Input (hairy was picked):</text>
+  <rect x="10" y="35" width="90" height="36" rx="6" fill="#f1f3f5" stroke="#555"/><text x="55" y="58" text-anchor="middle">my</text>
+  <rect x="110" y="35" width="90" height="36" rx="6" fill="#f1f3f5" stroke="#555"/><text x="155" y="58" text-anchor="middle">dog</text>
+  <rect x="210" y="35" width="90" height="36" rx="6" fill="#f1f3f5" stroke="#555"/><text x="255" y="58" text-anchor="middle">is</text>
+  <rect x="310" y="35" width="110" height="36" rx="6" fill="#ffe3e3" stroke="#c92a2a"/><text x="365" y="58" text-anchor="middle">[MASK]</text>
+  <rect x="10" y="110" width="410" height="50" rx="8" fill="#e7ecff" stroke="#3b5bdb"/>
+  <text x="215" y="140" text-anchor="middle">encoder: every token reads both sides</text>
+  <line x1="215" y1="73" x2="215" y2="108" stroke="#333" marker-end="url(#w3)"/>
+  <line x1="365" y1="162" x2="365" y2="192" stroke="#333" marker-end="url(#w3)"/>
+  <text x="380" y="205">predict: hairy</text>
+  <text x="440" y="60">80%: [MASK]</text><text x="440" y="80">10%: random word</text><text x="440" y="100">10%: left as it is</text>
+</svg></p>
+<p><strong>Try it yourself.</strong></p>
+<div class="widget" data-w="mlm-mask"></div>
+
+<p>What to try: run the masking many times and check that about 85% of tokens stay untouched, about 12% turn into <code>[MASK]</code>, and the rest split evenly between random and unchanged.</p>
+<p><strong>Check yourself.</strong></p>
+<ol>
+<li>Why does BERT hide tokens instead of predicting every token from the full sentence?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>Because with all tokens visible, each token is in its own input and can be copied. Hiding removes the shortcut.</p>
+</details>
+<ol start="2">
+<li>What if all picked tokens were replaced by <code>[MASK]</code> (100/0/0)?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>The model would never be asked about visible words, and <code>[MASK]</code> never appears in real use. The chapter's Table 8 shows the feature-based NER score drops from 94.9 to 94.0.</p>
+</details>
+<ol start="3">
+<li>A 200-token input: on average how many tokens are picked, and how many show <code>[MASK]</code>?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>$0.15\times200=30$ picked. $0.8\times30=24$ show <code>[MASK]</code> (3 random, 3 unchanged).</p>
+</details>
+<p><strong>Where to go next.</strong> In the deep chapter read "Intuition first" and Figures 1 and 3, then "The math, step by step" sections 5 (masked LM and the 80/10/10 numbers) and 7 (fine-tuning heads). Section B of "Why it works" explains why 80/10/10.</p></section><div class="deeptag">Deep chapter starts here: the full math and the paper details</div>
+<blockquote>
+<p><strong>One-line idea:</strong> hide some input tokens and train a Transformer <em>encoder</em> to recover them from context on both sides (plus a sentence-pair task). The result is a single pre-trained network that becomes a strong classifier, span-finder or tagger once you add one tiny output layer and fine-tune.</p>
+<p><strong>Citation:</strong> Jacob Devlin, Ming-Wei Chang, Kenton Lee, Kristina Toutanova. <em>BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding.</em> NAACL 2019. arXiv:1810.04805 (v2, 24 May 2019).</p>
+<p><strong>Where it sits:</strong> the Transformer chapter gave us the attention block. OpenAI GPT then pre-trained a <em>left-to-right</em> Transformer and fine-tuned it. The open problem was that a left-only model never lets a token see its right context, which hurts token-level tasks like QA. BERT removes that limit with masked-LM pre-training. It sets the pattern of pre-training once and fine-tuning everywhere, and that pattern is what the LoRA/PEFT chapter later makes cheap. In the course slides it also leads to <em>encoder decision models</em> (BERT multiple choice, then the Von / "Jev-like" models) that pick from a list of options instead of generating text.</p>
+</blockquote>
+<hr />
+<h2>Intuition first</h2>
+<p><strong>The story.</strong> Imagine filling in a blank in a sentence:</p>
+<blockquote>
+<p>"The man went to the ____ to buy a gallon of milk."</p>
+</blockquote>
+<p>You use the words on <em>both</em> sides of the blank. "went to the" says it is a place, and "buy a gallon of milk" says what kind of place (a store). A left-to-right language model (GPT) predicting the blank has only "The man went to the". It never sees "milk" when it builds the representation of the blank. BERT's bet is that representations built from <strong>both sides at every layer</strong> are better for understanding tasks.</p>
+<p><strong>The catch.</strong> You cannot simply let every token attend to every other token and train "predict each token". The answer would leak: the token is present in its own input. Through the residual stream (or through any other position after one layer of attention) the model could copy it. BERT's fix is the Cloze test. <strong>Remove</strong> (mask) about 15% of the tokens, then predict only those.</p>
+<p><strong>The second ingredient.</strong> Many tasks are about <em>pairs</em> of texts, such as question and passage or premise and hypothesis. BERT packs two segments into one sequence, <code>[CLS] A [SEP] B [SEP]</code>. It also pre-trains a yes/no task, "does B really follow A?" (Next Sentence Prediction, NSP), read off the <code>[CLS]</code> vector.</p>
+<p><strong>Then reuse.</strong> After pre-training, every downstream task is "same network plus one small output layer", fine-tuned end to end for 2 to 4 epochs:</p>
+<ul>
+<li>a sentence or pair label reads the <code>[CLS]</code> vector $C$;</li>
+<li>a span in a passage uses two vectors $S, E$ dotted with each token vector $T_i$;</li>
+<li>a tag per token uses a softmax on each $T_i$.</li>
+</ul>
+<p><strong>Toy example (from the slides, Appendix A.1 of the paper).</strong> Sentence: <code>my dog is hairy</code>. BERT selects <code>hairy</code> (one of the 15%) to predict. The model is fed one of three versions:</p>
+<table>
+<thead>
+<tr>
+<th>How often</th>
+<th>Input to BERT</th>
+<th>Target at position 4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>80%</td>
+<td>my dog is [MASK]</td>
+<td>hairy</td>
+</tr>
+<tr>
+<td>10%</td>
+<td>my dog is apple</td>
+<td>hairy</td>
+</tr>
+<tr>
+<td>10%</td>
+<td>my dog is hairy</td>
+<td>hairy</td>
+</tr>
+</tbody>
+</table>
+<p>Why not always <code>[MASK]</code>? Because <code>[MASK]</code> never appears at fine-tuning time. The model must also produce good vectors for ordinary, visible tokens, including tokens that might be wrong. The section "Why it works" gives the probability argument.</p>
+<p><strong>The class's arc (slides "From BERT to Jev-like models").</strong> BERT and GPT share the same blocks and differ only in the attention mask. Both end by choosing from a <strong>fixed menu</strong> of vocabulary rows. A BERT classifier has a fixed menu of $K$ class rows. BERT multiple choice lets the menu be <strong>any $K$ options written in the request</strong>, but it pays $K$ forward passes. Von (an open model with the same interface as TypeSafe's unpublished "Jev") puts all options in <strong>one</strong> sequence with a special mask, so it scores any $K$ options in <strong>one pass</strong>. That progression explains why small encoder models are good "decision heads" in agent pipelines.</p>
+<hr />
+<h2>Visual map</h2>
+<p><strong>Figure 1: who can read whom.</strong> Row = the token doing the reading. A filled cell means attention is allowed. This mask is the <em>only</em> architectural difference between BERT-base and a GPT of the same size (paper section 3, footnote 4; slide "Same size, different mask").</p>
+<p><svg viewBox="0 0 760 330" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <text x="190" y="24" text-anchor="middle" font-size="16" font-weight="bold">Encoder (BERT): bidirectional</text>
+  <text x="570" y="24" text-anchor="middle" font-size="16" font-weight="bold">Decoder (GPT): causal / left-only</text>
+  <g transform="translate(90,50)">
+    <text x="-10" y="30" text-anchor="end">the</text><text x="-10" y="70" text-anchor="end">cat</text><text x="-10" y="110" text-anchor="end">sat</text><text x="-10" y="150" text-anchor="end">on</text><text x="-10" y="190" text-anchor="end">mat</text>
+    <text x="20" y="225" text-anchor="middle">the</text><text x="60" y="225" text-anchor="middle">cat</text><text x="100" y="225" text-anchor="middle">sat</text><text x="140" y="225" text-anchor="middle">on</text><text x="180" y="225" text-anchor="middle">mat</text>
+    <g fill="#4c6ef5" stroke="#fff" stroke-width="2">
+      <rect x="0" y="10" width="40" height="40"/><rect x="40" y="10" width="40" height="40"/><rect x="80" y="10" width="40" height="40"/><rect x="120" y="10" width="40" height="40"/><rect x="160" y="10" width="40" height="40"/>
+      <rect x="0" y="50" width="40" height="40"/><rect x="40" y="50" width="40" height="40"/><rect x="80" y="50" width="40" height="40"/><rect x="120" y="50" width="40" height="40"/><rect x="160" y="50" width="40" height="40"/>
+      <rect x="0" y="90" width="40" height="40"/><rect x="40" y="90" width="40" height="40"/><rect x="80" y="90" width="40" height="40"/><rect x="120" y="90" width="40" height="40"/><rect x="160" y="90" width="40" height="40"/>
+      <rect x="0" y="130" width="40" height="40"/><rect x="40" y="130" width="40" height="40"/><rect x="80" y="130" width="40" height="40"/><rect x="120" y="130" width="40" height="40"/><rect x="160" y="130" width="40" height="40"/>
+      <rect x="0" y="170" width="40" height="40"/><rect x="40" y="170" width="40" height="40"/><rect x="80" y="170" width="40" height="40"/><rect x="120" y="170" width="40" height="40"/><rect x="160" y="170" width="40" height="40"/>
+    </g>
+    <text x="100" y="255" text-anchor="middle">every token reads every token</text>
+  </g>
+  <g transform="translate(470,50)">
+    <text x="-10" y="30" text-anchor="end">the</text><text x="-10" y="70" text-anchor="end">cat</text><text x="-10" y="110" text-anchor="end">sat</text><text x="-10" y="150" text-anchor="end">on</text><text x="-10" y="190" text-anchor="end">mat</text>
+    <text x="20" y="225" text-anchor="middle">the</text><text x="60" y="225" text-anchor="middle">cat</text><text x="100" y="225" text-anchor="middle">sat</text><text x="140" y="225" text-anchor="middle">on</text><text x="180" y="225" text-anchor="middle">mat</text>
+    <g fill="#dee2e6" stroke="#fff" stroke-width="2">
+      <rect x="40" y="10" width="40" height="40"/><rect x="80" y="10" width="40" height="40"/><rect x="120" y="10" width="40" height="40"/><rect x="160" y="10" width="40" height="40"/>
+      <rect x="80" y="50" width="40" height="40"/><rect x="120" y="50" width="40" height="40"/><rect x="160" y="50" width="40" height="40"/>
+      <rect x="120" y="90" width="40" height="40"/><rect x="160" y="90" width="40" height="40"/>
+      <rect x="160" y="130" width="40" height="40"/>
+    </g>
+    <g fill="#f76707" stroke="#fff" stroke-width="2">
+      <rect x="0" y="10" width="40" height="40"/>
+      <rect x="0" y="50" width="40" height="40"/><rect x="40" y="50" width="40" height="40"/>
+      <rect x="0" y="90" width="40" height="40"/><rect x="40" y="90" width="40" height="40"/><rect x="80" y="90" width="40" height="40"/>
+      <rect x="0" y="130" width="40" height="40"/><rect x="40" y="130" width="40" height="40"/><rect x="80" y="130" width="40" height="40"/><rect x="120" y="130" width="40" height="40"/>
+      <rect x="0" y="170" width="40" height="40"/><rect x="40" y="170" width="40" height="40"/><rect x="80" y="170" width="40" height="40"/><rect x="120" y="170" width="40" height="40"/><rect x="160" y="170" width="40" height="40"/>
+    </g>
+    <text x="100" y="255" text-anchor="middle">grey = blocked (future tokens)</text>
+  </g>
+  <text x="380" y="315" text-anchor="middle" font-size="13">Same blocks, same size (12 layers, H=768, 12 heads). Only the mask differs.</text>
+</svg></p>
+<p><strong>Figure 2: the input sum (paper Figure 2) and the pre-training heads.</strong></p>
+<p><svg viewBox="0 0 780 360" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <defs><marker id="a2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#333"/></marker></defs>
+  <text x="10" y="40" font-weight="bold">Input</text>
+  <text x="10" y="80" font-weight="bold">Token</text>
+  <text x="10" y="115" font-weight="bold">Segment</text>
+  <text x="10" y="150" font-weight="bold">Position</text>
+  <g text-anchor="middle">
+    <text x="115" y="40">[CLS]</text><text x="175" y="40">my</text><text x="235" y="40">dog</text><text x="295" y="40">is</text><text x="355" y="40">cute</text><text x="415" y="40">[SEP]</text><text x="475" y="40">he</text><text x="535" y="40">likes</text><text x="595" y="40">play</text><text x="655" y="40">##ing</text><text x="715" y="40">[SEP]</text>
+  </g>
+  <g fill="#e7f5ff" stroke="#1c7ed6">
+    <rect x="90" y="65" width="50" height="22"/><rect x="150" y="65" width="50" height="22"/><rect x="210" y="65" width="50" height="22"/><rect x="270" y="65" width="50" height="22"/><rect x="330" y="65" width="50" height="22"/><rect x="390" y="65" width="50" height="22"/><rect x="450" y="65" width="50" height="22"/><rect x="510" y="65" width="50" height="22"/><rect x="570" y="65" width="50" height="22"/><rect x="630" y="65" width="50" height="22"/><rect x="690" y="65" width="50" height="22"/>
+  </g>
+  <g fill="#fff4e6" stroke="#e8590c">
+    <rect x="90" y="100" width="50" height="22"/><rect x="150" y="100" width="50" height="22"/><rect x="210" y="100" width="50" height="22"/><rect x="270" y="100" width="50" height="22"/><rect x="330" y="100" width="50" height="22"/><rect x="390" y="100" width="50" height="22"/>
+  </g>
+  <g fill="#f3f0ff" stroke="#7048e8">
+    <rect x="450" y="100" width="50" height="22"/><rect x="510" y="100" width="50" height="22"/><rect x="570" y="100" width="50" height="22"/><rect x="630" y="100" width="50" height="22"/><rect x="690" y="100" width="50" height="22"/>
+  </g>
+  <g fill="#ebfbee" stroke="#2f9e44">
+    <rect x="90" y="135" width="50" height="22"/><rect x="150" y="135" width="50" height="22"/><rect x="210" y="135" width="50" height="22"/><rect x="270" y="135" width="50" height="22"/><rect x="330" y="135" width="50" height="22"/><rect x="390" y="135" width="50" height="22"/><rect x="450" y="135" width="50" height="22"/><rect x="510" y="135" width="50" height="22"/><rect x="570" y="135" width="50" height="22"/><rect x="630" y="135" width="50" height="22"/><rect x="690" y="135" width="50" height="22"/>
+  </g>
+  <g text-anchor="middle" font-size="12">
+    <text x="115" y="81">E_CLS</text><text x="175" y="81">E_my</text><text x="235" y="81">E_dog</text><text x="295" y="81">E_is</text><text x="355" y="81">E_cute</text><text x="415" y="81">E_SEP</text><text x="475" y="81">E_he</text><text x="535" y="81">E_likes</text><text x="595" y="81">E_play</text><text x="655" y="81">E_ing</text><text x="715" y="81">E_SEP</text>
+    <text x="115" y="116">E_A</text><text x="175" y="116">E_A</text><text x="235" y="116">E_A</text><text x="295" y="116">E_A</text><text x="355" y="116">E_A</text><text x="415" y="116">E_A</text><text x="475" y="116">E_B</text><text x="535" y="116">E_B</text><text x="595" y="116">E_B</text><text x="655" y="116">E_B</text><text x="715" y="116">E_B</text>
+    <text x="115" y="151">E_0</text><text x="175" y="151">E_1</text><text x="235" y="151">E_2</text><text x="295" y="151">E_3</text><text x="355" y="151">E_4</text><text x="415" y="151">E_5</text><text x="475" y="151">E_6</text><text x="535" y="151">E_7</text><text x="595" y="151">E_8</text><text x="655" y="151">E_9</text><text x="715" y="151">E_10</text>
+  </g>
+  <text x="415" y="185" text-anchor="middle" font-size="14">sum per column, then LayerNorm  (x_i = tok + seg + pos)</text>
+  <line x1="415" y1="192" x2="415" y2="212" stroke="#333" marker-end="url(#a2)"/>
+  <rect x="90" y="215" width="650" height="40" fill="#f1f3f5" stroke="#495057"/>
+  <text x="415" y="240" text-anchor="middle" font-size="14">L Transformer encoder blocks (bidirectional self-attention, FFN 4H, GELU)</text>
+  <line x1="115" y1="255" x2="115" y2="285" stroke="#333" marker-end="url(#a2)"/>
+  <line x1="355" y1="255" x2="355" y2="285" stroke="#333" marker-end="url(#a2)"/>
+  <text x="115" y="302" text-anchor="middle">C (H)</text>
+  <text x="355" y="302" text-anchor="middle">T_i (H) at a selected position</text>
+  <text x="115" y="325" text-anchor="middle">NSP: 2-way softmax</text>
+  <text x="115" y="343" text-anchor="middle">IsNext / NotNext</text>
+  <text x="355" y="325" text-anchor="middle">MLM: softmax over 30,522 tokens</text>
+  <text x="355" y="343" text-anchor="middle">(output matrix tied to token embeddings)</text>
+  <text x="600" y="310" text-anchor="middle">Loss = mean MLM NLL + mean NSP NLL</text>
+</svg></p>
+<p><strong>Figure 3: the four fine-tuning patterns (paper Figure 4; slide "Four input-output patterns").</strong></p>
+<p><svg viewBox="0 0 780 300" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <defs><marker id="a3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#333"/></marker></defs>
+  <g>
+    <rect x="10" y="20" width="180" height="250" rx="8" fill="#e7f5ff" stroke="#1c7ed6"/>
+    <text x="100" y="42" text-anchor="middle" font-weight="bold">(a) pair to class</text>
+    <text x="100" y="65" text-anchor="middle">[CLS] A [SEP] B [SEP]</text>
+    <rect x="30" y="80" width="140" height="50" fill="#fff" stroke="#333"/><text x="100" y="110" text-anchor="middle">BERT</text>
+    <line x1="50" y1="130" x2="50" y2="165" stroke="#333" marker-end="url(#a3)"/>
+    <text x="100" y="185" text-anchor="middle">softmax(W C)</text>
+    <text x="100" y="205" text-anchor="middle">W: K x H</text>
+    <text x="100" y="240" text-anchor="middle">MNLI, QQP, QNLI,</text>
+    <text x="100" y="258" text-anchor="middle">STS-B, MRPC, RTE</text>
+  </g>
+  <g>
+    <rect x="200" y="20" width="180" height="250" rx="8" fill="#fff4e6" stroke="#e8590c"/>
+    <text x="290" y="42" text-anchor="middle" font-weight="bold">(b) sentence to class</text>
+    <text x="290" y="65" text-anchor="middle">[CLS] A [SEP]</text>
+    <rect x="220" y="80" width="140" height="50" fill="#fff" stroke="#333"/><text x="290" y="110" text-anchor="middle">BERT</text>
+    <line x1="240" y1="130" x2="240" y2="165" stroke="#333" marker-end="url(#a3)"/>
+    <text x="290" y="185" text-anchor="middle">softmax(W C)</text>
+    <text x="290" y="205" text-anchor="middle">B segment empty</text>
+    <text x="290" y="240" text-anchor="middle">SST-2, CoLA</text>
+  </g>
+  <g>
+    <rect x="390" y="20" width="185" height="250" rx="8" fill="#ebfbee" stroke="#2f9e44"/>
+    <text x="482" y="42" text-anchor="middle" font-weight="bold">(c) question to span</text>
+    <text x="482" y="65" text-anchor="middle">[CLS] Q [SEP] passage [SEP]</text>
+    <rect x="410" y="80" width="145" height="50" fill="#fff" stroke="#333"/><text x="482" y="110" text-anchor="middle">BERT</text>
+    <line x1="470" y1="130" x2="470" y2="165" stroke="#333" marker-end="url(#a3)"/>
+    <line x1="500" y1="130" x2="500" y2="165" stroke="#333" marker-end="url(#a3)"/>
+    <line x1="530" y1="130" x2="530" y2="165" stroke="#333" marker-end="url(#a3)"/>
+    <text x="482" y="185" text-anchor="middle">start: softmax_i S.T_i</text>
+    <text x="482" y="205" text-anchor="middle">end: softmax_j E.T_j</text>
+    <text x="482" y="240" text-anchor="middle">SQuAD v1.1 / v2.0</text>
+  </g>
+  <g>
+    <rect x="585" y="20" width="185" height="250" rx="8" fill="#f3f0ff" stroke="#7048e8"/>
+    <text x="677" y="42" text-anchor="middle" font-weight="bold">(d) tag every token</text>
+    <text x="677" y="65" text-anchor="middle">[CLS] sentence [SEP]</text>
+    <rect x="605" y="80" width="145" height="50" fill="#fff" stroke="#333"/><text x="677" y="110" text-anchor="middle">BERT</text>
+    <line x1="640" y1="130" x2="640" y2="165" stroke="#333" marker-end="url(#a3)"/>
+    <line x1="677" y1="130" x2="677" y2="165" stroke="#333" marker-end="url(#a3)"/>
+    <line x1="714" y1="130" x2="714" y2="165" stroke="#333" marker-end="url(#a3)"/>
+    <text x="677" y="185" text-anchor="middle">softmax(W T_i) each i</text>
+    <text x="677" y="205" text-anchor="middle">first sub-token only</text>
+    <text x="677" y="240" text-anchor="middle">CoNLL-2003 NER</text>
+  </g>
+</svg></p>
+<p><strong>Figure 4: BERT multiple choice versus Von (slides "The cost: context read K times", "Von: all options in one sequence", "A mask keeps options apart").</strong></p>
+<p><svg viewBox="0 0 780 380" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <text x="190" y="22" text-anchor="middle" font-weight="bold" font-size="15">BERT multiple choice: K passes</text>
+  <g font-size="12">
+    <rect x="20" y="40" width="200" height="26" fill="#e7f5ff" stroke="#1c7ed6"/><text x="120" y="58" text-anchor="middle">[CLS] context [SEP]</text>
+    <rect x="220" y="40" width="110" height="26" fill="#fff4e6" stroke="#e8590c"/><text x="275" y="58" text-anchor="middle">ending 1 [SEP]</text>
+    <rect x="20" y="74" width="200" height="26" fill="#e7f5ff" stroke="#1c7ed6"/><text x="120" y="92" text-anchor="middle">[CLS] context [SEP]</text>
+    <rect x="220" y="74" width="110" height="26" fill="#fff4e6" stroke="#e8590c"/><text x="275" y="92" text-anchor="middle">ending 2 [SEP]</text>
+    <text x="175" y="122" text-anchor="middle">... one full pass per option ...</text>
+    <rect x="20" y="132" width="200" height="26" fill="#e7f5ff" stroke="#1c7ed6"/><text x="120" y="150" text-anchor="middle">[CLS] context [SEP]</text>
+    <rect x="220" y="132" width="110" height="26" fill="#fff4e6" stroke="#e8590c"/><text x="275" y="150" text-anchor="middle">ending K [SEP]</text>
+  </g>
+  <text x="175" y="185" text-anchor="middle">score s_k = v . C_k, then softmax over k</text>
+  <text x="175" y="205" text-anchor="middle">context re-read K times: 10 x 505 = 5,050 tokens</text>
+  <text x="580" y="22" text-anchor="middle" font-weight="bold" font-size="15">Von: one pass, block mask</text>
+  <g font-size="12">
+    <rect x="400" y="40" width="130" height="26" fill="#e7f5ff" stroke="#1c7ed6"/><text x="465" y="58" text-anchor="middle">context [SEP]</text>
+    <rect x="530" y="40" width="80" height="26" fill="#fff4e6" stroke="#e8590c"/><text x="570" y="58" text-anchor="middle">[M] billing</text>
+    <rect x="610" y="40" width="80" height="26" fill="#ffe3e3" stroke="#e03131"/><text x="650" y="58" text-anchor="middle">[M] shipping</text>
+    <rect x="690" y="40" width="80" height="26" fill="#ebfbee" stroke="#2f9e44"/><text x="730" y="58" text-anchor="middle">[M] technical</text>
+  </g>
+  <text x="585" y="88" text-anchor="middle">500 + 10 x 6 = 560 tokens (same example)</text>
+  <g transform="translate(480,105)">
+    <text x="-8" y="22" text-anchor="end">C</text><text x="-8" y="62" text-anchor="end">A</text><text x="-8" y="102" text-anchor="end">B</text>
+    <text x="20" y="140" text-anchor="middle">C</text><text x="60" y="140" text-anchor="middle">A</text><text x="100" y="140" text-anchor="middle">B</text>
+    <rect x="0" y="0" width="40" height="40" fill="#4c6ef5" stroke="#fff"/><rect x="40" y="0" width="40" height="40" fill="#dee2e6" stroke="#fff"/><rect x="80" y="0" width="40" height="40" fill="#dee2e6" stroke="#fff"/>
+    <rect x="0" y="40" width="40" height="40" fill="#4c6ef5" stroke="#fff"/><rect x="40" y="40" width="40" height="40" fill="#e8590c" stroke="#fff"/><rect x="80" y="40" width="40" height="40" fill="#dee2e6" stroke="#fff"/>
+    <rect x="0" y="80" width="40" height="40" fill="#4c6ef5" stroke="#fff"/><rect x="40" y="80" width="40" height="40" fill="#dee2e6" stroke="#fff"/><rect x="80" y="80" width="40" height="40" fill="#e03131" stroke="#fff"/>
+  </g>
+  <g font-size="12">
+    <text x="625" y="125">1. context reads only context</text>
+    <text x="625" y="145">2. option reads context + itself</text>
+    <text x="625" y="165">3. options never read each other</text>
+    <text x="625" y="190">4. every option restarts at</text>
+    <text x="625" y="206">   the same position id</text>
+  </g>
+  <line x1="20" y1="265" x2="760" y2="265" stroke="#adb5bd"/>
+  <text x="390" y="290" text-anchor="middle" font-size="14">Von readout: h_k at each [MASK] -> shared MLP scorer -> z_k -> softmax(z / T)</text>
+  <text x="390" y="315" text-anchor="middle">Answer is always one of the K options written in the request; K can change per request.</text>
+  <text x="390" y="345" text-anchor="middle" font-size="12">(Slides: Von has the same interface as Jev, whose architecture TypeSafe has not published. Von is not Jev.)</text>
+</svg></p>
+<hr />
+<h2>The math, step by step</h2>
+<h3>1. Notation and shapes</h3>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+<th>Shape / value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$L$</td>
+<td>number of Transformer blocks</td>
+<td>12 (base), 24 (large)</td>
+</tr>
+<tr>
+<td>$H$</td>
+<td>hidden size</td>
+<td>768 / 1024</td>
+</tr>
+<tr>
+<td>$A$</td>
+<td>attention heads</td>
+<td>12 / 16 (head dim $H/A=64$ in both)</td>
+</tr>
+<tr>
+<td>$4H$</td>
+<td>FFN inner size (footnote 3)</td>
+<td>3072 / 4096</td>
+</tr>
+<tr>
+<td>$V$</td>
+<td>WordPiece vocabulary</td>
+<td>paper: "30,000"; released checkpoints and slides: 30,522 (Errata E1)</td>
+</tr>
+<tr>
+<td>$n$</td>
+<td>sequence length</td>
+<td>at most 512</td>
+</tr>
+<tr>
+<td>$x_i$</td>
+<td>input vector of token $i$</td>
+<td>$\mathbb{R}^{H}$</td>
+</tr>
+<tr>
+<td>$T_i$</td>
+<td>final hidden vector of token $i$</td>
+<td>$\mathbb{R}^{H}$</td>
+</tr>
+<tr>
+<td>$C$</td>
+<td>final hidden vector of <code>[CLS]</code></td>
+<td>$\mathbb{R}^{H}$</td>
+</tr>
+<tr>
+<td>$\mathcal{M}$</td>
+<td>set of positions selected for MLM</td>
+<td>about $0.15n$ positions</td>
+</tr>
+</tbody>
+</table>
+<h3>2. Input representation (section 3, Figure 2)</h3>
+<p>For token $i$ with WordPiece id $t_i$, segment $s_i \in \{A,B\}$ and position $i$:</p>
+<p>$$
+x_i = E^{\text{tok}}[t_i] + E^{\text{seg}}[s_i] + E^{\text{pos}}[i], \qquad E^{\text{tok}}\in\mathbb{R}^{V\times H},\ E^{\text{seg}}\in\mathbb{R}^{2\times H},\ E^{\text{pos}}\in\mathbb{R}^{512\times H}.
+$$</p>
+<p>All three are <em>learned</em>. BERT's positions are a learned table, unlike the sinusoids in the Transformer chapter. Summing (instead of concatenating) keeps the width at $H$. A LayerNorm and dropout follow in the released code; the paper only says "summing" (see Errata E2).</p>
+<p>Why is a segment embedding needed when <code>[SEP]</code> already separates A from B? Attention is permutation-equivariant apart from position information. The <code>[SEP]</code> token helps, but a token far from the separator would have to work out "which side am I on" by attending to <code>[SEP]</code> and comparing positions. $E^{\text{seg}}$ gives that bit directly, at a cost of only $2H$ parameters.</p>
+<h3>3. The encoder block (section 3, footnote 3)</h3>
+<p>Each of the $L$ blocks is the post-LN Transformer encoder layer from the Transformer chapter, with GELU instead of ReLU (Appendix A.2):</p>
+<p>$$
+\begin{aligned}
+U &amp;= \mathrm{LN}\big(X + \mathrm{MHA}(X)\big), \\
+X' &amp;= \mathrm{LN}\big(U + \mathrm{GELU}(U W_1 + b_1) W_2 + b_2\big), \qquad W_1\in\mathbb{R}^{H\times 4H},\ W_2\in\mathbb{R}^{4H\times H}.
+\end{aligned}
+$$</p>
+<p>$\mathrm{MHA}$ has <strong>no causal mask</strong>. Every row of the $n\times n$ attention matrix is a softmax over all $n$ positions (Figure 1, left).</p>
+<h3>4. Parameter count derivation (verify 110M / 340M)</h3>
+<p>Count each piece. Each linear layer $\mathbb{R}^{a}\to\mathbb{R}^{b}$ has $ab+b$ parameters. Each LayerNorm has $2H$ (gain and bias).</p>
+<p><strong>Embeddings:</strong></p>
+<p>$$
+P_{\text{emb}} = VH + 512H + 2H + 2H \;(\text{embedding LN}).
+$$</p>
+<p><strong>One block:</strong></p>
+<p>$$
+\underbrace{4(H^2+H)}_{W_Q,W_K,W_V,W_O} + \underbrace{(H\cdot 4H + 4H) + (4H\cdot H + H)}_{\text{FFN}} + \underbrace{2\cdot 2H}_{\text{2 LNs}}
+= 12H^2 + 13H.
+$$</p>
+<p><strong>Pooler</strong> (a $\tanh$ dense layer on $C$ in the released code, not described in the paper; see Errata E3): $H^2 + H$.</p>
+<p>Computed in code (<code>verify.py</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Piece</th>
+<th>BERT-base ($L$=12, $H$=768)</th>
+<th>BERT-large ($L$=24, $H$=1024)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Embeddings ($V$=30,522)</td>
+<td>23,837,184</td>
+<td>31,782,912</td>
+</tr>
+<tr>
+<td>One block ($12H^2+13H$)</td>
+<td>7,087,872</td>
+<td>12,596,224</td>
+</tr>
+<tr>
+<td>All $L$ blocks</td>
+<td>85,054,464</td>
+<td>302,309,376</td>
+</tr>
+<tr>
+<td>Pooler</td>
+<td>590,592</td>
+<td>1,049,600</td>
+</tr>
+<tr>
+<td><strong>Total encoder + pooler</strong></td>
+<td><strong>109,482,240 (about 110M)</strong></td>
+<td><strong>335,141,888 (about 340M)</strong></td>
+</tr>
+<tr>
+<td>+ MLM transform/LN/bias + NSP head (decoder weight tied)</td>
+<td>110,106,428</td>
+<td>336,226,108</td>
+</tr>
+</tbody>
+</table>
+<p>So the paper's "110M" and "340M" are rounded totals. The quick rule $12LH^2$ gives 84.9M (base) and 302.0M (large). It captures the blocks almost exactly but leaves out the embeddings, which are <strong>21%</strong> of BERT-base. That is why the rule undercounts small models. The same counting gives GPT-2 small = 124,439,808 (about 124M, slide "Same size, different mask"). The difference from BERT-base comes almost entirely from GPT-2's bigger vocabulary (50,257) and 1,024 positions.</p>
+<h3>5. Masked LM: the corruption process and the loss (section 3.1, Appendix A.1)</h3>
+<p><strong>Sampling.</strong> Pick each position (after WordPiece) for prediction with rate 15%. For each selected position $i\in\mathcal{M}$, draw independently:</p>
+<p>$$
+\tilde t_i =
+\begin{cases}
+\texttt{[MASK]} &amp; \text{w.p. } 0.8\\
+\text{uniform random token} &amp; \text{w.p. } 0.1\\
+t_i \ (\text{unchanged}) &amp; \text{w.p. } 0.1
+\end{cases}
+\qquad\qquad
+\tilde t_j = t_j \ \text{ for } j\notin\mathcal{M}.
+$$</p>
+<p><strong>The marginal probabilities a single position sees.</strong> Multiply by 0.15 (computed in code):</p>
+<table>
+<thead>
+<tr>
+<th>Event at a position</th>
+<th>Probability</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>shows <code>[MASK]</code></td>
+<td>$0.15\times0.8 = 0.12$</td>
+</tr>
+<tr>
+<td>shows a random token (corrupted)</td>
+<td>$0.15\times0.1 = 0.015$ (the paper's "1.5% of all tokens")</td>
+</tr>
+<tr>
+<td>selected but unchanged</td>
+<td>$0.015$</td>
+</tr>
+<tr>
+<td>not selected</td>
+<td>$0.85$</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Expected work per sequence.</strong> With $n=512$ there are $0.15\cdot512 = 76.8$ targets on average: 61.44 <code>[MASK]</code>, 7.68 random and 7.68 kept. With $n=128$: 19.2 targets. Per batch of 128,000 tokens that is 19,200 predictions, against 128,000 for a left-to-right LM. This is the "MLM converges slower" cost (Appendix C.1).</p>
+<p><strong>MLM head</strong> (slide "Last layer: the same shape"; paper section 3.1 says only "an output softmax over the vocabulary"):</p>
+<p>$$
+h'_i = \mathrm{LN}\big(\mathrm{GELU}(W_t T_i + b_t)\big), \qquad
+\text{logits}_i = E^{\text{tok}} h'_i + b \in \mathbb{R}^{V}, \qquad
+p_\theta(\cdot\mid\tilde{\mathbf t}) = \mathrm{softmax}(\text{logits}_i).
+$$</p>
+<p>The output matrix is <strong>tied</strong> to the input token embeddings, so logit$_v = e_v\cdot h'_i$, "one weight row per token = a fixed menu" (slide).</p>
+<p><strong>MLM loss</strong> (the mean over selected positions only; unselected labels are set to <code>-100</code>, "ignored by the loss", slide "One training sample each"):</p>
+<p>$$
+\mathcal{L}_{\text{MLM}} = -\frac{1}{|\mathcal{M}|}\sum_{i\in\mathcal{M}} \log p_\theta\big(t_i \mid \tilde{\mathbf t}\big).
+$$</p>
+<p>Note the conditioning is on the <em>corrupted</em> sequence $\tilde{\mathbf t}$. The target $t_i$ is the original token in all three cases.</p>
+<p><strong>Toy (slide 12, verified).</strong> $d=3$, $V=4$, $h' = [0.2, 1.0, 0.8]$, rows the=[1,0,0], cute=[0,1,0], hairy=[0,1,1], apple=[1,0,1]. Then logits $=[0.2, 1.0, 1.8, 1.0]$ and $p=[0.096, 0.214, 0.476, 0.214]$. The loss for target <code>hairy</code> is $-\ln 0.476 = 0.742$.</p>
+<h3>6. Next Sentence Prediction (section 3.1)</h3>
+<p>Choose B as the true next segment with probability 0.5 (IsNext), otherwise as a random segment from the corpus (NotNext). With $W_{\text{NSP}}\in\mathbb{R}^{2\times H}$:</p>
+<p>$$
+p(y\mid A,B) = \mathrm{softmax}(W_{\text{NSP}}\,C), \qquad
+\mathcal{L}_{\text{NSP}} = -\log p(y^\star\mid A,B).
+$$</p>
+<p>Since the classes are balanced, chance accuracy is 50%. The final model reaches 97 to 98% (footnote 5).</p>
+<p><strong>Total pre-training loss</strong> (Appendix A.2: "the sum of the mean masked LM likelihood and the mean next sentence prediction likelihood"):</p>
+<p>$$
+\mathcal{L} = \mathcal{L}_{\text{MLM}} + \mathcal{L}_{\text{NSP}}.
+$$</p>
+<h3>7. Fine-tuning heads and their losses (section 4)</h3>
+<p><strong>(a) Sequence classification, GLUE (section 4.1).</strong> The only new weights are $W\in\mathbb{R}^{K\times H}$:</p>
+<p>$$
+p = \mathrm{softmax}(C W^\top) \in \mathbb{R}^{K}, \qquad \mathcal{L} = -\log p_{y^\star}.
+$$</p>
+<p>For MNLI, $K=3$, which is $3\times768=2{,}304$ new weights (+3 biases). That is about $2\times10^{-5}$ of the model. STS-B is a regression to a 1 to 5 score. The paper does not spell out its head; implementations use $K=1$ with squared error (see Errata E4).</p>
+<p><em>Toy (slide 16, verified):</em> $C=[0.9,-0.6,0.3]$, rows negative $[1,-1,0]$ and positive $[-1,1,0]$. Logits $=[1.5,-1.5]$, so $p=[0.953, 0.047]$.</p>
+<p><strong>(b) Span extraction, SQuAD v1.1 (section 4.2).</strong> The only new weights are $S, E\in\mathbb{R}^{H}$. Over the passage positions:</p>
+<p>$$
+P^{\text{start}}_i = \frac{e^{S\cdot T_i}}{\sum_{j} e^{S\cdot T_j}}, \qquad
+P^{\text{end}}_j = \frac{e^{E\cdot T_j}}{\sum_{k} e^{E\cdot T_k}}.
+$$</p>
+<p>Training loss = minus the sum of the log-likelihoods of the gold start $i^\star$ and end $j^\star$:</p>
+<p>$$
+\mathcal{L} = -\log P^{\text{start}}_{i^\star} - \log P^{\text{end}}_{j^\star}.
+$$</p>
+<p>Prediction: $\hat{(i,j)} = \arg\max_{j\ge i}\ S\cdot T_i + E\cdot T_j$.</p>
+<p><em>Why scoring with raw dot products equals scoring with log-probabilities.</em> Write $Z_S = \sum_j e^{S\cdot T_j}$ and $Z_E=\sum_k e^{E\cdot T_k}$. Then</p>
+<p>$$
+\log P^{\text{start}}_i + \log P^{\text{end}}_j = S\cdot T_i + E\cdot T_j - \log Z_S - \log Z_E.
+$$</p>
+<p>The last two terms do not depend on $(i,j)$, so both rankings agree. The span score is the log of $P^{\text{start}}_iP^{\text{end}}_j$, the probability of the span <em>if</em> start and end were independent. The constraint $j\ge i$ is applied only at decoding time.</p>
+<p><em>Worked toy (verified in code).</em> Passage tokens "BERT released Google in 2018 ." with $H=3$, $S=[2,0,0.5]$ and $E=[1,-0.5,1.5]$. The start scores are $[0.30,0.05,2.00,0.45,1.10,0.15]$, giving $P^{\text{start}}=[0.087,0.068,0.476,0.101,0.194,0.075]$. The end scores are $[0.40,0.00,0.90,-0.10,1.75,0.45]$, giving $P^{\text{end}}=[0.113,0.076,0.187,0.069,0.437,0.119]$. The best $j\ge i$ span is $(i,j)=(2,4)$, "Google in 2018", with score $2.00+1.75=3.75$. If the gold span were "Google" $(2,2)$, the loss would be $-\ln0.476-\ln0.187=2.421$.</p>
+<p><strong>(b') SQuAD v2.0 (section 4.3).</strong> An unanswerable question gets start = end = <code>[CLS]</code> (position 0), so the softmaxes also range over $C$.</p>
+<p>$$
+s_{\text{null}} = S\cdot C + E\cdot C, \qquad \hat s = \max_{j\ge i} S\cdot T_i + E\cdot T_j, \qquad \text{answer iff } \hat s > s_{\text{null}} + \tau,
+$$</p>
+<p>with $\tau$ tuned on dev to maximise F1. <em>Toy:</em> with $C=[0.4,0.1,0.5]$, $s_{\text{null}}=2.15$ and $\hat s = 3.75$. The model answers for $\tau = 0$ or $1$ and abstains for $\tau=2.5$.</p>
+<p><strong>(c) Multiple choice, SWAG (section 4.4).</strong> Build $K=4$ inputs <code>[CLS] context [SEP] ending_k [SEP]</code>. The only new weight is one vector $v\in\mathbb{R}^H$:</p>
+<p>$$
+s_k = v\cdot C_k, \qquad p = \mathrm{softmax}(s_1,\dots,s_K), \qquad \mathcal{L} = -\log p_{k^\star}.
+$$</p>
+<p><em>Toy (slide 21, verified):</em> $v=[1,0.5,-1]$ gives scores $[-0.4, 0.0, -0.3, 1.1]$ and $p=[0.124,0.185,0.137,0.555]$, so the model picks (d) "keys".</p>
+<p><strong>(d) Token tagging, NER (section 5.3).</strong> For each token's <em>first sub-token</em>, $\text{label}_i=\mathrm{softmax}(W T_i)$ with no CRF, trained with per-token cross-entropy. For example, <code>Love ##lace</code> is labelled through <code>Love</code> only (slide: "Ada Love ##lace ... B-PER I-PER –").</p>
+<h3>8. Fine-tuning hyperparameters (Appendix A.3)</h3>
+<p>The dropout stays 0.1. The search ranges are batch size {16, 32}, Adam learning rate {5e-5, 3e-5, 2e-5} and epochs {2, 3, 4}. GLUE used batch 32 for 3 epochs, with the learning rate chosen from {5e-5, 4e-5, 3e-5, 2e-5} on dev. SQuAD v1.1 used 3 epochs, lr 5e-5, batch 32. SQuAD v2.0 used 2 epochs, lr 5e-5, batch 48. SWAG used 3 epochs, lr 2e-5, batch 16. Each run takes at most 1 hour on one Cloud TPU.</p>
+<h3>9. The slides' decision heads as equations ("The last step as an equation", "Von's last layer")</h3>
+<table>
+<thead>
+<tr>
+<th>Head</th>
+<th>Equation</th>
+<th>Candidates</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BERT masked LM</td>
+<td>$\text{logits} = E h' + b$</td>
+<td>fixed $V$ rows</td>
+</tr>
+<tr>
+<td>BERT classifier</td>
+<td>$p=\mathrm{softmax}(WC)$</td>
+<td>fixed $K$ rows</td>
+</tr>
+<tr>
+<td>BERT multiple choice</td>
+<td>$s_k = v\cdot C_k$</td>
+<td>any $K$, $K$ passes</td>
+</tr>
+<tr>
+<td>GPT-2</td>
+<td>$\text{logits}_t = E\cdot \mathrm{LN}_f(h_t)$</td>
+<td>fixed $V$ rows, one pass per token</td>
+</tr>
+<tr>
+<td>Von</td>
+<td>$u_k = \mathrm{LN}_2(\mathrm{GELU}(W_1\mathrm{LN}_1(h_k)+b_1))$, $z_k = w_2\cdot u_k + b_2$, $p=\mathrm{softmax}(z/T)$</td>
+<td>any $K$, one pass</td>
+</tr>
+</tbody>
+</table>
+<p>For Von, $h_k\in\mathbb{R}^{1024}$ is the final vector at the $k$-th <code>[MASK]</code> marker, $W_1\in\mathbb{R}^{512\times1024}$ and $w_2\in\mathbb{R}^{512}$. The backbone is ModernBERT-large (395M), confirmed on the Von model card; the scorer sizes are slide-only (see Errata E10). By my count (not on the slide) the scorer has $2\cdot1024 + (512\cdot1024+512) + 2\cdot512 + 513 = 528{,}385$ parameters.</p>
+<p><em>Von toy (slide 27, verified):</em> $w_2=[1,-0.5,0.5]$ and $u_{\text{billing}}=[1.5,-0.6,0.4]$, $u_{\text{shipping}}=[-0.7,0.6,0]$, $u_{\text{technical}}=[0.3,0.2,0.6]$ give $z=[2.0,-1.0,0.5]$ and $p=[0.786,0.039,0.175]$.</p>
+<p><em>Von training loss (slide 30):</em> $\mathcal{L} = \mathrm{CE} + 0.5\cdot\mathrm{Brier}$ (the 0.5 weight is slide-only; see Errata E10), where $\mathrm{Brier}=\sum_k (p_k - y_k)^2$. For the toy: $\mathrm{CE}=-\ln0.786=0.241$ and $\mathrm{Brier}=(0.786-1)^2+0.039^2+0.175^2=0.078$, so $\mathcal{L}=0.280$ (verified: 0.2413 + 0.5 x 0.0782 = 0.2804). Calibration uses a temperature $T$ (the model card describes it as input-conditioned; see Errata E11). For example, the same logits give $p_{\text{billing}} = 0.950$ at $T=0.5$ and $0.590$ at $T=2$ (computed).</p>
+<p><em>Three question types, one head (slide 29):</em> <strong>choice</strong> is argmax over options. <strong>Bool</strong> uses the options "Yes, condition holds true." and "No, condition is false.", with $P(\text{true}) = p(\text{Yes})$. <strong>Score</strong> uses options 0/1/2 (low/medium/high) with $p=[0.1,0.3,0.6]$ and reports the expectation $0\cdot0.1+1\cdot0.3+2\cdot0.6=1.5$.</p>
+<hr />
+<h2>Why it works: proofs &amp; intuitions</h2>
+<h3>A. Why a bidirectional model cannot be trained as a plain LM ("the word sees itself")</h3>
+<p><strong>Claim.</strong> In a bidirectional Transformer that receives the full sequence $\mathbf t$, the objective $\sum_i -\log p(t_i\mid \mathbf t)$ has a trivial zero-loss solution.</p>
+<p><strong>Proof.</strong> Every block computes $X' = \mathrm{LN}(U + \mathrm{FFN}(U))$ with $U=\mathrm{LN}(X+\mathrm{MHA}(X))$. Through the residual path, $T_i$ is a function of $x_i$, which contains $E^{\text{tok}}[t_i]$. The map from $x_i$ to the one-hot of $t_i$ is learnable: the tied output layer $E^{\text{tok}}h$ peaks at row $t_i$ when $h\approx E^{\text{tok}}[t_i]$. So $p(t_i\mid\mathbf t)\to1$ is reachable without using context. Even without residuals, bidirectional attention lets position $j$ read $x_i$ at layer 1 and position $i$ read position $j$ at layer 2. The paper calls this "indirectly see itself" in a multi-layered context. Causal masking (GPT) blocks this by construction, because position $i$ predicts $t_{i+1}$ and cannot attend to it. MLM blocks it differently: it <strong>removes $t_i$ from the input</strong> at the positions it scores. $\square$</p>
+<p><strong>Consequence (probabilistic view).</strong> A left-to-right LM learns the factors of the chain rule, $p(\mathbf t)=\prod_i p(t_i\mid t_{&lt;i})$, which is a proper joint model you can sample from. MLM learns conditionals $p(t_i\mid \tilde{\mathbf t})$ for a random subset, like a pseudo-likelihood. That is great for representations but does not define a left-to-right sampler. This is my framing, not the paper's. It matches the slides' point that BERT fills masks in one pass, while GPT generates with one pass per new token.</p>
+<h3>B. Why 80/10/10: a Bayes argument</h3>
+<p>The paper gives two reasons. (i) <code>[MASK]</code> never appears in fine-tuning, so a model trained only on <code>[MASK]</code> positions creates a pre-train/fine-tune mismatch. (ii) The encoder "does not know which words it will be asked to predict or which have been replaced by random words, so it is forced to keep a distributional contextual representation of every input token" (Appendix A.1). Here is the second reason made precise.</p>
+<p><strong>Setting.</strong> Look at a visible (non-<code>[MASK]</code>) position showing token $x$. Let $p_{\text{ctx}}(y)$ be what the context alone says about the original token $y$.</p>
+<p><strong>Step 1: what does a visible position tell you?</strong> Conditioned on "visible", the position is one of three kinds: unselected (0.85), selected and kept (0.015), or selected and randomised (0.015), out of total 0.88. So</p>
+<p>$$
+P(\text{target}\mid\text{visible}) = \frac{0.03}{0.88} = 0.034,\qquad P(\text{corrupted}\mid\text{visible}) = \frac{0.015}{0.88}=0.017.
+$$</p>
+<p>About 1 in 59 visible tokens is a lie, and the model cannot tell which from the position. So the representation $T_i$ of a visible token cannot simply copy the token. It must stay ready to be scored, and it must stay robust to the token being wrong.</p>
+<p><strong>Step 2: what is the optimal prediction at a scored visible position?</strong> Given the position is scored and not <code>[MASK]</code>, kept and random are equally likely (0.1 vs 0.1). A random replacement is uniform over $V$, so</p>
+<p>$$
+P(x\mid y) = \tfrac12\,\mathbb{1}[x=y] + \tfrac12\cdot\tfrac{1}{V}.
+$$</p>
+<p>By Bayes, the posterior on the original token is</p>
+<p>$$
+P(y\mid x,\text{ctx}) = \frac{p_{\text{ctx}}(y)\big(\tfrac12\mathbb{1}[y=x] + \tfrac1{2V}\big)}{\tfrac12 p_{\text{ctx}}(x) + \tfrac{1}{2V}}.
+$$</p>
+<p>In particular</p>
+<p>$$
+P(y=x\mid x,\text{ctx}) = \frac{p_{\text{ctx}}(x)\,(1+1/V)}{p_{\text{ctx}}(x) + 1/V}.
+$$</p>
+<p><strong>Step 3: read the formula.</strong> The cross-entropy minimiser <em>is</em> this posterior, and it needs $p_{\text{ctx}}(x)$, the contextual plausibility of the visible token. With $V=30{,}522$ (computed):</p>
+<table>
+<thead>
+<tr>
+<th>observed $x$ in "my dog is $x$"</th>
+<th>assumed $p_{\text{ctx}}(x)$</th>
+<th>posterior that $x$ is original</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>hairy</td>
+<td>0.3</td>
+<td>0.9999</td>
+</tr>
+<tr>
+<td>cute</td>
+<td>0.05</td>
+<td>0.9994</td>
+</tr>
+<tr>
+<td>apple</td>
+<td>$10^{-6}$</td>
+<td>0.030</td>
+</tr>
+<tr>
+<td>any $x$ with $p_{\text{ctx}}(x)=1/V$</td>
+<td>$3.3\times10^{-5}$</td>
+<td>0.5 (break-even)</td>
+</tr>
+</tbody>
+</table>
+<p>So the optimal network trusts a visible token that fits its context and overrides one that does not. To do that at <em>every</em> position it must compute a context model at every position. That is exactly the "distributional contextual representation of every input token" the paper wants, and it is also what fine-tuning on clean text needs.</p>
+<p><strong>Limiting cases.</strong></p>
+<ul>
+<li><strong>100% MASK.</strong> Visible tokens are never scored, so nothing forces their final vectors to carry context-checked information. The mismatch hurts when BERT is frozen. Table 8: feature-based NER drops from 94.9 to 94.0, while fine-tuned MNLI hardly moves (84.3 vs 84.2), because fine-tuning can repair the mismatch.</li>
+<li><strong>Too much random replacement.</strong> The input becomes noisy, and context itself is corrupted. "0% MASK / 0% SAME / 100% RND" gives MNLI 83.6 and NER (fine-tune) 94.9, both below the default.</li>
+<li><strong>Why keep 10% unchanged?</strong> "To bias the representation towards the actual observed word" (A.1). Without SAME, a scored visible token would <em>always</em> be wrong, so the model would learn to distrust every visible token it suspects is scored. The 50/50 balance makes the posterior above the honest Bayes answer.</li>
+<li><strong>Why is 1.5% random noise harmless?</strong> It is 10% of 15% (A.1), and the table above shows the model can detect implausible tokens.</li>
+</ul>
+<h3>C. Why NSP was added, and why it is weak</h3>
+<p>QA and NLI depend on the relationship between two sentences, which "is not directly captured by language modeling" (3.1). NSP trains $C$ to summarise the pair. Table 5 shows that removing it costs 3.5 points on QNLI but only 0.5 on MNLI, 0.6 on SQuAD and 0.2 on MRPC (computed differences). RoBERTa and ModernBERT later dropped NSP. RoBERTa found that removing it matches or slightly improves downstream results. The "too easy, because a random B usually changes topic" argument comes from ALBERT, not RoBERTa or this paper (see Errata E7). Footnote 6 matters for practice: without fine-tuning, "$C$ is not a meaningful sentence representation", since it was trained only for NSP.</p>
+<h3>D. Why bidirectionality is the big win (ablation logic)</h3>
+<p>Changing one thing at a time (same data, fine-tuning and hyperparameters, section 5.1):</p>
+<p>$$
+\underbrace{\text{BERT}}_{\text{MLM+NSP}} \xrightarrow{\ -\text{NSP}\ } \underbrace{\text{No NSP}}_{\text{MLM}} \xrightarrow{\ \text{MLM}\to\text{LTR}\ } \underbrace{\text{LTR \&amp; No NSP}}_{\approx\text{GPT}}.
+$$</p>
+<p>The second arrow costs <strong>10.1 F1 on SQuAD and 9.0 on MRPC</strong>, against 0.5 to 3.5 for NSP. Token-level span prediction needs right context: with a left-only model, the vector for the token "Google" in the toy has not seen "in 2018" when it must decide it starts the answer. A BiLSTM on top of LTR recovers 7.1 SQuAD F1 but still trails by 3.0 (84.9 vs 87.9 for No NSP). It <em>hurts</em> GLUE (MRPC −1.8). Adding right context late and shallowly is not the same as having it at every layer.</p>
+<p><strong>Why not ELMo-style LTR+RTL concatenation?</strong> The paper gives three arguments (5.1): (a) it costs twice as much; (b) it is unnatural for QA, because the RTL model cannot condition the answer on the question; (c) it is strictly less powerful, because each layer of each half sees only one side. Here is (c) formally. In the concatenation, the layer-$\ell$ state of token $i$ is a function of $t_{\le i}$ or of $t_{\ge i}$, never of both. A deep bidirectional net can, at layer 2, combine features that already mix both sides.</p>
+<h3>E. Why fine-tuning beats feature extraction (mostly), and why large models help on small data</h3>
+<p>In fine-tuning, the few new parameters ($K H$ or $2H$) start random. Everything else starts from a representation already shaped by pre-training, and all weights adapt. The authors hypothesise (5.2) that this is why a larger model helps <em>even on tiny datasets</em> like MRPC (3.6k examples): "the task-specific models can benefit from the larger, more expressive pre-trained representations even when downstream task data is very small". Prior feature-based work saw diminishing returns from size. Feature-based use still has two advantages the paper lists (5.3): some tasks need a task-specific architecture on top, and you can compute the expensive features once and run many cheap experiments.</p>
+<h3>F. Why encoders are cheap decision models (cost proofs)</h3>
+<p><strong>One pass versus a loop.</strong> A forward pass costs about $2N$ FLOPs per token, where $N$ is the non-embedding parameter count (standard estimate, not from the slides). BERT-base has $N = 85.05$M, so classifying a 128-token input costs about $2\times85.05\text{M}\times128 \approx 2.2\times10^{10}$ FLOPs (computed). A GPT-style model that <em>generates</em> an $m$-token answer runs $m$ sequential passes (slide 14: "one pass per new token"). Even with a KV-cache each step is sequential, and the decoders used in agents are usually far larger than 110M parameters.</p>
+<p><strong>BERT multiple choice versus Von: token count.</strong> With a context of $n_c$ tokens and $K$ options of $n_o$ tokens:</p>
+<p>$$
+\text{BERT MC: } K(n_c+n_o), \qquad \text{Von: } n_c + K(n_o+1),
+$$</p>
+<p>where the $+1$ is the <code>[MASK]</code> marker. For $n_c=500$, $K=10$, $n_o=5$: $5{,}050$ versus $560$ (slide 22, verified; the slide ignores <code>[CLS]</code>/<code>[SEP]</code>). Counting attention pairs, which grow quadratically, gives $2{,}550{,}250$ versus $280{,}360$ (computed, about 9x fewer).</p>
+<p><strong>Why BERT cannot share the context work.</strong> In BERT multiple choice, context tokens attend to the option tokens ("piano" reads "bench" in pass 1 and "keys" in pass 4). So context hidden states differ per option and must be recomputed. Von's rule 1 (context reads only context) makes the context states <em>identical for every option</em>, so they are computed once. Rule 3 (options never read each other) plus the <strong>position reset</strong> (every option starts at the same position id) makes each option's score independent of the other options and of their order. RoPE encodes relative distance, so without the reset a later slot would see a different distance to the context and get a different score. The slides report that "shuffling flipped 49.5% of answers in v1.1, 0 in v1.2" (confirmed on the Von model card; see Errata E12).</p>
+<p><strong>Why "any $K$" works.</strong> A classifier has one weight row per class, so $K$ is fixed when it is trained. Von and BERT MC have one <em>shared</em> scorer applied to a vector computed from each option's text, so $K$ comes from the request (slide 28: "Any K = a shared scorer + a vector from each option's text").</p>
+<p><strong>Why <code>[MASK]</code> as the readout token.</strong> The slides' one-line reason is that during MLM pre-training the <code>[MASK]</code> vector "learned to gather context". It is the position whose job was always to summarise its surroundings into a prediction.</p>
+<hr />
+<h2>What the paper actually did</h2>
+<h3>Pre-training setup (section 3.1, Appendix A.2)</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Data</td>
+<td>BooksCorpus (800M words) + English Wikipedia (2,500M words, text passages only; lists, tables and headers dropped) = 3.3B words</td>
+</tr>
+<tr>
+<td>Document-level?</td>
+<td>Yes. "Critical" to use a document-level corpus, not shuffled sentences, so NSP and long sequences have real consecutive text</td>
+</tr>
+<tr>
+<td>Example</td>
+<td>two spans A, B with total length at most 512; B is the true next span 50% of the time</td>
+</tr>
+<tr>
+<td>Masking</td>
+<td>15% uniformly after WordPiece; 80/10/10</td>
+</tr>
+<tr>
+<td>Batch</td>
+<td>256 sequences (256 x 512 = 128,000 tokens; the exact product is 131,072)</td>
+</tr>
+<tr>
+<td>Steps</td>
+<td>1,000,000, "approximately 40 epochs over the 3.3 billion word corpus"</td>
+</tr>
+<tr>
+<td>Sequence length</td>
+<td>128 for 90% of steps, then 512 for the last 10% "to learn the positional embeddings" (attention is quadratic: 512 costs $(512/128)^2=16$ times more per sequence in attention)</td>
+</tr>
+<tr>
+<td>Optimiser</td>
+<td>Adam, lr 1e-4, $\beta_1=0.9$, $\beta_2=0.999$, L2 weight decay 0.01, 10k warmup steps, linear decay</td>
+</tr>
+<tr>
+<td>Regularisation</td>
+<td>dropout 0.1 on all layers; GELU activation</td>
+</tr>
+<tr>
+<td>Hardware</td>
+<td>base: 4 Cloud TPUs (16 chips); large: 16 Cloud TPUs (64 chips); 4 days each</td>
+</tr>
+</tbody>
+</table>
+<p><em>Arithmetic check (computed):</em> $256\times512\times10^6 = 1.31\times10^{11}$ tokens over 3.3B words gives 39.7 "epochs", matching "approximately 40". If 90% of steps use length 128 and the batch stays at 256 sequences, the real token count is about $4.26\times10^{10}$, or about 13 passes. WordPiece tokens also outnumber words. So "40 epochs" is a nominal figure based on 512-token batches (the batch size during the 128-length phase is not stated; see Errata E5).</p>
+<h3>Main results</h3>
+<p><strong>GLUE test (Table 1).</strong> These are averages over 8 tasks (WNLI excluded, MNLI m and mm counted separately; I verified 79.6 and 82.1 as plain means of the 9 columns).</p>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th>MNLI-m/mm</th>
+<th>QQP</th>
+<th>QNLI</th>
+<th>SST-2</th>
+<th>CoLA</th>
+<th>STS-B</th>
+<th>MRPC</th>
+<th>RTE</th>
+<th>Avg</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OpenAI GPT</td>
+<td>82.1/81.4</td>
+<td>70.3</td>
+<td>87.4</td>
+<td>91.3</td>
+<td>45.4</td>
+<td>80.0</td>
+<td>82.3</td>
+<td>56.0</td>
+<td>75.1</td>
+</tr>
+<tr>
+<td>BERT-base</td>
+<td>84.6/83.4</td>
+<td>71.2</td>
+<td>90.5</td>
+<td>93.5</td>
+<td>52.1</td>
+<td>85.8</td>
+<td>88.9</td>
+<td>66.4</td>
+<td>79.6</td>
+</tr>
+<tr>
+<td>BERT-large</td>
+<td>86.7/85.9</td>
+<td>72.1</td>
+<td>92.7</td>
+<td>94.9</td>
+<td>60.5</td>
+<td>86.5</td>
+<td>89.3</td>
+<td>70.1</td>
+<td>82.1</td>
+</tr>
+</tbody>
+</table>
+<p>Official leaderboard: BERT-large 80.5 vs GPT 72.8. BERT-base and GPT have "nearly identical" architectures apart from the attention mask. BERT-large fine-tuning was "sometimes unstable on small datasets", so the authors used random restarts and picked the best on dev.</p>
+<p><strong>SQuAD v1.1 (Table 2).</strong> BERT-large single gets 84.1 EM / 90.9 F1 on dev. The best system (ensemble + TriviaQA) reaches 93.2 test F1, +1.5 over the top leaderboard system, and a single model gets +1.3. Without TriviaQA they lose only 0.1 to 0.4 F1.</p>
+<p><strong>SQuAD v2.0 (Table 3).</strong> BERT-large single gets 80.0 EM / 83.1 F1 on test, +5.1 F1 over the previous best. No TriviaQA was used.</p>
+<p><strong>SWAG (Table 4).</strong> BERT-large gets 86.3 on test, against GPT 78.0 (+8.3), ESIM+ELMo 59.2 (+27.1) and humans (5 annotations) 88.0.</p>
+<h3>Ablations and what each proves</h3>
+<p><strong>Table 5, pre-training tasks (BERT-base, dev):</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>MNLI</th>
+<th>QNLI</th>
+<th>MRPC</th>
+<th>SST-2</th>
+<th>SQuAD F1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BERT-base</td>
+<td>84.4</td>
+<td>88.4</td>
+<td>86.7</td>
+<td>92.7</td>
+<td>88.5</td>
+</tr>
+<tr>
+<td>No NSP</td>
+<td>83.9</td>
+<td>84.9</td>
+<td>86.5</td>
+<td>92.6</td>
+<td>87.9</td>
+</tr>
+<tr>
+<td>LTR &amp; No NSP</td>
+<td>82.1</td>
+<td>84.3</td>
+<td>77.5</td>
+<td>92.1</td>
+<td>77.8</td>
+</tr>
+<tr>
+<td>+ BiLSTM</td>
+<td>82.1</td>
+<td>84.1</td>
+<td>75.7</td>
+<td>91.6</td>
+<td>84.9</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><em>No NSP vs BERT</em> isolates NSP. It helps most on QNLI (+3.5), the task closest to "does B relate to A".</li>
+<li><em>LTR vs No NSP</em> isolates bidirectionality. It matters most for token-level SQuAD (+10.1) and for MRPC (+9.0). The left-only mask was kept at fine-tuning too, because removing it introduced a mismatch.</li>
+<li><em>+BiLSTM</em> shows that shallow right context added after pre-training is not enough.</li>
+<li>Together, BERT vs LTR is −10.7 F1 on SQuAD. The slide calls this "the biggest loss".</li>
+</ul>
+<p><strong>Table 6, model size (dev, mean of 5 restarts):</strong> going from (3, 768, 12) to (24, 1024, 16), MNLI rises 77.9 to 86.6, MRPC 79.8 to 87.8, SST-2 88.4 to 93.7, and MLM perplexity falls from 5.84 to 3.23. The improvement is strict and monotone even on MRPC (3,600 training examples). This <strong>proves</strong> that scale helps small downstream tasks <em>given sufficient pre-training and fine-tuning</em>.</p>
+<p><strong>Table 7, feature-based vs fine-tuning (CoNLL-2003 NER, dev F1).</strong> Fine-tuning gives large 96.6 and base 96.4. Feature-based (BERT-base, frozen, two-layer 768-d BiLSTM on top) gives: embeddings only 91.0, last hidden 94.9, second-to-last 95.6, weighted sum of the last four 95.9, <strong>concat of the last four 96.1</strong>, weighted sum of all 12 layers 95.5. The best is only 0.3 below fine-tuned base. <strong>Proves</strong> BERT works as a frozen feature extractor too, and that useful information is spread over the top layers, not only the last.</p>
+<p><strong>Table 8, masking strategies (dev):</strong></p>
+<table>
+<thead>
+<tr>
+<th>MASK/SAME/RND</th>
+<th>MNLI (FT)</th>
+<th>NER (FT)</th>
+<th>NER (feature)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>80/10/10</td>
+<td>84.2</td>
+<td>95.4</td>
+<td>94.9</td>
+</tr>
+<tr>
+<td>100/0/0</td>
+<td>84.3</td>
+<td>94.9</td>
+<td>94.0</td>
+</tr>
+<tr>
+<td>80/0/20</td>
+<td>84.1</td>
+<td>95.2</td>
+<td>94.6</td>
+</tr>
+<tr>
+<td>80/20/0</td>
+<td>84.4</td>
+<td>95.2</td>
+<td>94.7</td>
+</tr>
+<tr>
+<td>0/20/80</td>
+<td>83.7</td>
+<td>94.8</td>
+<td>94.6</td>
+</tr>
+<tr>
+<td>0/0/100</td>
+<td>83.6</td>
+<td>94.9</td>
+<td>94.6</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Proves</strong> that fine-tuning is "surprisingly robust" to the strategy, that MASK-only hurts the feature-based setting most (where the mismatch cannot be fixed), and that RND-only is clearly worse.</p>
+<p><strong>Figure 5 / C.1, training steps:</strong> going from 500k to 1M steps adds about 1.0% MNLI. MLM converges slightly slower than LTR but beats it in absolute accuracy "almost immediately".</p>
+<h3>Limitations the authors state or imply</h3>
+<ul>
+<li>The <code>[MASK]</code> mismatch between pre-training and fine-tuning (mitigated, not removed).</li>
+<li>MLM predicts only 15% of tokens per batch, so convergence is slower (C.1).</li>
+<li>BERT-large fine-tuning is unstable on small datasets (needs restarts).</li>
+<li>Only single-task fine-tuning is reported; multitask could help, for example on RTE with MNLI (footnote 14).</li>
+<li>$C$ is not a sentence embedding without fine-tuning (footnote 6).</li>
+<li>Length is capped at 512, and long sequences are expensive (quadratic attention).</li>
+</ul>
+<h3>What the slides add (beyond the paper)</h3>
+<p>Everything in this section comes from the slides, not the BERT paper. The checkable facts were verified against their primary sources (see Errata E8, E9, E10 to E13).</p>
+<p><strong>"BERT in depth" deck.</strong></p>
+<ul>
+<li>BERT vs GPT (2018): data, the <code>[CLS]</code>/<code>[SEP]</code> timing, batch 128k vs 32k words, GLUE 80.5 vs 72.8. The paper adds that GPT used a fixed fine-tuning lr of 5e-5 while BERT picked a task-specific one (A.4).</li>
+<li>Ettin (2025): encoders and decoders trained on the same 2T tokens. Encoders win classification and retrieval: a 150M encoder beats a 400M decoder on MNLI. Decoders win generation, with the lead growing with size. Converting one type into the other does not catch up. (Not in the BERT paper; confirmed in the Ettin paper, see Errata E9.)</li>
+<li>Usage (HF ModernBERT blog, Dec 2024): BERT gets 68M monthly downloads. Encoders overall get more than 1B, against 397M for decoders. They are used for search/RAG retrieval, classification/moderation, entity extraction, safety classifiers beside LLMs, and decision models (Von).</li>
+<li>Lineage: RoBERTa (2019: no NSP, more data, bigger batches), ModernBERT (2024: RoPE, 8,192 tokens, 2T tokens with code; masks 30%, drops NSP), mmBERT (2025: 1,800+ languages, 3T tokens), Ettin (2025: open data, beats ModernBERT).</li>
+</ul>
+<p><strong>"From BERT to Jev-like models" deck, four steps (slide 32).</strong></p>
+<ol>
+<li>BERT and GPT share blocks. The mask differs. Both end in a fixed menu of $V$ rows. BERT-base and GPT-2 small: 12 layers, H 768, 12 heads, 110M vs 124M parameters, vocabulary 30,522 vs 50,257. Pre-training data: BERT 3.3B words, GPT-2 WebText 40 GB (8M pages), ModernBERT 2T tokens.</li>
+<li>A BERT classifier has one row per class, so its classes are fixed. GPT can classify by prompting and reading the logits of "positive"/"negative". Any word works, but multi-token answers need more passes.</li>
+<li>BERT multiple choice uses one shared vector, any $K$, but $K$ passes, and the context is read $K$ times.</li>
+<li>Von uses <code>[MASK]</code> markers, the block mask and a position reset to get any $K$ in one pass.</li>
+</ol>
+<p><strong>The task Von solves ("a typed decision").</strong> The request is <code>{state, question, options}</code> and the response is <code>{answer, probs}</code>. "No text. The answer is always one of your options."</p>
+<p><strong>Von facts (as stated on the slides).</strong></p>
+<ul>
+<li>Backbone ModernBERT-large, 395M; readout is the vector at each <code>[MASK]</code>.</li>
+<li>Shared MLP scorer (1024 to 512 to 1); loss CE + 0.5 Brier; about 290k decision items; temperature for calibration (see Errata E10, E11).</li>
+<li>Gains: fewer tokens (5,050 to 560), any $K$ with no retraining, option order has no effect, the answer is always an option.</li>
+<li>Limits: context cannot adapt per option, options compete only in the softmax, still one pass per question, and "Hard items: 0.373 vs Jev 0.741". The slide marks that accuracy as self-reported in the Von model card, not independently checked.</li>
+</ul>
+<p>The slides state that <strong>TypeSafe has not published Jev's architecture; Von has the same interface but is not Jev.</strong> Nothing on the slides describes Jev's internals (see Errata E13).</p>
+<hr />
+<h2>Encoder-only models as cheap decision models in agent pipelines</h2>
+<p>An agent loop is full of small <em>decisions</em>. Which tool or route? Is this tool output an error? Does the answer satisfy the condition? Is this message unsafe? Which retrieved chunk is relevant? Each has a <strong>closed set of answers</strong>, often written fresh in each request. The slides' progression shows why an encoder head fits this better than asking a generative LLM:</p>
+<ol>
+<li><strong>Output is typed by construction.</strong> A classifier, multiple-choice or Von head ends in a softmax over the given options, so it cannot return off-menu text and needs no parsing. A GPT-style model must be prompted and then parsed, or have its logits read for the first answer token. Multi-token options need extra passes (slide 15).</li>
+<li><strong>One forward pass, no autoregressive loop.</strong> Encoders decide in one pass (slide 14). For a 110M to 395M encoder that is tens of GFLOPs for a short input (about 22 GFLOPs for BERT-base at 128 tokens, computed). Sequential generation multiplies latency by the number of output tokens.</li>
+<li><strong>Bidirectional reading suits judgement.</strong> The paper's ablation shows understanding tasks gain most from reading both ways (−10.7 SQuAD F1 for left-only). The slides' Ettin result makes the same point at equal data: encoders win classification and retrieval, and a 150M encoder beats a 400M decoder on MNLI (see Errata E9).</li>
+<li><strong>Calibrated probabilities you can threshold.</strong> Von reports <code>probs</code>, trains with a Brier term and fits a temperature. A pipeline can then escalate to a big LLM or a human only when $\max_k p_k$ is low. This is the SQuAD v2.0 "answer only if $\hat s > s_{\text{null}}+\tau$" pattern applied to routing.</li>
+<li><strong>Options can change per call.</strong> BERT MC and Von score any $K$ without retraining, so the same model routes among tools whose list changes. Von does it in one pass with shared context, at about 9x fewer tokens than BERT MC in the slide's example.</li>
+<li><strong>Where they fall short</strong> (slide 31): the context cannot adapt per option, options interact only through the softmax, and on hard items the self-reported accuracy is 0.373 vs Jev's 0.741 (see Errata E12). So the usual design is an encoder for the cheap, frequent, closed-set decisions, with a generative LLM for open-ended reasoning and generation. The slides list "safety classifiers beside LLMs" and "decision models (Von)" among today's encoder uses. The cost-routing design here is my synthesis, not a slide claim.</li>
+</ol>
+<hr />
+<h2>Examiner questions</h2>
+<h3>Reasoning questions</h3>
+<p><strong>Q1. Why can't BERT be pre-trained with the standard "predict every token" LM objective while keeping bidirectional attention? How do MLM and GPT each avoid the problem?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>With full bidirectional attention, the representation $T_i$ depends on $x_i$, which contains the token $t_i$ itself, through the residual stream. It can also depend on it through another position at a later layer ("indirectly see itself", section 3.1). So $p(t_i\mid\mathbf t)$ can be driven to 1 by copying, and nothing about context is learned. GPT uses a causal mask and predicts $t_{i+1}$ from positions $\le i$, so the target is never visible. BERT keeps full attention but removes the target from the input: at the scored positions the token is replaced (80% <code>[MASK]</code>, 10% random) or, when kept (10%), the model cannot know it is being scored. The loss is computed only at the selected positions. Cost: only 15% of tokens give a training signal per batch.</p>
+</details>
+<p><strong>Q2. Explain the 80/10/10 rule. What goes wrong with 100/0/0, with 80/0/20 and with 0/0/100? Cite Table 8.</strong></p>
+<details>
+<summary>Solution</summary>
+<p><em>100/0/0:</em> the model sees <code>[MASK]</code> at every scored position, so visible tokens are never targets. Their final vectors need not carry context-checked information, and <code>[MASK]</code> never appears downstream (mismatch). Fine-tuned MNLI is fine (84.3) because fine-tuning adapts, but frozen feature-based NER drops to 94.0 from 94.9.</p>
+<p><em>80/0/20:</em> no SAME case, so a scored visible token is <em>always</em> wrong. The model learns to distrust visible tokens and loses the bias "towards the actual observed word". NER drops slightly (95.2 FT, 94.6 feature).</p>
+<p><em>0/0/100:</em> no <code>[MASK]</code> at all. The input is heavily corrupted (15% of tokens random). This is clearly worse: MNLI 83.6, NER FT 94.9.</p>
+<p>80/10/10 keeps a 50/50 balance between kept and random among visible scored tokens. The Bayes-optimal prediction then has to estimate how plausible the visible token is in its context. That forces a contextual representation at every position, as the A.1 argument says.</p>
+</details>
+<p><strong>Q3. The ablation "No NSP" vs "LTR &amp; No NSP" changes one factor. Which, and why do SQuAD and MRPC suffer most while SST-2 barely moves?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>The factor is bidirectional MLM vs left-to-right LM, with data, fine-tuning and hyperparameters held fixed. SQuAD (−10.1 F1) needs a start/end decision <em>at each token</em>, and a left-only token vector has not seen the words that follow, which often decide whether this token starts or ends the answer. MRPC (−9.0) compares two sentences. A left-only model's sentence-A tokens never see sentence B, so cross-sentence comparison happens only in the later tokens. SST-2 (−0.5) is single-sentence sentiment. The final vector has seen the whole sentence anyway, and local cues dominate. The BiLSTM fix helps SQuAD (+7.1) but not GLUE, because right context added on top is shallow.</p>
+</details>
+<p><strong>Q4. Compare BERT's GLUE head, SQuAD head and SWAG head by (i) number of new parameters, (ii) number of forward passes per example, (iii) whether the number of classes is fixed at training time.</strong></p>
+<details>
+<summary>Solution</summary>
+<table>
+<thead>
+<tr>
+<th>Head</th>
+<th>New params</th>
+<th>Passes</th>
+<th>Classes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GLUE $\mathrm{softmax}(CW^\top)$</td>
+<td>$KH$ (+$K$), e.g. 2,304 for MNLI base</td>
+<td>1</td>
+<td>fixed $K$ (one row per class)</td>
+</tr>
+<tr>
+<td>SQuAD $S, E$</td>
+<td>$2H$ = 1,536 (base)</td>
+<td>1</td>
+<td>candidates = passage positions, variable</td>
+</tr>
+<tr>
+<td>SWAG $v$</td>
+<td>$H$ = 768</td>
+<td>$K$ (one per ending)</td>
+<td>any $K$ (shared scorer)</td>
+</tr>
+</tbody>
+</table>
+<p>The key contrast for the decision-model story: a shared scorer applied to a vector computed per option (SWAG, Von) lets $K$ vary. A row per class (GLUE) fixes it. SQuAD is a variable-size choice as well, but its candidates are positions inside one input, so it needs only one pass. This is the same trick Von uses: put all candidates into one sequence and score each candidate's vector.</p>
+</details>
+<p><strong>Q5. The paper says ELMo-style LTR+RTL concatenation is "strictly less powerful" than a deep bidirectional model. Justify, and give the paper's other two objections.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>In the concatenation, every hidden state of the LTR half at token $i$ is a function of $t_{\le i}$ only, and every RTL state of $t_{\ge i}$ only. Left and right information meet only at the end, by concatenation. In a deep bidirectional encoder, from layer 1 each state depends on the whole sequence, and later layers compose features that already mix both sides. So any function the shallow concatenation can compute, the deep model can also compute, but not the other way round. Other objections: (a) training two models costs twice as much; (b) for QA the RTL model cannot condition the answer on the question, because the question comes first and lies to the left.</p>
+</details>
+<p><strong>Q6. Feature-based or fine-tuning? Give one scenario where you'd choose each, with evidence from section 5.3.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Fine-tune when you have one task, a modest compute budget per run and want the best accuracy. It beats every feature combination in Table 7 (96.4 for base) and adds only a tiny head. Use features when (i) the task needs an architecture an encoder cannot express (the paper's first reason), or (ii) you want to run many experiments on top of one expensive pass, or serve many tasks from one frozen backbone (the second reason, pre-computing features). The cost is small: concatenating the top-4 frozen layers gives 96.1, only 0.3 below. Avoid using only the embedding layer (91.0) or only the last layer (94.9). Caveat from Table 8: the <code>[MASK]</code> mismatch matters more for frozen features, so 80/10/10 helps there.</p>
+</details>
+<p><strong>Q7. In the slides, why does Von restart every option at the same position id, and what evidence is given?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>ModernBERT uses RoPE, which encodes the relative distance between tokens. If options were laid out at increasing positions, option 3 would sit farther from the context than option 1. Its <code>[MASK]</code> vector, and so its score, would change just because of its slot, which creates order bias. Resetting every option to start right after the context (positions 3, 4 for each option in the slide's example) makes each option's view of the context identical. Combined with "options never read each other", scores become order-independent. Evidence on the slide: shuffling option order flipped 49.5% of answers in v1.1 (no reset) and 0 in v1.2 (confirmed on the Von model card; see Errata E12).</p>
+</details>
+<p><strong>Q8. Critique: "Von dominates BERT multiple choice." What does Von give up?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>In BERT MC each pass lets the context attend to the specific option ("piano" reads "keys"), so the context representation can adapt to the option being judged. Von's rule 1 forbids that: the context is computed once, blind to the options, and only the option tokens read the context. Options also cannot read each other, so "billing vs technical" comparisons happen only through the softmax normalisation (slide 31: "Options compete only in softmax"). It is still one pass per question. On hard items the self-reported accuracy is 0.373 vs Jev's 0.741 (see Errata E12), and the slide notes this is self-reported and not independently checked. Von wins on cost (560 vs 5,050 tokens), on any $K$ and on order invariance. It does not necessarily win on accuracy for options that need deep reasoning about each other.</p>
+</details>
+<h3>Math problems</h3>
+<p><strong>M1. Derive BERT-base's parameter count from $L=12$, $H=768$, $V=30{,}522$, 512 positions, 2 segments, FFN $4H$, including LayerNorms and the pooler.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Embeddings: $30522\cdot768 + 512\cdot768 + 2\cdot768 + 2\cdot768 = 23{,}837{,}184$.</p>
+<p>Per block: attention $4(768^2+768) = 2{,}362{,}368$; FFN $768\cdot3072+3072+3072\cdot768+768 = 4{,}722{,}432$; 2 LNs $= 3{,}072$. Block total $= 7{,}087{,}872 = 12H^2+13H$.</p>
+<p>12 blocks: $85{,}054{,}464$. Pooler: $768^2+768 = 590{,}592$.</p>
+<p>Total: $109{,}482{,}240 \approx 110$M (verified in code). With the same formula BERT-large ($L$=24, $H$=1024) gives $335{,}141{,}888\approx340$M. The embedding share is 21.8% (base) vs 9.5% (large), so $12LH^2$ is a much better approximation for large.</p>
+</details>
+<p><strong>M2. For a 512-token sequence under 80/10/10 with 15% selection: (a) the expected numbers of <code>[MASK]</code>, random and kept-but-scored tokens; (b) $P(\text{token is corrupted}\mid\text{token is visible})$; (c) with $V=30{,}522$ and $p_{\text{ctx}}(\text{apple})=10^{-6}$, the optimal posterior that a scored visible "apple" is the original.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>(a) $512\times0.15 = 76.8$ targets: $61.44$ <code>[MASK]</code>, $7.68$ random, $7.68$ kept.</p>
+<p>(b) Visible probability $=1-0.12 = 0.88$. Corrupted (random) $=0.015$. Ratio $=0.015/0.88 = 0.0170$ (about 1 in 59).</p>
+<p>(c) $P(y=x\mid x) = \dfrac{p(1+1/V)}{p+1/V} = \dfrac{10^{-6}(1+3.28\times10^{-5})}{10^{-6}+3.276\times10^{-5}} = 0.030$. The model should put only 3% on "apple" and spread the remaining 97% according to its context distribution (computed in code). For "hairy" with $p_{\text{ctx}}=0.3$ the posterior is 0.9999.</p>
+</details>
+<p><strong>M3. SQuAD. Six passage tokens with start logits $S\cdot T = [0.30, 0.05, 2.00, 0.45, 1.10, 0.15]$ and end logits $E\cdot T=[0.40, 0.00, 0.90, -0.10, 1.75, 0.45]$. (a) $P^{\text{start}}$ at index 2 and $P^{\text{end}}$ at index 4. (b) The predicted span. (c) The training loss if the gold span is $(2,2)$. (d) For SQuAD 2.0 with $s_{\text{null}}=2.15$, the largest threshold $\tau$ for which the model still answers.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>(a) $P^{\text{start}}_2 = e^{2}/\sum e^{S\cdot T} = 0.476$; $P^{\text{end}}_4 = e^{1.75}/\sum e^{E\cdot T} = 0.437$.</p>
+<p>(b) Maximise $S\cdot T_i + E\cdot T_j$ over $j\ge i$. The best start is $i=2$ (2.00) and the best end is $j=4$ (1.75). Since $4\ge2$ the constraint is satisfied, so the span is $(2,4)$ with score 3.75. Equivalently, it maximises $P^{\text{start}}_iP^{\text{end}}_j$, because the normalisers are constant.</p>
+<p>(c) $-\ln P^{\text{start}}_2 - \ln P^{\text{end}}_2 = -\ln0.476 - \ln0.187 = 2.421$.</p>
+<p>(d) Answer iff $3.75 > 2.15+\tau$, i.e. $\tau &lt; 1.60$.</p>
+<p>(All values computed in <code>verify.py</code>.)</p>
+</details>
+<p><strong>M4. Von vs BERT multiple choice. The context is 300 tokens and there are $K=8$ options of 4 tokens each. Compute the tokens processed by each, and the ratio. Then the Von toy: with $z=[2.0,-1.0,0.5]$ and label 0, compute CE, Brier and the Von loss.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>BERT MC: $K(n_c+n_o) = 8\times304 = 2{,}432$. Von: $n_c + K(n_o+1) = 300 + 8\times5 = 340$. The ratio is $7.15$.</p>
+<p>As $K\to\infty$ the ratio tends to $(n_c+n_o)/(n_o+1) = 304/5 = 60.8$, so the saving grows with longer contexts and more options.</p>
+<p>Toy: $p=\mathrm{softmax}(2,-1,0.5) = [0.786, 0.039, 0.175]$. $\mathrm{CE} = -\ln0.786 = 0.241$. $\mathrm{Brier} = (0.786-1)^2+0.039^2+0.175^2 = 0.078$. Loss $= 0.241+0.5\times0.078 = 0.280$ (slide 30; verified 0.2804).</p>
+</details>
+<p><strong>M5. GLUE/NSP arithmetic. (a) How many new parameters does fine-tuning BERT-large on MNLI add (with bias)? (b) Pre-training ran 1M steps at 256 x 512 tokens. How many "epochs" is that over 3.3B words, and why is "about 40" an overestimate of real passes?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>(a) $K H + K = 3\times1024 + 3 = 3{,}075$.</p>
+<p>(b) $256\times512\times10^6 = 1.311\times10^{11}$ tokens, and $/3.3\times10^9 = 39.7$, so about 40. But 90% of steps used length 128. If the batch stayed at 256 sequences, the true count is $256\times(0.9\cdot128+0.1\cdot512)\times10^6 = 4.26\times10^{10}$ tokens, about 12.9 passes. Tokens (WordPieces) also outnumber words. The paper's figure is nominal (the batch size during the 128 phase is not stated; see Errata E5).</p>
+</details>
+<p><strong>M6. The classifier toy from the slides. $C=[0.9,-0.6,0.3]$ with rows negative $[1,-1,0]$ and positive $[-1,1,0]$. Compute $p$. What happens to $p$ if the true label is positive and we take one gradient step on $W$ (direction only)?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Logits $WC = [0.9+0.6, -0.9-0.6] = [1.5, -1.5]$. $p = \mathrm{softmax} = [0.953, 0.047]$. Loss for label positive $= -\ln 0.047 = 3.05$.</p>
+<p>Gradient of CE w.r.t. logits $= p - y = [0.953, -0.953]$. W.r.t. row $k$ it is $(p_k-y_k)C$. Gradient descent moves the negative row by $-\eta\,0.953\,C$ (away from $C$) and the positive row by $+\eta\,0.953\,C$ (toward $C$). So the positive logit rises and the negative falls. The pre-trained encoder is also updated through $\partial\mathcal L/\partial C = W^\top(p-y)$, because all weights are fine-tuned.</p>
+</details>
+<hr />
+<h2>Cheat-sheet lines</h2>
+<ul>
+<li><strong>Sizes:</strong> base $L$=12, $H$=768, $A$=12, 110M; large $L$=24, $H$=1024, $A$=16, 340M; FFN $4H$; $V\approx$ 30k (30,522); max 512 tokens.</li>
+<li><strong>Param count:</strong> $VH+512H+2H+2H + L(12H^2+13H) + (H^2+H)$, giving 109.48M / 335.14M. Embeddings are 21% of base.</li>
+<li><strong>Input:</strong> $x_i = E^{\text{tok}}[t_i]+E^{\text{seg}}[s_i]+E^{\text{pos}}[i]$; <code>[CLS] A [SEP] B [SEP]</code>.</li>
+<li><strong>MLM:</strong> select 15%; replace 80% <code>[MASK]</code> / 10% random / 10% same. Per token: 12% / 1.5% / 1.5%. $\mathcal L_{\text{MLM}} = -\frac1{|\mathcal M|}\sum_{i\in\mathcal M}\log p(t_i\mid\tilde{\mathbf t})$, with the output matrix tied to $E^{\text{tok}}$.</li>
+<li><strong>Bayes reason for 80/10/10:</strong> $P(y{=}x\mid x) = \frac{p_{\text{ctx}}(x)(1+1/V)}{p_{\text{ctx}}(x)+1/V}$, so the model must model context at every visible token.</li>
+<li><strong>NSP:</strong> 50/50 IsNext; $\mathrm{softmax}(W C)$; 97 to 98% accuracy. Total loss: $\mathcal L=\mathcal L_{\text{MLM}}+\mathcal L_{\text{NSP}}$.</li>
+<li><strong>GLUE:</strong> $\mathrm{softmax}(CW^\top)$, $W\in\mathbb R^{K\times H}$.</li>
+<li><strong>SQuAD:</strong> $P^{\text{start}}_i=\mathrm{softmax}_i(S\cdot T_i)$, $P^{\text{end}}_j=\mathrm{softmax}_j(E\cdot T_j)$; loss $-\log P^{\text{s}}_{i^\star}-\log P^{\text{e}}_{j^\star}$; predict $\arg\max_{j\ge i} S\cdot T_i+E\cdot T_j$.</li>
+<li><strong>SQuAD 2.0:</strong> answer iff $\hat s > S\cdot C+E\cdot C+\tau$.</li>
+<li><strong>SWAG:</strong> $s_k=v\cdot C_k$, softmax over $K$ inputs ($K$ passes).</li>
+<li><strong>NER:</strong> $\mathrm{softmax}(WT_i)$ on the first sub-token, no CRF.</li>
+<li><strong>Recipes:</strong> pre-training uses Adam 1e-4, 10k warmup, batch 256, 1M steps, length 128 then 512, 4 days on 16/64 TPU chips. Fine-tuning uses batch 16/32, lr 5e-5/3e-5/2e-5, 2 to 4 epochs, at most 1 hour on a TPU.</li>
+<li><strong>Key numbers:</strong> GLUE 80.5 (vs GPT 72.8); SQuAD v1.1 test F1 93.2; v2.0 83.1; SWAG 86.3 (GPT 78.0, humans 88.0); NER feature-based concat-last-4 96.1 vs fine-tune 96.4.</li>
+<li><strong>Ablations:</strong> No NSP costs QNLI −3.5; left-to-right (vs No NSP) costs SQuAD −10.1 and MRPC −9.0 (−10.7 / −9.2 vs BERT-base); BiLSTM recovers only part.</li>
+<li><strong>Von:</strong> context <code>[SEP]</code> <code>[MASK]</code> opt1 <code>[MASK]</code> opt2 ...; block mask + position reset; $z_k=w_2\cdot\mathrm{LN}_2(\mathrm{GELU}(W_1\mathrm{LN}_1(h_k)))$, $p=\mathrm{softmax}(z/T)$; loss CE + 0.5 Brier; tokens $n_c+K(n_o+1)$ vs BERT MC $K(n_c+n_o)$.</li>
+</ul>
+<p><strong>Five takeaways</strong></p>
+<ol>
+<li>The only architectural difference between BERT-base and GPT is the attention mask. MLM is what makes the bidirectional mask trainable.</li>
+<li>Bidirectionality is the dominant gain (SQuAD −10.7 F1 if removed). NSP is minor and later dropped (RoBERTa, ModernBERT).</li>
+<li>80/10/10 exists to avoid the <code>[MASK]</code> mismatch and to force context-checked representations at every visible token. It matters most for frozen features.</li>
+<li>Fine-tuning adds only $KH$, $2H$ or $H$ parameters. Bigger pre-trained models help even on tiny datasets, and frozen top-4-layer features come within 0.3 F1.</li>
+<li>The slides' progression goes: fixed menu ($V$ rows or $K$ rows), then any $K$ via a shared scorer ($K$ passes), then any $K$ in one pass (Von: markers + mask + position reset). That is why small encoders are cheap, typed, calibrated decision heads beside generative LLMs in agent pipelines.</li>
+</ol>
+<hr />
+<h2>Errata and verification notes</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Where</th>
+<th>What the chapter/paper/slide says</th>
+<th>Verified value and source (URL)</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1</td>
+<td>Notation table, figures, M1</td>
+<td>Paper: "30,000 token vocabulary"; checkpoints and slides: 30,522</td>
+<td>The paper (arXiv v2, Sec. 3) says 30,000, a rounded figure. The released <code>bert-base-uncased</code> config has <code>"vocab_size": 30522</code> and its <code>vocab.txt</code> has 30,522 lines. Use 30,522 for parameter counts. https://arxiv.org/abs/1810.04805; https://huggingface.co/google-bert/bert-base-uncased/blob/main/config.json</td>
+<td>Paper typo (rounding; 30,522 is the released value)</td>
+</tr>
+<tr>
+<td>E2</td>
+<td>Input embeddings</td>
+<td>LayerNorm + dropout after the sum; paper only says "summing"</td>
+<td>Google's <code>modeling.py</code>, <code>embedding_postprocessor</code>, ends with <code>layer_norm_and_dropout(output, dropout_prob)</code>. https://github.com/google-research/bert/blob/master/modeling.py</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E3</td>
+<td>Pooler; parameter table</td>
+<td>tanh pooler on $C$; MLM head = transform + LN + tied decoder + bias</td>
+<td><code>modeling.py</code>: the <code>pooler</code> scope takes the first token's hidden state and applies <code>tf.layers.dense(..., hidden_size, activation=tf.tanh)</code>. <code>run_pretraining.py</code>, <code>get_masked_lm_output</code>: a dense layer with GELU plus LayerNorm ("not used after pre-training"), then logits from the input embedding matrix with an output-only bias of size <code>vocab_size</code>. This matches the "+ MLM transform/LN/bias" row. https://github.com/google-research/bert/blob/master/run_pretraining.py</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E4</td>
+<td>GLUE head, STS-B</td>
+<td>Paper does not give the STS-B head</td>
+<td>Not stated in the paper, and Google's <code>run_classifier.py</code> ships no STS-B processor (only XNLI, MNLI, MRPC, CoLA). Hugging Face <code>BertForSequenceClassification</code> uses <code>MSELoss</code> when <code>problem_type == "regression"</code> (<code>num_labels=1</code>). The paper's own STS-B head could not be confirmed. https://github.com/huggingface/transformers/blob/main/src/transformers/models/bert/modeling_bert.py</td>
+<td>Could not verify (paper); implementation confirmed</td>
+</tr>
+<tr>
+<td>E5</td>
+<td>Pre-training table; M5(b)</td>
+<td>"approximately 40 epochs"; batch in the 128-length phase</td>
+<td>Paper A.2: "batch size of 256 sequences (256 sequences * 512 tokens = 128,000 tokens/batch) for 1,000,000 steps, which is approximately 40 epochs". 128,000 is the paper's rounding of 131,072. Neither the paper nor the repo README states the batch size in the 128-length phase. The README only suggests a recipe of 90,000 steps at length 128 then 10,000 at 512. https://github.com/google-research/bert/blob/master/README.md</td>
+<td>Confirmed online (wording); 128-phase batch could not verify</td>
+</tr>
+<tr>
+<td>E6</td>
+<td>Ablation numbers</td>
+<td>SQuAD −10.1 vs −10.7, MRPC −9.0</td>
+<td>Table 5: SQuAD F1 88.5 (base), 87.9 (No NSP), 77.8 (LTR &amp; No NSP); MRPC 86.7 / 86.5 / 77.5. So −10.1 / −9.0 are relative to No NSP, and −10.7 / −9.2 relative to BERT-base. Both appear in the chapter with their baselines.</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E7</td>
+<td>Why NSP was dropped</td>
+<td>Earlier draft attributed the "NSP is too easy / topic" argument to RoBERTa</td>
+<td>RoBERTa (arXiv 1907.11692) found removing NSP "matches or slightly improves downstream task performance" but gives no topic argument. ALBERT (arXiv 1909.11942) argues NSP is ineffective because of "its lack of difficulty", since it "conflates topic prediction and coherence prediction". https://arxiv.org/abs/1907.11692; https://arxiv.org/abs/1909.11942</td>
+<td>Corrected</td>
+</tr>
+<tr>
+<td>E8</td>
+<td>Slides: lineage and usage</td>
+<td>ModernBERT: RoPE, 8,192 tokens, 2T tokens with code, 30% masking, no NSP, large = 395M; BERT 68M monthly downloads, encoders &gt;1B vs decoders 397M; mmBERT 1,800+ languages, 3T tokens</td>
+<td>All confirmed in the Hugging Face ModernBERT blog (19 Dec 2024) and the mmBERT abstract. https://huggingface.co/blog/modernbert; https://arxiv.org/abs/2509.06888</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E9</td>
+<td>Slides: Ettin</td>
+<td>Same 2T tokens; encoders win classification/retrieval; 150M encoder beats 400M decoder on MNLI; conversion does not catch up</td>
+<td>Ettin paper ("Seq vs Seq", arXiv 2507.11412): trained on "up to 2 trillion tokens". Sec. 4.2 gives MNLI 89.2 (150M encoder) vs 88.2 (400M decoder), and the abstract adds that a 400M encoder beats a 1B decoder on MNLI. Cross-objective continued training is "subpar". https://arxiv.org/abs/2507.11412</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E10</td>
+<td>Von scorer and loss</td>
+<td>ModernBERT-large 395M; MLP 1024 to 512 to 1 with LN/GELU; loss CE + 0.5 Brier; ~290k items</td>
+<td>Model card: "395M (ModernBERT-large backbone + Option-Marker scoring head)". <code>config.json</code> shows ModernBERT with 28 layers and hidden size 1024. The ~290k-item corpus and "listwise softmax cross-entropy + Brier objective" are confirmed. The card says only "a small head" and gives no Brier weight, so 512 hidden units, the LN/GELU layout and the 0.5 weight remain slide-only. https://huggingface.co/wfzyx/von</td>
+<td>Confirmed (backbone, loss type); head sizes and 0.5 weight could not verify</td>
+</tr>
+<tr>
+<td>E11</td>
+<td>Von calibration</td>
+<td>"Fitted temperature $T$"</td>
+<td>Model card: the temperature is input-conditioned, $T = b + w_H H_{norm} + w_{len}\log_{10}(\text{state tokens})/4 + w_K (K/8)$, clamped to $[0.3, 12]$. It is fitted on the 231 public JevBench items, and being monotone it changes confidence but never the argmax. The chapter's single-$T$ toy is a simplification. https://huggingface.co/wfzyx/von</td>
+<td>Corrected (qualified)</td>
+</tr>
+<tr>
+<td>E12</td>
+<td>Von order invariance; hard items</td>
+<td>49.5% flips in v1.1, 0 in v1.2; hard items 0.373 vs Jev 0.741</td>
+<td>Model card: on JevBench hard (111 items × 4 orderings) "1.1 flipped 49.5 % of answers, 1.2 flips 0". The JevBench v1.4 board lists Jev 1.13 (closed) 0.741 and Von 1.2 0.373 on hard items (sealed: 0.367 vs 0.279). These are self-reported by the Von author. The repo is now marked archived. https://huggingface.co/wfzyx/von</td>
+<td>Confirmed online (self-reported)</td>
+</tr>
+<tr>
+<td>E13</td>
+<td>Jev architecture</td>
+<td>TypeSafe has not published Jev's architecture</td>
+<td>No architecture publication from TypeSafe was found. The Von card labels Jev 1.13 "(closed)" and does not describe it.</td>
+<td>Could not verify</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Links worth bookmarking</strong></p>
+<ul>
+<li>Paper: https://arxiv.org/abs/1810.04805 and the official code and checkpoints: https://github.com/google-research/bert</li>
+<li>ModernBERT announcement: https://huggingface.co/blog/modernbert; Ettin paired encoders/decoders: https://arxiv.org/abs/2507.11412</li>
+<li>Von model card (archived): https://huggingface.co/wfzyx/von</li>
+</ul><div class="pager"><a href="10-transformer.html">&larr; Transformer</a><a href="12-lora-peft.html">LoRA / PEFT &rarr;</a></div></main><script defer src="widgets.js"></script><script defer src="katex/katex.min.js"></script><script defer src="katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>

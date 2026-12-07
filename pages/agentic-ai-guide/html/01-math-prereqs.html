@@ -1,0 +1,852 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Stage 0: The Math Toolkit for the Whole Course</title><link rel=stylesheet href="katex/katex.min.css"><style>body{margin:0;font:16px/1.65 Georgia,serif;color:#1d1d1f;display:flex}nav{width:290px;min-width:290px;height:100vh;position:sticky;top:0;overflow:auto;background:#f4f5f8;padding:16px;box-sizing:border-box;font:14px/1.4 system-ui}nav a{display:block;padding:6px 8px;color:#333;text-decoration:none;border-radius:6px}nav a:hover{background:#e2e6ef}main{max-width:860px;padding:24px 40px 80px}h1{border-bottom:3px solid #3b5bdb;padding-bottom:6px}h2{margin-top:2em;color:#3b5bdb}h3{color:#364fc7}code{background:#eef;padding:1px 4px;border-radius:3px}pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px}table{border-collapse:collapse}td,th{border:1px solid #ccd;padding:4px 10px}blockquote{border-left:4px solid #3b5bdb;background:#eef2ff;margin:1em 0;padding:4px 16px}details{background:#fff8e1;border:1px solid #f0d58a;border-radius:6px;padding:6px 14px;margin:10px 0}summary{cursor:pointer;font-weight:600}svg{max-width:100%;height:auto;display:block;margin:12px auto}.katex-display{overflow-x:auto;overflow-y:hidden}div.refs{background:#eef7ee;border:1px solid #b5dbb5;border-radius:8px;padding:8px 14px;font:14px/1.5 system-ui;margin:10px 0 18px}nav .grp{font:700 11px system-ui;letter-spacing:.06em;color:#3b5bdb;margin:14px 8px 2px;text-transform:uppercase}nav a .n{display:inline-block;min-width:22px;color:#889;font-size:12px}nav a.cur{background:#3b5bdb;color:#fff}nav a.cur .n{color:#cfd8ff}nav a.home{font-weight:600}.crumb{font:13px system-ui;color:#667;margin-bottom:6px}.pager{display:flex;justify-content:space-between;gap:12px;font:14px system-ui;margin:14px 0}.pager a{color:#3b5bdb;text-decoration:none;border:1px solid #cdd5f5;border-radius:6px;padding:6px 10px}.toc h2{margin-top:1.4em}.toc li{margin:4px 0}section.warmup{background:#fffbea;border:2px solid #f2c94c;border-radius:10px;padding:6px 20px 14px;margin:14px 0}section.warmup h3{color:#8a6100;margin-top:.4em}.wtag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#8a6100;margin:10px 0 0}.deeptag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#3b5bdb;border-top:3px solid #3b5bdb;padding-top:6px;margin:26px 0 4px}@media print{nav{display:none}}</style><body><nav><a class=home href=index.html><b>CS G569 Guide</b> &middot; contents</a><div class="grp">START HERE: how to use this guide</div><a href="00-roadmap.html"><span class="n">1</span>Roadmap: the story and the study loop</a><a href="02-study-references.html"><span class="n">2</span>Educative sections to read first</a><div class="grp">STAGE 0: Math you need</div><a class="cur" href="01-math-prereqs.html"><span class="n">3</span>Math toolkit (softmax, KL, policy gradient, SVD, Adam)</a><div class="grp">STAGE 1: Build, shrink, adapt, decode a model</div><a href="03-atlas-foundations.html"><span class="n">4</span>Walkthrough of the 6 papers (read first)</a><a href="10-transformer.html"><span class="n">5</span>Transformer</a><a href="11-bert.html"><span class="n">6</span>BERT and Jev-like decision models</a><a href="12-lora-peft.html"><span class="n">7</span>LoRA / PEFT</a><a href="13-quantization.html"><span class="n">8</span>Quantization</a><a href="14-minillm-distillation.html"><span class="n">9</span>MiniLLM distillation</a><a href="15-decoding-sampling.html"><span class="n">10</span>Decoding and nucleus sampling</a><div class="grp">STAGE 2: Measure it (Indic evaluation)</div><a href="04-atlas-evals-and-rl.html"><span class="n">11</span>Walkthrough of Stage 2-3 readings (read first)</a><a href="20-indicxtreme.html"><span class="n">12</span>IndicXTREME</a><a href="21-indicgenbench.html"><span class="n">13</span>IndicGenBench</a><div class="grp">STAGE 3: Improve it with reward (RL for LLMs)</div><a href="30-rl-rlhf-rlvr-grpo.html"><span class="n">14</span>RL, RLHF, RLVR, GRPO (Ch.6 notebook)</a><a href="31-deepseekmath.html"><span class="n">15</span>DeepSeekMath</a><a href="32-deepseek-r1.html"><span class="n">16</span>DeepSeek-R1</a><div class="grp">STAGE 4: Make it act (agentic RL)</div><a href="05-atlas-agentic-rl-environments.html"><span class="n">17</span>Walkthrough of Stage 4-5 readings (read first)</a><a href="40-agentic-rl.html"><span class="n">18</span>Agentic RL: Wolfe blog + Kimi-Researcher</a><div class="grp">STAGE 5: Give it worlds to learn in (RL environments)</div><a href="50-reasoning-gym.html"><span class="n">19</span>Reasoning Gym</a><a href="51-swe-gym.html"><span class="n">20</span>SWE-Gym</a><a href="52-multiturn-tooluse-art-e.html"><span class="n">21</span>Multi-turn tool use + ART-E</a><a href="53-agent-world-model.html"><span class="n">22</span>Agent World Model</a><a href="54-infiniteweb.html"><span class="n">23</span>InfiniteWeb</a><div class="grp">STAGE 6: Let it improve itself</div><a href="06-atlas-self-improvement-multiagent.html"><span class="n">24</span>Walkthrough of Stage 6-7 readings (read first)</a><a href="60-gepa.html"><span class="n">25</span>GEPA</a><a href="61-darwin-godel-machine.html"><span class="n">26</span>Darwin Godel Machine</a><a href="62-meta-harness.html"><span class="n">27</span>Meta-Harness</a><div class="grp">STAGE 7: Many agents together</div><a href="70-s3-multiagent.html"><span class="n">28</span>s3: cooperative multi-agent RL</a><div class="grp">FINAL: exam drill</div><a href="98-cross-paper.html"><span class="n">29</span>Cross-paper comparisons</a><a href="97-slide-errata.html"><span class="n">30</span>Errata: slide mistakes and paper typos</a><a href="99-cheatsheet.html"><span class="n">31</span>Cheat sheet (1 page, 2 sides)</a></nav><main><div class="pager"><a href="02-study-references.html">&larr; Educative sections to read first</a><a href="03-atlas-foundations.html">Walkthrough of the 6 papers (read first) &rarr;</a></div><div class="crumb">STAGE 0: Math you need &middot; step 3 of 31</div><h1>Stage 0: The Math Toolkit for the Whole Course</h1><section class="warmup"><div class="wtag">100-level warm-up: read this first</div><h3>100-level warm-up: the math toolkit in plain words</h3>
+<p><strong>The problem in one story.</strong> A weather app says "70% rain, 25% cloud, 5% sun". Behind that sentence sit a few ideas. How did raw scores become percentages? How badly was the app wrong when it actually rained? How different are two apps' forecasts? How do we nudge the app to be better, even when we cannot see inside it? This chapter is that toolbox. Every later paper uses it, so a little patience here pays back many times.</p>
+<p><strong>Words you need first.</strong>
+- <strong>logit</strong> = a raw score before it becomes a probability (the model says <code>cat</code> 2.0, <code>dog</code> 1.0, <code>car</code> 0.1).
+- <strong>softmax</strong> = the recipe that turns scores into probabilities that add to 1.
+- <strong>temperature (T)</strong> = a dial that sharpens or flattens those probabilities (low T = confident, high T = undecided).
+- <strong>cross-entropy</strong> = the average "surprise" of the model at the true answer (small is good).
+- <strong>KL divergence</strong> = how much extra surprise you pay for using the wrong distribution.
+- <strong>expectation</strong> = the average outcome if you repeated something many times (a fair die averages 3.5).
+- <strong>policy gradient</strong> = a way to improve a model from a score that arrives after it has made random choices.
+- <strong>baseline</strong> = a typical score you subtract, so only "better or worse than usual" is left.
+- <strong>rank</strong> = how many truly independent directions a table of numbers contains.
+- <strong>SVD</strong> = a way to split a table into directions sorted from most to least important.</p>
+<p><strong>The idea in 6 small steps.</strong>
+1. <strong>Scores to probabilities (softmax).</strong> Raise $e$ to each score, then divide by the total. Why: it makes every number positive and forces the total to 1. Example: scores $(2.0, 1.0, 0.1)$ become $(0.659, 0.242, 0.099)$.
+2. <strong>Temperature.</strong> Divide the scores by $T$ before softmax. Why: it is the knob behind greedy versus creative decoding. At $T=0.5$ the same scores give $(0.864, 0.117, 0.019)$, sharper. Big $T$ drifts toward equal shares. The ranking never changes.
+3. <strong>Grade by surprise (cross-entropy).</strong> Surprise is $-\ln p$ of the true answer. Why: confident-and-right costs little, confident-and-wrong costs a lot. If the truth is <code>cat</code>, surprise is $-\ln 0.659 = 0.417$. If the truth is <code>car</code>, it is $-\ln 0.099 = 2.317$. Perplexity is $e^{\text{average surprise}}$: an average of 2.0 nats means perplexity $e^2 = 7.389$, "as confused as picking among about 7 words".
+4. <strong>Compare two distributions (KL).</strong> $\mathrm{KL}(p\Vert q)=\sum_i p_i \ln(p_i/q_i)$: for each outcome, how much more surprised you are using $q$, weighted by how often $p$ says it happens. Why: it is the "cost of the wrong model". It is not symmetric. With $p=(0.70,0.25,0.05)$ and $q=(0.40,0.40,0.20)$, $\mathrm{KL}(p\Vert q)=0.2049$ but $\mathrm{KL}(q\Vert p)=0.2414$.
+5. <strong>Averages and noise (expectation).</strong> An average of $N$ samples is noisier when $N$ is small, and the noise shrinks like $1/\sqrt N$. Why: to halve the noise you need four times the samples, so RL tries to cut noise some other way. Rewards that are 1 with probability 0.3: 16 samples give a standard error of about 0.11.
+6. <strong>Learning from a score you cannot differentiate (policy gradient).</strong> Nudge up the probability of each sampled answer in proportion to (reward minus baseline). Why: the checker is a black box, but the probability of the sample is something we can differentiate. Rewards $(1,0,0,1)$ with the average 0.5 as baseline become $(+0.5,-0.5,-0.5,+0.5)$: good answers up, bad answers down. A baseline changes the noise but not the average direction.</p>
+<p>Last piece, for LoRA later: a table made of one row repeated at different scales, like rows $(1,2)$, $(2,4)$, $(3,6)$, has <strong>rank 1</strong>. It has 6 entries but only 5 numbers worth of information (a column times a row). SVD finds such directions in any table, and keeping only the top few loses little if the rest are small.</p>
+<p><strong>Picture it.</strong></p>
+<p><svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <defs><marker id="w1" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker></defs>
+  <rect x="10" y="70" width="120" height="50" rx="8" fill="#e7ecff" stroke="#3b5bdb"/>
+  <text x="70" y="92" text-anchor="middle">scores</text><text x="70" y="110" text-anchor="middle">2.0 1.0 0.1</text>
+  <rect x="190" y="70" width="130" height="50" rx="8" fill="#fff3bf" stroke="#e67700"/>
+  <text x="255" y="92" text-anchor="middle">softmax(z / T)</text><text x="255" y="110" text-anchor="middle">.66 .24 .10</text>
+  <rect x="390" y="20" width="230" height="50" rx="8" fill="#d3f9d8" stroke="#2b8a3e"/>
+  <text x="505" y="40" text-anchor="middle">known answer: surprise</text><text x="505" y="58" text-anchor="middle">-ln p(true) = 0.417</text>
+  <rect x="390" y="120" width="230" height="60" rx="8" fill="#ffe3e3" stroke="#c92a2a"/>
+  <text x="505" y="140" text-anchor="middle">sampled answer + checker:</text><text x="505" y="158" text-anchor="middle">(reward - baseline) x</text><text x="505" y="174" text-anchor="middle">push up its probability</text>
+  <line x1="130" y1="95" x2="188" y2="95" stroke="#333" marker-end="url(#w1)"/>
+  <line x1="320" y1="85" x2="388" y2="50" stroke="#333" marker-end="url(#w1)"/>
+  <line x1="320" y1="105" x2="388" y2="140" stroke="#333" marker-end="url(#w1)"/>
+</svg></p>
+<p>One path grades with a known answer. The other learns from a score after sampling.</p>
+<p><strong>Try it yourself.</strong></p>
+<div class="widget" data-w="softmax-temp"></div>
+
+<p>What to try: lower the temperature and watch the top bar grow to almost 1. Raise it and watch the bars level out. Notice the order of the bars never changes.</p>
+<p><strong>Check yourself.</strong></p>
+<ol>
+<li>What does softmax guarantee about its output?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>Every number is positive and they add up to 1.</p>
+</details>
+<ol start="2">
+<li>What if the model gives the true word probability 0.99 versus 0.01? Which surprise is larger and why does that make sense?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>The 0.01 case. $-\ln 0.01$ is large (about 4.6) while $-\ln 0.99$ is near 0.01. Being confidently wrong should hurt far more than being confidently right.</p>
+</details>
+<ol start="3">
+<li>Rewards for 4 sampled answers are $(1,0,0,0)$. With the average as baseline, what is each answer's weight?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>The average is 0.25, so the weights are $(+0.75,-0.25,-0.25,-0.25)$. The rare success gets a large push up.</p>
+</details>
+<p><strong>Where to go next.</strong> Open the deep chapter below and read "Intuition first" and the three Visual maps, then "The math, step by step" sections 0.1 to 0.4 (softmax, cross-entropy, KL). Return to 0.6 and 0.7 (policy gradient, baselines) when you reach the RL chapters, and 0.9 (rank, SVD) before LoRA.</p></section><div class="deeptag">Deep chapter starts here: the full math and the paper details</div>
+<blockquote>
+<p><strong>One-line idea:</strong> nearly every paper in this course is built from about a dozen pieces of math. A model turns scores into probabilities (softmax). We grade it by how surprised it is (cross-entropy). We compare two models with KL. We train with gradients (matrix calculus, Adam) and adapt cheaply with low-rank updates (LoRA). When the grade only arrives after the model has sampled something, we fall back on Monte Carlo estimators: the log-derivative trick, baselines and importance sampling.</p>
+<p><strong>Citation:</strong> this is not a paper chapter. The standard sources are: Williams, "Simple statistical gradient-following algorithms for connectionist RL", <em>Machine Learning</em> 1992 (REINFORCE); Sutton, McAllester, Singh and Mansour, NeurIPS 1999 (policy gradient theorem); Kingma and Ba, "Adam", ICLR 2015, arXiv:1412.6980; Eckart and Young, <em>Psychometrika</em> 1936; Hu et al., "LoRA", ICLR 2022, arXiv:2106.09685; Gu, Dong, Wei and Huang, "MiniLLM: On-Policy Distillation of LLMs", ICLR 2024 (check venue), arXiv:2306.08543.</p>
+<p><strong>Where it sits:</strong> this chapter comes before everything else. Each later chapter assumes these tools and uses them without re-deriving them. When a later chapter writes "by the policy gradient theorem" or "reverse KL is mode-seeking", the proof is here.</p>
+</blockquote>
+<p><strong>Which later chapters use which tool:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Used in (later chapters)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Softmax, Jacobian, temperature, log-sum-exp</td>
+<td>Attention Is All You Need (attention weights, output layer), Nucleus Sampling (temperature, top-p), MiniLLM (teacher/student token distributions)</td>
+</tr>
+<tr>
+<td>Cross-entropy, NLL, perplexity</td>
+<td>BERT (masked-LM loss), Nucleus Sampling (perplexity of generated text), MiniLLM (SFT phase), IndicGenBench (generation evaluation)</td>
+</tr>
+<tr>
+<td>Entropy</td>
+<td>Nucleus Sampling (tail mass, diversity), DeepSeek-R1 / RL chapters (exploration, entropy collapse)</td>
+</tr>
+<tr>
+<td>KL, forward vs reverse</td>
+<td>MiniLLM (the core idea), DeepSeekMath / GRPO (KL penalty to a reference model), DeepSeek-R1</td>
+</tr>
+<tr>
+<td>Expectations, variance, sample mean</td>
+<td>Attention Is All You Need (why divide by sqrt of d_k), every RL chapter (gradient noise)</td>
+</tr>
+<tr>
+<td>Log-derivative trick, policy gradient theorem</td>
+<td>MiniLLM (Sec. 2.2 of that paper), DeepSeekMath (GRPO), DeepSeek-R1, ReTool, SWE-Gym, Reasoning Gym, Agent World Model, s3 (multi-agent RL)</td>
+</tr>
+<tr>
+<td>Baselines and advantages</td>
+<td>DeepSeekMath (group-relative baseline), DeepSeek-R1, MiniLLM</td>
+</tr>
+<tr>
+<td>Importance sampling</td>
+<td>MiniLLM (teacher-mixed sampling, ratio clipping), PPO/GRPO ratio in DeepSeekMath and DeepSeek-R1</td>
+</tr>
+<tr>
+<td>Rank, SVD, Eckart-Young, parameter counting</td>
+<td>LoRA, Quantization (low-rank error compensation ideas), BERT (parameter counts)</td>
+</tr>
+<tr>
+<td>Linear-layer gradient</td>
+<td>Attention Is All You Need, LoRA (gradients only flow into A and B)</td>
+</tr>
+<tr>
+<td>Adam</td>
+<td>Every training setup (BERT, LoRA, MiniLLM, DeepSeekMath hyperparameters)</td>
+</tr>
+<tr>
+<td>RL vocabulary (MDP, return, value, advantage)</td>
+<td>DeepSeekMath, DeepSeek-R1, Reasoning Gym, SWE-Gym, Agent World Model, InfiniteWeb, ReTool, s3</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>Intuition first</h2>
+<p><strong>One toy model carries the whole chapter.</strong> Picture a language model whose vocabulary has just three words, <code>cat</code>, <code>dog</code> and <code>car</code>. For a given context its last layer outputs three raw scores (logits) $z = (2.0,\ 1.0,\ 0.1)$. These numbers are scores, not probabilities. Nearly everything in the course is one of the questions below, asked about this little vector.</p>
+<ol>
+<li><strong>How do we turn scores into probabilities?</strong> Exponentiate them, which makes everything positive, then divide by the sum. That is softmax, and here it gives $(0.659,\ 0.242,\ 0.099)$. If we divide the scores by a temperature $T$ before the softmax, we can sharpen the distribution ($T&lt;1$) or flatten it ($T>1$). That one knob is how decoding works (see the Nucleus Sampling chapter).</li>
+<li><strong>How do we grade the model?</strong> Say the true next word is <code>cat</code>. The model's "surprise" is $-\log p(\text{cat}) = 0.417$ nats. If the true word had been <code>car</code>, the surprise would be $-\log 0.099 = 2.317$. Averaging surprise over a corpus gives cross-entropy. Exponentiating that average gives perplexity, which reads as "the model is as confused as if it were choosing uniformly among this many words".</li>
+<li><strong>How different are two models?</strong> Suppose a big teacher and a small student both produce distributions. KL divergence measures the extra surprise you pay for using the wrong distribution. KL is not symmetric. "Student covers everything the teacher might say" (forward KL) and "student never says what the teacher would not" (reverse KL) are different objectives. Picking the second one is the entire idea of the MiniLLM chapter.</li>
+<li><strong>How do we improve the model?</strong> Take gradients. For softmax plus cross-entropy the gradient with respect to the logits is simply $p - y$, "predicted minus true", here $(-0.341,\ 0.242,\ 0.099)$. Then feed the gradients to Adam, which rescales each coordinate by its own running gradient size.</li>
+<li><strong>What if we cannot differentiate the grade?</strong> In RL the model samples a whole answer, and a checker returns 1 or 0. There is no path from the reward back to the logits through the sampling step. The log-derivative trick fixes this: multiply the reward by $\nabla \log p(\text{sample})$ and average. The estimate is correct on average but noisy. Subtracting a baseline (for example the average reward) removes much of the noise without biasing the estimate. That is the "advantage" in GRPO.</li>
+<li><strong>What if the samples came from the wrong model?</strong> Reweight each sample by $p/q$ (importance sampling). PPO's ratio and MiniLLM's teacher-mixed sampling both do this.</li>
+<li><strong>How do we fine-tune a 175B model cheaply?</strong> Do not update the $d\times d$ matrix. Update a rank-$r$ product $BA$ with $r \ll d$. Linear algebra (rank, SVD, Eckart-Young) tells us how much a low-rank matrix can express. Counting parameters tells us how much we save: 256 times for one $4096\times4096$ matrix at $r=8$.</li>
+</ol>
+<p>The rest of the chapter makes each step precise and proves it.</p>
+<hr />
+<h2>Visual map</h2>
+<p><strong>Map 1: the full loop</strong>, from logits to supervised loss on one side and to an RL update on the other.</p>
+<p><svg viewBox="0 0 860 330" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <defs><marker id="a1" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker></defs>
+  <rect x="10" y="130" width="120" height="60" rx="8" fill="#e7ecff" stroke="#3b5bdb"/>
+  <text x="70" y="155" text-anchor="middle">network</text><text x="70" y="174" text-anchor="middle">h = layers(x)</text>
+  <rect x="170" y="130" width="120" height="60" rx="8" fill="#e7ecff" stroke="#3b5bdb"/>
+  <text x="230" y="155" text-anchor="middle">logits z</text><text x="230" y="174" text-anchor="middle">z = W h + b</text>
+  <rect x="330" y="130" width="130" height="60" rx="8" fill="#fff3bf" stroke="#e67700"/>
+  <text x="395" y="155" text-anchor="middle">softmax(z / T)</text><text x="395" y="174" text-anchor="middle">p = probabilities</text>
+  <line x1="130" y1="160" x2="168" y2="160" stroke="#333" marker-end="url(#a1)"/>
+  <line x1="290" y1="160" x2="328" y2="160" stroke="#333" marker-end="url(#a1)"/>
+  <rect x="520" y="30" width="160" height="60" rx="8" fill="#d3f9d8" stroke="#2b8a3e"/>
+  <text x="600" y="55" text-anchor="middle">supervised: target y</text><text x="600" y="74" text-anchor="middle">L = -log p_y (CE)</text>
+  <rect x="520" y="230" width="160" height="60" rx="8" fill="#ffe3e3" stroke="#c92a2a"/>
+  <text x="600" y="255" text-anchor="middle">RL: sample a ~ p</text><text x="600" y="274" text-anchor="middle">reward R(a) from checker</text>
+  <line x1="460" y1="150" x2="518" y2="70" stroke="#333" marker-end="url(#a1)"/>
+  <line x1="460" y1="170" x2="518" y2="250" stroke="#333" marker-end="url(#a1)"/>
+  <rect x="720" y="30" width="130" height="60" rx="8" fill="#d3f9d8" stroke="#2b8a3e"/>
+  <text x="785" y="55" text-anchor="middle">grad wrt z</text><text x="785" y="74" text-anchor="middle">= p - onehot(y)</text>
+  <rect x="720" y="230" width="130" height="60" rx="8" fill="#ffe3e3" stroke="#c92a2a"/>
+  <text x="785" y="250" text-anchor="middle">estimate</text><text x="785" y="267" text-anchor="middle">(R - b) grad log p_a</text><text x="785" y="283" text-anchor="middle">(REINFORCE)</text>
+  <line x1="680" y1="60" x2="718" y2="60" stroke="#333" marker-end="url(#a1)"/>
+  <line x1="680" y1="260" x2="718" y2="260" stroke="#333" marker-end="url(#a1)"/>
+  <path d="M785,90 C785,120 600,120 230,128" fill="none" stroke="#2b8a3e" stroke-dasharray="5,4" marker-end="url(#a1)"/>
+  <path d="M785,230 C785,200 600,200 232,192" fill="none" stroke="#c92a2a" stroke-dasharray="5,4" marker-end="url(#a1)"/>
+  <text x="520" y="122" fill="#2b8a3e">backprop + Adam</text>
+  <text x="520" y="214" fill="#c92a2a">backprop + Adam (no grad through sampling)</text>
+  <text x="330" y="112" fill="#555">T &lt; 1 sharper, T &gt; 1 flatter</text>
+</svg></p>
+<p><strong>Map 2: forward vs reverse KL</strong> when a single-bump student $q$ is fitted to a two-bump teacher $p$. Forward KL $\mathrm{KL}(p\Vert q)$ punishes $q \approx 0$ wherever $p>0$, so $q$ spreads out and covers both modes. Reverse KL $\mathrm{KL}(q\Vert p)$ punishes $q>0$ wherever $p\approx 0$, so $q$ sits inside one mode.</p>
+<p><svg viewBox="0 0 860 280" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <line x1="40" y1="230" x2="400" y2="230" stroke="#333"/>
+  <line x1="460" y1="230" x2="820" y2="230" stroke="#333"/>
+  <path d="M40,230 C80,230 90,80 130,80 C170,80 180,230 220,230 C260,230 270,80 310,80 C350,80 360,230 400,230" fill="none" stroke="#1c7ed6" stroke-width="2.5"/>
+  <path d="M40,225 C100,225 140,140 220,140 C300,140 340,225 400,225" fill="none" stroke="#e8590c" stroke-width="2.5" stroke-dasharray="7,4"/>
+  <text x="220" y="30" text-anchor="middle" font-size="15">Forward KL(p || q): mode-COVERING</text>
+  <text x="220" y="50" text-anchor="middle">q puts mass in the valley between the modes</text>
+  <text x="130" y="70" text-anchor="middle" fill="#1c7ed6">p mode 1</text><text x="310" y="70" text-anchor="middle" fill="#1c7ed6">p mode 2</text>
+  <text x="220" y="132" text-anchor="middle" fill="#e8590c">q (wide)</text>
+  <text x="220" y="255" text-anchor="middle" fill="#555">penalty term p log(p/q): huge where p &gt; 0 and q is near 0</text>
+  <path d="M460,230 C500,230 510,80 550,80 C590,80 600,230 640,230 C680,230 690,80 730,80 C770,80 780,230 820,230" fill="none" stroke="#1c7ed6" stroke-width="2.5"/>
+  <path d="M460,230 C510,230 520,60 550,60 C580,60 590,230 640,230" fill="none" stroke="#2b8a3e" stroke-width="2.5" stroke-dasharray="7,4"/>
+  <text x="640" y="30" text-anchor="middle" font-size="15">Reverse KL(q || p): mode-SEEKING</text>
+  <text x="640" y="50" text-anchor="middle">q locks onto one mode, ignores the other</text>
+  <text x="575" y="58" fill="#2b8a3e">q (narrow)</text><text x="730" y="70" text-anchor="middle" fill="#1c7ed6">p mode 2 (ignored)</text>
+  <text x="640" y="255" text-anchor="middle" fill="#555">penalty term q log(q/p): huge where q &gt; 0 and p is near 0</text>
+</svg></p>
+<p><strong>Map 3: low-rank adaptation and the singular-value picture.</strong> LoRA replaces a full $d\times k$ update with $B\,(d\times r)$ times $A\,(r\times k)$. SVD shows why this can work: if the update's singular values fall off quickly, the top $r$ directions hold most of its energy.</p>
+<p><svg viewBox="0 0 860 300" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <rect x="30" y="60" width="150" height="150" fill="#e7ecff" stroke="#3b5bdb"/>
+  <text x="105" y="140" text-anchor="middle">W0 (d x k)</text><text x="105" y="158" text-anchor="middle">frozen</text>
+  <text x="200" y="142" font-size="22">+</text>
+  <rect x="225" y="60" width="22" height="150" fill="#ffe8cc" stroke="#e8590c"/>
+  <text x="236" y="230" text-anchor="middle">B</text><text x="236" y="246" text-anchor="middle">d x r</text>
+  <rect x="257" y="60" width="150" height="22" fill="#ffe8cc" stroke="#e8590c"/>
+  <text x="332" y="76" text-anchor="middle">A  (r x k)</text>
+  <text x="330" y="130" text-anchor="middle">trainable:</text><text x="330" y="148" text-anchor="middle">r(d + k) params</text>
+  <text x="330" y="166" text-anchor="middle">instead of d k</text>
+  <text x="105" y="40" text-anchor="middle">h = W0 x + (alpha/r) B A x</text>
+  <text x="290" y="40" text-anchor="middle">B = 0 at init, so BA = 0</text>
+  <line x1="480" y1="240" x2="830" y2="240" stroke="#333"/>
+  <line x1="480" y1="240" x2="480" y2="50" stroke="#333"/>
+  <text x="655" y="275" text-anchor="middle">index i of singular value (sorted)</text>
+  <text x="470" y="45" text-anchor="end">sigma_i</text>
+  <rect x="495" y="60" width="22" height="180" fill="#e8590c"/>
+  <rect x="525" y="130" width="22" height="110" fill="#e8590c"/>
+  <rect x="555" y="180" width="22" height="60" fill="#e8590c"/>
+  <rect x="585" y="205" width="22" height="35" fill="#adb5bd"/>
+  <rect x="615" y="218" width="22" height="22" fill="#adb5bd"/>
+  <rect x="645" y="225" width="22" height="15" fill="#adb5bd"/>
+  <rect x="675" y="229" width="22" height="11" fill="#adb5bd"/>
+  <rect x="705" y="232" width="22" height="8" fill="#adb5bd"/>
+  <rect x="735" y="234" width="22" height="6" fill="#adb5bd"/>
+  <rect x="765" y="236" width="22" height="4" fill="#adb5bd"/>
+  <line x1="581" y1="50" x2="581" y2="240" stroke="#333" stroke-dasharray="4,3"/>
+  <text x="535" y="100" fill="#e8590c">kept: top r</text>
+  <text x="690" y="200" fill="#555">dropped tail:</text>
+  <text x="690" y="216" fill="#555">error^2 = sum of sigma^2</text>
+</svg></p>
+<hr />
+<h2>The math, step by step</h2>
+<p>Notation: vectors are columns unless stated otherwise. $V$ is the vocabulary size (or number of classes). $\log$ is the natural log, so information is measured in nats; divide by $\ln 2$ for bits. All numbers below were computed with numpy.</p>
+<h3>0.1 Softmax</h3>
+<p><strong>Definition.</strong> For logits $z\in\mathbb{R}^V$:</p>
+<p>$$
+p_i = \mathrm{softmax}(z)_i = \frac{e^{z_i}}{\sum_{j=1}^{V} e^{z_j}}, \qquad p\in\Delta^{V-1}\ \ (p_i>0,\ \textstyle\sum_i p_i = 1).
+$$</p>
+<p><strong>Toy example.</strong> $z=(2,1,0.1)$ gives $p=(0.6590,\ 0.2424,\ 0.0986)$.</p>
+<p><strong>Shift invariance.</strong> For any scalar $c$, $\mathrm{softmax}(z + c\mathbf{1}) = \mathrm{softmax}(z)$, because</p>
+<p>$$
+\frac{e^{z_i+c}}{\sum_j e^{z_j+c}} = \frac{e^{c}e^{z_i}}{e^{c}\sum_j e^{z_j}} = \frac{e^{z_i}}{\sum_j e^{z_j}}.
+$$</p>
+<p>Numerically, $\mathrm{softmax}(z+100) = (0.6590, 0.2424, 0.0986)$, the same as before. Two consequences:
+- Softmax only sees <strong>differences</strong> of logits. For two classes, $\mathrm{softmax}(z)_1 = \sigma(z_1 - z_2)$, the logistic sigmoid.
+- Implementations subtract $\max_j z_j$ before exponentiating so that nothing overflows. The answer is unchanged.</p>
+<p><strong>Jacobian.</strong> Shapes: $p, z\in\mathbb{R}^V$ and $J = \partial p/\partial z \in \mathbb{R}^{V\times V}$. Derivation, case by case. For $i=j$, the quotient rule gives</p>
+<p>$$
+\frac{\partial p_i}{\partial z_i} = \frac{e^{z_i}S - e^{z_i}e^{z_i}}{S^2} = p_i - p_i^2,\qquad S=\textstyle\sum_k e^{z_k}.
+$$</p>
+<p>For $i\neq j$, only the denominator depends on $z_j$:</p>
+<p>$$
+\frac{\partial p_i}{\partial z_j} = -\frac{e^{z_i}e^{z_j}}{S^2} = -p_ip_j.
+$$</p>
+<p>Together:</p>
+<p>$$
+J = \mathrm{diag}(p) - p\,p^\top .
+$$</p>
+<p>For the toy $z$, the matrix below agrees with a finite-difference check to $8\times10^{-11}$:</p>
+<p>$$
+J=\begin{pmatrix}0.2247&amp;-0.1598&amp;-0.0650\\-0.1598&amp;0.1837&amp;-0.0239\\-0.0650&amp;-0.0239&amp;0.0889\end{pmatrix}.
+$$</p>
+<p>Properties to remember: $J$ is symmetric and positive semi-definite, and every row sums to 0, so $J\mathbf{1}=0$. That is shift invariance again, now in differential form: moving every logit by the same amount changes nothing. $J$ also has rank at most $V-1$.</p>
+<p><strong>Log-sum-exp (LSE).</strong> $\mathrm{LSE}(z) = \log\sum_j e^{z_j}$. It is the log of the softmax normaliser, so $\log p_i = z_i - \mathrm{LSE}(z)$. Two facts:
+- $\nabla_z \mathrm{LSE}(z) = p$. Softmax is the gradient of LSE.
+- $\max_j z_j \le \mathrm{LSE}(z) \le \max_j z_j + \log V$. LSE is a "soft max". Toy: $2.0 \le 2.417 \le 3.099$.</p>
+<p>Stable computation: $\mathrm{LSE}(z) = m + \log\sum_j e^{z_j - m}$ with $m = \max_j z_j$. For $z=(1000,1001,1002)$ the naive formula returns <code>inf</code>, while the stable one returns $1002.4076$.</p>
+<p><strong>Temperature.</strong> $p^{(T)} = \mathrm{softmax}(z/T)$. Computed for the toy logits:</p>
+<table>
+<thead>
+<tr>
+<th>$T$</th>
+<th>$p^{(T)}$</th>
+<th>entropy (nats)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.01</td>
+<td>(1.000, 3.7e-44, 3.0e-83)</td>
+<td>about 0</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>(0.8638, 0.1169, 0.0193)</td>
+<td>0.454</td>
+</tr>
+<tr>
+<td>1</td>
+<td>(0.6590, 0.2424, 0.0986)</td>
+<td>0.847</td>
+</tr>
+<tr>
+<td>2</td>
+<td>(0.5017, 0.3043, 0.1940)</td>
+<td>1.026</td>
+</tr>
+<tr>
+<td>10</td>
+<td>(0.3661, 0.3312, 0.3027)</td>
+<td>1.096</td>
+</tr>
+<tr>
+<td>100</td>
+<td>(0.3366, 0.3332, 0.3302)</td>
+<td>about $\log 3 = 1.0986$</td>
+</tr>
+</tbody>
+</table>
+<p>As $T\to 0$ the distribution approaches one-hot on the argmax (greedy decoding). As $T\to\infty$ it approaches uniform. Temperature never changes the <strong>ranking</strong> of tokens, only how peaked the distribution is. Nucleus Sampling (Holtzman et al., Sec. 3.3) discusses temperature as a way to shift mass away from the tail, and notes that it costs diversity.</p>
+<h3>0.2 Cross-entropy, NLL, perplexity</h3>
+<p><strong>Cross-entropy between distributions.</strong> For a true distribution $p$ and a model $q$:</p>
+<p>$$
+H(p,q) = -\sum_i p_i \log q_i = \mathbb{E}_{x\sim p}[-\log q(x)].
+$$</p>
+<p><strong>NLL of one label.</strong> When $p$ is one-hot on the correct class $y$, $H(p,q) = -\log q_y$. That is the negative log-likelihood. For a sequence $x_{1:N}$ the language-model loss is the per-token average:</p>
+<p>$$
+\mathcal{L} = -\frac{1}{N}\sum_{t=1}^N \log q_\theta(x_t \mid x_{&lt;t}).
+$$</p>
+<p>BERT's masked-LM loss is the same expression averaged over masked positions only. MiniLLM's SFT phase uses it on instruction-response pairs.</p>
+<p><strong>Gradient of softmax plus CE with respect to the logits.</strong> With $q=\mathrm{softmax}(z)$ and one-hot $y$, $\mathcal{L} = -\log q_y = -z_y + \mathrm{LSE}(z)$. Then</p>
+<p>$$
+\frac{\partial \mathcal{L}}{\partial z_j} = -\mathbb{1}[j=y] + q_j \quad\Longrightarrow\quad \nabla_z \mathcal{L} = q - e_y .
+$$</p>
+<p>Toy, target <code>cat</code>: $\mathcal{L}=0.4170$ and $\nabla_z\mathcal{L} = (-0.3410,\ 0.2424,\ 0.0986)$. The correct logit is pushed up. Each wrong logit is pushed down in proportion to the probability the model wrongly gave it. The gradient components sum to zero, as shift invariance requires.</p>
+<p><strong>Perplexity.</strong></p>
+<p>$$
+\mathrm{PPL} = \exp(\mathcal{L}) = \Big(\prod_{t=1}^N q(x_t\mid x_{&lt;t})\Big)^{-1/N},
+$$</p>
+<p>the inverse geometric mean of the token probabilities. Example: token probabilities $(0.5, 0.25, 0.125, 0.5)$ give mean NLL $1.2130$, so $\mathrm{PPL}=3.3636$. The model is "as uncertain as a fair 3.36-sided die". A uniform model over $V$ words has $\mathrm{PPL}=V$. A mean loss of 2.0 nats is $\mathrm{PPL}=e^2=7.389$. The same loss is $2.885$ bits, and $2^{2.885}=7.389$: perplexity does not depend on the log base. Nucleus Sampling (Sec. 4.2) compares the perplexity of <em>generated</em> text with that of human text. Very low perplexity there signals repetitive, degenerate text, not good text.</p>
+<h3>0.3 Entropy</h3>
+<p>$$
+H(p) = -\sum_i p_i\log p_i = \mathbb{E}_{x\sim p}[-\log p(x)] .
+$$</p>
+<p>It is the expected surprise under the distribution itself, and $0 \le H(p)\le \log V$. The minimum is reached by a one-hot distribution, the maximum by the uniform one (proof in the next section). Examples: uniform over 4 outcomes gives $H=1.3863$ nats, which is 2 bits. $(0.7, 0.2, 0.1)$ gives $0.8018$ nats, or 1.157 bits. $\mathrm{Bern}(0.9)$ gives $0.3251$ nats.</p>
+<p>The temperature table above shows entropy rising monotonically with $T$. In the RL chapters (DeepSeek-R1, GRPO), falling policy entropy, or "entropy collapse", is the warning sign that exploration has died.</p>
+<h3>0.4 KL divergence</h3>
+<p>$$
+\mathrm{KL}(p\Vert q) = \sum_i p_i\log\frac{p_i}{q_i} = \mathbb{E}_{x\sim p}\Big[\log\frac{p(x)}{q(x)}\Big].
+$$</p>
+<p><strong>Decomposition:</strong></p>
+<p>$$
+H(p,q) = H(p) + \mathrm{KL}(p\Vert q).
+$$</p>
+<p>Cross-entropy is the irreducible surprise $H(p)$ plus an "extra cost" for using $q$ instead of $p$. Since $H(p)$ does not depend on $q$, <strong>minimising cross-entropy in $q$ is the same as minimising forward KL.</strong> Standard word-level KD with teacher $p$ is therefore forward-KL distillation, which is the starting point of the MiniLLM chapter.</p>
+<p><strong>Asymmetry: the course's own numeric example</strong> (the MiniLLM slides). Take $p=(0.70, 0.25, 0.05)$ and $q=(0.40, 0.40, 0.20)$:</p>
+<table>
+<thead>
+<tr>
+<th>$i$</th>
+<th>$p_i$</th>
+<th>$q_i$</th>
+<th>$p_i\log(p_i/q_i)$</th>
+<th>$q_i\log(q_i/p_i)$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0.70</td>
+<td>0.40</td>
+<td>0.3917</td>
+<td>-0.2238</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0.25</td>
+<td>0.40</td>
+<td>-0.1175</td>
+<td>0.1880</td>
+</tr>
+<tr>
+<td>3</td>
+<td>0.05</td>
+<td>0.20</td>
+<td>-0.0693</td>
+<td>0.2773</td>
+</tr>
+<tr>
+<td>sum</td>
+<td></td>
+<td></td>
+<td>$\mathrm{KL}(p\Vert q)=0.2049$</td>
+<td>$\mathrm{KL}(q\Vert p)=0.2414$</td>
+</tr>
+</tbody>
+</table>
+<p>Individual terms can be negative. Only the sum is guaranteed to be $\ge 0$. Check: $H(p,q)=0.9509 = H(p)+\mathrm{KL}(p\Vert q)$.</p>
+<p><strong>Forward vs reverse as objectives for a student $q_\theta$ and teacher $p$:</strong>
+- Forward: $\min_\theta \mathrm{KL}(p\Vert q_\theta) = \min_\theta \mathbb{E}_{y\sim p}[-\log q_\theta(y)] + \text{const}$. Samples come from the <strong>teacher</strong>. This is ordinary supervised learning, so it is easy.
+- Reverse: $\min_\theta \mathrm{KL}(q_\theta\Vert p) = \min_\theta \mathbb{E}_{y\sim q_\theta}[\log q_\theta(y) - \log p(y)]$. Samples come from the <strong>student itself</strong>, and the distribution being sampled depends on $\theta$. That is why MiniLLM needs the policy gradient (Sec. 0.6).</p>
+<p><strong>Mode-covering vs mode-seeking, with numbers.</strong> Teacher $p = (0.45, 0.05, 0.05, 0.45)$ has two modes, at outcomes 1 and 4. Three candidate students:</p>
+<table>
+<thead>
+<tr>
+<th>student $q$</th>
+<th>forward $\mathrm{KL}(p\Vert q)$</th>
+<th>reverse $\mathrm{KL}(q\Vert p)$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>cover: $(0.25,0.25,0.25,0.25)$</td>
+<td><strong>0.368</strong> (best)</td>
+<td>0.511</td>
+</tr>
+<tr>
+<td>one mode: $(0.85,0.05,0.05,0.05)$</td>
+<td>0.703</td>
+<td><strong>0.431</strong> (best)</td>
+</tr>
+<tr>
+<td>between modes: $(0.1,0.4,0.4,0.1)$</td>
+<td>1.146</td>
+<td>1.363</td>
+</tr>
+</tbody>
+</table>
+<p>Forward KL prefers the spread-out student. Reverse KL prefers the student that commits to one real mode. Both hate the student that sits in the valley. If $q$ assigns exactly 0 to outcome 4, the forward KL is $+\infty$. Reverse KL can stay finite: $\mathrm{KL}((0.5,0.5,0,0)\Vert p) = 1.204$.</p>
+<p><strong>KL estimator used in GRPO</strong> (see the DeepSeekMath chapter). With $\rho = \pi_{\text{ref}}(o)/\pi_\theta(o)$ for a sampled token $o\sim\pi_\theta$, the per-sample estimator is</p>
+<p>$$
+\hat k = \rho - \log\rho - 1 .
+$$</p>
+<p>It is always $\ge 0$ because $x - 1 \ge \log x$, and it is unbiased for $\mathrm{KL}(\pi_\theta\Vert\pi_{\text{ref}})$ because $\mathbb{E}_{\pi_\theta}[\rho]=1$. Numerically, with $\pi_\theta=(0.7,0.25,0.05)$ and $\pi_{\text{ref}}=(0.4,0.4,0.2)$, the per-outcome values are $(0.131, 0.130, 1.614)$ and their $\pi_\theta$-weighted mean is $0.2049 = \mathrm{KL}(\pi_\theta\Vert\pi_{\text{ref}})$ exactly.</p>
+<h3>0.5 Expectations and variance</h3>
+<ul>
+<li>Linearity: $\mathbb{E}[aX+bY] = a\mathbb{E}X + b\mathbb{E}Y$. This holds always, with or without independence.</li>
+<li>$\mathrm{Var}(X) = \mathbb{E}[X^2] - (\mathbb{E}X)^2$, and $\mathrm{Var}(aX+c)=a^2\mathrm{Var}(X)$.</li>
+<li>For independent $X,Y$: $\mathrm{Var}(X+Y) = \mathrm{Var}X+\mathrm{Var}Y$, and $\mathbb{E}[XY]=\mathbb{E}X\,\mathbb{E}Y$.</li>
+</ul>
+<p><strong>Variance of the sample mean.</strong> For i.i.d. $X_1,\dots,X_N$ with variance $\sigma^2$, $\bar X = \frac1N\sum X_n$ has</p>
+<p>$$
+\mathbb{E}\bar X = \mu,\qquad \mathrm{Var}(\bar X) = \frac{\sigma^2}{N},\qquad \mathrm{SE} = \frac{\sigma}{\sqrt N}.
+$$</p>
+<p>Example: rewards $\sim\mathrm{Bern}(0.3)$ have $\sigma^2=0.21$. A group of $N=16$ rollouts gives $\mathrm{Var}(\bar X)=0.013125$ and SE $=0.1146$; a simulation with 200k repetitions gives $0.01318$. To halve the noise you need four times as many samples. This is why variance reduction (baselines) matters so much in RL: it is far cheaper than drawing more rollouts.</p>
+<p><strong>Bridge to attention (Attention Is All You Need, Sec. 3.2.1).</strong> If $q,k\in\mathbb{R}^{d_k}$ have i.i.d. entries with mean 0 and variance 1, then $q\cdot k=\sum_{i=1}^{d_k} q_ik_i$ is a sum of $d_k$ independent terms, each with variance 1, so $\mathrm{Var}(q\cdot k) = d_k$. Simulated with $d_k=64$: variance $63.87$, and $0.998$ after dividing by $\sqrt{64}=8$. Without the scaling, logits with standard deviation 8 push softmax into its saturated, near one-hot region. There the Jacobian $\mathrm{diag}(p)-pp^\top$ is almost zero, so gradients vanish.</p>
+<h3>0.6 The log-derivative trick and REINFORCE (statements; proofs in the next section)</h3>
+<p><strong>Problem.</strong> We want $\nabla_\theta J(\theta)$ for $J(\theta)=\mathbb{E}_{x\sim p_\theta}[f(x)]$, where $f$ (a reward) is a black box, possibly not differentiable or not even continuous.</p>
+<p><strong>Log-derivative (score-function) identity:</strong></p>
+<p>$$
+\nabla_\theta J(\theta) = \mathbb{E}_{x\sim p_\theta}\big[f(x)\,\nabla_\theta\log p_\theta(x)\big].
+$$</p>
+<p>This turns the gradient of an expectation into an expectation we can estimate by sampling: $\hat g = \frac1N\sum_n f(x_n)\nabla_\theta\log p_\theta(x_n)$.</p>
+<p><em>Sanity check in code.</em> For $x\sim\mathcal N(\mu,1)$ and $f(x)=x^2$, $J=\mu^2+1$, so $\nabla_\mu J = 2\mu = 3$ at $\mu=1.5$. The score is $\nabla_\mu\log p = x-\mu$. The Monte Carlo average of $x^2(x-\mu)$ over $10^6$ samples gives $2.998$.</p>
+<p><strong>Policy gradient for sequences (REINFORCE).</strong> A trajectory $\tau=(s_0,a_0,r_0,s_1,a_1,\dots)$ has probability $p_\theta(\tau) = \rho(s_0)\prod_t \pi_\theta(a_t\mid s_t)P(s_{t+1}\mid s_t,a_t)$. Then</p>
+<p>$$
+\nabla_\theta J = \mathbb{E}_{\tau\sim p_\theta}\Big[\sum_{t}\nabla_\theta\log\pi_\theta(a_t\mid s_t)\; G_t\Big],\qquad G_t=\sum_{k\ge t}\gamma^{k-t} r_k .
+$$</p>
+<p>The environment dynamics $P$ have dropped out completely, and only "reward-to-go" $G_t$ multiplies step $t$. For an LLM, the state $s_t$ is the prompt plus the tokens generated so far, the action $a_t$ is the next token, and $\pi_\theta$ is the model's softmax.</p>
+<p><strong>Softmax-policy score.</strong> For $\pi=\mathrm{softmax}(\theta)$ over actions, $\nabla_\theta\log\pi(a) = e_a - \pi$, the same "one-hot minus probabilities" pattern as the CE gradient. A REINFORCE step on a sampled action is therefore literally a cross-entropy step toward that action, scaled by its reward.</p>
+<h3>0.7 Baselines</h3>
+<p>For any $b$ that does not depend on the sampled action:</p>
+<p>$$
+\nabla_\theta J = \mathbb{E}\big[(f(x)-b)\,\nabla_\theta\log p_\theta(x)\big].
+$$</p>
+<p>The estimator stays unbiased while its variance changes (proof below). In sequential form, $b=b(s_t)$ may depend on the state but not on $a_t$. The natural choice $b(s)=V^\pi(s)$ turns $G_t - b$ into the <strong>advantage</strong> (Sec. 0.12).</p>
+<p><strong>Numeric demo: a 3-armed bandit.</strong> Uniform policy $\pi=(1/3,1/3,1/3)$ and deterministic rewards $r=(10,11,12)$. The single-sample estimator is $\hat g = (r_a - b)(e_a-\pi)$, and its mean is $(-0.333, 0, 0.333)$ for every $b$. Its total variance (trace of the covariance), computed exactly:</p>
+<table>
+<thead>
+<tr>
+<th>baseline $b$</th>
+<th>mean of $\hat g$</th>
+<th>total variance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>$(-0.333, 0, 0.333)$</td>
+<td>80.89</td>
+</tr>
+<tr>
+<td>5</td>
+<td>same</td>
+<td>24.22</td>
+</tr>
+<tr>
+<td>20</td>
+<td>same</td>
+<td>54.22</td>
+</tr>
+<tr>
+<td>11 $=\mathbb{E}_\pi[r]$</td>
+<td>same</td>
+<td><strong>0.222</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Removing a constant offset of 10 in the rewards cut the variance by a factor of about 360. With $b=0$, every sampled arm gets pushed up, because all rewards are positive. The signal "arm 3 is better than arm 1" is buried under that common push. With a non-uniform policy $\pi=(0.665,0.245,0.090)$ the same story holds: variance falls from 59.34 to 0.282 when $b=V=10.42$.</p>
+<p><strong>But $b=\mathbb{E}[r]$ is not always optimal.</strong> Two arms, $\pi=(0.8,0.2)$, $r=(1,0)$: $b=0$ gives variance $0.0128$, while $b=\mathbb{E}r=0.8$ gives $0.1152$, which is <em>worse</em>. The variance-optimal constant baseline (derived below) is</p>
+<p>$$
+b^*=\frac{\mathbb{E}[f\,\Vert\nabla\log p\Vert^2]}{\mathbb{E}[\Vert\nabla\log p\Vert^2]},
+$$</p>
+<p>which here is $0.2$ and gives variance 0, because this bandit has a one-dimensional gradient. In practice people use $V(s)$ or a group mean because it is close enough and easy to get.</p>
+<h3>0.8 Importance sampling</h3>
+<p>We want $\mu = \mathbb{E}_{x\sim p}[f(x)]$ but can only sample from $q$ (an older policy, or a teacher-student mixture). As long as $q(x)>0$ wherever $p(x)f(x)\neq 0$:</p>
+<p>$$
+\mu = \sum_x q(x)\frac{p(x)}{q(x)}f(x) = \mathbb{E}_{x\sim q}[w(x)f(x)],\qquad w(x)=\frac{p(x)}{q(x)} .
+$$</p>
+<p>Estimator: $\hat\mu = \frac1N\sum_n w(x_n)f(x_n)$ with $x_n\sim q$. It is unbiased, with per-sample variance</p>
+<p>$$
+\mathrm{Var}_q(wf) = \mathbb{E}_q[w^2f^2]-\mu^2 = \sum_x\frac{p(x)^2f(x)^2}{q(x)}-\mu^2 .
+$$</p>
+<p><strong>Numeric example.</strong> $p=(0.5,0.3,0.2)$, $f=(1,2,10)$, so $\mu=3.1$:</p>
+<table>
+<thead>
+<tr>
+<th>proposal $q$</th>
+<th>weights $w$</th>
+<th>per-sample variance</th>
+<th>MC estimate, $N=10^4$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$q=p$ (plain MC)</td>
+<td>(1, 1, 1)</td>
+<td>12.09</td>
+<td>3.175</td>
+</tr>
+<tr>
+<td>uniform</td>
+<td>(1.5, 0.9, 0.6)</td>
+<td>4.22</td>
+<td>3.107</td>
+</tr>
+<tr>
+<td>bad: $(0.8, 0.15, 0.05)$</td>
+<td>(0.625, 2, 4)</td>
+<td>73.10</td>
+<td>3.022</td>
+</tr>
+<tr>
+<td>optimal $q\propto pf=(0.161,0.194,0.645)$</td>
+<td>(3.1, 1.55, 0.31)</td>
+<td>0</td>
+<td>3.100</td>
+</tr>
+</tbody>
+</table>
+<p>Lessons:
+1. IS can <strong>beat</strong> plain Monte Carlo, if $q$ oversamples where $|f|p$ is large.
+2. A $q$ that under-samples important regions creates huge weights and huge variance. The estimator is still unbiased, just useless.
+3. When $p$ and $q$ are distant policies, the ratios $w$ explode. That is why PPO and GRPO <strong>clip</strong> the ratio $\pi_\theta/\pi_{\text{old}}$ to $[1-\epsilon,1+\epsilon]$. For example, $\pi_{\text{old}}(a)=0.2$ and $\pi_\theta(a)=0.3$ give ratio $1.5$, which is clipped to $1.2$ at $\epsilon=0.2$. MiniLLM (Sec. 2.2, Eqs. 4 and 5) samples from the mixture $\tilde p=\alpha p+(1-\alpha)q_\theta$ and corrects with importance weights. The exact weight $w_t=\prod_{t'\le t}q_\theta/\tilde p$ is a product over time steps, and the paper notes that its variance accumulates step by step. MiniLLM therefore approximates it with the single-token ratio $q_\theta(y_t\mid\cdot)/\tilde p(y_t\mid\cdot)$, trading a little bias for much lower variance, and adds PPO-style clipping on top.</p>
+<h3>0.9 Linear algebra for LoRA</h3>
+<p><strong>Rank.</strong> $\mathrm{rank}(M)$ is the number of linearly independent rows, which always equals the number of independent columns. It is also the dimension of the column space and the number of nonzero singular values. Example from the PEFT slides: $M=\begin{pmatrix}1&amp;2\\2&amp;4\\3&amp;6\end{pmatrix}$ has rank 1, since every row is a multiple of $(1,2)$. $I_3$ has rank 3.</p>
+<p><strong>Key inequality.</strong> For $B\in\mathbb{R}^{d\times r}$ and $A\in\mathbb{R}^{r\times k}$, $\mathrm{rank}(BA)\le\min(\mathrm{rank}B,\mathrm{rank}A)\le r$, because every column of $BA$ is a combination of the $r$ columns of $B$. <strong>So LoRA's update $\Delta W = BA$ can never have rank above $r$.</strong></p>
+<p><strong>SVD.</strong> Every real $M\in\mathbb{R}^{d\times k}$ factors as</p>
+<p>$$
+M = U\Sigma V^\top=\sum_{i=1}^{\mathrm{rank}M}\sigma_i u_iv_i^\top ,
+$$</p>
+<p>with $U\in\mathbb{R}^{d\times d}$ and $V\in\mathbb{R}^{k\times k}$ orthogonal, and $\Sigma$ diagonal with $\sigma_1\ge\sigma_2\ge\dots\ge0$. Example: $A=\begin{pmatrix}3&amp;2&amp;2\\2&amp;3&amp;-2\end{pmatrix}$ has $\sigma=(5,3)$ and rank 2.</p>
+<p><strong>Eckart-Young-Mirsky theorem</strong> (statement). Let $M_r=\sum_{i\le r}\sigma_iu_iv_i^\top$ be the truncated SVD. Among all matrices of rank $\le r$, $M_r$ is the closest to $M$ in both the Frobenius and spectral norms:</p>
+<p>$$
+\min_{\mathrm{rank}X\le r}\Vert M-X\Vert_F = \Vert M-M_r\Vert_F=\sqrt{\textstyle\sum_{i>r}\sigma_i^2},\qquad
+\min_{\mathrm{rank}X\le r}\Vert M-X\Vert_2=\sigma_{r+1}.
+$$</p>
+<p>Example: $A_1 = 5u_1v_1^\top=\begin{pmatrix}2.5&amp;2.5&amp;0\\2.5&amp;2.5&amp;0\end{pmatrix}$, with $\Vert A-A_1\Vert_F = \Vert A-A_1\Vert_2 = 3=\sigma_2$. A random rank-1 matrix, even optimally scaled, gave error 5.82. If the singular values are $(10,4,2,1)$, the best rank-2 approximation has Frobenius error $\sqrt{4+1}=2.236$ and keeps $116/121 = 95.9\%$ of the energy $\sum\sigma_i^2$.</p>
+<p><em>Why LoRA cares.</em> LoRA's hypothesis (Sec. 4.1 of that paper) is that the <em>fine-tuning update</em> $\Delta W$ has low "intrinsic rank". In SVD terms, its singular values fall off quickly, so a rank-$r$ $BA$ loses little. LoRA's Sec. 7 analyses the subspaces of learned $\Delta W$ using singular vectors; see the LoRA chapter.</p>
+<p><strong>Parameter counting.</strong> A full update of $W_0\in\mathbb{R}^{d\times k}$ trains $dk$ numbers. LoRA trains $r(d+k)$. The ratio is $dk/(r(d+k))$, which for square $d=k$ is $d/(2r)$. Numbers (from the PEFT slides, recomputed):
+- One $4096\times4096$ matrix at $r=8$: $16{,}777{,}216$ vs $65{,}536$, a <strong>256x</strong> reduction.
+- $W_Q,W_K,W_V,W_O$ in all 32 layers of a $d=4096$ model: $32\times4\times65{,}536=8{,}388{,}608$, which is $0.124\%$ of 6.74B.
+- LoRA paper formula: $|\Theta| = 2\times\hat L_{\text{LoRA}}\times d_{\text{model}}\times r$. GPT-3 with $d_{\text{model}}=12{,}288$, 96 layers, LoRA on $W_q,W_v$ ($\hat L_{\text{LoRA}}=192$) and $r=4$ gives $18{,}874{,}368$, which matches the paper's "18M" budget (Sec. 7.1).</p>
+<p><strong>Initialisation and merging.</strong> $B=0$ and $A$ is random, so $BA=0$ at step 0 and training starts exactly at the pretrained model. After training, $W'=W_0+\frac{\alpha}{r}BA$ is merged into the weights, so inference has no extra latency.</p>
+<h3>0.10 Matrix calculus: gradient of a linear layer</h3>
+<p>Layer: $Y = XW + \mathbf{1}b^\top$, with $X\in\mathbb{R}^{n\times d}$ (a batch of $n$ rows), $W\in\mathbb{R}^{d\times m}$, $b\in\mathbb{R}^m$, $Y\in\mathbb{R}^{n\times m}$. Let the upstream gradient be $G=\partial\mathcal{L}/\partial Y\in\mathbb{R}^{n\times m}$. Then</p>
+<p>$$
+\frac{\partial\mathcal{L}}{\partial W} = X^\top G\ \ (d\times m),\qquad
+\frac{\partial\mathcal{L}}{\partial b} = G^\top\mathbf{1} = \textstyle\sum_{\text{rows}} G\ \ (m),\qquad
+\frac{\partial\mathcal{L}}{\partial X} = G\,W^\top\ \ (n\times d).
+$$</p>
+<p>Mnemonic: <strong>the shapes force the answer</strong>. $\partial\mathcal{L}/\partial W$ must be $d\times m$, and the only way to make that from $X$ ($n\times d$) and $G$ ($n\times m$) is $X^\top G$.</p>
+<p><strong>Numeric check.</strong> $X=\begin{pmatrix}1&amp;2&amp;0\\0&amp;1&amp;-1\end{pmatrix}$, $W=\begin{pmatrix}1&amp;0\\0&amp;1\\1&amp;1\end{pmatrix}$, $b=(0,1)$, target $T=\begin{pmatrix}1&amp;1\\0&amp;0\end{pmatrix}$, and $\mathcal{L}=\tfrac12\Vert Y-T\Vert_F^2$. Then $Y=\begin{pmatrix}1&amp;3\\-1&amp;1\end{pmatrix}$, $G=Y-T=\begin{pmatrix}0&amp;2\\-1&amp;1\end{pmatrix}$ and $\mathcal{L}=3$. The formulas give</p>
+<p>$$
+X^\top G=\begin{pmatrix}0&amp;2\\-1&amp;5\\1&amp;-1\end{pmatrix},\quad \partial b=(-1,3),\quad GW^\top=\begin{pmatrix}0&amp;2&amp;2\\-1&amp;1&amp;0\end{pmatrix}.
+$$</p>
+<p>Central finite differences reproduce $X^\top G$ exactly.</p>
+<p><strong>LoRA application.</strong> With $h = xW_0 + s\,xBA$ (row-vector convention, $s=\alpha/r$, $B\in\mathbb{R}^{d\times r}$, $A\in\mathbb{R}^{r\times m}$), apply the rule twice. Writing $u = xB$ (shape $1\times r$), we get $\partial\mathcal{L}/\partial A = s\,u^\top g$ and $\partial\mathcal{L}/\partial B = s\,x^\top (g A^\top)$, where $g = \partial\mathcal{L}/\partial h$. $W_0$ receives no update, so no optimizer state is stored for it. At initialisation $B=0$, so $u=0$ and $\partial\mathcal{L}/\partial A = 0$, but $\partial\mathcal{L}/\partial B = s\,x^\top gA^\top \neq 0$. $B$ moves first, which breaks the symmetry. This is why one of the two matrices must start random.</p>
+<h3>0.11 Adam</h3>
+<p>Given gradient $g_t$ at step $t$, with hyperparameters $\eta$, $\beta_1=0.9$, $\beta_2=0.999$, $\epsilon=10^{-8}$ (Kingma and Ba, Algorithm 1). All operations are elementwise.</p>
+<p>$$
+\begin{aligned}
+m_t &amp;= \beta_1 m_{t-1} + (1-\beta_1) g_t &amp;&amp;\text{(EMA of gradient, the momentum)}\\
+v_t &amp;= \beta_2 v_{t-1} + (1-\beta_2) g_t^2 &amp;&amp;\text{(EMA of squared gradient)}\\
+\hat m_t &amp;= m_t/(1-\beta_1^t),\quad \hat v_t = v_t/(1-\beta_2^t) &amp;&amp;\text{(bias correction)}\\
+\theta_t &amp;= \theta_{t-1} - \eta\,\hat m_t/(\sqrt{\hat v_t}+\epsilon).
+\end{aligned}
+$$</p>
+<p><strong>Trace</strong> with $\eta=0.1$, $\theta_0=1$ and gradients $1.0, 0.5, -0.2$:</p>
+<table>
+<thead>
+<tr>
+<th>$t$</th>
+<th>$g_t$</th>
+<th>$m_t$</th>
+<th>$v_t$</th>
+<th>$\hat m_t$</th>
+<th>$\hat v_t$</th>
+<th>step</th>
+<th>$\theta_t$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1.0</td>
+<td>0.1</td>
+<td>0.001</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>0.1000</td>
+<td>0.9000</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0.5</td>
+<td>0.14</td>
+<td>0.001249</td>
+<td>0.7368</td>
+<td>0.6248</td>
+<td>0.0932</td>
+<td>0.8068</td>
+</tr>
+<tr>
+<td>3</td>
+<td>-0.2</td>
+<td>0.106</td>
+<td>0.001288</td>
+<td>0.3911</td>
+<td>0.4297</td>
+<td>0.0597</td>
+<td>0.7471</td>
+</tr>
+</tbody>
+</table>
+<p>Three observations, all verified in code:
+1. <strong>The first step always has size $\eta$</strong>, whatever $g_1$ is: $\hat m_1/\sqrt{\hat v_1} = g_1/|g_1| = \pm1$.
+2. <strong>Scale invariance.</strong> Multiplying every gradient by 1000 gives the identical trajectory. Adam is a per-coordinate, sign-like method with a trust region of roughly $\eta$.
+3. At step 3 the gradient was negative, but $\theta$ still went <em>down</em>, because momentum $\hat m_3>0$. Plain SGD would have stepped by $+0.02$, moving $\theta$ up.</p>
+<p>Without bias correction the first step would be $\eta\cdot0.1/\sqrt{0.001} = 3.16\,\eta$, because both EMAs start at 0 and $v$ is biased toward 0 much more strongly than $m$.</p>
+<h3>0.12 RL vocabulary (the bridge to the RL chapters)</h3>
+<ul>
+<li><strong>MDP</strong> $(\mathcal S,\mathcal A,P,R,\gamma)$: states, actions, transition probabilities $P(s'\mid s,a)$, reward $R(s,a)$, and discount $\gamma\in[0,1]$. For LLM fine-tuning the state is the prompt plus the tokens so far, the action is the next token (or a whole tool call in agent settings), transitions are deterministic concatenation, and the reward is usually sparse and arrives at the end (a correct final answer, unit tests passing).</li>
+<li><strong>Policy</strong> $\pi_\theta(a\mid s)$: the LLM's softmax.</li>
+<li><strong>Return</strong> $G_t=\sum_{k\ge0}\gamma^kr_{t+k}$. Example: rewards $(0,0,1)$ with $\gamma=0.9$ give $G=(0.81, 0.9, 1.0)$. With $\gamma=0.99$, a reward 10 steps after $t$ (at $t+9$) is worth $0.99^9=0.914$ at time $t$.</li>
+<li><strong>Value</strong> $V^\pi(s)=\mathbb{E}_\pi[G_t\mid s_t=s]$. <strong>Action value</strong> $Q^\pi(s,a)=\mathbb{E}_\pi[G_t\mid s_t=s,a_t=a]$. Note $V^\pi(s)=\sum_a\pi(a\mid s)Q^\pi(s,a)$.</li>
+<li><strong>Advantage</strong> $A^\pi(s,a) = Q^\pi(s,a)-V^\pi(s)$: how much better $a$ is than the policy's average action. Example: $\pi=(0.6,0.4)$ and $Q=(1,3)$ give $V=1.8$ and $A=(-0.8,+1.2)$, and $\mathbb{E}_\pi[A]=0$ always.</li>
+<li><strong>Group-relative advantage (GRPO, DeepSeekMath chapter).</strong> No value network. Sample $G$ answers to the same prompt, score them $r_1..r_G$, and set $\hat A_i = (r_i-\mathrm{mean}(r))/\mathrm{std}(r)$. Rewards $(1,0,0,1)$ give $(1,-1,-1,1)$ with the population std; with the sample std (ddof=1) they give $\pm0.866$. Check that chapter for which convention the paper uses. One correct answer out of four, $(1,0,0,0)$, gives $(1.732,-0.577,-0.577,-0.577)$: rare successes get large positive advantage. If all answers score the same, std is 0 and the group carries no learning signal.</li>
+<li><strong>On-policy vs off-policy.</strong> On-policy methods use samples from the current $\pi_\theta$. Reusing samples from $\pi_{\text{old}}$ requires importance ratios, usually clipped (PPO, GRPO).</li>
+</ul>
+<hr />
+<h2>Why it works: proofs &amp; intuitions</h2>
+<h3>P1. Softmax plus CE gives $q - e_y$, and why that is well behaved</h3>
+<p>$\mathcal{L}(z) = \mathrm{LSE}(z) - z_y$ and $\nabla\mathrm{LSE} = \mathrm{softmax}$ (differentiate $\log\sum_j e^{z_j}$: $\partial/\partial z_k = e^{z_k}/\sum_je^{z_j}$). So $\nabla\mathcal{L}=q-e_y$. Every component lies in $(-1,1)$, so the gradient never blows up. Its Hessian is $J=\mathrm{diag}(q)-qq^\top\succeq0$, so the loss is convex in the logits. Contrast this with squared error on probabilities, whose gradient picks up a factor of $J$ that goes to 0 when the model is confidently wrong.</p>
+<h3>P2. Bounds on LSE, and the temperature limits</h3>
+<p>Let $m=\max_j z_j$. Then $e^m\le\sum_je^{z_j}\le Ve^m$, and taking logs gives $m\le\mathrm{LSE}(z)\le m+\log V$.</p>
+<p>Temperature: $T\,\mathrm{LSE}(z/T)\in[m, m+T\log V]\to m$ as $T\to0$. In the softmax, $p_i^{(T)}/p_{i^*}^{(T)} = e^{(z_i-z_{i^*})/T}\to0$ for every non-max $i$, so $p^{(T)}\to e_{i^*}$. As $T\to\infty$, $z/T\to0$, so $p^{(T)}\to\mathrm{softmax}(0)=$ uniform. Ranking is preserved because $x\mapsto x/T$ is increasing for $T>0$.</p>
+<h3>P3. Gibbs' inequality: $\mathrm{KL}(p\Vert q)\ge0$, with equality iff $p=q$ (via Jensen)</h3>
+<p>Jensen: for concave $\phi$, $\mathbb{E}[\phi(X)]\le\phi(\mathbb{E}X)$, with equality iff $X$ is almost surely constant (for strictly concave $\phi$). Take $\phi=\log$ and $X=q(x)/p(x)$ with $x\sim p$, summing over the support of $p$:</p>
+<p>$$
+-\mathrm{KL}(p\Vert q)=\sum_{x:p(x)>0}p(x)\log\frac{q(x)}{p(x)}\le\log\sum_{x:p(x)>0}p(x)\frac{q(x)}{p(x)}=\log\sum_{x:p(x)>0}q(x)\le\log1=0 .
+$$</p>
+<p>Equality needs (i) $q/p$ constant on the support of $p$ and (ii) $q$ putting all its mass on that support. Together these force $q=p$. $\blacksquare$</p>
+<p>Corollaries:
+- <strong>Maximum entropy.</strong> With $u$ uniform, $\mathrm{KL}(p\Vert u)=\log V - H(p)\ge0$, so $H(p)\le\log V$, with equality iff $p=u$.
+- <strong>Cross-entropy $\ge$ entropy.</strong> $H(p,q)\ge H(p)$. No model can beat the true distribution's own entropy on average.
+- <strong>The GRPO estimator is nonnegative.</strong> $x-1-\log x\ge0$ is the pointwise version: the tangent line of the concave $\log$ at 1 lies above it.</p>
+<h3>P4. Why forward KL covers modes and reverse KL seeks them</h3>
+<p>Forward: $\mathrm{KL}(p\Vert q)=\sum p\log(p/q)$. Wherever $p(x)>0$ and $q(x)\to0$, the term goes to $+\infty$. The optimiser is forced to put $q>0$ on <strong>all</strong> of $p$'s support (the "zero-avoiding" property). A limited-capacity $q$ then has to spread out and puts mass in valleys where $p$ is small. Those are the "void regions" in the MiniLLM chapter, where the student generates implausible text.</p>
+<p>Reverse: $\mathrm{KL}(q\Vert p)=\sum q\log(q/p)$. Where $q(x)=0$ the term is $0$, whatever $p$ is, so ignoring a mode costs nothing directly. Where $q(x)>0$ but $p(x)\to0$, the term goes to $+\infty$. This is "zero-forcing": $q$ must vanish wherever $p$ does, so it concentrates on high-$p$ regions. The 4-outcome table in Sec. 0.4 shows both effects in numbers. Asymmetry follows because the two objectives weight the log-ratio by different distributions.</p>
+<h3>P5. Variance of the sample mean</h3>
+<p>$\mathrm{Var}(\frac1N\sum X_n)=\frac1{N^2}\mathrm{Var}(\sum X_n)=\frac1{N^2}\sum\mathrm{Var}(X_n)=\frac{\sigma^2}{N}$. The middle step uses independence, so all covariances vanish. If the samples are positively correlated (for example, tokens within one sequence), the effective $N$ is smaller.</p>
+<h3>P6. The log-derivative trick</h3>
+<p>Assume we may swap $\nabla$ and $\sum$ (or $\int$). This is fine for finite sums, and for smooth densities under mild regularity. Then</p>
+<p>$$
+\nabla_\theta\,\mathbb{E}_{p_\theta}[f]=\nabla_\theta\sum_xp_\theta(x)f(x)=\sum_xf(x)\nabla_\theta p_\theta(x)=\sum_xf(x)\,p_\theta(x)\frac{\nabla_\theta p_\theta(x)}{p_\theta(x)}=\mathbb{E}_{p_\theta}[f(x)\nabla_\theta\log p_\theta(x)] .
+$$</p>
+<p>The only calculus fact used is $\nabla\log p=\nabla p/p$. $f$ is never differentiated, and $f$ does not depend on $\theta$. $\blacksquare$</p>
+<h3>P7. The policy gradient theorem (REINFORCE form, with reward-to-go)</h3>
+<p><strong>Setup.</strong> Finite horizon $H$, with $J(\theta)=\mathbb{E}_{\tau\sim p_\theta}[R(\tau)]$, $R(\tau)=\sum_{t=0}^{H-1}\gamma^tr_t$, and</p>
+<p>$$
+p_\theta(\tau)=\rho(s_0)\prod_{t=0}^{H-1}\pi_\theta(a_t\mid s_t)\,P(s_{t+1}\mid s_t,a_t).
+$$</p>
+<p><strong>Step 1 (log-derivative trick on trajectories).</strong> By P6, $\nabla J=\mathbb{E}_\tau[R(\tau)\nabla\log p_\theta(\tau)]$.</p>
+<p><strong>Step 2 (dynamics drop out).</strong></p>
+<p>$$
+\log p_\theta(\tau)=\log\rho(s_0)+\sum_t\log\pi_\theta(a_t\mid s_t)+\sum_t\log P(s_{t+1}\mid s_t,a_t).
+$$</p>
+<p>Only the middle sum depends on $\theta$, so $\nabla\log p_\theta(\tau)=\sum_t\nabla\log\pi_\theta(a_t\mid s_t)$. We never need a model of the environment, or of the reward checker.</p>
+<p>$$
+\nabla J=\mathbb{E}_\tau\Big[\Big(\sum_{t}\nabla\log\pi_\theta(a_t\mid s_t)\Big)\Big(\sum_{k}\gamma^kr_k\Big)\Big].
+$$</p>
+<p><strong>Step 3 (causality: past rewards do not multiply future actions).</strong> Fix $t$ and some $k&lt;t$. The reward $r_k$ is determined by $\tau_{\le k}$ (the history up to step $k$), while $a_t$ comes later. Condition on the history $h_t=(s_0,a_0,\dots,s_t)$, which already determines $r_k$:</p>
+<p>$$
+\mathbb{E}\big[r_k\,\nabla\log\pi_\theta(a_t\mid s_t)\big]=\mathbb{E}_{h_t}\Big[r_k\;\mathbb{E}_{a_t\sim\pi_\theta(\cdot\mid s_t)}[\nabla\log\pi_\theta(a_t\mid s_t)]\Big]=\mathbb{E}_{h_t}[r_k\cdot 0]=0,
+$$</p>
+<p>using the score-zero lemma (P8). Deleting all $k&lt;t$ terms gives</p>
+<p>$$
+\boxed{\nabla_\theta J=\mathbb{E}_\tau\Big[\sum_{t=0}^{H-1}\nabla_\theta\log\pi_\theta(a_t\mid s_t)\,\sum_{k=t}^{H-1}\gamma^kr_k\Big]}
+$$</p>
+<p>Writing $\sum_{k\ge t}\gamma^kr_k=\gamma^tG_t$: the factor $\gamma^t$ is usually dropped in practice, which gives the familiar $\sum_t\nabla\log\pi\,G_t$ (strictly speaking, a slightly biased but standard estimator).</p>
+<p><strong>Step 4 (Q-function form).</strong> By the tower rule, conditioning on $(s_t,a_t)$ replaces $G_t$ with its expectation $Q^\pi(s_t,a_t)$:</p>
+<p>$$
+\nabla J=\mathbb{E}\Big[\sum_t\gamma^t\nabla\log\pi_\theta(a_t\mid s_t)\,Q^\pi(s_t,a_t)\Big].
+$$</p>
+<p>That is the Sutton et al. (1999) policy gradient theorem in its finite-horizon form. $\blacksquare$</p>
+<p><strong>Intuition.</strong> Increase the log-probability of every action in proportion to how much reward came <em>after</em> it. For an LLM with a single terminal reward $R$ and $\gamma=1$, every token in the answer gets the same weight $R$ (or $R-b$). DeepSeekMath's outcome-supervised GRPO does exactly this, with the group-normalised advantage as the weight.</p>
+<h3>P8. Baselines are unbiased, and the variance-optimal baseline</h3>
+<p><strong>Lemma (expected score is zero).</strong></p>
+<p>$$
+\mathbb{E}_{x\sim p_\theta}[\nabla_\theta\log p_\theta(x)]=\sum_xp_\theta(x)\frac{\nabla p_\theta(x)}{p_\theta(x)}=\nabla_\theta\sum_xp_\theta(x)=\nabla_\theta1=0 .
+$$</p>
+<p>For a softmax policy this is $\sum_a\pi(a)(e_a-\pi)=\pi-\pi=0$.</p>
+<p><strong>Unbiasedness.</strong> If $b$ does not depend on $x$, then $\mathbb{E}[(f-b)\nabla\log p]=\mathbb{E}[f\nabla\log p]-b\cdot0$. In the sequential case, $b(s_t)$ is fixed once we condition on $s_t$, and the lemma applies to the inner expectation over $a_t$. Hence <strong>any state-dependent baseline is allowed, and any action-dependent one is in general not.</strong> In GRPO the baseline is the mean reward over the group, which includes the sample itself. Strictly, this introduces a small $O(1/G)$ correlation; it is standard practice and is usually ignored (check the DeepSeekMath chapter).</p>
+<p><strong>Optimal constant baseline.</strong> Write $s=\nabla\log p$ (a vector). We want to minimise the total variance $\mathbb{E}\Vert(f-b)s\Vert^2-\Vert\nabla J\Vert^2$. The second term does not depend on $b$. Then</p>
+<p>$$
+\frac{d}{db}\mathbb{E}[(f-b)^2\Vert s\Vert^2]=-2\mathbb{E}[(f-b)\Vert s\Vert^2]=0\ \Longrightarrow\ b^*=\frac{\mathbb{E}[f\Vert s\Vert^2]}{\mathbb{E}[\Vert s\Vert^2]} .
+$$</p>
+<p>$b^*$ is a reward average weighted by squared score norms. If $\Vert s\Vert^2$ is roughly the same for all samples, $b^*\approx\mathbb{E}f$, which justifies using $V(s)$ or a group mean. In the 2-armed example ($\pi=(0.8,0.2)$) the squared norms are very unequal ($0.08$ vs $1.28$), so $b^*=0.2$ is far from $\mathbb{E}f=0.8$.</p>
+<p><strong>Why the variance drops (intuition).</strong> $\mathrm{Var}[(f-b)s]$ contains the term $\mathbb{E}[(f-b)^2\Vert s\Vert^2]$. Centering $f$ removes the large common component of the reward, which only adds noise, because its expected effect $b\,\mathbb{E}[s]$ is zero anyway.</p>
+<h3>P9. Importance sampling: unbiasedness, variance, optimal proposal</h3>
+<p>Unbiasedness: $\mathbb{E}_q[wf]=\sum_xq\frac pqf=\sum_xpf=\mu$. This needs $q>0$ wherever $pf\neq0$; otherwise mass is silently missing and the estimate is biased.</p>
+<p>Variance: $\mathrm{Var}_q(wf)=\sum_x\frac{p^2f^2}{q}-\mu^2$. Notice the $1/q$: small $q$ where $pf$ is large blows the variance up.</p>
+<p><strong>Optimal $q$.</strong> Minimise $\sum_x p^2f^2/q$ subject to $\sum q=1$. Cauchy-Schwarz gives</p>
+<p>$$
+\Big(\sum_xp|f|\Big)^2=\Big(\sum_x\frac{p|f|}{\sqrt q}\sqrt q\Big)^2\le\sum_x\frac{p^2f^2}{q}\cdot\sum_xq=\sum_x\frac{p^2f^2}{q} ,
+$$</p>
+<p>with equality iff $p|f|/\sqrt q\propto\sqrt q$, that is $q^*\propto p|f|$. When $f\ge0$, the minimum variance is $(\sum p|f|)^2-\mu^2=0$, which matches the "optimal" row of the table. $q^*$ requires knowing $\mu$, so it is a guide, not a recipe. <strong>Lesson:</strong> sample where $p|f|$ is large, and never let $q$ be much smaller than $p$ where it matters.</p>
+<h3>P10. Eckart-Young (proof sketch, Frobenius norm)</h3>
+<p>(1) Frobenius norm is unitarily invariant: $\Vert M-X\Vert_F=\Vert\Sigma-U^\top XV\Vert_F$, and $\mathrm{rank}(U^\top XV)=\mathrm{rank}X$. So it suffices to approximate the diagonal $\Sigma$.</p>
+<p>(2) Achievability: choosing the top $r$ diagonal entries gives error $\sum_{i>r}\sigma_i^2$.</p>
+<p>(3) Optimality, via the spectral-norm version (Weyl's inequality): for any rank-$r$ $X$, $\sigma_{i+r}(M)\le\sigma_i(M-X)+\sigma_{r+1}(X)=\sigma_i(M-X)$. Squaring and summing over $i$:</p>
+<p>$$
+\Vert M-X\Vert_F^2=\sum_i\sigma_i(M-X)^2\ge\sum_{i}\sigma_{i+r}(M)^2=\sum_{j>r}\sigma_j^2 .
+$$</p>
+<p>$\blacksquare$ (An examiner will usually want the statement and its meaning. The sketch shows you know where it comes from.)</p>
+<h3>P11. Linear-layer gradient by index notation</h3>
+<p>$Y_{ij}=\sum_kX_{ik}W_{kj}+b_j$. Then</p>
+<p>$$
+\frac{\partial\mathcal{L}}{\partial W_{kj}}=\sum_{i,j'}\frac{\partial\mathcal{L}}{\partial Y_{ij'}}\frac{\partial Y_{ij'}}{\partial W_{kj}}=\sum_iG_{ij}X_{ik}=(X^\top G)_{kj},
+$$</p>
+<p>since $\partial Y_{ij'}/\partial W_{kj}=X_{ik}\mathbb{1}[j'=j]$. Similarly $\partial\mathcal{L}/\partial X_{ik}=\sum_jG_{ij}W_{kj}=(GW^\top)_{ik}$ and $\partial\mathcal{L}/\partial b_j=\sum_iG_{ij}$. $\blacksquare$</p>
+<h3>P12. Why Adam needs bias correction</h3>
+<p>Unroll $m_t=(1-\beta_1)\sum_{i=1}^t\beta_1^{t-i}g_i$. If the $g_i$ are stationary with mean $\bar g$:</p>
+<p>$$
+\mathbb{E}[m_t]=\bar g(1-\beta_1)\sum_{i=1}^t\beta_1^{t-i}=\bar g(1-\beta_1^t).
+$$</p>
+<p>Dividing by $(1-\beta_1^t)$ makes it unbiased. The same argument holds for $v_t$ with $\beta_2$. Because $\beta_2=0.999$, $v$ is biased far more severely early on ($1-0.999^1=0.001$), which is why an uncorrected first step would be about $3.16$ times too large. Under bias correction, $|\hat m_t/\sqrt{\hat v_t}|\lesssim1$ in typical regimes (by Cauchy-Schwarz on the EMAs, the ratio is bounded by $(1-\beta_1)/\sqrt{1-\beta_2}$ in the worst case; see Kingma and Ba, Sec. 2.1). So each parameter moves by roughly $\eta$ per step at most, whatever the gradient's scale. That is useful for LLMs, whose different layers have very different gradient magnitudes.</p>
+<h3>P13. Advantages have zero mean under the policy</h3>
+<p>$\mathbb{E}_{a\sim\pi}[A^\pi(s,a)]=\sum_a\pi(a\mid s)Q^\pi(s,a)-V^\pi(s)=0$. So the advantage is the "centered" $Q$, and using it in P7 Step 4 is the same as subtracting the baseline $V^\pi(s)$. By P8 this keeps the gradient unbiased.</p>
+<hr />
+<h2>Examiner-style practice</h2>
+<p>Problems 1 to 9 are computational. Problems 10 to 16 are reasoning: why, what-if, compare. All numbers were computed in numpy.</p>
+<p><strong>Q1 (softmax and Jacobian).</strong> Compute $p=\mathrm{softmax}(1,2,3)$, the entries $\partial p_1/\partial z_1$ and $\partial p_1/\partial z_2$, and $\mathrm{softmax}((1,2,3)/0.5)$.</p>
+<details>
+<summary>Solution</summary>
+<p>$p=(0.0900, 0.2447, 0.6652)$. Diagonal: $p_1(1-p_1)=0.0819$. Off-diagonal: $-p_1p_2=-0.0220$. With $T=0.5$, which is the same as doubling the logits to $(2,4,6)$: $(0.0159, 0.1173, 0.8668)$. The distribution is sharper and the ranking is unchanged. Also, $\mathrm{softmax}(101,102,103)$ is identical to the original $p$, by shift invariance.</p>
+</details>
+<p><strong>Q2 (CE gradient).</strong> For logits $(1,2,3)$ and true class 2 (the middle one), give the loss and $\nabla_z\mathcal{L}$. Which logit moves most?</p>
+<details>
+<summary>Solution</summary>
+<p>$\mathcal{L}=-\log0.2447=1.4076$. $\nabla_z\mathcal{L}=p-e_2=(0.0900, -0.7553, 0.6652)$. A gradient-descent step raises $z_2$ the most and lowers $z_3$ a lot, because the model wrongly put 0.665 on class 3. The components sum to 0 (shift invariance).</p>
+</details>
+<p><strong>Q3 (perplexity).</strong> A model has mean token NLL 2.0 nats on a test set. What is its perplexity, and what is the loss in bits? Separately, token probabilities $(0.5,0.25,0.125,0.5)$: compute the perplexity.</p>
+<details>
+<summary>Solution</summary>
+<p>$\mathrm{PPL}=e^{2}=7.389$. In bits, $2/\ln2=2.885$, and $2^{2.885}=7.389$, so the base does not matter. For the four tokens, mean NLL $=1.2130$, so $\mathrm{PPL}=3.364$, which equals $(0.5\cdot0.25\cdot0.125\cdot0.5)^{-1/4}$.</p>
+</details>
+<p><strong>Q4 (KL in both directions).</strong> Compute $\mathrm{KL}(\mathrm{Bern}(0.5)\Vert\mathrm{Bern}(0.9))$ and the reverse. Explain the ordering.</p>
+<details>
+<summary>Solution</summary>
+<p>$\mathrm{KL}(0.5\Vert0.9)=0.5\log\frac{0.5}{0.9}+0.5\log\frac{0.5}{0.1}=0.5108$. $\mathrm{KL}(0.9\Vert0.5)=0.9\log1.8+0.1\log0.2=0.3681$. The first is larger because $p=\mathrm{Bern}(0.5)$ puts 0.5 mass on an outcome that $q$ gives only 0.1. Forward-style penalties for "$q$ too small where $p$ is large" are severe, because of the $\log(p/q)$ blow-up.</p>
+</details>
+<p><strong>Q5 (baseline variance).</strong> Uniform 3-armed policy, deterministic rewards $(10,11,12)$, single-sample estimator $(r_a-b)(e_a-\pi)$. Show the mean is the same for $b=0$ and $b=11$, and compare the variances.</p>
+<details>
+<summary>Solution</summary>
+<p>True gradient $=\sum_a\pi_ar_a(e_a-\pi)=(-1/3, 0, 1/3)$. Subtracting $b$ changes the mean by $-b\sum_a\pi_a(e_a-\pi)=0$. Exact total variances: $b=0$ gives $80.89$, $b=11$ gives $0.222$, about 360 times smaller. Here $b=11=\mathbb{E}r$ also equals the optimal $b^*$, because with a uniform policy all $\Vert e_a-\pi\Vert^2$ are equal (each is $2/3$).</p>
+</details>
+<p><strong>Q6 (a baseline that hurts).</strong> Two arms, $\pi=(0.8,0.2)$, $r=(1,0)$. Compute the estimator's variance for $b=0$, $b=0.8$ and $b^*$. Comment.</p>
+<details>
+<summary>Solution</summary>
+<p>Score vectors: $e_1-\pi=(0.2,-0.2)$ and $e_2-\pi=(-0.8,0.8)$, with squared norms $0.08$ and $1.28$. Variances: $b=0$ gives $0.0128$, $b=0.8$ gives $0.1152$ (worse), and $b^*=\frac{0.8\cdot1\cdot0.08}{0.8\cdot0.08+0.2\cdot1.28}=0.2$ gives variance 0. The mean baseline is a heuristic. It is optimal only when the score norms do not vary across samples. Unbiasedness holds for every $b$.</p>
+</details>
+<p><strong>Q7 (importance sampling).</strong> $p=(0.9,0.1)$, $f=(0,10)$, proposal $q=(0.5,0.5)$. Give $\mu$, the weights, and the per-sample variances of plain MC and of IS. How many samples does each need for standard error 0.1? What is the optimal $q$?</p>
+<details>
+<summary>Solution</summary>
+<p>$\mu=1$. Weights $w=(1.8, 0.2)$. Plain MC: $\mathrm{Var}_p f=0.1\cdot100-1=9$. IS: $\sum p^2f^2/q-\mu^2=\frac{0.01\cdot100}{0.5}-1=1$. For SE 0.1 we need $\sigma^2/N=0.01$: $N=900$ for MC and $N=100$ for IS. Optimal $q\propto p|f|=(0,1)$: always sample the rare, valuable outcome, with weight $0.1$ and $f=10$, so every sample returns exactly 1 and the variance is 0. IS wins here because it oversamples the rare outcome that carries all the value.</p>
+</details>
+<p><strong>Q8 (LoRA parameter count and Eckart-Young).</strong> (a) BERT-base: $d=768$, 12 layers, LoRA with $r=8$ on $W_q$ and $W_v$. How many trainable parameters, versus fully fine-tuning those same matrices? (b) A weight update has singular values $(10,4,2,1)$. Give the best rank-2 Frobenius and spectral errors, and the fraction of energy kept.</p>
+<details>
+<summary>Solution</summary>
+<p>(a) Per matrix, $r(d+k)=8\cdot1536=12{,}288$. There are $12\times2=24$ matrices, so $294{,}912$ in total. Fully fine-tuning those 24 matrices trains $24\cdot768^2=14{,}155{,}776$: 48 times more, since $d/(2r)=48$. (b) Frobenius error $\sqrt{2^2+1^2}=2.236$. Spectral error $\sigma_3=2$. Energy kept $(100+16)/121=95.9\%$.</p>
+</details>
+<p><strong>Q9 (Adam and returns).</strong> (a) With $\eta=10^{-3}$, what is Adam's first step if $g_1=0.002$? And if $g_1=-500$? (b) Rewards $(0,0,1)$ with $\gamma=0.9$: compute $G_0,G_1,G_2$. (c) GRPO group rewards $(1,0,0,0)$: compute the normalised advantages.</p>
+<details>
+<summary>Solution</summary>
+<p>(a) $\hat m_1=g_1$ and $\hat v_1=g_1^2$, so the step is $\eta\,\mathrm{sign}(g_1)$: $\theta$ decreases by $10^{-3}$ in the first case and increases by $10^{-3}$ in the second, ignoring $\epsilon$. (b) $G=(0.81,0.9,1.0)$. (c) Mean $0.25$, population std $0.433$: advantages $(1.732,-0.577,-0.577,-0.577)$. They sum to 0, and the single success gets a large push.</p>
+</details>
+<p><strong>Q10 (why reverse KL needs RL).</strong> MiniLLM minimises $\mathrm{KL}(q_\theta\Vert p)$. Why can this not be done with ordinary teacher-forced cross-entropy, and which tools from this chapter make it trainable?</p>
+<details>
+<summary>Solution</summary>
+<p>$\mathrm{KL}(q_\theta\Vert p)=\mathbb{E}_{y\sim q_\theta}[\log q_\theta(y)-\log p(y)]$. The sampling distribution depends on $\theta$, and sampling discrete tokens is not differentiable. Differentiating $\sum_y q_\theta(y)\,g_\theta(y)$ with $g=\log q_\theta-\log p$ gives two terms: $\mathbb{E}_{q_\theta}[g\,\nabla\log q_\theta]$ (log-derivative trick, P6) and $\mathbb{E}_{q_\theta}[\nabla g]=\mathbb{E}_{q_\theta}[\nabla\log q_\theta]=0$ (score-zero lemma, P8). This is a policy gradient with "reward" $\log p(y)-\log q_\theta(y)$. Applied per token with causality (P7), it gives MiniLLM's Eq. 2: $\nabla L=-\mathbb{E}\sum_t(R_t-1)\nabla\log q_\theta(y_t\mid y_{&lt;t},x)$, where $R_t=\sum_{t'\ge t}\log\frac{p}{q_\theta}$. The "$-1$" comes from differentiating the $\log q_\theta$ inside the reward. Raw REINFORCE is high-variance, so MiniLLM adds three fixes: single-step decomposition (the expectation over $y_t$ is computed exactly by summing over the vocabulary, which reduces variance), teacher-mixed sampling with per-token importance weights (Sec. 0.8, against reward hacking), and length normalisation (against short outputs).</p>
+</details>
+<p><strong>Q11 (what-if: no temperature, only scaling logits).</strong> Is temperature sampling at $T$ different from multiplying the final linear layer's weights and bias by $1/T$?</p>
+<details>
+<summary>Solution</summary>
+<p>No, they are identical: $z=Wh+b$, so $z/T=(W/T)h+b/T$. This is why "temperature" can also be learned or folded into a model, as in calibration. Temperature is also different from top-k and top-p: it reshapes the whole distribution but never sets a token's probability to exactly 0, while truncation methods remove the tail entirely (the Nucleus Sampling chapter).</p>
+</details>
+<p><strong>Q12 (compare: forward vs reverse KL for a small student).</strong> A 120M student distils a 13B teacher on open-ended generation. Which KL direction would you predict gives fewer hallucinated, low-teacher-probability outputs? What could go wrong with the other direction?</p>
+<details>
+<summary>Solution</summary>
+<p>Reverse KL, because it is zero-forcing: wherever the teacher assigns about 0 probability, the student must too (P4), so the student avoids void regions. Forward KL forces the small student to cover every teacher mode. With limited capacity it smears mass into regions the teacher considers implausible, so its samples contain low-quality text. The risk with reverse KL is mode collapse and less diversity. The MiniLLM chapter reports that measured diversity stays close to the baselines.</p>
+</details>
+<p><strong>Q13 (critique: action-dependent baseline).</strong> A student proposes using $b(s,a)=Q(s,a)$ as the baseline "to cancel all the variance". What happens?</p>
+<details>
+<summary>Solution</summary>
+<p>The estimator becomes $(G_t-Q(s_t,a_t))\nabla\log\pi(a_t\mid s_t)$, which has expectation 0, because $\mathbb{E}[G_t\mid s_t,a_t]=Q$. The bias is the entire gradient. The proof in P8 needs $b$ to be constant with respect to $a_t$, so that it can be pulled out of $\mathbb{E}_{a_t}[\nabla\log\pi]=0$. A baseline may depend on the state, never on the action that is being scored. (Control-variate methods that do use action-dependent terms must add back an analytic correction term.)</p>
+</details>
+<p><strong>Q14 (why scale by $\sqrt{d_k}$).</strong> Use variance to explain the scaling in scaled dot-product attention. What would happen with $d_k=64$ and no scaling?</p>
+<details>
+<summary>Solution</summary>
+<p>With i.i.d. unit-variance components, $q\cdot k$ is a sum of $d_k$ independent unit-variance terms, so its variance is $d_k$ (Sec. 0.5); simulated, $63.9$ for $d_k=64$. Logits with standard deviation 8 make softmax nearly one-hot, and then the Jacobian $\mathrm{diag}(p)-pp^\top\approx0$: gradients vanish, and the attention barely learns. Dividing by $\sqrt{d_k}=8$ restores unit variance (simulated $0.998$).</p>
+</details>
+<p><strong>Q15 (why low rank can be enough).</strong> LoRA works with $r$ as small as 1 to 4 on GPT-3, where $d=12{,}288$. Using Eckart-Young, state what must be true about $\Delta W$ for this to be possible. Is it a claim about $W_0$?</p>
+<details>
+<summary>Solution</summary>
+<p>The best rank-$r$ approximation error is $\sqrt{\sum_{i>r}\sigma_i(\Delta W)^2}$, so LoRA is accurate only if the task-specific <em>update</em> has a sharply decaying spectrum: most of its energy in a few directions. That is the "low intrinsic rank" hypothesis about $\Delta W$ (LoRA Sec. 4.1). It is not a claim about $W_0$, which is typically full rank (the paper says so explicitly). Note also that LoRA does not compute an SVD. It learns $B,A$ by gradient descent, and Eckart-Young only bounds what a rank-$r$ matrix could achieve.</p>
+</details>
+<p><strong>Q16 (compare: PPO/GRPO clipping vs plain importance sampling).</strong> Why not just use the unbiased IS ratio $\pi_\theta/\pi_{\text{old}}$ without clipping?</p>
+<details>
+<summary>Solution</summary>
+<p>By P9 the variance scales like $\sum p^2f^2/q$. When $\pi_\theta$ moves away from $\pi_{\text{old}}$ (the sampler $q$), ratios on some tokens become large, and over long sequences the per-token ratios multiply, so the variance explodes. Clipping to $[1-\epsilon,1+\epsilon]$ (for example $1.5\to1.2$ at $\epsilon=0.2$) trades a small bias for bounded variance. It also acts as a trust region: once the ratio leaves the band, the objective gives no incentive to move further. GRPO keeps this and adds a KL penalty to a reference model, using the estimator $\rho-\log\rho-1$.</p>
+</details>
+<hr />
+<h2>Cheat-sheet lines</h2>
+<p><strong>Formulas</strong>
+- $\mathrm{softmax}(z)_i=e^{z_i}/\sum_je^{z_j}$. Shift-invariant. $J=\mathrm{diag}(p)-pp^\top$, rows sum to 0, PSD.
+- $\mathrm{LSE}(z)=m+\log\sum e^{z_j-m}$. $\nabla\mathrm{LSE}=p$. $\max z\le\mathrm{LSE}\le\max z+\log V$. $\log p_i=z_i-\mathrm{LSE}$.
+- Temperature: $\mathrm{softmax}(z/T)$. $T\to0$ gives argmax, $T\to\infty$ gives uniform. Ranking unchanged. Same as scaling $W,b$ by $1/T$.
+- CE: $H(p,q)=-\sum p\log q=H(p)+\mathrm{KL}(p\Vert q)$. NLL $=-\log q_y$. $\nabla_z=q-e_y$.
+- $\mathrm{PPL}=\exp(\text{mean NLL})$ = inverse geometric mean of token probabilities. Uniform over $V$ gives $\mathrm{PPL}=V$.
+- $H(p)=-\sum p\log p\in[0,\log V]$.
+- $\mathrm{KL}(p\Vert q)=\mathbb{E}_p\log(p/q)\ge0$ (Jensen). Asymmetric: forward is mode-covering (zero-avoiding), reverse is mode-seeking (zero-forcing). Example: $p=(.7,.25,.05)$, $q=(.4,.4,.2)$ gives 0.2049 vs 0.2414.
+- GRPO KL estimator: $\rho-\log\rho-1\ge0$ with $\rho=\pi_{\text{ref}}/\pi_\theta$, unbiased for $\mathrm{KL}(\pi_\theta\Vert\pi_{\text{ref}})$.
+- $\mathrm{Var}(\bar X)=\sigma^2/N$. $\mathrm{Var}(q\cdot k)=d_k$, hence divide by $\sqrt{d_k}$.
+- Log-derivative trick: $\nabla\mathbb{E}_{p_\theta}[f]=\mathbb{E}_{p_\theta}[f\nabla\log p_\theta]$. Expected score $=0$.
+- Policy gradient: $\nabla J=\mathbb{E}[\sum_t\nabla\log\pi(a_t\mid s_t)(G_t-b(s_t))]$. Dynamics drop out. Softmax score $=e_a-\pi$.
+- Optimal constant baseline $b^*=\mathbb{E}[f\Vert s\Vert^2]/\mathbb{E}\Vert s\Vert^2$, approximately $\mathbb{E}f$.
+- IS: $\mathbb{E}_p f=\mathbb{E}_q[(p/q)f]$. Variance $=\sum p^2f^2/q-\mu^2$. Optimal $q\propto p|f|$. Clip ratios to $[1-\epsilon,1+\epsilon]$.
+- $\mathrm{rank}(BA)\le r$. LoRA trains $r(d+k)$ instead of $dk$; square case ratio $d/(2r)$ ($4096$, $r=8$: 256x). Paper: $|\Theta|=2\hat L d_{\text{model}}r$.
+- Eckart-Young: best rank-$r$ error is $\sqrt{\sum_{i>r}\sigma_i^2}$ (Frobenius), $\sigma_{r+1}$ (spectral).
+- Linear layer $Y=XW+b$: $\partial W=X^\top G$, $\partial X=GW^\top$, $\partial b=\sum_{\text{rows}}G$.
+- Adam: $m\leftarrow\beta_1m+(1-\beta_1)g$, $v\leftarrow\beta_2v+(1-\beta_2)g^2$, bias-correct by $1-\beta^t$, step $\eta\hat m/(\sqrt{\hat v}+\epsilon)$. First step $=\eta\,\mathrm{sign}(g)$. Invariant to gradient scale.
+- $G_t=\sum_k\gamma^kr_{t+k}$. $V=\mathbb{E}[G\mid s]$, $Q=\mathbb{E}[G\mid s,a]$, $A=Q-V$, $\mathbb{E}_\pi A=0$. GRPO: $\hat A_i=(r_i-\bar r)/\mathrm{std}(r)$.</p>
+<p><strong>Five takeaways</strong>
+1. Softmax depends only on logit differences, and its Jacobian makes "predicted minus true" the gradient of cross-entropy. Saturated softmax kills gradients, which is why attention scales by $\sqrt{d_k}$.
+2. Minimising cross-entropy is minimising forward KL. Reverse KL samples from the model itself, which makes it mode-seeking and turns training into RL (MiniLLM).
+3. The log-derivative trick turns a non-differentiable reward into a gradient estimate. Dynamics cancel and causality removes past rewards. The estimate is unbiased but noisy.
+4. Baselines and advantages reduce variance without bias (expected score $=0$), as long as they do not depend on the action being scored. Importance sampling lets us reuse off-policy data, but its variance needs clipping.
+5. Low-rank updates are cheap ($r(d+k)$ parameters) and, by Eckart-Young, accurate exactly when the update's singular values decay fast. Adam's per-coordinate normalisation makes step sizes about $\eta$, whatever the gradient scale.</p><div class="pager"><a href="02-study-references.html">&larr; Educative sections to read first</a><a href="03-atlas-foundations.html">Walkthrough of the 6 papers (read first) &rarr;</a></div></main><script defer src="widgets.js"></script><script defer src="katex/katex.min.js"></script><script defer src="katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>

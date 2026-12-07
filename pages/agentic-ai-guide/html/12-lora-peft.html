@@ -1,0 +1,1039 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Parameter-Efficient Fine-Tuning and LoRA</title><link rel=stylesheet href="katex/katex.min.css"><style>body{margin:0;font:16px/1.65 Georgia,serif;color:#1d1d1f;display:flex}nav{width:290px;min-width:290px;height:100vh;position:sticky;top:0;overflow:auto;background:#f4f5f8;padding:16px;box-sizing:border-box;font:14px/1.4 system-ui}nav a{display:block;padding:6px 8px;color:#333;text-decoration:none;border-radius:6px}nav a:hover{background:#e2e6ef}main{max-width:860px;padding:24px 40px 80px}h1{border-bottom:3px solid #3b5bdb;padding-bottom:6px}h2{margin-top:2em;color:#3b5bdb}h3{color:#364fc7}code{background:#eef;padding:1px 4px;border-radius:3px}pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px}table{border-collapse:collapse}td,th{border:1px solid #ccd;padding:4px 10px}blockquote{border-left:4px solid #3b5bdb;background:#eef2ff;margin:1em 0;padding:4px 16px}details{background:#fff8e1;border:1px solid #f0d58a;border-radius:6px;padding:6px 14px;margin:10px 0}summary{cursor:pointer;font-weight:600}svg{max-width:100%;height:auto;display:block;margin:12px auto}.katex-display{overflow-x:auto;overflow-y:hidden}div.refs{background:#eef7ee;border:1px solid #b5dbb5;border-radius:8px;padding:8px 14px;font:14px/1.5 system-ui;margin:10px 0 18px}nav .grp{font:700 11px system-ui;letter-spacing:.06em;color:#3b5bdb;margin:14px 8px 2px;text-transform:uppercase}nav a .n{display:inline-block;min-width:22px;color:#889;font-size:12px}nav a.cur{background:#3b5bdb;color:#fff}nav a.cur .n{color:#cfd8ff}nav a.home{font-weight:600}.crumb{font:13px system-ui;color:#667;margin-bottom:6px}.pager{display:flex;justify-content:space-between;gap:12px;font:14px system-ui;margin:14px 0}.pager a{color:#3b5bdb;text-decoration:none;border:1px solid #cdd5f5;border-radius:6px;padding:6px 10px}.toc h2{margin-top:1.4em}.toc li{margin:4px 0}section.warmup{background:#fffbea;border:2px solid #f2c94c;border-radius:10px;padding:6px 20px 14px;margin:14px 0}section.warmup h3{color:#8a6100;margin-top:.4em}.wtag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#8a6100;margin:10px 0 0}.deeptag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#3b5bdb;border-top:3px solid #3b5bdb;padding-top:6px;margin:26px 0 4px}@media print{nav{display:none}}</style><body><nav><a class=home href=index.html><b>CS G569 Guide</b> &middot; contents</a><div class="grp">START HERE: how to use this guide</div><a href="00-roadmap.html"><span class="n">1</span>Roadmap: the story and the study loop</a><a href="02-study-references.html"><span class="n">2</span>Educative sections to read first</a><div class="grp">STAGE 0: Math you need</div><a href="01-math-prereqs.html"><span class="n">3</span>Math toolkit (softmax, KL, policy gradient, SVD, Adam)</a><div class="grp">STAGE 1: Build, shrink, adapt, decode a model</div><a href="03-atlas-foundations.html"><span class="n">4</span>Walkthrough of the 6 papers (read first)</a><a href="10-transformer.html"><span class="n">5</span>Transformer</a><a href="11-bert.html"><span class="n">6</span>BERT and Jev-like decision models</a><a class="cur" href="12-lora-peft.html"><span class="n">7</span>LoRA / PEFT</a><a href="13-quantization.html"><span class="n">8</span>Quantization</a><a href="14-minillm-distillation.html"><span class="n">9</span>MiniLLM distillation</a><a href="15-decoding-sampling.html"><span class="n">10</span>Decoding and nucleus sampling</a><div class="grp">STAGE 2: Measure it (Indic evaluation)</div><a href="04-atlas-evals-and-rl.html"><span class="n">11</span>Walkthrough of Stage 2-3 readings (read first)</a><a href="20-indicxtreme.html"><span class="n">12</span>IndicXTREME</a><a href="21-indicgenbench.html"><span class="n">13</span>IndicGenBench</a><div class="grp">STAGE 3: Improve it with reward (RL for LLMs)</div><a href="30-rl-rlhf-rlvr-grpo.html"><span class="n">14</span>RL, RLHF, RLVR, GRPO (Ch.6 notebook)</a><a href="31-deepseekmath.html"><span class="n">15</span>DeepSeekMath</a><a href="32-deepseek-r1.html"><span class="n">16</span>DeepSeek-R1</a><div class="grp">STAGE 4: Make it act (agentic RL)</div><a href="05-atlas-agentic-rl-environments.html"><span class="n">17</span>Walkthrough of Stage 4-5 readings (read first)</a><a href="40-agentic-rl.html"><span class="n">18</span>Agentic RL: Wolfe blog + Kimi-Researcher</a><div class="grp">STAGE 5: Give it worlds to learn in (RL environments)</div><a href="50-reasoning-gym.html"><span class="n">19</span>Reasoning Gym</a><a href="51-swe-gym.html"><span class="n">20</span>SWE-Gym</a><a href="52-multiturn-tooluse-art-e.html"><span class="n">21</span>Multi-turn tool use + ART-E</a><a href="53-agent-world-model.html"><span class="n">22</span>Agent World Model</a><a href="54-infiniteweb.html"><span class="n">23</span>InfiniteWeb</a><div class="grp">STAGE 6: Let it improve itself</div><a href="06-atlas-self-improvement-multiagent.html"><span class="n">24</span>Walkthrough of Stage 6-7 readings (read first)</a><a href="60-gepa.html"><span class="n">25</span>GEPA</a><a href="61-darwin-godel-machine.html"><span class="n">26</span>Darwin Godel Machine</a><a href="62-meta-harness.html"><span class="n">27</span>Meta-Harness</a><div class="grp">STAGE 7: Many agents together</div><a href="70-s3-multiagent.html"><span class="n">28</span>s3: cooperative multi-agent RL</a><div class="grp">FINAL: exam drill</div><a href="98-cross-paper.html"><span class="n">29</span>Cross-paper comparisons</a><a href="97-slide-errata.html"><span class="n">30</span>Errata: slide mistakes and paper typos</a><a href="99-cheatsheet.html"><span class="n">31</span>Cheat sheet (1 page, 2 sides)</a></nav><main><div class="pager"><a href="11-bert.html">&larr; BERT and Jev-like decision models</a><a href="13-quantization.html">Quantization &rarr;</a></div><div class="crumb">STAGE 1: Build, shrink, adapt, decode a model &middot; step 7 of 31</div><h1>Parameter-Efficient Fine-Tuning and LoRA</h1><div class="refs"><b>Read alongside:</b> <a href="https://arxiv.org/abs/2106.09685">Paper (arXiv)</a> &middot; <a href="../../papers/03_LoRA.pdf">PDF copy</a> &middot; <a href="https://kudhru.github.io/m26-agentic-ai-cm/peft-slides.pdf">Class slides</a> &middot; <a href="03-atlas-foundations.html">Plain-language walkthrough (Paper Atlas)</a> &middot; <a href="02-study-references.html">Educative sections</a></div><section class="warmup"><div class="wtag">100-level warm-up: read this first</div><h3>100-level warm-up: LoRA, changing a big model with a tiny patch</h3>
+<p><strong>The problem in one story.</strong> A classically trained pianist must now play jazz. You would not rebuild her whole technique. You would add a few habits on top of what she already knows, such as swinging the rhythm. A huge language model is the pianist. Retraining all its billions of numbers for every new task needs a giant machine and a full copy of the model per task. LoRA freezes the big model and learns a small patch on the side.</p>
+<p><strong>Words you need first.</strong>
+- <strong>parameter</strong> = one learned number inside the model.
+- <strong>fine-tuning</strong> = adjusting a pre-trained model for a specific task.
+- <strong>frozen</strong> = not changed during training.
+- <strong>matrix</strong> = a table of numbers that transforms a vector (a layer's weights).
+- <strong>rank</strong> = how many independent directions a matrix has (a matrix of one row repeated at different scales has rank 1).
+- <strong>adapter matrices A and B</strong> = two thin tables whose product is the patch.
+- <strong>optimizer state</strong> = extra numbers Adam keeps per trained parameter (two more copies).
+- <strong>merge</strong> = adding the patch into the original weights so nothing extra runs later.</p>
+<p><strong>The idea in 6 small steps.</strong>
+1. <strong>Full fine-tuning is expensive.</strong> Training all parameters with Adam needs the weight, gradient and two Adam numbers for each one. Why it matters: with the chapter's 16 bytes per parameter, a 7B model needs about 112 GB, against about 14 GB just to hold it in fp16.
+2. <strong>Freeze the original weight $W_0$.</strong> It never changes. Why: no gradients or Adam states for it, so memory drops sharply.
+3. <strong>Learn the change as a product of two thin tables.</strong> The change is $\Delta W = BA$ where $B$ is $d\times r$ and $A$ is $r\times k$, with $r$ small. Why: if the needed change has few independent directions, two thin tables describe it. The product can never have rank above $r$.
+4. <strong>Count the savings.</strong> Full: $d\times k$ numbers. LoRA: $r(d+k)$. For one $4096\times4096$ matrix at $r=8$: 16,777,216 versus 65,536, which is 256 times fewer. For a $12288\times12288$ matrix at $r=4$: 150,994,944 versus 98,304, which is 1536 times fewer.
+5. <strong>Start at zero.</strong> Set $B=0$ and $A$ random, so $BA=0$ and the model begins exactly as the pre-trained one. Why not both zero? Then neither table gets any gradient and nothing ever moves. With $B=0$ only, $B$ moves first and then $A$ follows.
+6. <strong>Merge when finished.</strong> The layer computes $h = W_0x + \tfrac{\alpha}{r}BAx$, which equals $(W_0+\tfrac{\alpha}{r}BA)x$. Why: the merged matrix has the original shape, so inference costs exactly the same. Tiny check from the chapter ($r=1$, $\alpha=2$, $x=[1,1,1]$): the separate path gives $[7,12]$ and the merged path gives $[7,12]$.</p>
+<p>Caution flag from the chapter: the paper reports training GPT-3 175B memory going from 1.2 TB to 350 GB (about 3x), but does not spell out its accounting, so do not rely on the 3x as a universal figure. Also, LoRA's low-rank bet is about updates close to what pre-training already knows.</p>
+<p><strong>Picture it.</strong></p>
+<p><svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <defs><marker id="w4" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker></defs>
+  <text x="270" y="20" text-anchor="middle">h = W0 x + (alpha / r) B A x</text>
+  <rect x="20" y="85" width="80" height="40" rx="6" fill="#f1f3f5" stroke="#555"/><text x="60" y="110" text-anchor="middle">input x</text>
+  <rect x="200" y="40" width="160" height="40" rx="6" fill="#e7ecff" stroke="#3b5bdb"/><text x="280" y="65" text-anchor="middle">W0 (frozen, big)</text>
+  <rect x="190" y="140" width="80" height="40" rx="6" fill="#ffe8cc" stroke="#e8590c"/><text x="230" y="165" text-anchor="middle">A (r x k)</text>
+  <rect x="300" y="140" width="80" height="40" rx="6" fill="#ffe8cc" stroke="#e8590c"/><text x="340" y="165" text-anchor="middle">B (d x r)</text>
+  <circle cx="470" cy="110" r="18" fill="#fff" stroke="#555"/><text x="470" y="116" text-anchor="middle">+</text>
+  <rect x="530" y="90" width="90" height="40" rx="6" fill="#d3f9d8" stroke="#2b8a3e"/><text x="575" y="115" text-anchor="middle">output h</text>
+  <line x1="100" y1="100" x2="198" y2="65" stroke="#333" marker-end="url(#w4)"/>
+  <line x1="100" y1="112" x2="188" y2="155" stroke="#333" marker-end="url(#w4)"/>
+  <line x1="270" y1="160" x2="298" y2="160" stroke="#333" marker-end="url(#w4)"/>
+  <line x1="360" y1="62" x2="454" y2="102" stroke="#333" marker-end="url(#w4)"/>
+  <line x1="380" y1="160" x2="456" y2="122" stroke="#333" marker-end="url(#w4)"/>
+  <line x1="488" y1="110" x2="528" y2="110" stroke="#333" marker-end="url(#w4)"/>
+  <text x="280" y="205" text-anchor="middle" fill="#e8590c">only A and B are trained</text>
+</svg></p>
+<p><strong>Try it yourself.</strong></p>
+<div class="widget" data-w="lora-rank"></div>
+
+<p>What to try: set $d=k=4096$ and slide $r$ from 1 to 64. Watch the trainable count grow linearly with $r$ while the saving factor shrinks.</p>
+<div class="widget" data-w="mem-calc"></div>
+
+<p>What to try: enter 7 billion parameters and compare 16 bytes per parameter (full training states) with 2 bytes (just holding the frozen weights).</p>
+<p><strong>Check yourself.</strong></p>
+<ol>
+<li>What is trained in LoRA and what is frozen?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>The two thin matrices $A$ and $B$ are trained. The original weight $W_0$ is frozen.</p>
+</details>
+<ol start="2">
+<li>What if both $A$ and $B$ started at zero?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>Each one's gradient depends on the other being nonzero, so both gradients are zero forever and training never starts.</p>
+</details>
+<ol start="3">
+<li>A $1000\times500$ weight with $r=4$: how many trainable numbers, and how many times fewer than full?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>LoRA: $4\times(1000+500)=6000$. Full: $500{,}000$. Ratio $500{,}000/6000\approx83$ times fewer.</p>
+</details>
+<p><strong>Where to go next.</strong> In the deep chapter read "Intuition first" and Diagram 1, then "The math, step by step" sections 3 (the reparameterisation), 4 (parameter count) and 5 (initialisation). Section 1 covers the memory accounting, with its caution flag.</p></section><div class="deeptag">Deep chapter starts here: the full math and the paper details</div>
+<blockquote>
+<p><strong>One-line idea:</strong> freeze the pretrained weight $W_0$ and learn only a low-rank update $\Delta W = BA$ that runs alongside it, $h = W_0x + \tfrac{\alpha}{r}BAx$. You train about 0.01% of the parameters, need roughly 3x less training memory, and pay no extra inference cost because $BA$ can be added into $W_0$ after training.</p>
+<p><strong>Citation:</strong> Edward Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean Wang, Lu Wang, Weizhu Chen (Microsoft). <em>LoRA: Low-Rank Adaptation of Large Language Models.</em> arXiv:2106.09685 (v2, Oct 2021); published at ICLR 2022. Lecture: "Parameter-Efficient Fine-Tuning" (Dhruv Kumar, BITS Pilani).</p>
+<p><strong>Where it sits:</strong> the BERT and Transformer chapters set up the "pretrain once, fine-tune per task" recipe. That recipe breaks down at GPT-3 scale (175B parameters): each task needs its own 350 GB copy of the model, and full fine-tuning needs as much GPU memory as pretraining did. LoRA keeps one frozen model and trains a small, swappable low-rank patch for each task. It leads straight into the next lecture's QLoRA (LoRA on top of a quantized base, which builds on the Quantization chapter), DoRA and AdaLoRA.</p>
+</blockquote>
+<hr />
+<h2>Intuition first</h2>
+<p><strong>The story.</strong> Picture a pianist trained in classical music (the pretrained model) who now has to play jazz (the downstream task). Full fine-tuning would rebuild her whole technique from scratch, and you would need a separate copy of her for every genre. In practice the change is small: a handful of habits (swing the eighth notes, voice chords differently) applied to skill she already has. LoRA's bet is that the <em>change</em> to each weight matrix during adaptation lives in a low-dimensional subspace, so a few directions are enough to describe it.</p>
+<p><strong>Toy example: the change is low-rank even when the matrix isn't.</strong> Take a $3\times 2$ matrix in which every row is a multiple of the first (the example from the slides):</p>
+<p>$$
+M=\begin{pmatrix}1&amp;2\\2&amp;4\\3&amp;6\end{pmatrix}\xrightarrow{R_2\to R_2-2R_1,\;R_3\to R_3-3R_1}\begin{pmatrix}1&amp;2\\0&amp;0\\0&amp;0\end{pmatrix}\Rightarrow \operatorname{rank}(M)=1 .
+$$</p>
+<p>$M$ has 6 entries, but it equals $\begin{pmatrix}1\\2\\3\end{pmatrix}\begin{pmatrix}1&amp;2\end{pmatrix}$, an outer product described by $3+2=5$ numbers. (numpy agrees: the singular values are $8.37$ and $0$.) The saving is negligible at this size. For a $12288\times12288$ GPT-3 projection, though, a rank-4 factorisation uses $4(12288+12288)=98{,}304$ numbers in place of $150{,}994{,}944$, which is <strong>1536x fewer</strong>.</p>
+<p><strong>Why not just use the older PEFT methods?</strong> The slides sort PEFT into four families:</p>
+<table>
+<thead>
+<tr>
+<th>Family</th>
+<th>What is trained</th>
+<th>Example</th>
+<th>Main drawback (LoRA paper, Sec. 3)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Additive</td>
+<td>new bottleneck modules inserted <em>between</em> layers</td>
+<td>Adapters (Houlsby 2019; Lin 2020)</td>
+<td>they run <strong>in sequence</strong>, so the model gets deeper and <strong>inference is slower</strong> (up to +30% at batch 1)</td>
+</tr>
+<tr>
+<td>Selective</td>
+<td>a subset of existing weights</td>
+<td>BitFit (biases only)</td>
+<td>limited capacity (GPT-3 WikiSQL 71.3 vs FT 73.8)</td>
+</tr>
+<tr>
+<td>Soft-prompt</td>
+<td>trainable vectors added to the input or activations</td>
+<td>Prefix-tuning, prompt tuning</td>
+<td><strong>takes up sequence length</strong>, hard to optimise, quality is <strong>non-monotonic</strong> in parameter count</td>
+</tr>
+<tr>
+<td>Reparameterization</td>
+<td>a low-rank update to existing weights</td>
+<td><strong>LoRA</strong></td>
+<td>cannot easily batch different tasks once merged</td>
+</tr>
+</tbody>
+</table>
+<p>LoRA is the only family on this list that is as expressive as the alternatives <em>and</em> leaves inference cost exactly unchanged.</p>
+<hr />
+<h2>Visual map</h2>
+<p><strong>Diagram 1: the LoRA layer.</strong> The frozen path and the low-rank path read the same input $x$, and their outputs are added coordinate-wise (paper Fig. 1, Eq. 3).</p>
+<p><svg viewBox="0 0 760 360" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <defs><marker id="a1" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker></defs>
+  <rect x="20" y="160" width="90" height="40" rx="6" fill="#e7f5ff" stroke="#1971c2"/>
+  <text x="65" y="185" text-anchor="middle">input x (k)</text>
+  <line x1="110" y1="180" x2="170" y2="90" stroke="#333" marker-end="url(#a1)"/>
+  <line x1="110" y1="180" x2="170" y2="260" stroke="#333" marker-end="url(#a1)"/>
+  <rect x="170" y="50" width="250" height="80" rx="8" fill="#f1f3f5" stroke="#495057"/>
+  <text x="295" y="82" text-anchor="middle" font-weight="bold">W0 (d x k)  FROZEN</text>
+  <text x="295" y="105" text-anchor="middle">no gradient, no optimizer state</text>
+  <rect x="170" y="225" width="90" height="70" rx="6" fill="#fff4e6" stroke="#e8590c"/>
+  <text x="215" y="252" text-anchor="middle" font-weight="bold">A (r x k)</text>
+  <text x="215" y="274" text-anchor="middle">init N(0, s^2)</text>
+  <line x1="260" y1="260" x2="320" y2="260" stroke="#333" marker-end="url(#a1)"/>
+  <text x="290" y="250" text-anchor="middle" font-size="12">Ax (r)</text>
+  <rect x="320" y="225" width="100" height="70" rx="6" fill="#fff4e6" stroke="#e8590c"/>
+  <text x="370" y="252" text-anchor="middle" font-weight="bold">B (d x r)</text>
+  <text x="370" y="274" text-anchor="middle">init 0</text>
+  <line x1="420" y1="260" x2="480" y2="260" stroke="#333" marker-end="url(#a1)"/>
+  <rect x="480" y="240" width="70" height="40" rx="6" fill="#fff4e6" stroke="#e8590c"/>
+  <text x="515" y="265" text-anchor="middle">x a/r</text>
+  <line x1="420" y1="90" x2="590" y2="165" stroke="#333" marker-end="url(#a1)"/>
+  <line x1="550" y1="260" x2="590" y2="195" stroke="#333" marker-end="url(#a1)"/>
+  <circle cx="605" cy="180" r="18" fill="#ebfbee" stroke="#2f9e44"/>
+  <text x="605" y="186" text-anchor="middle" font-size="20">+</text>
+  <line x1="623" y1="180" x2="680" y2="180" stroke="#333" marker-end="url(#a1)"/>
+  <text x="715" y="185" text-anchor="middle">h (d)</text>
+  <text x="500" y="110" font-size="12">W0 x</text>
+  <text x="560" y="235" font-size="12">(a/r) B A x</text>
+  <text x="295" y="330" text-anchor="middle" font-size="13" fill="#e8590c">trainable: r(d+k) numbers, rank r much smaller than min(d,k)</text>
+  <text x="600" y="320" text-anchor="middle" font-size="13" fill="#2f9e44">after training: W = W0 + (a/r)BA</text>
+</svg></p>
+<p><strong>Diagram 2: why adapters add latency and LoRA does not.</strong> An adapter is an extra layer <em>in series</em>, so even a tiny one adds a step the GPU has to wait on. LoRA runs <em>in parallel</em> with $W_0$ and can be folded into it.</p>
+<p><svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <defs><marker id="a2" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker></defs>
+  <text x="180" y="25" text-anchor="middle" font-weight="bold">Adapter (sequential)</text>
+  <rect x="40" y="45" width="120" height="40" rx="6" fill="#f1f3f5" stroke="#495057"/><text x="100" y="70" text-anchor="middle">Attention</text>
+  <line x1="100" y1="85" x2="100" y2="110" stroke="#333" marker-end="url(#a2)"/>
+  <rect x="40" y="110" width="120" height="40" rx="6" fill="#ffe3e3" stroke="#c92a2a"/><text x="100" y="128" text-anchor="middle" font-size="12">down d to r, ReLU,</text><text x="100" y="143" text-anchor="middle" font-size="12">up r to d (+skip)</text>
+  <line x1="100" y1="150" x2="100" y2="175" stroke="#333" marker-end="url(#a2)"/>
+  <rect x="40" y="175" width="120" height="40" rx="6" fill="#f1f3f5" stroke="#495057"/><text x="100" y="200" text-anchor="middle">MLP</text>
+  <line x1="100" y1="215" x2="100" y2="240" stroke="#333" marker-end="url(#a2)"/>
+  <rect x="40" y="240" width="120" height="30" rx="6" fill="#ffe3e3" stroke="#c92a2a"/><text x="100" y="260" text-anchor="middle" font-size="12">adapter again</text>
+  <text x="250" y="120" font-size="13" fill="#c92a2a">extra serial depth:</text>
+  <text x="250" y="140" font-size="13" fill="#c92a2a">cannot be merged</text>
+  <text x="250" y="160" font-size="13" fill="#c92a2a">(nonlinearity in between)</text>
+  <text x="250" y="180" font-size="13" fill="#c92a2a">+20.7% to +30.3% latency</text>
+  <text x="250" y="200" font-size="13" fill="#c92a2a">at batch 1, seq 128</text>
+  <line x1="420" y1="20" x2="420" y2="285" stroke="#adb5bd" stroke-dasharray="5,4"/>
+  <text x="590" y="25" text-anchor="middle" font-weight="bold">LoRA (parallel, mergeable)</text>
+  <rect x="450" y="60" width="120" height="50" rx="6" fill="#f1f3f5" stroke="#495057"/><text x="510" y="90" text-anchor="middle">W0 x</text>
+  <rect x="600" y="60" width="130" height="50" rx="6" fill="#fff4e6" stroke="#e8590c"/><text x="665" y="90" text-anchor="middle">(a/r) B A x</text>
+  <line x1="510" y1="110" x2="580" y2="150" stroke="#333" marker-end="url(#a2)"/>
+  <line x1="665" y1="110" x2="600" y2="150" stroke="#333" marker-end="url(#a2)"/>
+  <text x="590" y="168" text-anchor="middle" font-size="18">+</text>
+  <line x1="590" y1="180" x2="590" y2="205" stroke="#333" marker-end="url(#a2)"/>
+  <rect x="480" y="205" width="220" height="45" rx="6" fill="#ebfbee" stroke="#2f9e44"/>
+  <text x="590" y="225" text-anchor="middle">deploy: W = W0 + (a/r)BA</text>
+  <text x="590" y="243" text-anchor="middle" font-size="12">same shape, same FLOPs as W0</text>
+  <text x="590" y="278" text-anchor="middle" font-size="13" fill="#2f9e44">0% added latency, by construction</text>
+</svg></p>
+<p><strong>Diagram 3: the task-switching server.</strong> One frozen base model stays in VRAM, and each task is a few-MB patch that gets swapped in and out.</p>
+<p><svg viewBox="0 0 760 270" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <defs><marker id="a3" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker></defs>
+  <rect x="270" y="100" width="220" height="70" rx="10" fill="#f1f3f5" stroke="#495057"/>
+  <text x="380" y="128" text-anchor="middle" font-weight="bold">GPT-3 base W0</text>
+  <text x="380" y="150" text-anchor="middle">350 GB fp16, frozen, in VRAM</text>
+  <rect x="20" y="20" width="170" height="45" rx="6" fill="#fff4e6" stroke="#e8590c"/><text x="105" y="47" text-anchor="middle">SQL patch: 35 MB</text>
+  <rect x="20" y="110" width="170" height="45" rx="6" fill="#fff4e6" stroke="#e8590c"/><text x="105" y="137" text-anchor="middle">Summary patch: 35 MB</text>
+  <rect x="20" y="200" width="170" height="45" rx="6" fill="#fff4e6" stroke="#e8590c"/><text x="105" y="227" text-anchor="middle">NLI patch: 35 MB</text>
+  <line x1="190" y1="133" x2="268" y2="135" stroke="#333" marker-end="url(#a3)"/>
+  <text x="228" y="125" text-anchor="middle" font-size="12">swap in</text>
+  <line x1="190" y1="43" x2="268" y2="110" stroke="#adb5bd" stroke-dasharray="4,3"/>
+  <line x1="190" y1="222" x2="268" y2="160" stroke="#adb5bd" stroke-dasharray="4,3"/>
+  <line x1="490" y1="135" x2="560" y2="135" stroke="#333" marker-end="url(#a3)"/>
+  <rect x="560" y="60" width="185" height="150" rx="8" fill="#e7f5ff" stroke="#1971c2"/>
+  <text x="652" y="88" text-anchor="middle" font-weight="bold">Storage for 100 tasks</text>
+  <text x="652" y="115" text-anchor="middle">Full FT: 100 x 350 GB</text>
+  <text x="652" y="135" text-anchor="middle">= 35 TB</text>
+  <text x="652" y="165" text-anchor="middle">LoRA: 350 GB + 100 x 35 MB</text>
+  <text x="652" y="185" text-anchor="middle">= about 354 GB</text>
+</svg></p>
+<p><strong>Diagram 4: what "low intrinsic rank" looks like.</strong> These are the singular values of a synthetic update $\Delta W$ ($8\times8$) built as rank 2 plus noise (numpy example in the math section). Two directions hold 99.2% of the energy.</p>
+<p><svg viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <line x1="60" y1="210" x2="560" y2="210" stroke="#333"/>
+  <line x1="60" y1="210" x2="60" y2="20" stroke="#333"/>
+  <text x="20" y="115" transform="rotate(-90 20 115)" text-anchor="middle">singular value</text>
+  <rect x="80" y="30" width="40" height="180" fill="#1971c2"/><text x="100" y="25" text-anchor="middle">5.02</text>
+  <rect x="140" y="134" width="40" height="76" fill="#1971c2"/><text x="160" y="129" text-anchor="middle">2.11</text>
+  <rect x="200" y="199" width="40" height="11" fill="#adb5bd"/><text x="220" y="194" text-anchor="middle">0.30</text>
+  <rect x="260" y="200" width="40" height="10" fill="#adb5bd"/><text x="280" y="194" text-anchor="middle">0.29</text>
+  <rect x="320" y="202" width="40" height="8" fill="#adb5bd"/><text x="340" y="196" text-anchor="middle">0.23</text>
+  <rect x="380" y="206" width="40" height="4" fill="#adb5bd"/><text x="400" y="200" text-anchor="middle">0.10</text>
+  <rect x="440" y="209" width="40" height="1" fill="#adb5bd"/><text x="460" y="203" text-anchor="middle">0.04</text>
+  <rect x="500" y="209" width="40" height="1" fill="#adb5bd"/><text x="520" y="203" text-anchor="middle">0.02</text>
+  <text x="310" y="235" text-anchor="middle">index i = 1 ... 8</text>
+  <text x="580" y="60">blue: signal directions</text>
+  <text x="580" y="80">grey: noise floor</text>
+  <text x="580" y="110">energy in top 2:</text>
+  <text x="580" y="130">99.2 percent</text>
+  <text x="580" y="160">rank-2 truncation</text>
+  <text x="580" y="180">rel. error 8.9 percent</text>
+</svg></p>
+<hr />
+<h2>The math, step by step</h2>
+<h3>1. The cost of full fine-tuning (Sec. 2, Eq. 1)</h3>
+<p>A pretrained autoregressive LM $P_\Phi(y\mid x)$ with parameters $\Phi_0$ is fine-tuned on $\mathcal Z=\{(x_i,y_i)\}_{i=1}^N$ by maximising</p>
+<p>$$
+\max_{\Phi}\sum_{(x,y)\in\mathcal Z}\sum_{t=1}^{|y|}\log P_\Phi(y_t\mid x,y_{&lt;t}) \qquad\text{(Eq. 1)}
+$$</p>
+<p>The resulting update has $|\Delta\Phi|=|\Phi_0|$, so each task costs a full model copy.</p>
+<p><strong>Adam memory accounting.</strong> Adam stores, for every trainable parameter, the weight $\theta$, its gradient $g$, the first moment $m$ and the second moment $v$. Let $N$ be the parameter count. Two common accountings:</p>
+<table>
+<thead>
+<tr>
+<th>Accounting</th>
+<th>bytes / param</th>
+<th>7B model</th>
+<th>175B model</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fp32 everything: $\theta,g,m,v$ at 4 B each</td>
+<td>16</td>
+<td>112 GB</td>
+<td>2,800 GB</td>
+</tr>
+<tr>
+<td>mixed precision: fp16 $\theta$ (2) + fp16 $g$ (2) + fp32 master $\theta$ (4) + fp32 $m$ (4) + fp32 $v$ (4)</td>
+<td>16</td>
+<td>112 GB</td>
+<td>2,800 GB</td>
+</tr>
+<tr>
+<td>all fp16: $\theta,g,m,v$ at 2 B each</td>
+<td>8</td>
+<td>56 GB</td>
+<td>1,400 GB</td>
+</tr>
+<tr>
+<td><strong>LoRA</strong>: frozen fp16 $W_0$ (2 B) + states for 0.01% trainable (16 B each)</td>
+<td>about 2</td>
+<td>14.0 GB</td>
+<td>350.3 GB</td>
+</tr>
+</tbody>
+</table>
+<p>(numpy computed; activations and KV memory are excluded throughout.)</p>
+<p><strong>What the paper itself says (Sec. 4.2):</strong> training GPT-3 175B goes from <strong>1.2 TB to 350 GB</strong> of VRAM, "a reduction of up to 2/3", and the abstract calls this <strong>3x</strong>. The paper doesn't spell out its accounting. One reading that reproduces both numbers is to count <strong>weights plus the two Adam moments at the same precision</strong>: 3 copies of $N$ become 1 copy (just $W_0$), and $3\times350\text{ GB}=1.05$ TB, which overhead pushes to about 1.2 TB. Under this reading, "3x" means "we no longer store $m$ and $v$ for frozen weights". The paper never states its byte accounting (see Errata E4). <strong>In an exam, state your accounting explicitly.</strong></p>
+<h3>2. Parameter-efficient reformulation (Eq. 2)</h3>
+<p>Encode the update with a much smaller parameter set $\Theta$, $|\Theta|\ll|\Phi_0|$:</p>
+<p>$$
+\max_{\Theta}\sum_{(x,y)\in\mathcal Z}\sum_{t=1}^{|y|}\log P_{\Phi_0+\Delta\Phi(\Theta)}(y_t\mid x,y_{&lt;t}) \qquad\text{(Eq. 2)}
+$$</p>
+<p>For GPT-3 the paper reports $|\Theta|$ as small as <strong>0.01%</strong> of $|\Phi_0|$. numpy check: 18.87M / 175B = 0.0108%.</p>
+<h3>3. The LoRA reparameterisation (Sec. 4.1, Eq. 3)</h3>
+<p><strong>Symbols and shapes.</strong>
+- $x\in\mathbb R^{k}$: input to a dense layer (a column vector; the slides use the row convention $xW$, which is the same thing transposed).
+- $W_0\in\mathbb R^{d\times k}$: pretrained weight, <strong>frozen</strong>.
+- $B\in\mathbb R^{d\times r}$, $A\in\mathbb R^{r\times k}$: the <strong>only trainable</strong> matrices, with $r\ll\min(d,k)$.
+- $\alpha$: fixed scalar. $\alpha/r$ scales the update.
+- $h\in\mathbb R^{d}$: output.</p>
+<p><strong>Forward pass:</strong></p>
+<p>$$
+h \;=\; W_0x+\Delta W x \;=\; W_0x+\frac{\alpha}{r}BAx \qquad\text{(Eq. 3, with the scaling of Sec. 4.1)}
+$$</p>
+<p><strong>Why the product has rank at most $r$:</strong> $\operatorname{rank}(BA)\le\min(\operatorname{rank}B,\operatorname{rank}A)\le r$, because every column of $BA$ is $B$ times a column of $A$ and therefore lies in the column space of $B$, which has dimension at most $r$.</p>
+<p><strong>Computation order matters.</strong> Compute $u=Ax$ ($r$-vector, $rk$ multiplies) and then $Bu$ ($dr$ multiplies), for $r(d+k)$ total. Forming $BA$ first would cost $dkr$. Never materialise $BA$ during unmerged training.</p>
+<h3>4. Parameter count</h3>
+<p>$$
+\underbrace{d\cdot k}_{\text{full }\Delta W}\quad\text{vs}\quad\underbrace{r(d+k)}_{\text{LoRA}},\qquad \text{ratio}=\frac{dk}{r(d+k)}\;\overset{d=k}{=}\;\frac{d}{2r}.
+$$</p>
+<p>For a whole model, LoRA on $\hat L_{\text{LoRA}}$ square $d_{\text{model}}\times d_{\text{model}}$ matrices gives (Sec. 5.1)</p>
+<p>$$
+|\Theta|=2\times\hat L_{\text{LoRA}}\times d_{\text{model}}\times r .
+$$</p>
+<p><strong>Worked numbers (all computed in numpy):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Full</th>
+<th>LoRA</th>
+<th>Reduction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>one $4096\times4096$, $r=8$ (slides)</td>
+<td>16,777,216</td>
+<td>65,536</td>
+<td>256x</td>
+</tr>
+<tr>
+<td>one GPT-3 $12288\times12288$, $r=4$</td>
+<td>150,994,944</td>
+<td>98,304</td>
+<td>1536x</td>
+</tr>
+<tr>
+<td>LLaMA-7B shape, 32 layers x $\{W_q,W_k,W_v,W_o\}$, $r=8$ (slides)</td>
+<td>6.74B model</td>
+<td>8,388,608</td>
+<td>0.1245% of model</td>
+</tr>
+<tr>
+<td>GPT-3, 96 layers, $W_q,W_v$, $r=4$</td>
+<td>175B</td>
+<td>18,874,368 (37.7 MB fp16)</td>
+<td>about 9,272x</td>
+</tr>
+<tr>
+<td>GPT-3, $W_v$ only $r=2$, or $W_q,W_v$ at $r=1$</td>
+<td>175B</td>
+<td>4,718,592</td>
+<td>matches Table 4 "4.7M"</td>
+</tr>
+<tr>
+<td>GPT-3, $W_q,W_v$, $r=8$</td>
+<td>175B</td>
+<td>37,748,736</td>
+<td>matches "37.7M"</td>
+</tr>
+<tr>
+<td>RoBERTa-base (12 layers, $d=768$), $W_q,W_v$, $r=8$</td>
+<td>125M</td>
+<td>294,912</td>
+<td>matches "0.3M"</td>
+</tr>
+<tr>
+<td>RoBERTa-large (24 layers, $d=1024$), $W_q,W_v$, $r=8$</td>
+<td>355M</td>
+<td>786,432</td>
+<td>matches "0.8M"</td>
+</tr>
+</tbody>
+</table>
+<p>The paper rounds "about 9,272x" to "10,000x" and "37.7 MB" to "35 MB" (36.0 MiB). Two printed counts need care. DeBERTa-XXL's "4.7M" is $48\times2\times2\times1536\times16=4.72$M, i.e. the official scripts use $r=16$, not the $r=8$ printed in Table 10 (see Errata E2). GPT-2 Medium at $r=4$ gives 0.393M against the printed 0.35M, which could not be reproduced (see Errata E1).</p>
+<p><strong>Baseline counts for comparison (Sec. 5.1), verified for GPT-3 ($L=96$, $d=12288$):</strong>
+- PreEmbed: $|\Theta|=d_{\text{model}}(l_p+l_i)$. With $l_p=256,l_i=8$: $12288\times264=3{,}244{,}032$, which matches "3.2M".
+- PreLayer: $|\Theta|=L\,d_{\text{model}}(l_p+l_i)$. With $l_p=l_i=8$: $96\times12288\times16=18.87$M, while the paper lists 20.2M (see Errata E3).
+- Adapter: $|\Theta|=\hat L_{\text{Adpt}}(2d_{\text{model}}r+r+d_{\text{model}})+2\hat L_{\text{LN}}d_{\text{model}}$. AdapterH has 2 per layer, so $\hat L=192$. That gives $r=1$: 7.08M, $r=4$: 21.23M, $r=8$: 40.11M, matching 7.1M / 21.2M / 40.1M in Table 15.</p>
+<h3>5. Initialisation: $B=0$, $A\sim\mathcal N(0,\sigma^2)$</h3>
+<p>At step 0, $\Delta W=BA=0\cdot A=0$, so $h=W_0x$: <strong>training starts exactly at the pretrained model.</strong> Why not other choices? The answer comes from the gradients.</p>
+<h3>6. Gradient flow through $B$ and $A$</h3>
+<p>Let $s=\alpha/r$, $u=Ax\in\mathbb R^r$ and $g=\partial\mathcal L/\partial h\in\mathbb R^d$. From $h=W_0x+sBu$:</p>
+<p>$$
+\frac{\partial \mathcal L}{\partial B}= s\,g\,u^\top = s\,g\,(Ax)^\top\in\mathbb R^{d\times r},
+\qquad
+\frac{\partial \mathcal L}{\partial u}= s\,B^\top g,
+\qquad
+\frac{\partial \mathcal L}{\partial A}= s\,(B^\top g)\,x^\top\in\mathbb R^{r\times k}.
+$$</p>
+<p><em>Derivation of the first:</em> $h_i=\dots+s\sum_j B_{ij}u_j$, so $\partial\mathcal L/\partial B_{ij}=\sum_{i'}g_{i'}\,\partial h_{i'}/\partial B_{ij}=g_i\,s\,u_j$. <em>The third:</em> $u_j=\sum_l A_{jl}x_l$, so $\partial\mathcal L/\partial A_{jl}=(\partial\mathcal L/\partial u_j)\,x_l$. Over a batch, sum these outer products across tokens.</p>
+<p>The input gradient also gets an extra term, $\partial\mathcal L/\partial x = W_0^\top g + sA^\top B^\top g$. <strong>Backprop through the frozen $W_0$ is still required</strong> to reach lower layers. LoRA skips only the <em>weight</em> gradient $g\,x^\top$ for $W_0$.</p>
+<p><strong>At initialisation ($B=0$):</strong>
+- $\partial\mathcal L/\partial A = s(0^\top g)x^\top = 0$, so $A$ does not move on step 1.
+- $\partial\mathcal L/\partial B = s\,g(Ax)^\top\neq 0$, because $A$ is random, so $Ax\neq0$. $B$ moves on step 1.
+- After step 1, $B\neq0$, so $A$ starts receiving gradient as well.</p>
+<p>numpy check ($d=6,k=5,r=2,\alpha=4$, loss $\mathcal L=g^\top h$): $\|\nabla_B\|=4.549$, $\|\nabla_A\|=0.000$. A finite-difference estimate of $\nabla_B[0,1]$ gives $0.18969$, matching the analytic $0.18969$.</p>
+<p><strong>The other three options fail:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Init</th>
+<th>$\Delta W$ at step 0</th>
+<th>Gradients at step 0</th>
+<th>Problem</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$B=0$, $A$ random (<strong>LoRA</strong>)</td>
+<td>0</td>
+<td>$\nabla_B\ne0$, $\nabla_A=0$</td>
+<td>none: starts at the pretrained function and still learns</td>
+</tr>
+<tr>
+<td>$A=0$, $B$ random</td>
+<td>0</td>
+<td>$\nabla_A\ne0$, $\nabla_B=0$</td>
+<td>also works (mirror image); the paper simply chose the other side</td>
+</tr>
+<tr>
+<td>$A=0,B=0$</td>
+<td>0</td>
+<td><strong>both zero forever</strong></td>
+<td>saddle point: $\nabla_B\propto Ax=0$ and $\nabla_A\propto B^\top g=0$, so nothing ever moves</td>
+</tr>
+<tr>
+<td>both random</td>
+<td>$\ne0$</td>
+<td>both nonzero</td>
+<td>the model starts at $W_0+$noise, which damages the pretrained function before any learning</td>
+</tr>
+</tbody>
+</table>
+<h3>7. The $\alpha/r$ scaling</h3>
+<p>The paper (Sec. 4.1) sets $\alpha$ to the first $r$ tried and never tunes it, because "tuning $\alpha$ is roughly the same as tuning the learning rate" under Adam, and the $1/r$ factor "helps to reduce the need to retune hyperparameters when we vary $r$" (citing Yang and Hu 2021).</p>
+<p><strong>Why $\alpha$ behaves like a learning rate under Adam.</strong> Adam's update is $\Delta\theta=-\eta\,\hat m/(\sqrt{\hat v}+\epsilon)$. Multiplying the loss gradient by a constant $c$ scales $\hat m$ by $c$ and $\sqrt{\hat v}$ by $c$, so the update is unchanged (ignoring $\epsilon$). Scaling the LoRA output by $s$ multiplies $\nabla_B$ and $\nabla_A$ by $s$, so the per-entry Adam steps on $B$ and $A$ stay roughly $\eta$. The <em>function</em> change, though, is $s\cdot\Delta(BA)$, which is $s$ times larger. Changing $s$ therefore rescales how far the function moves per step, which is exactly what a learning rate does.</p>
+<p><strong>Why divide by $r$.</strong> Under Adam, each entry of $B$ moves by about $\eta$ per step whatever the gradient's size. $\Delta W x=\sum_{j=1}^r b_j(a_j^\top x)$ is a sum of $r$ rank-1 terms. When the terms are aligned (the same task signal pushes them all the same way), the output change grows linearly in $r$. numpy simulation of one sign-step with coherent updates gives $\|\Delta Wx\|$ = 0.0072, 0.0236, 0.0929, 0.3527 for $r=1,4,16,64$, and after dividing by $r$: 0.0072, 0.0059, 0.0058, 0.0055, which is almost constant. With random-sign updates the growth is about $\sqrt r$, so $1/r$ over-corrects; this is why later work proposed $1/\sqrt r$ ("rsLoRA", Kalajdzievski 2023, outside this paper). In short, $\alpha/r$ makes the effective step size roughly independent of $r$, so a learning rate tuned at one $r$ carries over to another.</p>
+<p>Hyperparameters actually used: RoBERTa-base $r=8,\alpha=8$; RoBERTa-large $r=8,\alpha=16$; GPT-2 $r=4,\alpha=32$; DeBERTa $r=8,\alpha=8$ as printed in Table 10, though the official scripts use $r=16,\alpha=32$ (see Errata E2).</p>
+<h3>8. The slide's numeric example (verified)</h3>
+<p>$d=3$ inputs, $d_{\text{out}}=2$, $r=1$, $\alpha=2$, so $\alpha/r=2$. Row convention $h=xW_0+\frac{\alpha}{r}(xB)A$:</p>
+<p>$$
+W_0=\begin{pmatrix}2&amp;1\\0&amp;1\\1&amp;2\end{pmatrix},\;
+B=\begin{pmatrix}1\\1\\0\end{pmatrix},\;
+A=\begin{pmatrix}1&amp;2\end{pmatrix},\;
+BA=\begin{pmatrix}1&amp;2\\1&amp;2\\0&amp;0\end{pmatrix},\;
+W'=W_0+2BA=\begin{pmatrix}4&amp;5\\2&amp;5\\1&amp;2\end{pmatrix}.
+$$</p>
+<p>With $x=[1,1,1]$: $xW_0=[3,4]$ and $xB=2$, so $(xB)A=[2,4]$ and the separate path gives $[3,4]+2[2,4]=[7,12]$. The merged path gives $xW'=[7,12]$. They are <strong>identical</strong> (numpy confirmed).</p>
+<h3>9. Merge, then unmerge to switch tasks (Sec. 4.1)</h3>
+<p>Deploy $W=W_0+\frac{\alpha}{r}BA$ (same shape $d\times k$). To switch from task $T$ to $T'$:</p>
+<p>$$
+W\;\leftarrow\;W-\tfrac{\alpha}{r}BA+\tfrac{\alpha}{r}B'A' .
+$$</p>
+<p>This takes $O(dkr)$ work and no extra memory beyond the small factors.</p>
+<h3>10. Subspace similarity (Sec. 7.2, Eq. 4; App. G)</h3>
+<p>Take two learned $A$ matrices, $A_{r=8}$ and $A_{r=64}$, from runs on the same base model. Compute their SVDs and keep the singular-vector matrices $U_{A_{r=8}}$ and $U_{A_{r=64}}$, whose columns are orthonormal directions in the $k$-dim input space. The paper's Eq. 4 calls them "right-singular" and App. G calls them "left": the naming depends on whether you treat $A$ or $A^\top$; what matters is that the vectors live in the input space. The similarity is</p>
+<p>$$
+\phi(A_{r=8},A_{r=64},i,j)=\frac{\big\|U_{A_{r=8}}^{i\top}U_{A_{r=64}}^{j}\big\|_F^2}{\min(i,j)}\in[0,1] \qquad\text{(Eq. 4)}
+$$</p>
+<p>where $U^{i}$ means the top-$i$ columns. <strong>Why it is in $[0,1]$:</strong> if $\sigma_1,\dots,\sigma_p$ ($p=\min(i,j)$) are the singular values of $U^{i\top}U^{j}$, they are cosines of the principal angles between the subspaces, so each $\sigma\in[0,1]$, and $\|\cdot\|_F^2=\sum\sigma^2\le p$. App. G writes $\phi=\frac1p(p-d^2)$, where $d=\sqrt{p-\sum\sigma_i^2}$ is the Projection Metric (Ham and Lee 2008). $\phi=1$ means one subspace contains the other, and $0$ means they are orthogonal.</p>
+<p><strong>Tiny exact example:</strong> in $\mathbb R^3$, $U_a=[e_1,e_2]$ and $U_b=[e_1,e_3]$. Then $U_a^\top U_b=\begin{pmatrix}1&amp;0\\0&amp;0\end{pmatrix}$, so $\phi(\cdot,\cdot,2,2)=1/2$ (one of the two directions is shared) and $\phi(\cdot,\cdot,1,1)=1$ (the top directions coincide). numpy: 0.5 and 1.0.</p>
+<p><strong>Chance level (important for interpretation):</strong> for random $i$- and $j$-dim subspaces of $\mathbb R^k$ with $i\le j$, $\mathbb E[\phi]\approx j/k$. numpy, $k=100$: random $\phi(8,64)=0.655$ against $j/k=0.64$. In GPT-3 $k=12288$, so $j/k\le 64/12288\approx0.005$ and the paper's $\phi>0.5$ is far above chance.</p>
+<p><strong>Synthetic replica of Fig. 3</strong> (numpy, $k=100$, both runs share one strong direction plus noise):</p>
+<table>
+<thead>
+<tr>
+<th>$(i,j)$</th>
+<th>(1,1)</th>
+<th>(1,8)</th>
+<th>(1,64)</th>
+<th>(2,2)</th>
+<th>(4,4)</th>
+<th>(8,8)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$\phi(A_8,A_{64},i,j)$</td>
+<td>0.708</td>
+<td>0.723</td>
+<td>0.887</td>
+<td>0.357</td>
+<td>0.205</td>
+<td>0.153</td>
+</tr>
+<tr>
+<td>random pair</td>
+<td>0.072</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>0.073</td>
+</tr>
+</tbody>
+</table>
+<p>Only the top direction is shared ($\phi>0.5$). The remaining directions sit near the noise level, which matches the paper's Fig. 3 pattern.</p>
+<h3>11. How $\Delta W$ relates to $W$ (Sec. 7.3, Table 7; App. H.4)</h3>
+<p>Let $\Delta W=U\Sigma V^\top$, and keep the top-$r$ left and right singular vectors $U_r\in\mathbb R^{d\times r}$, $V_r\in\mathbb R^{k\times r}$. Project $W$ onto that subspace: $U_r^\top W V_r\in\mathbb R^{r\times r}$ (the paper writes $U^\top WV^\top$ with its own convention). Compare its Frobenius norm with three references:
+1. $U,V$ from $\Delta W$: how much of $W$ lies in $\Delta W$'s directions;
+2. $U,V$ = top-$r$ singular vectors of $W$ itself (the maximum possible, which equals $\sqrt{\sum_{i\le r}\sigma_i(W)^2}$);
+3. $U,V$ random (chance).</p>
+<p><strong>Amplification factor</strong> (App. H.4):</p>
+<p>$$
+\text{amp}=\frac{\|\Delta W\|_F}{\|U_r^\top W V_r\|_F}.
+$$</p>
+<p>This measures how much $\Delta W$ boosts the directions it touches, relative to how strongly $W$ already expressed them.</p>
+<p><strong>Toy (numpy, $d=10$):</strong> $W$ has singular values $10,8,6,4,2,1,0.5,0.3,0.2,0.1$, and $\Delta W=3u_7v_7^\top+2u_8v_8^\top$ boosts two of $W$'s weak directions.
+- $\|W\|_F=14.88$, $\|\Delta W\|_F=3.61$.
+- $\|U^\top WV\|$: with $\Delta W$'s directions $=0.583$ ($=\sqrt{0.5^2+0.3^2}$); with $W$'s top-2 $=12.81$ ($=\sqrt{10^2+8^2}$); random $=1.47$.
+- amp $=3.61/0.583=6.18$.</p>
+<p>(In this toy the random baseline beats $\Delta W$'s directions, because $W$ is small and dense. In GPT-3 the random value is tiny (0.02) because $d=12288$.)</p>
+<hr />
+<h2>Why it works: proofs &amp; intuitions</h2>
+<h3>P1. Merging adds exactly zero inference latency</h3>
+<p><strong>Claim.</strong> For all $x$, $W_0x+\frac{\alpha}{r}B(Ax)=\big(W_0+\frac{\alpha}{r}BA\big)x$.</p>
+<p><strong>Proof.</strong> Matrix multiplication is associative, $B(Ax)=(BA)x$, and distributes over addition, $W_0x+cMx=(W_0+cM)x$. Since $W'=W_0+\frac{\alpha}{r}BA\in\mathbb R^{d\times k}$ has the same shape as $W_0$, the deployed network has the same architecture and the same FLOPs ($2dk$ per token) as the original. $\blacksquare$</p>
+<p><strong>Why adapters cannot do this.</strong> An adapter computes $h\mapsto h+W_{\text{up}}\,\sigma(W_{\text{down}}h)$. The nonlinearity $\sigma$ breaks linearity, so no single matrix $M$ satisfies $Mh=h+W_{\text{up}}\sigma(W_{\text{down}}h)$ for all $h$. The adapter must run as a separate, <em>sequential</em> step. At batch size 1 the GPU is latency-bound rather than FLOP-bound, so every extra serial kernel adds wall-clock time even when its FLOPs are tiny. Table 1 shows +20.7% (AdapterL) and +30.3% (AdapterH) at batch 1 and sequence length 128, falling to +2.2% / +3.0% at batch 32 and sequence 512, where parallelism hides it. Under model sharding the extra depth also adds synchronous AllReduce/Broadcast operations.</p>
+<p><strong>Floating-point caveat.</strong> Merging is exact in real arithmetic. In fp32, numpy gives a merged-versus-separate difference of $1.8\times10^{-7}$, and 100 merge/unmerge cycles drift $W$ by at most $1.5\times10^{-7}$. Negligible, but in fp16 it is safer to keep a pristine copy of $W_0$, or to re-load it rather than subtract repeatedly.</p>
+<h3>P2. LoRA generalises full fine-tuning (Sec. 4.1)</h3>
+<p>If $r=\operatorname{rank}(W_0)$ (that is, $\min(d,k)$ for a full-rank weight), any $\Delta W\in\mathbb R^{d\times k}$ can be written as $BA$. Take the SVD $\Delta W=U\Sigma V^\top$ and set $B=U\Sigma$, $A=V^\top$. Adapting all matrices and training biases therefore recovers full fine-tuning's expressiveness. As the trainable budget grows, <strong>LoRA converges to full FT, adapters converge to an MLP, and prefix methods converge to a model that cannot take long inputs</strong>. This is the asymptotic argument for why LoRA's quality does not collapse as parameters are added (contrast prefix-tuning's drop in Table 15).</p>
+<h3>P3. Why a low rank is enough: the intrinsic-rank hypothesis</h3>
+<ul>
+<li><strong>Prior evidence:</strong> Li et al. (2018) and Aghajanyan et al. (2020) show that fine-tuning still works after a random projection to a tiny subspace, so the effective degrees of freedom of adaptation are few ("intrinsic dimension").</li>
+<li><strong>LoRA's hypothesis:</strong> the <em>update</em> $\Delta W$ has low "intrinsic rank", even though $W_0$ itself is full-rank.</li>
+<li><strong>Evidence in the paper (Sec. 7):</strong>
+  1. Table 6: $r=1$ is already competitive for $\{W_q,W_v\}$.
+  2. Fig. 3: the top direction of $A_{r=8}$ and $A_{r=64}$ overlaps with $\phi>0.5$, while other directions do not. The extra 56 directions at $r=64$ are mostly "random noise accumulated during training".
+  3. Fig. 4: across two seeds at $r=64$, $\Delta W_q$ shares more directions than $\Delta W_v$, so $W_q$ has a higher intrinsic rank, consistent with $W_q$ alone needing larger $r$ in Table 6. Two random Gaussian matrices share nothing.</li>
+<li><strong>Bias/variance reading (my framing, not the paper's):</strong> the rank constraint is a strong inductive bias. Extra rank adds capacity that, with finite data, mostly fits seed-dependent noise (exactly what Fig. 3/4 show). This is consistent with LoRA <em>beating</em> full FT on low-data MNLI-100 (63.8 vs 60.2, Table 16).</li>
+<li><strong>Limiting case the authors flag (footnote 6):</strong> if the downstream task were in a <em>different language</em> from pretraining, a small $r$ should not suffice, and full retraining ($r=d_{\text{model}}$) could win. Low intrinsic rank describes adaptations <em>near</em> what pretraining already knows.</li>
+</ul>
+<h3>P4. $\Delta W$ amplifies features that exist but were "not emphasized"</h3>
+<p>From Table 7 (GPT-3, layer 48, $W_q$, $\|W_q\|_F=61.95$):</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>$\Delta W_q$ dirs</th>
+<th>$W_q$ top dirs</th>
+<th>random</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$r=4$: $\|U^\top W_qV^\top\|_F$</td>
+<td>0.32</td>
+<td>21.67</td>
+<td>0.02</td>
+</tr>
+<tr>
+<td>$r=64$: $\|U^\top W_qV^\top\|_F$</td>
+<td>1.90</td>
+<td>37.71</td>
+<td>0.33</td>
+</tr>
+</tbody>
+</table>
+<p>with $\|\Delta W_q\|_F=6.91$ ($r=4$) and $3.57$ ($r=64$).</p>
+<p>There are three conclusions, and each follows from one comparison:
+1. <strong>0.32 &gt; 0.02:</strong> $\Delta W$ is <em>more</em> correlated with $W$ than chance, so it acts on features already present in $W$.
+2. <strong>0.32 is much less than 21.67:</strong> it does <em>not</em> repeat $W$'s top singular directions. It works on directions $W$ underweights. App. H.3 adds that the similarity between $\Delta W$'s top-4 and the top 10% of $W$'s directions barely exceeds 0.2.
+3. <strong>amp = 6.91/0.32 = 21.6</strong> (paper says about 21.5 / "as large as 20"). Four directions per layer get boosted by about 20x. At $r=64$, amp = 3.57/1.90 = 1.88 (about 2): most of the 64 directions are not amplified much, which again says only a few matter.</p>
+<p>Interpretation: pretraining has already learned the task-relevant features, and adaptation <strong>turns up the volume</strong> on a few of them. Each task turns up a different set, which is why a per-task low-rank patch is enough.</p>
+<h3>P5. Why training is faster but not 3x faster (my reasoning from Sec. 4.2)</h3>
+<p>Per dense layer and per token: the forward pass is $2dk$ FLOPs; the backward pass is $2dk$ (input gradient) plus $2dk$ (weight gradient). Full FT costs $6dk$. LoRA drops the weight gradient of $W_0$, leaving about $4dk$ plus the small $O(r(d+k))$ terms. The ideal speed-up is therefore $6/4=1.5\times$. The paper measures 43.1 versus 32.5 tokens/s per V100, which is <strong>1.33x</strong> throughput or about 25% less time, below the ideal because of attention, communication and other non-matmul costs. Activation memory is <em>not</em> saved, because activations are still needed for the input-gradient backprop.</p>
+<h3>P6. Why prefix/prompt tuning underperforms (Sec. 3, 5.5, F.3)</h3>
+<ul>
+<li>It uses up context: $l_p$ special tokens take away sequence length from the task.</li>
+<li>It is hard to optimise and non-monotonic: PrefixEmbed WikiSQL goes 55.9, 58.7, 60.6, <strong>63.1</strong>, then 55.9 as $l_p$ goes 32, 64, 128, 256, 512 (Table 15). PrefixLayer drops beyond 32 special tokens. The authors <em>suspect</em> the input distribution shifts away from pretraining.</li>
+<li>It is weak in low data: PrefixEmbed on MNLI-100 scores 37.6% against a 33.3% random baseline (Table 16).</li>
+</ul>
+<hr />
+<h2>What the paper actually did</h2>
+<p><strong>Setup.</strong> LoRA is applied only to attention weights, mostly $W_q$ and $W_v$; MLP, LayerNorm and biases are frozen (left as future work). Optimiser AdamW, linear LR schedule. NVIDIA V100 GPUs (latency study on a Quadro RTX8000). The paper reuses prior-work numbers for baselines where possible (marked *).</p>
+<p><strong>Models and tasks.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Benchmark</th>
+<th>LoRA config</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RoBERTa-base 125M / large 355M</td>
+<td>GLUE (MNLI, SST-2, MRPC, CoLA, QNLI, QQP, RTE, STS-B)</td>
+<td>$r_q=r_v=8$, $\alpha=8$ / $16$</td>
+</tr>
+<tr>
+<td>DeBERTa-XXL 1.5B</td>
+<td>GLUE</td>
+<td>$r_q=r_v=8$, $\alpha=8$ as printed (official scripts: $r=16$, $\alpha=32$; see Errata E2)</td>
+</tr>
+<tr>
+<td>GPT-2 M 355M / L 774M</td>
+<td>E2E NLG (+ WebNLG, DART in App. F)</td>
+<td>$r_q=r_v=4$, $\alpha=32$, lr 2e-4, 5 epochs, beam 10</td>
+</tr>
+<tr>
+<td>GPT-3 175B</td>
+<td>WikiSQL (56,355/8,421), MNLI-m, SAMSum (14,732/819)</td>
+<td>4.7M or 37.7M params; 2 epochs, batch 128, wd 0.1, lr 2e-4</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Key results.</strong></p>
+<p><em>GLUE (Table 2, avg):</em></p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>FT</th>
+<th>LoRA</th>
+<th>best adapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RoB-base</td>
+<td>86.4 (125M)</td>
+<td><strong>87.2</strong> (0.3M)</td>
+<td>85.4 AdptD (0.9M); BitFit 85.2 (0.1M)</td>
+</tr>
+<tr>
+<td>RoB-large</td>
+<td>88.9 (355M)</td>
+<td><strong>89.0</strong> (0.8M)</td>
+<td>88.4 AdptP (3M)</td>
+</tr>
+<tr>
+<td>RoB-large, Houlsby setup †</td>
+<td>n/a</td>
+<td>88.6 (0.8M)</td>
+<td>87.9 AdptP / 86.4 AdptH at 0.8M</td>
+</tr>
+<tr>
+<td>DeB-XXL</td>
+<td>91.1 (1500M)</td>
+<td><strong>91.3</strong> (4.7M)</td>
+<td>n/a</td>
+</tr>
+</tbody>
+</table>
+<p><em>E2E NLG (Table 3), GPT-2 M:</em> LoRA 0.35M has BLEU <strong>70.4</strong>, against FT (354.92M) 68.2, PreLayer (0.35M) 69.7, AdapterL (11.09M) 68.9. GPT-2 L: LoRA 70.4 against FT 68.5.</p>
+<p><em>GPT-3 175B (Table 4):</em></p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th># params</th>
+<th>WikiSQL</th>
+<th>MNLI-m</th>
+<th>SAMSum R1/R2/RL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fine-Tune</td>
+<td>175,255.8M</td>
+<td>73.8</td>
+<td>89.5</td>
+<td>52.0/28.0/44.5</td>
+</tr>
+<tr>
+<td>BitFit</td>
+<td>14.2M</td>
+<td>71.3</td>
+<td>91.0</td>
+<td>51.3/27.4/43.5</td>
+</tr>
+<tr>
+<td>PreEmbed</td>
+<td>3.2M</td>
+<td>63.1</td>
+<td>88.6</td>
+<td>48.3/24.2/40.5</td>
+</tr>
+<tr>
+<td>PreLayer</td>
+<td>20.2M</td>
+<td>70.1</td>
+<td>89.5</td>
+<td>50.8/27.3/43.5</td>
+</tr>
+<tr>
+<td>AdapterH</td>
+<td>7.1M</td>
+<td>71.9</td>
+<td>89.8</td>
+<td>53.0/28.9/44.8</td>
+</tr>
+<tr>
+<td>AdapterH</td>
+<td>40.1M</td>
+<td>73.2</td>
+<td>91.5</td>
+<td>53.2/29.0/45.1</td>
+</tr>
+<tr>
+<td><strong>LoRA</strong></td>
+<td><strong>4.7M</strong></td>
+<td>73.4</td>
+<td><strong>91.7</strong></td>
+<td><strong>53.8/29.8/45.9</strong></td>
+</tr>
+<tr>
+<td><strong>LoRA</strong></td>
+<td>37.7M</td>
+<td><strong>74.0</strong></td>
+<td>91.6</td>
+<td>53.4/29.2/45.1</td>
+</tr>
+</tbody>
+</table>
+<p>Noise: WikiSQL ±0.5, MNLI ±0.1, SAMSum ±0.2/0.2/0.1. LoRA matches or beats FT on all three with about 37,000x fewer parameters (4.7M).</p>
+<p><em>Why fine-tune at all? (Table 8):</em> GPT-3 few-shot reaches MNLI-m 40.6 / RTE 69.0, against fine-tuned 89.5 / 85.4.</p>
+<p><strong>Ablation 1: which matrices to adapt (Table 5, budget 18M about 35 MB, GPT-3).</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>$W_q$</th>
+<th>$W_k$</th>
+<th>$W_v$</th>
+<th>$W_o$</th>
+<th>$W_q,W_k$</th>
+<th>$W_q,W_v$</th>
+<th>all four</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$r$</td>
+<td>8</td>
+<td>8</td>
+<td>8</td>
+<td>8</td>
+<td>4</td>
+<td>4</td>
+<td>2</td>
+</tr>
+<tr>
+<td>WikiSQL</td>
+<td>70.4</td>
+<td>70.0</td>
+<td>73.0</td>
+<td>73.2</td>
+<td>71.4</td>
+<td><strong>73.7</strong></td>
+<td><strong>73.7</strong></td>
+</tr>
+<tr>
+<td>MNLI</td>
+<td>91.0</td>
+<td>90.8</td>
+<td>91.0</td>
+<td>91.3</td>
+<td>91.3</td>
+<td>91.3</td>
+<td><strong>91.7</strong></td>
+</tr>
+</tbody>
+</table>
+<p><em>What it proves:</em> at a fixed budget, <strong>spreading rank across more matrix types beats concentrating it in one</strong>. Putting everything in $W_q$ or $W_k$ is clearly worse. Even $r=4$ (or 2) per matrix captures enough of each $\Delta W$.</p>
+<p><strong>Ablation 2: rank (Table 6).</strong></p>
+<table>
+<thead>
+<tr>
+<th>WikiSQL</th>
+<th>r=1</th>
+<th>2</th>
+<th>4</th>
+<th>8</th>
+<th>64</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$W_q$</td>
+<td>68.8</td>
+<td>69.6</td>
+<td>70.5</td>
+<td>70.4</td>
+<td>70.0</td>
+</tr>
+<tr>
+<td>$W_q,W_v$</td>
+<td>73.4</td>
+<td>73.3</td>
+<td>73.7</td>
+<td>73.8</td>
+<td>73.5</td>
+</tr>
+<tr>
+<td>all four</td>
+<td>74.1</td>
+<td>73.7</td>
+<td>74.0</td>
+<td>74.0</td>
+<td>73.9</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>MNLI</th>
+<th>r=1</th>
+<th>2</th>
+<th>4</th>
+<th>8</th>
+<th>64</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$W_q$</td>
+<td>90.7</td>
+<td>90.9</td>
+<td>91.1</td>
+<td>90.7</td>
+<td>90.7</td>
+</tr>
+<tr>
+<td>$W_q,W_v$</td>
+<td>91.3</td>
+<td>91.4</td>
+<td>91.3</td>
+<td>91.6</td>
+<td>91.4</td>
+</tr>
+<tr>
+<td>all four</td>
+<td>91.2</td>
+<td>91.7</td>
+<td>91.7</td>
+<td>91.5</td>
+<td>91.4</td>
+</tr>
+</tbody>
+</table>
+<p><em>What it proves:</em> performance is flat from $r=1$ to $r=64$ for $\{W_q,W_v\}$, so $\Delta W$ has very low intrinsic rank. $W_q$ alone benefits from more rank. GPT-2 M (Table 18) peaks at $r=4$ for BLEU (70.38) and $r=16$ for validation loss (1.16).</p>
+<p><strong>Ablation 3: scaling with parameters (Table 15 / Fig. 2).</strong> LoRA stays flat at 73.4 to 74.1 WikiSQL from 4.7M to 603.8M; prefix methods degrade; AdapterH saturates at 73.2. LoRA+PrefixEmbed reaches 75.0 to 76.2 on WikiSQL, so the two methods are roughly <em>orthogonal</em> (App. E).</p>
+<p><strong>Ablation 4: low data (Table 16, MNLI-n).</strong> At 100 examples: LoRA 63.8, FT 60.2, PreLayer 48.3, PreEmbed 37.6. On the full set: LoRA 91.7, FT 89.5.</p>
+<p><strong>Ablation 5: Section 7 analyses.</strong> Subspace similarity (Fig. 3/4) and amplification (Table 7), discussed above. Each is shown only for layer 48 in the main text, with other layers in App. H.1.</p>
+<p><strong>Storage and efficiency claims (Sec. 4.2).</strong> Checkpoint 350 GB down to 35 MB ($r=4$, $W_q,W_v$), about 10,000x. 100 tasks: 35 TB down to about 354 GB. VRAM 1.2 TB down to 350 GB. Training 25% faster.</p>
+<p><strong>Limitations the authors state.</strong>
+- If $A,B$ are merged into $W$, you cannot batch inputs for <em>different tasks</em> in one forward pass. Keeping them unmerged allows dynamic per-sample selection, at some latency cost.
+- Which matrices to adapt is chosen by heuristics; MLP/LayerNorm/bias adaptation is unexplored.
+- A small $r$ will not suit every task (the different-language thought experiment).
+- The relationship between model size and optimal rank is open (App. H.2).
+- Some GPT-2 hyperparameters were tuned at $r=4$, so other ranks may be under-tuned (Table 18 note).</p>
+<hr />
+<h2>Examiner questions</h2>
+<h3>Reasoning questions</h3>
+<p><strong>Q1. Why does LoRA initialise $B=0$ and $A$ random? What breaks if both are zero, or both random?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>$B=0$ makes $\Delta W=BA=0$ at step 0, so the network starts <em>exactly</em> at the pretrained function and keeps all its knowledge. $A$ random keeps learning possible: $\nabla_B=s\,g(Ax)^\top\ne0$ because $Ax\ne0$. ($\nabla_A=s\,B^\top g\,x^\top=0$ at step 0, but becomes nonzero once $B$ moves.)</p>
+<ul>
+<li>Both zero: $\nabla_B\propto Ax=0$ and $\nabla_A\propto B^\top g=0$. This is a stationary saddle, and gradient descent never leaves it.</li>
+<li>Both random: $\Delta W\ne0$ at step 0, so the model starts at $W_0+$noise. Early training must first undo damage, possibly destroying pretrained features, and the "start from pretrained" guarantee is lost.</li>
+<li>The mirror choice ($A=0$, $B$ random) would also work; the asymmetry is a convention.</li>
+</ul>
+</details>
+<p><strong>Q2. Adapters are under 1% of parameters, so how can they add 20 to 30% latency? Why can LoRA avoid it?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Latency at batch 1 is dominated by <em>sequential</em> steps, not FLOPs: the GPU is under-utilised and each extra layer is another serial kernel launch with its own memory traffic. Adapters are inserted <em>in series</em> and contain a nonlinearity, so they cannot be folded into the neighbouring weights. Table 1: +20.7% (AdapterL) and +30.3% (AdapterH) at batch 1, seq 128; only +2.2% / +3.0% at batch 32, seq 512, where parallelism hides the cost. With model sharding the extra depth adds synchronous AllReduce/Broadcast. LoRA's branch is <em>linear and parallel</em>, $W_0x+sBAx=(W_0+sBA)x$, so after merging the architecture is unchanged and the added latency is exactly 0.</p>
+</details>
+<p><strong>Q3. Table 5: with 18M parameters, why is $\{W_q,W_v\}$ at $r=4$ better than $W_q$ at $r=8$? What does this say about rank versus coverage?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>WikiSQL 73.7 vs 70.4, MNLI 91.3 vs 91.0. If each $\Delta W$ has very low intrinsic rank (Table 6: $r=1$ already near-optimal for $\{W_q,W_v\}$), then going from rank 4 to 8 in one matrix adds mostly noise directions (Fig. 3). Spending the same budget to cover a <em>second</em> matrix type adds genuinely new adaptation capacity. Diminishing returns in rank, plus non-zero returns in coverage, means you should spread the budget out. $W_v$ (or $W_o$) matters more than $W_q$/$W_k$: $W_v$ alone gets 73.0 against 70.4 for $W_q$, plausibly because values and outputs directly change <em>what</em> information flows, while queries and keys only change <em>where</em> attention goes (this last point is an interpretation, not stated in the paper).</p>
+</details>
+<p><strong>Q4. The authors conclude that $\Delta W$ "amplifies directions not emphasized in $W$". Walk through the three numbers in Table 7 that support each part of that claim.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>For $r=4$, project $W_q$ onto the top-4 singular subspace of: $\Delta W_q$ gives 0.32, $W_q$ itself gives 21.67, random gives 0.02.
+1. "Amplifies features in $W$": 0.32 is 16x the random 0.02, so $\Delta W$'s directions are correlated with $W$.
+2. "Not emphasized": 0.32 is under 1.5% of 21.67, so they are not $W$'s dominant directions (App. H.3: similarity with $W$'s top 10% directions barely above 0.2).
+3. "Amplifies": $\|\Delta W_q\|_F/0.32=6.91/0.32\approx21.6$, a huge gain on those directions. At $r=64$ the factor is only $3.57/1.90\approx1.9$, so most extra directions are not amplified, which once more points to a low intrinsic rank.</p>
+</details>
+<p><strong>Q5. What if you fine-tune an English-pretrained GPT on Tamil with LoRA $r=2$? Predict and justify.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Expect a large gap to full FT. The authors' footnote 6 uses exactly this thought experiment. LoRA's justification is that adaptation <em>re-weights</em> features already learned in pretraining (Sec. 7.3: amplify existing but under-emphasised directions). A new language needs new token statistics and new features, so the required $\Delta W$ is unlikely to be low-rank. Remedies: larger $r$ (approaching $d_{\text{model}}$, which recovers full FT by P2), adapting MLP layers and embeddings as well, or continued pretraining. The Section 7 evidence is all on English tasks close to the pretraining distribution.</p>
+</details>
+<p><strong>Q6. Compare LoRA with prefix-tuning on (a) inference cost, (b) context length, (c) scaling with parameters, (d) low-data behaviour.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>(a) LoRA has zero extra cost after merging. Prefix-tuning adds $l_p$ tokens to every forward pass (more attention compute).
+(b) Prefix tokens use up sequence positions; LoRA uses none.
+(c) Table 15: PrefixEmbed WikiSQL is non-monotonic (63.1 at $l_p=256$, 55.9 at 512) and PrefixLayer drops beyond 32 tokens (76.1M params gives 64.9). LoRA stays at 73.4 to 74.1 from 4.7M to 603.8M parameters.
+(d) MNLI-100: PrefixEmbed 37.6 (near the 33.3 chance level), PrefixLayer 48.3, LoRA 63.8.
+They are complementary: LoRA+PE reaches 76.2 WikiSQL.</p>
+</details>
+<p><strong>Q7. Critique: "LoRA reduces training memory 3x, so I can fine-tune a 70B model on any GPU that fits a 70B model for inference."</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Partly true. LoRA removes the gradients and Adam moments of the frozen weights, so persistent state is about the fp16 weights plus a tiny amount. But (1) <strong>activations</strong> for backprop are still stored, because LoRA must backprop <em>through</em> $W_0$ to reach lower layers' adapters, and activation memory scales with batch x sequence x layers x $d$. (2) The weights alone for 70B in fp16 are 140 GB, more than any single consumer GPU, which is the gap QLoRA fills with a 4-bit base. (3) Temporary buffers and the KV cache still matter. So "fits for inference with small batch" does not mean "fits for training"; you need gradient checkpointing and/or quantisation.</p>
+</details>
+<p><strong>Q8. Why does $\alpha/r$ let you change $r$ without retuning the learning rate? Would $\alpha$ alone be enough?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Adam normalises gradient scale, so each entry of $B$ moves about $\eta$ per step regardless of $r$. The function change $\Delta W x=s\sum_{j=1}^r b_j(a_j^\top x)$ adds up $r$ such contributions; if they are aligned it grows like $r$. With $s=\alpha/r$ the growth cancels (numpy: $\|\Delta Wx\|/r$ = 0.0072, 0.0059, 0.0058, 0.0055 for $r=1,4,16,64$). With a fixed $\alpha$ and no $1/r$, doubling $r$ would roughly double the effective step, forcing an LR retune. $\alpha$ itself only sets the overall scale and acts like the LR, which is why they fix $\alpha$ to the first $r$ tried and tune nothing else.</p>
+</details>
+<h3>Math problems</h3>
+<p><strong>M1. Parameter count.</strong> A layer has $W_0\in\mathbb R^{1024\times4096}$ (an MLP up-projection). (a) How many parameters does LoRA with $r=16$ train? (b) What is the reduction factor? (c) At what rank does LoRA stop saving parameters?</p>
+<details>
+<summary>Solution</summary>
+<p>(a) $r(d+k)=16(1024+4096)=16\times5120=81{,}920$.
+(b) $dk=4{,}194{,}304$, and $4{,}194{,}304/81{,}920=51.2\times$ (LoRA is 1.95% of the full matrix).
+(c) Break-even when $r(d+k)=dk$, i.e. $r^*=dk/(d+k)=4{,}194{,}304/5120=819.2$, so $r\ge820$ saves nothing. For square $d=k=4096$: $r^*=d/2=2048$. (numpy verified.)</p>
+</details>
+<p><strong>M2. GPT-3 budget.</strong> GPT-3 has 96 layers and $d_{\text{model}}=12288$. (a) Count LoRA parameters for $W_q,W_v$ at $r=4$. (b) Checkpoint size in fp16? (c) Reduction versus 175B? (d) Which other configurations hit the same budget (Table 5)?</p>
+<details>
+<summary>Solution</summary>
+<p>(a) $|\Theta|=2\times\hat L\times d\times r$ with $\hat L=96\times2=192$: $2\times192\times12288\times4=18{,}874{,}368\approx18.9$M.
+(b) $\times2$ bytes $=37.7$ MB (36.0 MiB); the paper rounds to "35 MB".
+(c) $175\times10^9/18{,}874{,}368\approx9{,}272\times$, the paper's "10,000x".
+(d) The same 18.87M comes from one matrix type at $r=8$ ($2\times96\times12288\times8$) or all four at $r=2$ ($2\times384\times12288\times2$). (numpy verified.)</p>
+</details>
+<p><strong>M3. Optimizer memory.</strong> (a) Mixed-precision Adam full fine-tuning of a 13B model: how much memory for weights, gradients and optimizer states? (b) LoRA on all four attention projections of a 40-layer, $d=5120$ model at $r=16$: trainable params and their Adam-state memory (16 B/param)? (c) Total LoRA persistent memory with a frozen fp16 base?</p>
+<details>
+<summary>Solution</summary>
+<p>(a) $16$ B/param ($2+2+4+4+4$): $13\times10^9\times16=208$ GB.
+(b) Per matrix $r(d+k)=16\times10240=163{,}840$; $\times4\times40=26{,}214{,}400$ params. At 16 B each: $419.4$ MB.
+(c) $13\times10^9\times2=26$ GB base $+\,0.42$ GB, about 26.4 GB, roughly an <strong>8x</strong> reduction from 208 GB under this accounting. (Under the paper's "weights + 2 moments, same precision" accounting it is the stated 3x.) Activations are excluded. (numpy verified.)</p>
+</details>
+<p><strong>M4. Merge check.</strong> With the slide's $W_0,B,A$ ($r=1$, $\alpha=2$) and $x=[1,1,1]$, compute $h$ both ways. Then switch to task 2 with $B'=[0,1,1]^\top$, $A'=[1,0]$: write the new merged $W''$ and $xW''$.</p>
+<details>
+<summary>Solution</summary>
+<p>Separate: $xW_0=[3,4]$ and $xB=2$, so $2\cdot2\cdot[1,2]=[4,8]$ and $h=[7,12]$. Merged: $W'=\begin{pmatrix}4&amp;5\\2&amp;5\\1&amp;2\end{pmatrix}$, $xW'=[7,12]$. They agree.
+Switch: $W''=W'-2BA+2B'A'=W_0+2B'A'$. Here $B'A'=\begin{pmatrix}0&amp;0\\1&amp;0\\1&amp;0\end{pmatrix}$, so $W''=\begin{pmatrix}2&amp;1\\2&amp;1\\3&amp;2\end{pmatrix}$ and $xW''=[7,4]$. Check the other way: $xW_0+2(xB')A'=[3,4]+2\cdot2\cdot[1,0]=[7,4]$. ✓ The switch cost $O(dkr)$ and never touched a second copy of $W_0$.</p>
+</details>
+<p><strong>M5. SVD and effective rank.</strong> $\Delta W$ ($8\times8$) has singular values $5.018, 2.110, 0.303, 0.289, 0.227, 0.103, 0.035, 0.018$. (a) Fraction of energy ($\sum\sigma^2$) in the top-1 and top-2? (b) Relative Frobenius error of the best rank-2 approximation? (c) Numerical rank? (d) What LoRA rank would you choose, and why?</p>
+<details>
+<summary>Solution</summary>
+<p>(a) Cumulative energy is 0.843 (top-1) and 0.992 (top-2) (numpy).
+(b) By Eckart-Young, the best rank-$k$ error is $\sqrt{\sum_{i>k}\sigma_i^2}$. Relative error $=\sqrt{1-0.992}=0.089$ (8.9%).
+(c) Full rank 8 at tolerance $10^{-10}$, since noise makes every $\sigma_i>0$. Numerical rank is the wrong measure; "effective" rank is what matters. The entropy effective rank $\exp(-\sum p_i\log p_i)$ with $p_i=\sigma_i/\sum\sigma$ is 2.95.
+(d) $r=2$: it captures 99.2% of the energy, and the rest looks like a noise floor (the paper's reading of the extra $r=64$ directions as "random noise accumulated during training"). The best rank-$r$ approximation is exactly what LoRA can represent at rank $r$.</p>
+</details>
+<p><strong>M6. Subspace similarity.</strong> Let $U_a=[e_1,e_2]$ and $U_b=[e_1,e_3]$ in $\mathbb R^3$. Compute $\phi(\cdot,\cdot,1,1)$ and $\phi(\cdot,\cdot,2,2)$. Then explain why $\phi(A_{r=8},A_{r=64},8,64)\approx0.69$ in a $k=100$ toy is <em>not</em> evidence of shared structure, while $\phi>0.5$ at $i=j=1$ in GPT-3 is.</p>
+<details>
+<summary>Solution</summary>
+<p>$U_a^{1\top}U_b^1=e_1^\top e_1=1$, so $\phi=1/1=1$. $U_a^\top U_b=\begin{pmatrix}1&amp;0\\0&amp;0\end{pmatrix}$ with $\|\cdot\|_F^2=1$, so $\phi=1/\min(2,2)=0.5$.
+Chance level for random subspaces with $i\le j$ is about $j/k$. In the toy, $64/100=0.64$, and numpy's random baseline was 0.655, so 0.69 is barely above chance. In GPT-3, $k=12288$, so chance for $i=j=1$ is about $1/12288\approx8\times10^{-5}$, and $\phi>0.5$ is thousands of times above chance: a real shared direction.</p>
+</details>
+<p><strong>M7. Training-speed estimate.</strong> Using FLOPs per token per dense layer ($2dk$ forward, $2dk$ input-grad, $2dk$ weight-grad), estimate LoRA's maximum training speed-up over full FT. Compare with the paper's measured throughput.</p>
+<details>
+<summary>Solution</summary>
+<p>Full FT: $6dk$. LoRA: $2dk+2dk+O(r(d+k))\approx4dk$, giving an ideal $6/4=1.5\times$. Measured: $43.1/32.5=1.33\times$ throughput (time down by about 25%, the "25% speedup"). The shortfall comes from attention score computation, optimizer and communication overhead, and the LoRA branch itself.</p>
+</details>
+<p><strong>M8. Task-switching story.</strong> A company serves 100 GPT-3 variants (SQL, summarisation, NLI, ...). (a) Storage under full FT versus LoRA ($r=4$, $W_q,W_v$)? (b) A request for task 17 arrives while task 3 is merged. What happens? (c) What changes if requests for tasks 3 and 17 arrive in the <em>same batch</em>?</p>
+<details>
+<summary>Solution</summary>
+<p>(a) Full FT: $100\times350$ GB = 35 TB (many nodes, slow cold-loads). LoRA: $350$ GB $+100\times35$ MB, about 353.5 GB, the paper's "about 354 GB". All patches fit beside one base copy.
+(b) Unmerge and merge: $W\leftarrow W-\frac{\alpha}{r}B_3A_3+\frac{\alpha}{r}B_{17}A_{17}$ in each adapted matrix. That is a $35$ MB read and $O(dkr)$ FLOPs per matrix, done in VRAM in milliseconds; the 350 GB base is never reloaded. Inference then runs at exactly base-model speed.
+(c) A merged $W$ can serve only one task at a time (the paper's stated limitation). Options: keep LoRA <strong>unmerged</strong> and compute $W_0x+s\,B_{t(i)}A_{t(i)}x$ per sample (extra $2r(d+k)$ FLOPs/token, e.g. 16,384 against 524,288 for $d=k=512$, $r=8$, about 3%, plus some latency), or group requests by task.</p>
+</details>
+<hr />
+<h2>Cheat-sheet lines</h2>
+<pre><code>LoRA (Hu et al. 2021, arXiv 2106.09685, ICLR'22)
+h = W0 x + (alpha/r) B A x;  W0 in R^{d x k} frozen; B in R^{d x r} (init 0); A in R^{r x k} (init Gaussian); r &lt;&lt; min(d,k)
+params: r(d+k) vs dk; ratio dk/(r(d+k)) = d/(2r) if square; break-even r* = dk/(d+k)
+model total: |Theta| = 2 * L_hat * d_model * r   (L_hat = # adapted matrices)
+GPT-3 (96L, d=12288): Wq,Wv r=4 -&gt; 18.87M = 37.7MB fp16 (~&quot;35MB&quot;), ~9.3k x (&quot;10,000x&quot;); r=1 -&gt; 4.7M
+grads: dL/dB = s g (Ax)^T ; dL/dA = s (B^T g) x^T ; at init B=0 -&gt; dA=0, dB!=0 ; A=B=0 -&gt; stuck forever
+merge: (W0 + sBA)x = W0x + sB(Ax)  -&gt; zero latency; switch: W - sBA + sB'A'
+Adam memory: 16 B/param (mixed precision) -&gt; 7B: 112GB, 175B: 2.8TB; LoRA ~2 B/param (frozen fp16)
+paper: VRAM 1.2TB -&gt; 350GB (3x: weights+2 moments -&gt; weights); ckpt 350GB -&gt; 35MB; 100 tasks 35TB -&gt; 354GB; +25% speed
+phi(A,B,i,j) = ||U_A^{i T} U_B^j||_F^2 / min(i,j) in [0,1]; random baseline ~ j/k
+amplification = ||dW||_F / ||U^T W V||_F : r=4 -&gt; 6.91/0.32 ~ 21.5 ; r=64 -&gt; 3.57/1.90 ~ 2
+Table 5 (18M): Wq 70.4 | Wv 73.0 | Wq,Wv(r=4) 73.7 | all4(r=2) 73.7/91.7  -&gt; spread rank across matrices
+GPT-3 Table 4: LoRA 4.7M: WikiSQL 73.4, MNLI 91.7, SAMSum 53.8/29.8/45.9  vs FT 73.8 / 89.5 / 52.0/28.0/44.5
+</code></pre>
+<p><strong>Five takeaways.</strong>
+1. <strong>The update is low-rank even though the weights are not.</strong> $r=1$ to $4$ matches full FT on GPT-3, and extra rank mostly learns seed-dependent noise (Fig. 3/4, Table 6).
+2. <strong>Parallel and linear means mergeable, which means zero latency.</strong> This is the decisive advantage over adapters (sequential and nonlinear, +20 to 30% at batch 1) and prefix tuning (uses up context, unstable).
+3. <strong>$B=0$, $A$ random:</strong> start exactly at the pretrained model and still get gradient (into $B$ first). $\alpha/r$ makes the step size roughly independent of $r$, so $\alpha$ is never tuned.
+4. <strong>Spread the rank across matrix types</strong> ($W_q,W_v$ or all four at small $r$) rather than one matrix at high $r$ (Table 5).
+5. <strong>$\Delta W$ amplifies existing but under-emphasised features by about 20x</strong>, so adaptation re-weights what pretraining already learned. Hence the failure case: a truly new domain (a different language) may need large $r$ or full FT.</p>
+<hr />
+<h2>Errata and verification notes</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Where</th>
+<th>What the chapter/paper/slide says</th>
+<th>Verified value and source (URL)</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1</td>
+<td>Math, parameter-count table</td>
+<td>Table 3 lists GPT-2 Medium LoRA at 0.35M; formula $24\times2\times2\times1024\times4$ gives 0.393M. (Same gap for GPT-2 Large: $36\times2\times2\times1280\times4=0.74$M vs printed 0.77M.)</td>
+<td>arXiv v2 (latest) still prints 0.35M/0.77M, and the official README repeats them; the official NLG scripts use <code>--lora_dim 4 --lora_alpha 32</code> on $W_q,W_v$, so the formula value stands. https://arxiv.org/abs/2106.09685 , https://github.com/microsoft/LoRA/blob/main/examples/NLG/README.md</td>
+<td>Could not verify (printed value not reproducible; 0.393M is the formula value)</td>
+</tr>
+<tr>
+<td>E2</td>
+<td>Math table; hyperparameter line</td>
+<td>DeBERTa-XXL: Table 2 says 4.7M, but Table 10 says $r_q=r_v=8$, $\alpha=8$, which gives only 2.36M</td>
+<td>All eight official DeBERTa-XXL GLUE scripts use <code>--lora_r 16 --lora_alpha 32</code>; $48\times2\times2\times1536\times16=4.72$M reproduces 4.7M exactly. Table 10's $r=8$ looks like a paper error. https://github.com/microsoft/LoRA/blob/main/examples/NLU/deberta_v2_xxlarge_mnli.sh</td>
+<td>Paper typo (paper-supported value stated: 4.7M, consistent with repo $r=16$)</td>
+</tr>
+<tr>
+<td>E3</td>
+<td>Baseline counts, PreLayer</td>
+<td>PreLayer $l_p=l_i=8$: formula $96\times12288\times16=18.87$M vs printed 20.2M</td>
+<td>Table 15 is consistently above the formula (e.g. $l_p=l_i=2$: 4.72M vs 5.1M; $l_p=8,l_i=0$: 9.44M vs 10.1M), while PreEmbed (3.2M) matches. No explanation in the paper or repo. https://arxiv.org/abs/2106.09685</td>
+<td>Could not verify</td>
+</tr>
+<tr>
+<td>E4</td>
+<td>Math, memory accounting</td>
+<td>1.2 TB to 350 GB, "up to 2/3", "3x"</td>
+<td>Sec. 4.2 of v2 says exactly this and only explains it as "we do not need to store the optimizer states for the frozen parameters"; no byte-level accounting is given. The chapter's reading (weights + 2 Adam moments to weights only) is an interpretation. https://arxiv.org/abs/2106.09685</td>
+<td>Confirmed online (numbers); accounting could not verify</td>
+</tr>
+<tr>
+<td>E5</td>
+<td>Math, checkpoint size</td>
+<td>"10,000x (350GB to 35MB)", 100 tasks 354 GB vs 35 TB</td>
+<td>Confirmed verbatim in Sec. 4.2 and footnote 4 of v2. https://arxiv.org/abs/2106.09685</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E6</td>
+<td>Why divide by $r$</td>
+<td>rsLoRA proposes $1/\sqrt r$</td>
+<td>Kalajdzievski (2023), "A Rank Stabilization Scaling Factor for Fine-Tuning with LoRA", argues adapters should be divided by $\sqrt r$. https://arxiv.org/abs/2312.03732</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E7</td>
+<td>Citation</td>
+<td>arXiv v2 Oct 2021; ICLR 2022</td>
+<td>arXiv v2 dated 16 Oct 2021; ICLR 2022 poster. https://iclr.cc/virtual/2022/poster/6319 (OpenReview forum nZeVKeeFYf9 blocked automated access)</td>
+<td>Confirmed online</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Links worth bookmarking.</strong>
+- Paper: https://arxiv.org/abs/2106.09685 · ICLR page: https://iclr.cc/virtual/2022/poster/6319
+- Official code and checkpoints (<code>loralib</code>): https://github.com/microsoft/LoRA
+- DeBERTa/RoBERTa GLUE scripts (actual ranks used): https://github.com/microsoft/LoRA/tree/main/examples/NLU</p><div class="pager"><a href="11-bert.html">&larr; BERT and Jev-like decision models</a><a href="13-quantization.html">Quantization &rarr;</a></div></main><script defer src="widgets.js"></script><script defer src="katex/katex.min.js"></script><script defer src="katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>

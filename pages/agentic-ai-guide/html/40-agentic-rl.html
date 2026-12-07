@@ -1,0 +1,1250 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Agentic RL: From One Answer to Many Turns (Wolfe survey, Kimi-Researcher, ReTool)</title><link rel=stylesheet href="katex/katex.min.css"><style>body{margin:0;font:16px/1.65 Georgia,serif;color:#1d1d1f;display:flex}nav{width:290px;min-width:290px;height:100vh;position:sticky;top:0;overflow:auto;background:#f4f5f8;padding:16px;box-sizing:border-box;font:14px/1.4 system-ui}nav a{display:block;padding:6px 8px;color:#333;text-decoration:none;border-radius:6px}nav a:hover{background:#e2e6ef}main{max-width:860px;padding:24px 40px 80px}h1{border-bottom:3px solid #3b5bdb;padding-bottom:6px}h2{margin-top:2em;color:#3b5bdb}h3{color:#364fc7}code{background:#eef;padding:1px 4px;border-radius:3px}pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px}table{border-collapse:collapse}td,th{border:1px solid #ccd;padding:4px 10px}blockquote{border-left:4px solid #3b5bdb;background:#eef2ff;margin:1em 0;padding:4px 16px}details{background:#fff8e1;border:1px solid #f0d58a;border-radius:6px;padding:6px 14px;margin:10px 0}summary{cursor:pointer;font-weight:600}svg{max-width:100%;height:auto;display:block;margin:12px auto}.katex-display{overflow-x:auto;overflow-y:hidden}div.refs{background:#eef7ee;border:1px solid #b5dbb5;border-radius:8px;padding:8px 14px;font:14px/1.5 system-ui;margin:10px 0 18px}nav .grp{font:700 11px system-ui;letter-spacing:.06em;color:#3b5bdb;margin:14px 8px 2px;text-transform:uppercase}nav a .n{display:inline-block;min-width:22px;color:#889;font-size:12px}nav a.cur{background:#3b5bdb;color:#fff}nav a.cur .n{color:#cfd8ff}nav a.home{font-weight:600}.crumb{font:13px system-ui;color:#667;margin-bottom:6px}.pager{display:flex;justify-content:space-between;gap:12px;font:14px system-ui;margin:14px 0}.pager a{color:#3b5bdb;text-decoration:none;border:1px solid #cdd5f5;border-radius:6px;padding:6px 10px}.toc h2{margin-top:1.4em}.toc li{margin:4px 0}section.warmup{background:#fffbea;border:2px solid #f2c94c;border-radius:10px;padding:6px 20px 14px;margin:14px 0}section.warmup h3{color:#8a6100;margin-top:.4em}.wtag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#8a6100;margin:10px 0 0}.deeptag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#3b5bdb;border-top:3px solid #3b5bdb;padding-top:6px;margin:26px 0 4px}@media print{nav{display:none}}</style><body><nav><a class=home href=index.html><b>CS G569 Guide</b> &middot; contents</a><div class="grp">START HERE: how to use this guide</div><a href="00-roadmap.html"><span class="n">1</span>Roadmap: the story and the study loop</a><a href="02-study-references.html"><span class="n">2</span>Educative sections to read first</a><div class="grp">STAGE 0: Math you need</div><a href="01-math-prereqs.html"><span class="n">3</span>Math toolkit (softmax, KL, policy gradient, SVD, Adam)</a><div class="grp">STAGE 1: Build, shrink, adapt, decode a model</div><a href="03-atlas-foundations.html"><span class="n">4</span>Walkthrough of the 6 papers (read first)</a><a href="10-transformer.html"><span class="n">5</span>Transformer</a><a href="11-bert.html"><span class="n">6</span>BERT and Jev-like decision models</a><a href="12-lora-peft.html"><span class="n">7</span>LoRA / PEFT</a><a href="13-quantization.html"><span class="n">8</span>Quantization</a><a href="14-minillm-distillation.html"><span class="n">9</span>MiniLLM distillation</a><a href="15-decoding-sampling.html"><span class="n">10</span>Decoding and nucleus sampling</a><div class="grp">STAGE 2: Measure it (Indic evaluation)</div><a href="04-atlas-evals-and-rl.html"><span class="n">11</span>Walkthrough of Stage 2-3 readings (read first)</a><a href="20-indicxtreme.html"><span class="n">12</span>IndicXTREME</a><a href="21-indicgenbench.html"><span class="n">13</span>IndicGenBench</a><div class="grp">STAGE 3: Improve it with reward (RL for LLMs)</div><a href="30-rl-rlhf-rlvr-grpo.html"><span class="n">14</span>RL, RLHF, RLVR, GRPO (Ch.6 notebook)</a><a href="31-deepseekmath.html"><span class="n">15</span>DeepSeekMath</a><a href="32-deepseek-r1.html"><span class="n">16</span>DeepSeek-R1</a><div class="grp">STAGE 4: Make it act (agentic RL)</div><a href="05-atlas-agentic-rl-environments.html"><span class="n">17</span>Walkthrough of Stage 4-5 readings (read first)</a><a class="cur" href="40-agentic-rl.html"><span class="n">18</span>Agentic RL: Wolfe blog + Kimi-Researcher</a><div class="grp">STAGE 5: Give it worlds to learn in (RL environments)</div><a href="50-reasoning-gym.html"><span class="n">19</span>Reasoning Gym</a><a href="51-swe-gym.html"><span class="n">20</span>SWE-Gym</a><a href="52-multiturn-tooluse-art-e.html"><span class="n">21</span>Multi-turn tool use + ART-E</a><a href="53-agent-world-model.html"><span class="n">22</span>Agent World Model</a><a href="54-infiniteweb.html"><span class="n">23</span>InfiniteWeb</a><div class="grp">STAGE 6: Let it improve itself</div><a href="06-atlas-self-improvement-multiagent.html"><span class="n">24</span>Walkthrough of Stage 6-7 readings (read first)</a><a href="60-gepa.html"><span class="n">25</span>GEPA</a><a href="61-darwin-godel-machine.html"><span class="n">26</span>Darwin Godel Machine</a><a href="62-meta-harness.html"><span class="n">27</span>Meta-Harness</a><div class="grp">STAGE 7: Many agents together</div><a href="70-s3-multiagent.html"><span class="n">28</span>s3: cooperative multi-agent RL</a><div class="grp">FINAL: exam drill</div><a href="98-cross-paper.html"><span class="n">29</span>Cross-paper comparisons</a><a href="97-slide-errata.html"><span class="n">30</span>Errata: slide mistakes and paper typos</a><a href="99-cheatsheet.html"><span class="n">31</span>Cheat sheet (1 page, 2 sides)</a></nav><main><div class="pager"><a href="05-atlas-agentic-rl-environments.html">&larr; Walkthrough of Stage 4-5 readings (read first)</a><a href="50-reasoning-gym.html">Reasoning Gym &rarr;</a></div><div class="crumb">STAGE 4: Make it act (agentic RL) &middot; step 18 of 31</div><h1>Agentic RL: From One Answer to Many Turns (Wolfe survey, Kimi-Researcher, ReTool)</h1><div class="refs"><b>Read alongside:</b> <a href="https://cameronrwolfe.substack.com/p/agentic-rl">Wolfe blog</a> &middot; <a href="https://moonshotai.github.io/Kimi-Researcher/">Kimi-Researcher</a> &middot; <a href="../../web/agentic_rl_wolfe.html">Saved copies</a> &middot; <a href="https://kudhru.github.io/m26-agentic-ai-cm/retool/retool-slides.pdf">ReTool slides</a> &middot; <a href="05-atlas-agentic-rl-environments.html">Plain-language walkthrough (Paper Atlas)</a> &middot; <a href="02-study-references.html">Educative sections</a></div><section class="warmup"><div class="wtag">100-level warm-up: read this first</div><h3>100-level warm-up: RL when the model can act, not only talk</h3>
+<p><strong>The problem in one story.</strong> A student sits an exam with a calculator allowed. Some lines on the worksheet are the student's own writing, and some are numbers the calculator printed. When the teacher says "do more of this", the student should be credited for pressing the right keys, not for the calculator's printout. The mark also arrives only at the end, though the decisions were spread across many steps. And some students finish in two minutes while others take an hour. Agentic RL is the same RLVR recipe with these three new problems.</p>
+<p><strong>Words you need first.</strong>
+- <strong>agent</strong> = a model that can call tools (run code, search the web) over several turns.
+- <strong>trajectory</strong> = one full attempt: the thinking, tool calls and tool outputs.
+- <strong>environment tokens</strong> = text written by the tool, not the model (the interpreter's output).
+- <strong>loss mask</strong> = a 0/1 flag per token: 1 means the model wrote it and it counts in training.
+- <strong>outcome reward</strong> = one score for the final answer (+1 right, -1 wrong).
+- <strong>group</strong> = G trajectories for the same question.
+- <strong>advantage</strong> = reward compared to the group average, in standard deviations.
+- <strong>rollout</strong> = generating one trajectory.
+- <strong>pass@k</strong> = the chance that at least one of k tries succeeds.</p>
+<p><strong>The idea in small steps.</strong>
+1. <strong>Treat a trajectory as one long token sequence.</strong> It alternates model segments and environment segments. Why: the same RL machinery then applies.
+2. <strong>Give each token a mask.</strong> Model-written tokens get 1 and tool output gets 0. Why: the tool's tokens do not depend on the model's weights, so masking is the exact policy gradient, not a hack. Example from the chapter: 7 model tokens have log-probs summing to $-2.45$. Three interpreter tokens add $-6.7$. Unmasked, the total is $-9.15$ and 73.2% of the loss would come from modelling the sandbox. The tool output is still read as context. It just earns no gradient.
+3. <strong>Score only the outcome.</strong> ReTool gives +1 for a correct boxed answer and -1 otherwise, with no reward for code that merely runs, to limit reward hacking.
+4. <strong>Compare siblings.</strong> Six rollouts with rewards 1,0,0,1,0,0 have mean 0.333 and std 0.471. Correct ones get $+1.414$, wrong ones $-0.707$. These weights apply to model tokens only.
+5. <strong>Hope some rollouts succeed.</strong> If success per try is p = 0.2 and G = 6, then $1-0.8^6=0.738$: about a 74% chance the group has a winner. At p = 0.01 it is $1-0.99^6\approx0.059$. Hard tasks with no winner give no signal.
+6. <strong>Keep rollouts from stalling the hardware.</strong> A synchronous batch waits for the slowest rollout. Durations of 2, 3 and 10 minutes give utilisation $5/10=50\%$ (mean over max). Asynchronous and partial rollouts reduce this idle time.
+7. <strong>Manage the context.</strong> Long research runs hold too much text, so Kimi-Researcher uses a context manager that keeps key facts and drops documents.</p>
+<p><strong>Picture it.</strong></p>
+<p><svg viewBox="0 0 800 190" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="14">
+<rect x="10" y="30" width="60" height="44" fill="#e9ecef" stroke="#868e96"/><text x="40" y="57" text-anchor="middle">q</text>
+<rect x="70" y="30" width="120" height="44" fill="#e6f7ea" stroke="#2b8a3e"/><text x="130" y="57" text-anchor="middle">think + code</text>
+<rect x="190" y="30" width="130" height="44" fill="#ffe3e3" stroke="#c92a2a"/><text x="255" y="57" text-anchor="middle">tool output</text>
+<rect x="320" y="30" width="120" height="44" fill="#e6f7ea" stroke="#2b8a3e"/><text x="380" y="57" text-anchor="middle">think + code</text>
+<rect x="440" y="30" width="130" height="44" fill="#ffe3e3" stroke="#c92a2a"/><text x="505" y="57" text-anchor="middle">tool output</text>
+<rect x="570" y="30" width="140" height="44" fill="#fff3bf" stroke="#e8890c"/><text x="640" y="57" text-anchor="middle">final answer</text>
+<text x="40" y="110" text-anchor="middle">0</text><text x="130" y="110" text-anchor="middle">1</text>
+<text x="255" y="110" text-anchor="middle" fill="#c92a2a">0</text><text x="380" y="110" text-anchor="middle">1</text>
+<text x="505" y="110" text-anchor="middle" fill="#c92a2a">0</text><text x="640" y="110" text-anchor="middle">1</text>
+<text x="10" y="140" font-size="13">Row of numbers = loss mask. Green: model wrote it, trained on. Red: tool wrote it, read but not trained on.</text>
+<text x="10" y="165" font-size="13">The final +1 or -1 reward is shared by all the green tokens.</text>
+</svg></p>
+<p><strong>Try it yourself.</strong></p>
+<div class="widget" data-w="passk"></div>
+
+<p>What to try: treat p as the chance one rollout solves a hard task and k as the group size. Find how large k must be before a group usually contains at least one success. Caution: this assumes independent rollouts, a simplification.</p>
+<p><strong>Check yourself.</strong></p>
+<ol>
+<li>Why are tool-output tokens masked out of the loss?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>They are not produced by the policy, so they are not part of the trajectory's log-probability that depends on the weights. Including them would train the model to predict the tool, giving a biased gradient.</p>
+</details>
+<ol start="2">
+<li>What if a task is so hard that no rollout in the group succeeds?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>All rewards tie, the advantages are 0, and the group gives no learning signal.</p>
+</details>
+<ol start="3">
+<li>Rewards are 1,0,0,1,0,0. What is a wrong rollout's advantage?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>Mean 0.333, std 0.471, so $(0-0.333)/0.471=-0.707$.</p>
+</details>
+<p><strong>Where to go next.</strong> In the deep chapter, read "Intuition first" (the toy table), then "The math, step by step" Step 2 (masking is the exact gradient) and Step 4 (GRPO advantage with the action mask). Caution: ReTool uses PPO with a learned value function, not GRPO.</p></section><div class="deeptag">Deep chapter starts here: the full math and the paper details</div>
+<blockquote>
+<p><strong>One-line idea.</strong> Agentic RL uses the same RLVR recipe: sample trajectories, score the outcome, push up the ones that worked. The difference is that a trajectory now contains tool calls and <em>environment-written tokens</em>. Those tokens must be masked out of the loss. Credit has to flow back across many turns, the context has to be managed, and rollouts of very different lengths force asynchronous infrastructure.</p>
+<p><strong>Citations.</strong> (1) Cameron R. Wolfe, <em>Agentic RL: Frameworks and Best Practices</em>, Deep (Learning) Focus newsletter (Substack), 22 June 2026. This is a blog survey of ToRL (arXiv:2503.23383), AgentGym-RL (arXiv:2509.08755), Agent-R1 (arXiv:2511.14460), AgentRL (arXiv:2510.04206), AutoForge (arXiv:2512.22857), RAGEN (arXiv:2504.20073) and RAGEN-2 (arXiv:2604.06268), and it has no arXiv id of its own. (2) Moonshot AI, <em>Kimi-Researcher: End-to-End RL Training for Emerging Agentic Capabilities</em>, blog post, 20 June 2025 (no paper). (3) In-class deck: Feng, Huang, Qu, Zhang, Qin, Zhong, Jiang, Chi, Zhong, <em>ReTool: Reinforcement Learning for Strategic Tool Use in LLMs</em>, ByteDance Seed, 2025, arXiv:2504.11536.</p>
+<p><strong>Where it sits.</strong> The RL/RLHF/RLVR/GRPO, DeepSeekMath and DeepSeek-R1 chapters left one question open. R1 says in its own limitations that RL against a verifier works when the model <strong>only talks</strong>. What happens when it can <strong>act</strong>, i.e. run code, search the web or edit files, over dozens of turns? This chapter answers that question. ReTool is the smallest step: one tool, a code interpreter, with PPO and a ±1 reward. Wolfe's survey is the general map: an MDP over tool calls, masking, async infrastructure, advantage normalisation and collapse modes. Kimi-Researcher is the production case: one model, three tools, 23 steps and 200+ URLs per task, trained end to end with REINFORCE. Next come the environment case studies (Reasoning Gym, SWE-Gym, Bespoke, ART-E), which answer the question this chapter leaves open: <em>where do the environments and rewards come from?</em></p>
+</blockquote>
+<hr />
+<h2>Intuition first</h2>
+<h3>The story</h3>
+<p>Think of a student solving maths problems in an exam hall where a calculator is allowed. The R1 chapter trained a student who did everything by hand. Long hand-written arithmetic is error-prone: one slipped digit and every later line is wrong. ReTool's slides make this point with a four-digit-integer question. The text-only transcript hand-derives modular arithmetic and lands on <strong>629</strong>, which is wrong. The code-using transcript offloads the same arithmetic to two short code blocks and gets <strong>699</strong>, which is right.</p>
+<p>Now let the student use the calculator. Three new things happen.</p>
+<ol>
+<li><strong>Part of the worksheet is no longer the student's handwriting.</strong> The calculator printed some numbers. When the teacher grades the worksheet and says "do more of this", the student should be credited for <em>pressing the right keys</em>, not for "writing" the calculator's output. That is <strong>masking</strong>: environment tokens get no gradient.</li>
+<li><strong>The grade comes at the end, but the decisions were spread out.</strong> The student chose when to reach for the calculator, what to type, and how to react when it printed <code>NameError</code>. A single right/wrong mark has to be shared across all those decisions. That is <strong>credit assignment</strong> over turns.</li>
+<li><strong>Some students finish in two minutes and some take an hour.</strong> If the teacher waits for every student before marking anything, most of the hall sits idle. That is the <strong>rollout infrastructure</strong> problem, solved with asynchronous rollouts and, in Kimi's case, partial rollouts.</li>
+</ol>
+<p>Kimi-Researcher scales the hall up. The "calculator" becomes a search engine, a text browser and a code runner. The worksheet becomes a research trajectory with 70+ searches and hundreds of thousands of tokens. The worksheet is also too big to keep on the desk, so a <strong>context manager</strong> decides which pages to keep.</p>
+<h3>A motivating toy example</h3>
+<p>One ReTool-style rollout for "What is $17^{23} \bmod 1000$?":</p>
+<table>
+<thead>
+<tr>
+<th>segment</th>
+<th>text</th>
+<th>who wrote it</th>
+<th>in the loss?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$t_1$</td>
+<td>"I'll compute this with modular exponentiation."</td>
+<td>policy</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>$c_1$</td>
+<td><code>&lt;code&gt;print(pow(17,23,1000))&lt;/code&gt;</code></td>
+<td>policy</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>$f_1$</td>
+<td><code>&lt;interpreter&gt;</code> <em>(printed number)</em> <code>&lt;/interpreter&gt;</code></td>
+<td>sandbox</td>
+<td><strong>no</strong></td>
+</tr>
+<tr>
+<td>$o$</td>
+<td>"So the answer is \boxed{...}"</td>
+<td>policy</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table>
+<p>The reward is $+1$ if the boxed answer is equivalent to ground truth and $-1$ otherwise (ReTool Eq. 2). Suppose $G=6$ such rollouts are sampled for the question and rollouts 1 and 4 are correct. Rewards in $\{0,1\}$ form, $(1,0,0,1,0,0)$, give group-relative advantages $(+1.414,-0.707,-0.707,+1.414,-0.707,-0.707)$ (computed below). Every <strong>policy</strong> token of rollout 1 gets weight $+1.414$, and every sandbox token gets weight 0. The model is therefore pushed to <em>write that code at that moment again</em>, and is never trained to "predict" the interpreter's output.</p>
+<hr />
+<h2>Visual map</h2>
+<h3>1. Single-turn vs multi-turn MDP (Wolfe, "A Formulation for Agentic RL")</h3>
+<p><svg viewBox="0 0 880 400" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="13">
+<defs><marker id="a40a" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#444"/></marker></defs>
+<text x="20" y="25" font-weight="bold" font-size="15">Single-turn RLVR (R1 chapter)</text>
+<rect x="20" y="40" width="150" height="56" rx="8" fill="#e7ecff" stroke="#3b5bdb"/>
+<text x="95" y="63" text-anchor="middle">state s_t = prompt</text>
+<text x="95" y="81" text-anchor="middle">+ tokens so far</text>
+<rect x="240" y="40" width="150" height="56" rx="8" fill="#e6f7ea" stroke="#2b8a3e"/>
+<text x="315" y="63" text-anchor="middle">action = 1 token</text>
+<text x="315" y="81" text-anchor="middle">from pi_theta</text>
+<rect x="460" y="40" width="170" height="56" rx="8" fill="#f1f3f5" stroke="#868e96"/>
+<text x="545" y="63" text-anchor="middle">transition: append</text>
+<text x="545" y="81" text-anchor="middle">(deterministic)</text>
+<rect x="700" y="40" width="160" height="56" rx="8" fill="#fff9db" stroke="#e8890c"/>
+<text x="780" y="63" text-anchor="middle">reward at EOS only</text>
+<text x="780" y="81" text-anchor="middle">(outcome, verifier)</text>
+<line x1="170" y1="68" x2="236" y2="68" stroke="#444" marker-end="url(#a40a)"/>
+<line x1="390" y1="68" x2="456" y2="68" stroke="#444" marker-end="url(#a40a)"/>
+<line x1="630" y1="68" x2="696" y2="68" stroke="#444" marker-end="url(#a40a)"/>
+<path d="M545,96 C545,125 95,125 95,100" fill="none" stroke="#444" stroke-dasharray="4 3" marker-end="url(#a40a)"/>
+<text x="320" y="135" text-anchor="middle" fill="#555">loop until EOS</text>
+<text x="20" y="175" font-weight="bold" font-size="15">Multi-turn agentic RL (POMDP from the model's point of view)</text>
+<rect x="20" y="195" width="190" height="80" rx="8" fill="#e7ecff" stroke="#3b5bdb"/>
+<text x="115" y="217" text-anchor="middle" font-weight="bold">joint state</text>
+<text x="115" y="237" text-anchor="middle">visible context h_t</text>
+<text x="115" y="255" text-anchor="middle">+ hidden env state e_t</text>
+<rect x="270" y="195" width="170" height="80" rx="8" fill="#e6f7ea" stroke="#2b8a3e"/>
+<text x="355" y="217" text-anchor="middle" font-weight="bold">turn action a_k</text>
+<text x="355" y="237" text-anchor="middle">think + tool call</text>
+<text x="355" y="255" text-anchor="middle">(many tokens)</text>
+<rect x="500" y="195" width="170" height="80" rx="8" fill="#ffe3e3" stroke="#c92a2a"/>
+<text x="585" y="217" text-anchor="middle" font-weight="bold">environment</text>
+<text x="585" y="237" text-anchor="middle">executes tool, may</text>
+<text x="585" y="255" text-anchor="middle">change e_t (stochastic)</text>
+<rect x="720" y="195" width="140" height="80" rx="8" fill="#fff9db" stroke="#e8890c"/>
+<text x="790" y="217" text-anchor="middle" font-weight="bold">rewards</text>
+<text x="790" y="237" text-anchor="middle">step (process)</text>
+<text x="790" y="255" text-anchor="middle">+ terminal (outcome)</text>
+<line x1="210" y1="235" x2="266" y2="235" stroke="#444" marker-end="url(#a40a)"/>
+<line x1="440" y1="235" x2="496" y2="235" stroke="#444" marker-end="url(#a40a)"/>
+<line x1="670" y1="235" x2="716" y2="235" stroke="#444" marker-end="url(#a40a)"/>
+<path d="M585,275 C585,340 115,340 115,279" fill="none" stroke="#c92a2a" marker-end="url(#a40a)"/>
+<text x="350" y="330" text-anchor="middle" fill="#c92a2a">observation o_k (tool output) -- context manager builds h_k+1</text>
+<text x="350" y="365" text-anchor="middle" fill="#555">observation tokens: in the forward pass as context, mask = 0 in the loss</text>
+<text x="350" y="385" text-anchor="middle" fill="#555">ends when: final answer / finish action / turn budget / tests pass</text>
+</svg></p>
+<h3>2. One ReTool trajectory: three kinds of tokens, the loss mask, and KV-cache reuse (ReTool Sec. 2.3)</h3>
+<p><svg viewBox="0 0 880 300" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="13">
+<defs><marker id="a40b" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#444"/></marker></defs>
+<text x="20" y="25" font-weight="bold" font-size="15">[ q | t1 + c1 + f1 + t2 + c2 + f2 + o ]  (one token sequence)</text>
+<rect x="20" y="45" width="70" height="44" fill="#e9ecef" stroke="#868e96"/><text x="55" y="72" text-anchor="middle">q</text>
+<rect x="90" y="45" width="120" height="44" fill="#e6f7ea" stroke="#2b8a3e"/><text x="150" y="72" text-anchor="middle">t1 reason</text>
+<rect x="210" y="45" width="90" height="44" fill="#d3f9d8" stroke="#2b8a3e"/><text x="255" y="72" text-anchor="middle">c1 code</text>
+<rect x="300" y="45" width="100" height="44" fill="#ffe3e3" stroke="#c92a2a"/><text x="350" y="72" text-anchor="middle">f1 interp</text>
+<rect x="400" y="45" width="110" height="44" fill="#e6f7ea" stroke="#2b8a3e"/><text x="455" y="72" text-anchor="middle">t2 reason</text>
+<rect x="510" y="45" width="90" height="44" fill="#d3f9d8" stroke="#2b8a3e"/><text x="555" y="72" text-anchor="middle">c2 code</text>
+<rect x="600" y="45" width="100" height="44" fill="#ffe3e3" stroke="#c92a2a"/><text x="650" y="72" text-anchor="middle">f2 interp</text>
+<rect x="700" y="45" width="150" height="44" fill="#fff3bf" stroke="#e8890c"/><text x="775" y="72" text-anchor="middle">o boxed answer</text>
+<text x="20" y="120" font-weight="bold">loss mask m_t:</text>
+<text x="55" y="140" text-anchor="middle">0</text><text x="150" y="140" text-anchor="middle">1 1 1 1</text><text x="255" y="140" text-anchor="middle">1 1 1</text>
+<text x="350" y="140" text-anchor="middle" fill="#c92a2a">0 0 0</text><text x="455" y="140" text-anchor="middle">1 1 1 1</text><text x="555" y="140" text-anchor="middle">1 1 1</text>
+<text x="650" y="140" text-anchor="middle" fill="#c92a2a">0 0 0</text><text x="775" y="140" text-anchor="middle">1 1 1 1 1</text>
+<line x1="255" y1="160" x2="255" y2="200" stroke="#444" marker-end="url(#a40b)"/>
+<text x="255" y="220" text-anchor="middle">emit /code: pause decoding,</text>
+<text x="255" y="238" text-anchor="middle">send c1 to sandbox pool (async)</text>
+<line x1="350" y1="200" x2="350" y2="160" stroke="#c92a2a" marker-end="url(#a40b)"/>
+<text x="470" y="220" text-anchor="start">KV-cache of q..c1 is KEPT;</text>
+<text x="470" y="238" text-anchor="start">only f1 tokens are prefilled and appended</text>
+<text x="20" y="280" fill="#555">Reward R = +1 if is_equivalent(a, a_hat) else -1 (Eq. 2); no reward for code that merely runs.</text>
+</svg></p>
+<h3>3. Why synchronous rollouts waste hardware, and what async and partial rollouts do (AgentRL in Wolfe; Kimi infra)</h3>
+<p><svg viewBox="0 0 880 330" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="13">
+<text x="20" y="22" font-weight="bold" font-size="15">Synchronous batch: the update waits for the slowest rollout</text>
+<rect x="120" y="35" width="80" height="16" fill="#74c0fc"/><rect x="200" y="35" width="560" height="16" fill="#f1f3f5"/>
+<rect x="120" y="55" width="100" height="16" fill="#74c0fc"/><rect x="220" y="55" width="540" height="16" fill="#f1f3f5"/>
+<rect x="120" y="75" width="640" height="16" fill="#ff8787"/>
+<text x="20" y="48">rollout 1</text><text x="20" y="68">rollout 2</text><text x="20" y="88">rollout 3 (tail)</text>
+<rect x="765" y="35" width="90" height="56" fill="#ffd43b"/><text x="810" y="68" text-anchor="middle">update</text>
+<text x="440" y="110" text-anchor="middle" fill="#555">grey = GPU idle. Utilisation = mean duration / max duration</text>
+<text x="20" y="145" font-weight="bold" font-size="15">Asynchronous + turn-level partial rollout (Kimi)</text>
+<rect x="120" y="160" width="80" height="16" fill="#74c0fc"/><rect x="200" y="160" width="80" height="16" fill="#74c0fc"/><rect x="280" y="160" width="80" height="16" fill="#74c0fc"/>
+<rect x="120" y="180" width="100" height="16" fill="#74c0fc"/><rect x="220" y="180" width="100" height="16" fill="#74c0fc"/>
+<rect x="120" y="200" width="260" height="16" fill="#ff8787"/>
+<text x="20" y="173">worker 1</text><text x="20" y="193">worker 2</text><text x="20" y="213">tail task</text>
+<line x1="380" y1="150" x2="380" y2="230" stroke="#444" stroke-dasharray="5 3"/>
+<text x="380" y="246" text-anchor="middle">time budget: trainer updates weights</text>
+<rect x="390" y="200" width="150" height="16" fill="#ffa8a8" stroke="#c92a2a" stroke-dasharray="3 2"/>
+<text x="560" y="213">remaining turns resumed from replay buffer</text>
+<text x="560" y="229">with NEW weights (trajectory now mixes policies)</text>
+<text x="20" y="280" fill="#555">AgentRL: bounded queue, drained at every update, keeps data nearly on-policy.</text>
+<text x="20" y="300" fill="#555">Kimi: "at least 1.5x" rollout acceleration from partial rollout plus adapted algorithms.</text>
+</svg></p>
+<h3>4. The Kimi-Researcher loop and reward (Kimi blog, "End-to-end agentic RL", "RL training", "Context management")</h3>
+<p><svg viewBox="0 0 880 300" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="13">
+<defs><marker id="a40d" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#444"/></marker></defs>
+<rect x="20" y="40" width="170" height="70" rx="8" fill="#e7ecff" stroke="#3b5bdb"/>
+<text x="105" y="65" text-anchor="middle" font-weight="bold">state s_t</text>
+<text x="105" y="85" text-anchor="middle">s_0 = system prompt,</text>
+<text x="105" y="100" text-anchor="middle">tool decls, query</text>
+<rect x="250" y="40" width="170" height="70" rx="8" fill="#e6f7ea" stroke="#2b8a3e"/>
+<text x="335" y="65" text-anchor="middle" font-weight="bold">Kimi policy</text>
+<text x="335" y="85" text-anchor="middle">(think_t, action_t)</text>
+<rect x="480" y="20" width="180" height="110" rx="8" fill="#ffe3e3" stroke="#c92a2a"/>
+<text x="570" y="42" text-anchor="middle" font-weight="bold">3 tools</text>
+<text x="570" y="62" text-anchor="middle">parallel real-time search</text>
+<text x="570" y="82" text-anchor="middle">text-based browser</text>
+<text x="570" y="102" text-anchor="middle">code execution</text>
+<rect x="250" y="170" width="170" height="70" rx="8" fill="#fff9db" stroke="#e8890c"/>
+<text x="335" y="195" text-anchor="middle" font-weight="bold">context_manager</text>
+<text x="335" y="215" text-anchor="middle">keep key info, drop docs</text>
+<rect x="700" y="40" width="160" height="70" rx="8" fill="#f1f3f5" stroke="#868e96"/>
+<text x="780" y="65" text-anchor="middle" font-weight="bold">finish</text>
+<text x="780" y="85" text-anchor="middle">-> outcome reward</text>
+<line x1="190" y1="75" x2="246" y2="75" stroke="#444" marker-end="url(#a40d)"/>
+<line x1="420" y1="75" x2="476" y2="75" stroke="#444" marker-end="url(#a40d)"/>
+<path d="M420,55 C560,0 700,10 720,38" fill="none" stroke="#444" marker-end="url(#a40d)"/>
+<text x="640" y="12" text-anchor="middle">action = finish</text>
+<path d="M570,130 C570,205 470,205 424,205" fill="none" stroke="#c92a2a" marker-end="url(#a40d)"/>
+<text x="560" y="160" text-anchor="start">tool_call_result_t</text>
+<path d="M250,205 C105,205 105,150 105,114" fill="none" stroke="#444" marker-end="url(#a40d)"/>
+<text x="100" y="185" text-anchor="end">s_t+1</text>
+<text x="20" y="270" fill="#555">Reward: format penalty (invalid tool call, context/iteration overflow); otherwise correctness vs ground truth,</text>
+<text x="20" y="290" fill="#555">with step i of a correct trajectory credited r * gamma^(T-i). Optimiser: REINFORCE, strictly on-policy.</text>
+</svg></p>
+<hr />
+<h2>The math, step by step</h2>
+<p>Notation used throughout. Shapes are in brackets.</p>
+<ul>
+<li>$q$: task prompt (instruction, tool declarations, user query), a token sequence of length $P$.</li>
+<li>A trajectory $\tau$ is one flat token sequence $\tau=(x_1,\dots,x_L)$ [length $L$]. Every position $\ell$ carries a <strong>source label</strong>: policy-generated or environment-generated.</li>
+<li><strong>Action mask</strong> $m_\ell\in\{0,1\}$ [length $L$]: $m_\ell=1$ if $x_\ell$ was sampled from $\pi_\theta$, and $0$ for prompt, tool output, padding and simulated-user turns. Agent-R1 calls this the <em>Action Mask</em>; ReTool calls it the <em>Interpreter Feedback Mask</em>.</li>
+<li>Turns $k=1,\dots,K$: the policy writes a segment $a_k$ (thinking plus an optional tool call), and the environment returns an observation $o_k$.</li>
+<li>$e_k$: the hidden environment state (filesystem, database, the live web). The model never sees it directly.</li>
+<li>$h_k$: the model-visible context before turn $k$. With append-only context, $h_{k+1}=h_k\Vert a_k\Vert o_k$. With Kimi's context manager, $h_{k+1}=\text{CM}(h_k,a_k,o_k)$.</li>
+<li>$R(\tau)$: outcome reward. $r_k$: optional per-turn (process) reward.</li>
+<li>$G$: group size, the number of rollouts per prompt in GRPO.</li>
+</ul>
+<h3>Step 1. From single-turn MDP to a multi-turn POMDP</h3>
+<p>The RL foundations chapter set single-turn generation up as an MDP with state $s_t=(q,y_{\lt t})$, action $a_t=y_t$, a deterministic transition (append), and a terminal reward. Wolfe's multi-turn version changes three things:</p>
+<ol>
+<li><strong>State</strong> becomes the <em>joint</em> state $(h_k,e_k)$: "the LLM-visible context ... as well as any relevant external environment state".</li>
+<li><strong>Transition</strong> is deterministic for text-only actions (append). For tool calls it also updates $e_k$ and returns $o_k$, "which may be stochastic". So $P(o_k,e_{k+1}\mid h_k,a_k,e_k)$ is an unknown, possibly random kernel.</li>
+<li><strong>Reward</strong> can be intermediate ("usually awarded at the step level") as well as terminal.</li>
+</ol>
+<p>The policy conditions only on $h_k$, never on $e_k$. So from the model's side this is a <strong>partially observable</strong> MDP: $h_k$ is the observation history, and the policy is history-dependent, $\pi_\theta(a_k\mid h_k)$. Wolfe calls it an MDP over the joint state. Both readings are consistent. The joint process is Markov; the agent's view is not. The difference matters as soon as a context manager drops information, because then $h_k$ is a lossy summary and two different true states can look the same to the agent.</p>
+<p><strong>Two granularities of "action".</strong> "At the lowest level, actions are sampled tokens ... but sequences of tokens can form higher-level actions (e.g., tool calls)". Agent-R1 makes the <strong>step</strong> (one agent-environment interaction) the unit of a trajectory and stores, per step, the current and next state, the action, the observation, the step reward and a termination flag.</p>
+<h3>Step 2. Trajectory probability factorises, and environment tokens drop out of the gradient</h3>
+<p>Write the flat sequence as alternating policy segments and environment segments:</p>
+<p>$$
+\tau=(q,\;a_1,\;o_1,\;a_2,\;o_2,\;\dots,\;a_K).
+$$</p>
+<p>By the chain rule, the probability of the whole trajectory under policy $\pi_\theta$ and environment kernel $P_{\text{env}}$ is</p>
+<p>$$
+p_\theta(\tau)=\rho(q)\prod_{k=1}^{K}\underbrace{\pi_\theta(a_k\mid h_k)}_{\text{policy}}\;\prod_{k=1}^{K-1}\underbrace{P_{\text{env}}(o_k\mid h_k,a_k,e_k)}_{\text{environment}} .
+$$</p>
+<p>Each policy factor itself factorises over tokens, $\pi_\theta(a_k\mid h_k)=\prod_{\ell\in a_k}\pi_\theta(x_\ell\mid x_{\lt\ell})$. Taking logs and using the mask:</p>
+<p>$$
+\log p_\theta(\tau)=\log\rho(q)+\sum_{\ell=1}^{L} m_\ell\,\log\pi_\theta(x_\ell\mid x_{\lt\ell})+\sum_{\ell=1}^{L}(1-m_\ell)\,\log P_{\text{env}}(x_\ell\mid\cdot).
+$$</p>
+<p>Only the middle sum depends on $\theta$: the prompt distribution and the sandbox, search engine or database do not. So</p>
+<p>$$
+\nabla_\theta\log p_\theta(\tau)=\sum_{\ell=1}^{L} m_\ell\,\nabla_\theta\log\pi_\theta(x_\ell\mid x_{\lt\ell}).
+$$</p>
+<p>Insert this into the score-function policy gradient. That gradient is proved in the Math Prereqs chapter and restated in the RL/RLHF/RLVR/GRPO chapter as $\nabla J=\mathbb E[(R-b)\nabla\log p_\theta(\tau)]$. The result is</p>
+<p>$$
+\boxed{\;\nabla_\theta J=\mathbb{E}_{\tau}\Big[(R(\tau)-b)\sum_{\ell} m_\ell\,\nabla_\theta\log\pi_\theta(x_\ell\mid x_{\lt\ell})\Big]\;}
+$$</p>
+<p><strong>Masking is therefore not a heuristic. It is the exact policy gradient.</strong> If you computed $\log\pi_\theta$ on environment tokens and added it to the loss, you would be differentiating a quantity that is <em>not</em> part of $\log p_\theta(\tau)$. That is a biased gradient: an SFT-like term that teaches the model to predict the sandbox's output, weighted by the advantage. Note that environment tokens still appear inside $x_{\lt\ell}$, as <strong>conditioning context</strong> for later policy tokens. They are in the forward pass and get mask 0 only in the loss.</p>
+<p><strong>Worked numbers (computed).</strong> Take 7 policy tokens with log-probs $(-0.2,-0.5,-0.1,-0.9,-0.3,-0.4,-0.05)$ and 3 interpreter tokens to which the model happens to assign $(-2.0,-3.5,-1.2)$. These are surprising to it, because they are a sandbox's output.</p>
+<table>
+<thead>
+<tr>
+<th>quantity</th>
+<th>value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>masked sum $\sum m_\ell\log\pi$</td>
+<td>$-2.45$</td>
+</tr>
+<tr>
+<td>masked token-mean</td>
+<td>$-0.35$</td>
+</tr>
+<tr>
+<td>unmasked sum</td>
+<td>$-9.15$</td>
+</tr>
+<tr>
+<td>unmasked token-mean</td>
+<td>$-0.915$</td>
+</tr>
+<tr>
+<td>share of the unmasked loss coming from env tokens</td>
+<td>$73.2\%$</td>
+</tr>
+</tbody>
+</table>
+<p>With only 3 of 10 tokens from the environment, the environment tokens would make up 73% of the loss magnitude. The gradient would mostly be spent on modelling the interpreter. That is the "external tokens interfering with loss calculations" ReTool warns about (Sec. 2.3.2).</p>
+<p><strong>Normalisation choice.</strong> In practice the surrogate is a masked mean, $\mathcal L=-\frac{1}{\sum_\ell m_\ell}\sum_\ell m_\ell A_\ell\log\pi_\theta(x_\ell\mid x_{\lt\ell})$, or a per-sequence mean averaged over the batch. The length-weighting consequences are those discussed in the RL chapter (token-level vs sequence-level). Here the only change is that the denominator counts <strong>policy tokens only</strong>.</p>
+<p><strong>Beyond masking (Wolfe, Key Takeaways).</strong> Recent work (Echo, PaW, which are named but not detailed) applies an RL loss to agent tokens <em>and</em> an SFT loss to environment tokens: "learning to act via RL while learning a world model via SFT". This is a separate, deliberately added objective. It does not reintroduce the advantage-weighted bias above.</p>
+<h3>Step 3. ReTool's objective: PPO over a hybrid trajectory (ReTool Eq. 1)</h3>
+<p>$$
+J_{\text{PPO}}(\theta)=\mathbb{E}_{(q,a)\sim\mathcal D,\;o_{\le t}\sim\pi_{\theta_{\text{old}}}(\cdot\mid q)}\Big[\min\big(r_t(\theta)\hat A_t,\;\text{clip}(r_t(\theta),1-\varepsilon,1+\varepsilon)\hat A_t\big)\Big],
+\qquad r_t(\theta)=\frac{\pi_\theta(o_t\mid q,o_{\lt t};\text{CI})}{\pi_{\theta_{\text{old}}}(o_t\mid q,o_{\lt t};\text{CI})}.
+$$</p>
+<ul>
+<li>$o_t$ is token $t$ of the hybrid rollout. "; CI" means the code interpreter's output is already inside $o_{\lt t}$ when $o_t$ is predicted.</li>
+<li>$\hat A_t$ comes from a <strong>learned value function</strong>: plain PPO, not GRPO. The slides flag this as "NOT GRPO" (confirmed: the paper says "We adopt PPO", Sec. 2.3). <strong>Paper (R1):</strong> R1 modified GRPO to a per-sequence ratio with $\varepsilon=10$ (R1 Eq. 1, Sec. 3.2.1). <strong>Slide:</strong> "DeepSeek-R1 reused GRPO unchanged" (slide error, not used).</li>
+<li>Combined with the feedback mask, the expectation runs only over $t$ with $m_t=1$.</li>
+<li>Reported hyper-parameters (Sec. 2.3.2): VeRL framework; cold-start SFT for 2 epochs; AdamW, learning rate $10^{-6}$; max sequence length 16384; mini-batch 512; <strong>KL coefficient 0.0</strong>; backbone Qwen2.5-32B-Instruct. $\varepsilon$ and the critic details are not given in the paper (v2) or the released repo (Errata E5).</li>
+</ul>
+<p><strong>Reward (Eq. 2):</strong></p>
+<p>$$
+R(a,\hat a)=\begin{cases}+1,&amp;\texttt{is\_equivalent}(a,\hat a)\\-1,&amp;\text{otherwise.}\end{cases}
+$$</p>
+<p>$a$ is the ground truth and $\hat a$ is read from <code>\boxed{}</code>. There is no executability reward, "to alleviate reward hacking and promote more diverse problem-solving behaviors".</p>
+<h3>Step 4. GRPO advantage over trajectories, with the action mask</h3>
+<p>For prompt $q$ with $G$ trajectories $\tau_1,\dots,\tau_G$ and outcome rewards $R_i$:</p>
+<p>$$
+A_i=\frac{R_i-\mu_q}{\sigma_q+\epsilon},\qquad \mu_q=\frac1G\sum_j R_j,\qquad \sigma_q=\sqrt{\tfrac1G\sum_j(R_j-\mu_q)^2},
+\qquad A_{i,\ell}=A_i\,m_{i,\ell}.
+$$</p>
+<p>This is the DeepSeekMath advantage, unchanged, broadcast to <strong>agent tokens only</strong>. Wolfe: "This trajectory-level advantage is then assigned to all agent-generated tokens within that trajectory using the action mask."</p>
+<p><strong>Worked example 1 ($G=6$, computed).</strong> $R=(1,0,0,1,0,0)$, so $\mu=0.3333$, $\sigma=0.4714$ and $A=(+1.414,-0.707,-0.707,+1.414,-0.707,-0.707)$. With $\pm1$ rewards (ReTool) you get the same $A$, since standardisation is invariant to affine rescaling of $R$.</p>
+<p><strong>Worked example 2: Wolfe's AgentRL code, reproduced (computed).</strong> Rewards $(1,0,0.5,1,0,1)$, prompt ids $(0,0,1,1,2,2)$, task ids $(0,0,0,0,1,1)$, and action masks over 4 positions:</p>
+<table>
+<thead>
+<tr>
+<th>traj</th>
+<th>prompt</th>
+<th>task</th>
+<th>$R$</th>
+<th>mask</th>
+<th>GRPO $A_i$</th>
+<th>token adv. $A_i m$</th>
+<th>task-normalised</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1.0</td>
+<td>0 1 1 1</td>
+<td>+1</td>
+<td>0, 1, 1, 1</td>
+<td>0, 1.118, 1.118, 1.118</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0.0</td>
+<td>0 1 1 0</td>
+<td>−1</td>
+<td>0, −1, −1, 0</td>
+<td>0, −0.894, −0.894, 0</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1</td>
+<td>0</td>
+<td>0.5</td>
+<td>0 1 1 1</td>
+<td>−1</td>
+<td>0, −1, −1, −1</td>
+<td>0, −0.894, −0.894, −0.894</td>
+</tr>
+<tr>
+<td>4</td>
+<td>1</td>
+<td>0</td>
+<td>1.0</td>
+<td>0 1 0 0</td>
+<td>+1</td>
+<td>0, 1, 0, 0</td>
+<td>0, 1.118, 0, 0</td>
+</tr>
+<tr>
+<td>5</td>
+<td>2</td>
+<td>1</td>
+<td>0.0</td>
+<td>0 1 1 1</td>
+<td>−1</td>
+<td>0, −1, −1, −1</td>
+<td>0, −0.816, −0.816, −0.816</td>
+</tr>
+<tr>
+<td>6</td>
+<td>2</td>
+<td>1</td>
+<td>1.0</td>
+<td>0 1 1 0</td>
+<td>+1</td>
+<td>0, 1, 1, 0</td>
+<td>0, 1.225, 1.225, 0</td>
+</tr>
+</tbody>
+</table>
+<p>Task 0 has 9 agent tokens with mean $-0.111$ and std $0.994$. Task 1 has 5 agent tokens with mean $-0.2$ and std $0.980$. Two lessons:</p>
+<ul>
+<li>With $G=2$, every non-tied group gives exactly $\pm1$, whatever the reward gap (0.5 vs 1.0 gets the same $\pm1$ as 0 vs 1).</li>
+<li>Task-level normalisation is done <strong>over tokens</strong>. Longer trajectories therefore contribute more entries to the task mean. Here task 0's mean is negative because the negative trajectories have more agent tokens. After normalisation each domain has zero mean and unit variance over its agent tokens, "prevent[ing] any single domain from dominating the policy update."</li>
+</ul>
+<p><strong>ERPO (AutoForge) variant.</strong> Keep the question mean in the numerator, but pool the standard deviation over all valid trajectories of all questions in the same environment:</p>
+<p>$$
+A_{i}^{\text{ERPO}}=\frac{R_i-\mu_{q}}{\sigma_{\text{env}}+\epsilon}.
+$$</p>
+<p>Computed: two questions in one environment with rewards $(1,1,1,0)$ and $(0,0,0,1)$. GRPO gives $(0.577,0.577,0.577,-1.732)$ and its mirror image. ERPO, with pooled $\sigma_{\text{env}}=0.5$, gives $(0.5,0.5,0.5,-1.5)$. For a rare success ($1$ of $8$), GRPO's lone positive advantage is $+2.646$. Pooling with a balanced question ($\sigma_{\text{env}}=0.4635$) shrinks it to $+1.888$. This is the "robustness to outliers" Wolfe describes: one lucky trajectory in a low-variance group no longer gets a huge weight. AutoForge also removes trajectories spoiled by simulated-user errors from the group ("dynamic sampling"), so the normaliser counts only valid rollouts.</p>
+<h3>Step 5. Credit assignment: outcome vs process vs turn-level rewards</h3>
+<p>With per-turn rewards $r_k$ and discount $\gamma$, the return from turn $k$ is</p>
+<p>$$
+G_k=\sum_{j\ge k}\gamma^{\,j-k}r_j ,
+$$</p>
+<p>and the policy gradient weights the tokens of turn $k$ by $G_k-b$. Outcome-only means $r_j=0$ for $j\lt K$ and $r_K=R$, so with $\gamma=1$ every turn gets $R-b$. Agent-R1 can "compute separate rewards for each token or broadcast the same reward to all tokens in a particular interaction step".</p>
+<p><strong>Computed example.</strong> Five turns, process bonuses $(0,0.1,0,0.1,0)$, outcome $R=1$ added at the last turn:</p>
+<table>
+<thead>
+<tr>
+<th>$\gamma$</th>
+<th>$G_1$</th>
+<th>$G_2$</th>
+<th>$G_3$</th>
+<th>$G_4$</th>
+<th>$G_5$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.0</td>
+<td>1.2</td>
+<td>1.2</td>
+<td>1.1</td>
+<td>1.1</td>
+<td>1.0</td>
+</tr>
+<tr>
+<td>0.9</td>
+<td>0.819</td>
+<td>0.910</td>
+<td>0.900</td>
+<td>1.000</td>
+<td>1.000</td>
+</tr>
+</tbody>
+</table>
+<p>Process rewards make early turns <em>distinguishable</em>: turns that earned a bonus carry more credit. That is the whole point of "richer credit assignment for long horizons". It is also an attack surface, discussed below.</p>
+<p><strong>Reward aggregation can flip rankings.</strong> Let the trajectory reward be $R_{\text{out}}+\lambda R_{\text{proc}}$. Take four trajectories with outcomes $(1,1,0,0)$ and process scores $(0.2,0.6,0.8,0)$. Computed GRPO advantages:</p>
+<table>
+<thead>
+<tr>
+<th>$\lambda$</th>
+<th>rewards</th>
+<th>advantages</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>(1, 1, 0, 0)</td>
+<td>(+1, +1, −1, −1)</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>(1.1, 1.3, 0.4, 0)</td>
+<td>(+0.763, +1.144, −0.572, −1.335)</td>
+</tr>
+<tr>
+<td>1.0</td>
+<td>(1.2, 1.6, 0.8, 0)</td>
+<td>(+0.507, +1.183, −0.169, −1.521)</td>
+</tr>
+</tbody>
+</table>
+<p>The wrong trajectory 3 overtakes the correct trajectory 1 when $0.8\lambda>1+0.2\lambda$, i.e. $\lambda>1/0.6\approx1.667$. Above that weight, the optimiser prefers "looks like good process" over "is right". Every process reward must be weighed against this.</p>
+<h3>Step 6. Kimi's γ-decayed outcome reward</h3>
+<p>For a <strong>correct</strong> trajectory with $T$ steps and outcome reward $r$, step $i$ receives</p>
+<p>$$
+r_i=r\,\gamma^{\,T-i},\qquad 0\lt\gamma\lt1 .
+$$</p>
+<p>The last step gets $r$ and the first gets $r\gamma^{T-1}$. Kimi does not state $\gamma$, so the values below are illustrative.</p>
+<table>
+<thead>
+<tr>
+<th>$\gamma$</th>
+<th>$T$</th>
+<th>first-step credit $\gamma^{T-1}$</th>
+<th>mean credit over steps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.9</td>
+<td>5</td>
+<td>0.656</td>
+<td>0.819</td>
+</tr>
+<tr>
+<td>0.9</td>
+<td>10</td>
+<td>0.387</td>
+<td>0.651</td>
+</tr>
+<tr>
+<td>0.9</td>
+<td>23</td>
+<td>0.099</td>
+<td>0.396</td>
+</tr>
+<tr>
+<td>0.95</td>
+<td>23</td>
+<td>0.324</td>
+<td>0.602</td>
+</tr>
+<tr>
+<td>0.99</td>
+<td>23</td>
+<td>0.802</td>
+<td>0.897</td>
+</tr>
+</tbody>
+</table>
+<p>With $\gamma=0.9$, two correct trajectories of length 5 and 10 give their first step credits of $0.656$ vs $0.387$, a ratio of $\gamma^{-5}=1.69$. This matches the blog's "the shorter one earns a higher reward for its initial actions". Note what this is: a <em>length preference among correct answers</em>. It does not change the ranking of correct vs incorrect. With 23 average steps, $\gamma$ must be close to 1, or the first steps of a typical trajectory get almost no signal ($0.099$ at $\gamma=0.9$).</p>
+<p>Kimi's full reward, as described:</p>
+<ul>
+<li><strong>Format:</strong> penalised if the trajectory has an invalid tool call or exceeds the context/iteration limit. The value is not stated.</li>
+<li><strong>Correctness:</strong> for trajectories without format errors, compare the answer with ground truth. A correct trajectory gets $r\gamma^{T-i}$ at step $i$. The value for an incorrect answer is not stated (Errata E6).</li>
+</ul>
+<h3>Step 7. Long-horizon context arithmetic</h3>
+<p>Kimi: "a naive agent without memory management can easily exceed the limitation within 10 iterations". With context management, one rollout extends to "over 50 iterations". The context size and per-observation size are <strong>not</strong> stated, so here is an illustrative budget (computed):</p>
+<ul>
+<li>Context $C=128{,}000$ tokens, a system prompt of $4{,}000$, and about $12{,}000$ tokens per raw observation (a few web pages). Append-only gives $\lfloor 124{,}000/12{,}000\rfloor=10$ iterations, consistent with the blog's order of magnitude.</li>
+<li>To reach 50 iterations, each iteration may keep only $124{,}000/50=2{,}480$ tokens, i.e. a <strong>retention fraction of about 21%</strong> of each observation. The context manager has to discard about 4/5 of what it reads.</li>
+</ul>
+<p>The ablation "a model trained with context management uses 30% more iterations" means, for example, a 23-step average would become about 30 steps. The blog does not say which baseline the 30% is measured from.</p>
+<p><strong>Context management makes the MDP lossy.</strong> $h_{k+1}=\text{CM}(h_k,a_k,o_k)$ is a <em>function of history</em>, so the policy is still well defined on $h_k$ and Step 2's gradient still holds, <strong>provided training uses exactly the $h_k$ the model saw during rollout</strong>. Agent-R1's step-level storage guarantees this by keeping per-step context and exact tokens. Its "retokenization drift" warning is the failure mode: if you store messages as text and re-tokenise at training time, the tokens being trained are not the ones that were sampled, so $\log\pi_\theta$ is evaluated on a different sequence. Agent-R1 compared append-only, sliding-window and LLM-summarisation context on GSM8K, and <strong>sliding window was best</strong> there ("less is more in some cases").</p>
+<h3>Step 8. Rollout cost arithmetic: synchronous vs asynchronous, partial rollouts, KV reuse</h3>
+<p><strong>Utilisation of a synchronous batch.</strong> If rollout $j$ takes time $d_j$ and the update waits for all of them, each rollout slot is busy for $d_j$ out of $\max_j d_j$:</p>
+<p>$$
+U_{\text{sync}}=\frac{\tfrac1n\sum_j d_j}{\max_j d_j}.
+$$</p>
+<p>Computed:</p>
+<ul>
+<li>Toy batch of 100 rollouts: 90 take 2 min, 8 take 4 min, 2 take 30 min. Mean $=2.72$, max $=30$, so $U_{\text{sync}}=9.1\%$.</li>
+<li>With a time budget $B=6$ min (stragglers paused and resumed next iteration), the iteration wall time falls from 30 to 6 min, a $5\times$ shorter iteration, and $U=\text{mean}(\min(d,B))/B=37.3\%$.</li>
+<li>Heavier-tailed lognormal sample ($n=512$, $\mu=1$, $\sigma=1$): mean 4.34, median 2.60, p99 22.6, max 58.3, so $U_{\text{sync}}=7.4\%$. A p95 budget raises $U$ to 29.8% and shortens the iteration by $4.4\times$.</li>
+</ul>
+<p>These are toy numbers. Kimi reports only "at least 1.5x" acceleration from turn-level partial rollout "combined with adapted algorithms". The real gain is smaller than a toy calculation because generation is also batched, decoding rates differ, and so on.</p>
+<p><strong>What partial rollouts cost.</strong> A resumed trajectory has early turns from $\pi_{\theta_k}$ and later turns from $\pi_{\theta_{k+1}}$, so it is no longer an on-policy sample of any single policy. Kimi says this needs "adapted algorithms" but does not detail them (Errata E6). Compare AgentRL's <strong>cross-policy sampling</strong>, which mixes models <em>within</em> a trajectory <em>on purpose</em> to explore, and which beat simply mixing whole trajectories from several models.</p>
+<p><strong>Staleness bound (AgentRL).</strong> Completed rollouts go into a queue with a maximum size, and the trainer drains the whole queue at each update. A trajectory is consumed at the first update after it completes, so it was generated by weights at most a bounded number of versions old: for one that is not split across updates, it was started under the current or a recent policy. RAGEN found that training on rollouts 5 or 10 steps stale "consistently degrades performance".</p>
+<p><strong>Why per-token ratios and clipping matter here.</strong> Suppose staleness shifts each token's log-prob by $\delta$. A sequence-level importance weight over 2000 policy tokens is $e^{2000\delta}$. Even $\delta=0.01$ gives $e^{20}\approx4.9\times10^8$ (computed). A per-token ratio stays at $e^{0.01}=1.01$. Long agent trajectories make sequence-level importance weighting hopeless. Per-token clipped ratios (PPO/GRPO style) are what keep slightly stale data usable.</p>
+<p><strong>KV-cache reuse (ReTool).</strong> Say a prompt of 300 tokens, $K=5$ code calls, 800 generated tokens per turn and 200 interpreter tokens per call. Without reuse, each resume re-prefills the whole prefix. With reuse, only the interpreter tokens are prefilled (computed):</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>prefill tokens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>without reuse</td>
+<td>16,800</td>
+</tr>
+<tr>
+<td>with reuse</td>
+<td>1,300</td>
+</tr>
+<tr>
+<td>ratio</td>
+<td>$12.9\times$</td>
+</tr>
+</tbody>
+</table>
+<p>The cost without reuse grows quadratically in the number of tool calls. With reuse it is linear in the observation tokens. ReTool states the motivation as reducing "the memory cost during rollout".</p>
+<h3>Step 9. Why long horizons are hard: error compounding</h3>
+<p>If each turn independently succeeds with probability $s$ and all $T$ turns must succeed, then $P(\text{success})=s^T$ (computed):</p>
+<table>
+<thead>
+<tr>
+<th>$s$</th>
+<th>$T=5$</th>
+<th>$T=10$</th>
+<th>$T=23$</th>
+<th>$T=50$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.99</td>
+<td>0.951</td>
+<td>0.904</td>
+<td>0.794</td>
+<td>0.605</td>
+</tr>
+<tr>
+<td>0.95</td>
+<td>0.774</td>
+<td>0.599</td>
+<td>0.307</td>
+<td>0.077</td>
+</tr>
+<tr>
+<td>0.90</td>
+<td>0.590</td>
+<td>0.349</td>
+<td>0.089</td>
+<td>0.005</td>
+</tr>
+</tbody>
+</table>
+<p>This is a crude upper-bound-style model, since agents can recover from errors (Kimi's self-correction case study). It still explains why early long-horizon training gives almost all-zero rewards, which means no GRPO signal (next step). That is why AgentGym-RL's <strong>ScalingInter-RL</strong> starts with short budgets: $N=3$ phases of $\Delta=80$ iterations with turn caps $h=(8,12,15)$, $T=240$ updates in total. The maximum turn-steps per rollout summed across phases are $80(8+12+15)=2800$, versus $3600$ for a fixed 15-turn cap, a 22% lower worst-case rollout budget.</p>
+<h3>Step 10. Learning signal, Pass@N filtering and variance filtering</h3>
+<p>For a prompt with per-rollout success probability $p$ and binary reward, a GRPO group of size $G$ gives <strong>zero</strong> advantage for every rollout when all are equal. That happens with probability</p>
+<p>$$
+P_0(p,G)=p^G+(1-p)^G .
+$$</p>
+<p>The RL chapter proves the all-equal case gives zero gradient. Computed values:</p>
+<table>
+<thead>
+<tr>
+<th>$p$</th>
+<th>$G=4$</th>
+<th>$G=8$</th>
+<th>$G=16$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.05 / 0.95</td>
+<td>0.815</td>
+<td>0.663</td>
+<td>0.440</td>
+</tr>
+<tr>
+<td>0.2 / 0.8</td>
+<td>0.411</td>
+<td>0.168</td>
+<td>0.028</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>0.125</td>
+<td>0.008</td>
+<td>0.000</td>
+</tr>
+</tbody>
+</table>
+<p>Kimi's "Pass@N checks ensuring only non-trivial questions are retained" removes the $p\approx1$ end. A question solved in all $N$ attempts is dropped. That happens with probability $p^N$: $0.656$ for $p=0.9,N=4$, and $0.0039$ for $p=0.5,N=8$. RAGEN/RAGEN-2 select by reward variance instead. For a Bernoulli reward, $\text{Var}=p(1-p)$, which is $0.25,0.24,0.21,0.16,0.09$ for $p=0.5,\dots,0.9$. RAGEN-2's SNR filter keeps tasks in descending variance order until they cover a fraction $p_{\text{keep}}=0.9$ of the total variance mass. Example (computed): variances $(0.25,0.24,0.21,0.16,0.09,0.05,0,0)$ have cumulative shares $(0.25,0.49,0.70,0.86,0.95,\dots)$. The 0.9 mark is crossed at the 5th task, so 5 of 8 are kept and the zero-variance ones are dropped.</p>
+<h3>Step 11. Pass@k for agents</h3>
+<p>The unbiased estimator (DeepSeek-R1 chapter, Step 9): with $n$ attempts of which $c$ succeed,</p>
+<p>$$
+\widehat{\text{pass@}k}=1-\binom{n-c}{k}\Big/\binom{n}{k}.
+$$</p>
+<p>Example: $n=8$, $c=2$ gives pass@1 $=0.25$ and pass@4 $=1-\binom{6}{4}/\binom{8}{4}=1-15/70=0.786$ (computed).</p>
+<p><strong>What Kimi's numbers tell you.</strong> HLE pass@1 $=26.9\%$ and pass@4 $=40.17\%$. If every question had the same per-attempt success $p=0.269$, we would expect pass@4 $=1-(1-0.269)^4=71.4\%$. The observed 40.17% is far lower, so <strong>success is very heterogeneous across questions</strong>: many questions are essentially never solved. A two-type model reproduces both numbers exactly (computed): a fraction $w=0.407$ of questions is solvable with per-try $q=0.661$, and the rest have $q=0$. Under that model pass@8 would be only $40.7\%$ and pass@16 $40.71\%$, a ceiling at $w$. Under the iid model, pass@16 would be 99.3%. Repeated sampling of an agent saturates at the fraction of tasks within its reach.</p>
+<p><strong>Agent-specific caveats.</strong></p>
+<ol>
+<li><strong>Non-stationary environments.</strong> Kimi: "Potential fluctuations in tools, such as search engines, may affect performance". HLE was tested on 17 June 2025 and the others on 18 June 2025. Attempts at different times are not iid draws from one distribution.</li>
+<li><strong>Small benchmarks.</strong> For benchmarks under 200 samples, Kimi reports avg@4. Illustration: with $n=100$ questions and $p=0.69$, one run has binomial standard error $\sqrt{0.69\cdot0.31/100}=4.6$ points. Averaging 4 runs reduces only the sampling noise within each question, so the error is at best $2.3$ points, and not below the between-question variance (computed). The $n=100$ is hypothetical: Kimi gives only "fewer than 200".</li>
+<li><strong>Grader noise.</strong> All Kimi results "were evaluated using o3-mini". The measured accuracy is $p(1-f_n)+(1-p)f_p$. With a true $p=0.269$, false-negative rate $f_n=0.05$ and false-positive rate $f_p=0.05$, the measurement is $29.2\%$. With $f_p=0.02$ it is $27.0\%$ (computed). Both error rates here are hypothetical.</li>
+</ol>
+<hr />
+<h2>Why it works: proofs &amp; intuitions</h2>
+<h3>W1. Masking is the exact gradient (proof)</h3>
+<p>Step 2 is the proof. $\log p_\theta(\tau)$ splits into a policy part and an environment part, and the environment part has zero $\theta$-gradient. One corollary is that <strong>process rewards and masking are independent choices</strong>: masking decides <em>which tokens</em> receive gradient, and the reward decides <em>how much</em>. A second corollary explains RAGEN's StarPO, which did <em>not</em> mask environment tokens. That adds a biased term, and its own appendix found response masking "beneficial", which is what the proof predicts.</p>
+<h3>W2. Why the group baseline still works with tools</h3>
+<p>The baseline argument ($\mathbb E[\nabla\log p_\theta(\tau)]=0$, so subtracting any $b$ that is independent of the sampled trajectory leaves the gradient unbiased) uses only $\sum_\tau\nabla p_\theta(\tau)=0$. The environment factors are part of $p_\theta(\tau)$ but carry no gradient, so the argument goes through unchanged. The RL chapter's caveat still applies: the GRPO group mean includes the trajectory itself, which gives a slight bias that a leave-one-out baseline avoids. A <strong>stochastic</strong> environment adds variance, not bias. Two rollouts with identical actions can get different rewards, which is exactly why Kimi wants "a constant preference in a dynamic training environment" (an outcome reward that does not depend on how the web happened to respond).</p>
+<h3>W3. Why outcome-only rewards are preferred (ToRL and ReTool argument, made quantitative)</h3>
+<p>ToRL rewards $+1$ correct, $-1$ incorrect, and a "mildly negative" $-0.5$ for non-executable code. The penalty is additive: ToRL describes it as a "-0.5 reward reduction" (Errata E4). Compare two policies (computed):</p>
+<table>
+<thead>
+<tr>
+<th>policy</th>
+<th>P(correct)</th>
+<th>P(code error)</th>
+<th>$E[R]$ outcome-only</th>
+<th>$E[R]$ with −0.5 penalty</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A: bold coder</td>
+<td>0.60</td>
+<td>0.30</td>
+<td><strong>0.200</strong></td>
+<td>0.050</td>
+</tr>
+<tr>
+<td>B: cautious</td>
+<td>0.55</td>
+<td>0.05</td>
+<td>0.100</td>
+<td><strong>0.075</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The penalty <strong>reverses the preference</strong>: it makes the less accurate but more cautious policy optimal. That is ToRL's hypothesis that the penalty makes the model "overly conservative when generating code". ReTool argues the mirror image for a <em>positive</em> executability bonus: it can be collected "by writing any code that runs". General principle: any reward term that is not the goal is something the optimiser is paid to exploit or avoid, independent of the goal. ReTool's correctness-only reward "forces every code call to earn its keep."</p>
+<h3>W4. Why negative samples can cause entropy collapse (Kimi's "negative sample control")</h3>
+<p>Kimi: "Negative samples lead to a decrease in token probabilities, which increases the risk of entropy collapse". The softmax score is $\nabla_z\log\pi(a)=e_a-\pi$. A negative-advantage update on a sampled token $a$ moves logits by $-\eta(e_a-\pi)$: it lowers $z_a$ and raises every other logit in proportion to its probability. The mass removed from $a$ therefore flows mostly to the already-dominant token. Computed: with $\pi=(0.787,0.107,0.107)$ (entropy 0.666 nats), one negative step ($\eta=0.5$) on the rare token 1 gives $(0.866,0.051,0.083)$, and entropy falls to $0.483$. A negative step on the dominant token raises entropy to $0.719$. Rare wrong samples are <em>the common case</em> in exploration, so the net effect of negatives is sharpening. In a 3-arm toy run of 30 exact expected-gradient steps, discarding half the negative signal left entropy at $0.187$ instead of $0.141$ nats (computed). That is "allowing the model to continue improving over a longer training period". The risk is that discarding negatives also discards information about <em>what not to do</em>, and it biases the effective baseline upward. Kimi does not give the discard rule (Errata E6).</p>
+<h3>W5. Why strict on-policy matters (Kimi) and how async systems bound the damage</h3>
+<p>Kimi disables "toolcall format enforcers" during rollouts. A constrained decoder changes which tokens are emitted <em>without changing</em> $\pi_\theta$. The sampled tokens then come from a distribution $\tilde\pi\neq\pi_\theta$, while the loss uses $\log\pi_\theta$. That is off-policy data without importance correction, so the gradient is biased, possibly toward tokens the model would never emit unaided. The same logic explains AgentRL's bounded, drained queue and RAGEN's finding that 5- or 10-step-stale rollouts hurt. W6 explains why the ratio products would explode if you tried to correct for it at the sequence level.</p>
+<h3>W6. Why critics come back for long horizons (GLM-5.2 quote in Wolfe)</h3>
+<p>GRPO needs a <em>group</em> of comparable trajectories for the same prompt. When compaction splits a very long trajectory into sub-traces, "different rollouts under the same prompt yield different numbers of trainable traces with highly variable lengths". The group comparison is no longer well defined. A critic $V(h)$ gives a per-state baseline for each sub-trace on its own, so PPO can "learn from individual rollouts". ReTool also used PPO with a critic. AgentGym-RL found optimizer choice matters (a 3B GRPO model beat a 7B REINFORCE model), and Agent-R1 found GRPO best on most tasks but PPO best on WebShop. No optimizer wins uniformly.</p>
+<h3>W7. Why tools make exploration easier, not just the ceiling higher (ReTool)</h3>
+<p>ReTool reached 67.0% at 400 steps, while text-only RL was at 40.0% after 1080 steps. That is $400/1080=37\%$ of the steps, for a higher score. Intuition via Step 9: a computation of $T$ arithmetic sub-steps each done with reliability $s$ succeeds with probability $s^T$ in text, but with probability $\approx1$ for that part when it is offloaded. More rollouts end correct, so fewer groups are all-wrong ($P_0$ falls), and the RL signal per step rises. The six behaviour curves on the slides are consistent with this. The code ratio rises from under 20% to nearly 98% (Errata E1). Code is invoked earlier in the response. Responses become about 40% shorter (10k to 6k tokens), because code replaces "laborious manual calculation".</p>
+<h3>W8. Why isolation and Kubernetes-style orchestration are correctness, not just speed</h3>
+<p>A GRPO group of $G$ rollouts for one task is meant to be $G$ independent samples from $p_\theta(\tau)$. If they share a filesystem or database, rollout 2's state depends on rollout 1's actions, so the samples are not independent, and rewards (and therefore advantages) are corrupted. A per-rollout container fixes the statistics. The scale issue is separate: DeepSWE's "512 Docker containers in parallel" crashed the Docker daemon, and the fix was Kubernetes scheduling across nodes. Kimi likewise uses a "Kubernetes-based hybrid cloud architecture" and reaches tools through MCP with stateful sessions.</p>
+<h3>W9. Why curricula and variance filters fight collapse (RAGEN, RAGEN-2, ScalingInter-RL)</h3>
+<p>The <strong>echo trap</strong> has three signs: reward plateaus, within-group reward variance and token entropy collapse, and the gradient norm spikes. Step 10 shows why this is self-reinforcing. As $p\to0$ or $1$, $P_0\to1$, so fewer groups give signal, and those that do give large standardised advantages from tiny variance. That is noisy, high-norm updates. The StarPO-S fixes:</p>
+<ul>
+<li>remove the KL term;</li>
+<li>DAPO's Clip-Higher;</li>
+<li>keep only high-variance tasks.</li>
+</ul>
+<p>RAGEN-2 adds that entropy can stay high while outputs become <em>input-agnostic</em> (<strong>template collapse</strong>). Its diagnostic is mutual information between input and reasoning, which correlates better with final performance than entropy. Its fix is SNR filtering with keep rate 0.9.</p>
+<hr />
+<h2>What the paper actually did</h2>
+<h3>A. Wolfe's survey: what the post reports, paper by paper</h3>
+<table>
+<thead>
+<tr>
+<th>framework</th>
+<th>key mechanism</th>
+<th>numbers reported in the post</th>
+<th>what it proves / exam angle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ToRL</strong> [1]</td>
+<td>RL-Zero from a base model with a code interpreter; at most $C$ tool calls (mostly $C=1$; $C=2$ gives a "moderate" gain at "significant" efficiency cost); error messages truncated to the last line; code output masked; Sandbox Fusion</td>
+<td>about 29K math questions selected with LIMR; +14.7% absolute over an SFT baseline (Qwen2.5-Math-7B); code-using solutions 40% → 80% after 100 steps; −0.5 code-error penalty did not help</td>
+<td>tool use can be learned from outcome reward alone; shaping penalties can hurt (W3)</td>
+</tr>
+<tr>
+<td><strong>AgentGym-RL</strong> [3]</td>
+<td>environments as HTTP services; RolloutHandler builds attention and loss masks; ScalingInter-RL curriculum</td>
+<td>$N=3$ phases × $\Delta=80$, budgets 8/12/15; best model 26% (web search) and 38.25% (deep research), above GPT-4o and Llama-3.1-70B; a fixed 10-turn budget first improves then collapses</td>
+<td>short-then-long horizons are stable; RL helps most in rule-based environments (TextCraft, SciWorld) and least in noisy WebArena</td>
+</tr>
+<tr>
+<td><strong>Agent-R1</strong> [4]</td>
+<td>step-level trajectories; Tool / ToolEnv interfaces; Action Mask; avoids retokenization drift</td>
+<td>Qwen3-4B on GSM8K, HotpotQA, ALFWorld, WebShop; GRPO best on most, PPO best on WebShop; sliding-window context best on GSM8K</td>
+<td>trajectory representation and context policy are training-relevant design choices</td>
+</tr>
+<tr>
+<td><strong>AgentRL</strong> [5]</td>
+<td>fully async with separate train/infer engines; bounded queue drained every step; containerised workers with a central controller; cross-policy sampling; task-level advantage normalisation</td>
+<td>RL-Zero, 5 tasks (ALFWorld, WebShop, DB, OS, KG); deltas over Qwen2.5-32B base: ALFWorld +62.4, DB +43.2, KG +14.6, OS +31.1, WebShop +62.4; average beats GPT-5 and Claude-Sonnet-4; modest gains on held-out BFCL-v3; multi-task ≈ single-task specialists</td>
+<td>multi-task stability needs per-domain normalisation; cross-policy beats simple mixing</td>
+</tr>
+<tr>
+<td><strong>AutoForge</strong> [6]</td>
+<td>synthesises environments from tool docs: state $S$, Python tools $F$, tool dependency graph, random walks, DAG with reasoning nodes, gold final state; simulated user; ERPO</td>
+<td>10 environments, 1,078 tasks (built with Qwen3-235B-A22B-Thinking); trains Qwen3-30B-A3B-Thinking with cold-start SFT then ERPO; reward = 1 iff the final state exactly matches; gains on τ-Bench and VitaBench, out-of-domain AceBench-zh (new tools, new format, Chinese)</td>
+<td>ablations: interleaved thinking helps; a stronger simulated user helps; masking user errors helps; environment-level advantages are "crucial" for stability</td>
+</tr>
+<tr>
+<td><strong>RAGEN / StarPO</strong> [7]</td>
+<td>trajectory-level optimisation; did not mask env tokens (masking helped in its appendix); entropy bonus</td>
+<td>echo trap; StarPO-S = no KL + Clip-Higher + high-variance task filter; more tasks with fewer rollouts each generalises better; moderate turn budgets are best; stale rollouts (5 or 10 steps) hurt; reasoning traces shrink</td>
+<td>collapse is detectable from variance, entropy and gradient norm</td>
+</tr>
+<tr>
+<td><strong>RAGEN-2</strong> [8]</td>
+<td>template collapse; entropy vs mutual information</td>
+<td>SNR filter with keep rate $p=0.9$</td>
+<td>high entropy is not diversity that depends on the input</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The post's key takeaways (its "best practices"):</strong></p>
+<ol>
+<li><strong>Modular interfaces</strong>: HTTP (AgentGym-RL), Tool/ToolEnv (Agent-R1), function-call API (AgentRL).</li>
+<li><strong>Structured trajectories</strong>: step-level, exact tokens.</li>
+<li><strong>Action mask</strong>, plus the newer idea of SFT on environment tokens (Echo, PaW).</li>
+<li><strong>Process rewards</strong> are supported but "do not always yield a clear benefit".</li>
+<li><strong>Advantage normalisation over a wider group</strong> (task-level or environment-level).</li>
+<li><strong>Scalable rollouts</strong>: async, disaggregated, containerised, Kubernetes.</li>
+<li><strong>Stability and exploration</strong>: entropy collapse, multi-task instability, stale data, echo trap and template collapse.</li>
+<li><strong>Task selection and curriculum</strong>: ScalingInter-RL, variance filtering, environment synthesis.</li>
+</ol>
+<p><strong>Pitfalls the post names:</strong></p>
+<ul>
+<li>a shared environment state across rollouts;</li>
+<li>the Docker daemon as a bottleneck;</li>
+<li>retokenization drift;</li>
+<li>append-only context causing "context rot";</li>
+<li>synchronous batches idling GPUs;</li>
+<li>stale off-policy data;</li>
+<li>shaping penalties that make the agent conservative;</li>
+<li>echo trap and template collapse;</li>
+<li>one domain dominating multi-task updates;</li>
+<li>simulated users making errors.</li>
+</ul>
+<h3>B. Kimi-Researcher: what the post reports</h3>
+<p><strong>Setup.</strong></p>
+<ul>
+<li>Built on "an internal version of the Kimi k-series model".</li>
+<li>Three tools: parallel real-time internal search, a text-based browser, and coding.</li>
+<li>Formal loop: $(s_t)\to(\text{think}_t,\text{action}_t)$, with $s_{t+1}=\text{context\_manager}(s_t,\text{think}_t,\text{tool\_call\_result}_t)$ unless $\text{action}_t=\text{finish}$.</li>
+</ul>
+<p><strong>Why end-to-end RL (three arguments).</strong></p>
+<ol>
+<li><strong>Workflows</strong> are tied to specific LLM versions and need manual updates.</li>
+<li><strong>SFT</strong> struggles with data labelling for long-horizon tasks and is coupled to specific tool versions.</li>
+<li><strong>End-to-end RL</strong> handles long on-policy reasoning, adapts to changing tools, and learns planning, perception and tool use jointly.</li>
+</ol>
+<p><strong>The four challenges it names.</strong> Dynamic environments; long horizons (70+ search queries per trajectory, measured "on a small set of queries", and contexts of hundreds of thousands of tokens); data scarcity; rollout efficiency.</p>
+<p><strong>Training data.</strong></p>
+<ul>
+<li>Tool-centric tasks built so that tools are <em>required</em> (Figure 3 shows tool invocation rates).</li>
+<li>Reasoning-intensive tasks: math and code, plus hard search.</li>
+<li>A fully automated QA generation and validation pipeline with robust ground-truth extraction, and a filtering funnel with Pass@N checks.</li>
+<li>Figure 4 (no numbers in the text) shows the synthetic tasks are effective.</li>
+</ul>
+<p><strong>RL training.</strong> Primarily REINFORCE. On-policy generation with format enforcers disabled. Negative-sample control. Outcome rewards (format plus correctness with γ-decay).</p>
+<p><strong>Context management.</strong> A naive agent overflows within 10 iterations; with management a rollout extends to 50+. Early ablation: the managed model uses 30% more iterations and achieves higher performance.</p>
+<p><strong>Infrastructure.</strong></p>
+<ul>
+<li>Fully asynchronous rollout with Gym-like interfaces and a server-based architecture.</li>
+<li>Turn-level partial rollout: tasks over a time budget are saved to a replay buffer and resumed with updated weights, giving "at least 1.5x".</li>
+<li>Unified sandbox, Kubernetes hybrid cloud, MCP with stateful sessions and reconnection, multi-replica fault tolerance.</li>
+</ul>
+<p><strong>Results.</strong></p>
+<table>
+<thead>
+<tr>
+<th>benchmark</th>
+<th>Kimi-Researcher</th>
+<th>note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HLE pass@1</td>
+<td><strong>26.9%</strong> (from an initial 8.6%)</td>
+<td>"almost entirely through end-to-end RL"; +18.3 points, 3.13×</td>
+</tr>
+<tr>
+<td>HLE pass@4</td>
+<td><strong>40.17%</strong></td>
+<td>heterogeneity inferred in Step 11</td>
+</tr>
+<tr>
+<td>xbench-DeepSearch</td>
+<td><strong>69%</strong> pass@1 (avg@4)</td>
+<td>"outperforming models such as o3 with search tools"</td>
+</tr>
+<tr>
+<td>FRAMES, Seal-0, SimpleQA</td>
+<td>78.8 / 36 / 93.6</td>
+<td>"strong performance" in the text; values read from Figure 1 bar labels (Errata E3)</td>
+</tr>
+<tr>
+<td>behaviour</td>
+<td>about 23 reasoning steps, 200+ URLs per task</td>
+<td>averages</td>
+</tr>
+</tbody>
+</table>
+<p>Evaluation protocol: graded by o3-mini; avg@4 for benchmarks with under 200 samples; other models' scores copied from papers and leaderboards; multi-agent workflows built on several frontier models are deliberately excluded ("our focus is on evaluating model capabilities").</p>
+<p><strong>Emergent behaviours (case studies).</strong> (1) Resolving conflicting sources. A vernacular translation suggests 6 sentences, the original classical text shows 4, and the agent concludes 4, explaining that the translation turned narration into dialogue. (2) Cross-validation before answering: it identifies Venezuela and Juan Arango, then keeps searching to verify.</p>
+<p><strong>Limitations and caveats (stated or implied).</strong> Tool fluctuations affect scores. The base model is internal. No ablation numbers are given except the 30% iterations and the ≥1.5× speedup. $\gamma$, the penalty values and the negative-discard rule are unspecified. The open-sourcing of models is only "planned".</p>
+<h3>C. ReTool: what the slides and paper report</h3>
+<p><strong>Pipeline.</strong></p>
+<ol>
+<li>Cold start. Collect verified text reasoning traces (human review plus DeepSeek-R1 filtering), giving $\mathcal D_{\text{init}}$. Automatically rewrite manual calculations into code plus real execution output, keeping failed attempts. Keep traces passing both the format and correctness checks, giving $\mathcal D_{\text{CI}}$. SFT on it teaches the <em>protocol</em>, not the strategy.</li>
+<li>RL with PPO over interleaved rollouts.</li>
+</ol>
+<p><strong>Rollout mechanics.</strong></p>
+<ul>
+<li><code>&lt;/code&gt;</code> pauses decoding, the code goes to an <strong>asynchronous sandbox pool</strong> where pods pull tasks by capacity, and the output or error goes back inside <code>&lt;interpreter&gt;</code> tags.</li>
+<li>Both successes and errors are returned.</li>
+<li>Interpreter tokens are masked.</li>
+<li>The KV-cache is reused across calls.</li>
+</ul>
+<p><strong>Main table (AIME pass@1, averaged over 32 repeats, temperature 1.0, top-p 0.7):</strong></p>
+<table>
+<thead>
+<tr>
+<th>model</th>
+<th>AIME24</th>
+<th>AIME25</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5-Math-72B-Instruct</td>
+<td>30.0</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Qwen2.5-Math-72B-Instruct-TIR</td>
+<td>40.0</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Sky-T1</td>
+<td>43.3</td>
+<td>–</td>
+</tr>
+<tr>
+<td>OpenAI o1-preview</td>
+<td>44.6</td>
+<td>37.9</td>
+</tr>
+<tr>
+<td>DeepSeek-R1-Zero-Qwen-32B</td>
+<td>47.0</td>
+<td>–</td>
+</tr>
+<tr>
+<td>QwQ-32B-Preview</td>
+<td>50.0</td>
+<td>33.5</td>
+</tr>
+<tr>
+<td>s1-32B</td>
+<td>56.7</td>
+<td>–</td>
+</tr>
+<tr>
+<td><strong>ReTool (Qwen2.5-32B-Instruct)</strong></td>
+<td><strong>67.0</strong></td>
+<td><strong>49.3</strong></td>
+</tr>
+<tr>
+<td><strong>ReTool (DeepSeek-R1-Distill-Qwen-32B)</strong></td>
+<td><strong>72.5</strong></td>
+<td><strong>54.3</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Ablations on Qwen2.5-32B-Instruct and what each proves:</strong></p>
+<table>
+<thead>
+<tr>
+<th>configuration</th>
+<th>AIME24</th>
+<th>AIME25</th>
+<th>Δ vs base (24)</th>
+<th>proves</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>base, no training</td>
+<td>26.7</td>
+<td>–</td>
+<td>–</td>
+<td>starting point</td>
+</tr>
+<tr>
+<td>cold-start SFT only (inference uses the CI)</td>
+<td>40.9</td>
+<td>34.5</td>
+<td>+14.2</td>
+<td>the protocol alone helps a lot</td>
+</tr>
+<tr>
+<td>text-based RL (with text cold-start)</td>
+<td>40.0</td>
+<td>36.7</td>
+<td>+13.3</td>
+<td>RL without tools ≈ SFT here</td>
+</tr>
+<tr>
+<td>ReTool (RL + CI)</td>
+<td>67.0</td>
+<td>49.3</td>
+<td>+40.3</td>
+<td>the gain comes from <em>learning when and how</em> to use the tool: +26.1 over cold start</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Efficiency.</strong> 400 steps vs 1080 steps, i.e. 37%. ReTool vs s1-32B on AIME24 is +10.3. ReTool vs o1-preview on AIME25 is +11.4 (paper text).</p>
+<p><strong>Behaviour analysis (slides).</strong></p>
+<ul>
+<li>Response length falls, then rises, ending about 40% shorter.</li>
+<li>Code ratio goes from under 20% (about 18% at step 40 in Fig. 3b) to about 98% (paper text).</li>
+<li>Code lines grow about 5×.</li>
+<li>Correct code counts grow about 5×.</li>
+<li>Code pass rate stays near 100% on correct responses and declines on wrong ones.</li>
+<li>Code invocation moves earlier.</li>
+<li>An "aha moment": <code>NameError</code> → "Oops, the functions need to be defined in the same scope".</li>
+<li>Calculation's share of code purpose drops from 79.1% to 51.4% (−27.7 points; pie charts in Fig. 5 of v2, Errata E2), and optimisation (7.58%), geometric calculation (4.65%) and solution search (3.82%) appear.</li>
+</ul>
+<p><strong>Limitations.</strong> A single tool and a single domain (competition maths with checkable answers). Baseline numbers are copied from the literature. Evaluation is only on AIME, 30 questions per year × 32 repeats = 960 samples per benchmark, so it is small.</p>
+<hr />
+<h2>Examiner questions</h2>
+<h3>Reasoning questions</h3>
+<p><strong>Q1. Why must tool-output tokens be masked from the policy-gradient loss? Is masking an approximation?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>It is exact. $p_\theta(\tau)=\rho(q)\prod_k\pi_\theta(a_k\mid h_k)\prod_k P_{\text{env}}(o_k\mid\cdot)$. The environment factors do not depend on $\theta$, so $\nabla_\theta\log p_\theta(\tau)=\sum_\ell m_\ell\nabla_\theta\log\pi_\theta(x_\ell\mid x_{\lt\ell})$. Including environment tokens would add $\sum(1-m_\ell)\nabla\log\pi_\theta(x_\ell\mid\cdot)$, an advantage-weighted "predict the sandbox" term that is not part of the true gradient. In the worked example, 3 of 10 tokens supplied 73% of the unmasked loss. The environment tokens stay in the forward pass as context. ReTool's own justification is "blocks external tokens from interfering with loss calculations, ensuring training stability". A deliberate SFT loss on environment tokens (Echo, PaW) is a <em>different</em> objective, a world-model auxiliary loss, not a fix for masking.</p>
+</details>
+<p><strong>Q2. Wolfe calls agentic RL an MDP over the joint state. Why might one call it a POMDP, and when does the difference matter?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>The joint process $(h_k,e_k)$ is Markov. The policy sees only $h_k$, never the hidden environment state $e_k$ (filesystem, server-side state, the current web index). So for the agent it is a POMDP with a history-dependent policy. The difference matters when (i) a context manager discards information: $h_k$ is a lossy summary, two different situations can look identical, and the agent may need tools to re-observe; (ii) the environment is stochastic or non-stationary (Kimi's search results change over time), so identical action sequences give different observations and rewards, which means extra variance; (iii) rollouts share state, which breaks independence (fixed by isolation).</p>
+</details>
+<p><strong>Q3. ReTool found that cold-start SFT alone (40.9) ≈ text-only RL (40.0), but RL with the interpreter reached 67.0. What does each ablation prove, and what would you ask the authors?</strong></p>
+<details>
+<summary>Solution</summary>
+<ul>
+<li>Base → cold-start (+14.2): teaching the <code>&lt;code&gt;/&lt;interpreter&gt;</code> protocol, with the interpreter available at inference, already helps a lot.</li>
+<li>Text RL ≈ cold-start: on this backbone RL without tools buys nothing beyond what tool-formatted SFT already bought.</li>
+<li>ReTool (+26.1 over cold-start): the gain needs <strong>both</strong> RL and the tool, so it comes from learning <em>when and how</em> to call code.</li>
+</ul>
+<p>It reached that at 400 vs 1080 steps, so tools also make exploration easier (W7). Questions to ask: (a) Is text RL starting from a <em>text</em> cold start a fair control? (b) How sensitive is this to the PPO critic vs GRPO? (c) AIME is 30 questions per year, so how wide are the confidence intervals even after 32 repeats? (d) Does the advantage carry over to non-numeric reasoning?</p>
+</details>
+<p><strong>Q4. ToRL's −0.5 penalty for non-executable code made results no better (or slightly worse). ReTool refuses a positive executability bonus. Explain both with one principle.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>The principle: any reward term other than the goal changes the optimum in its own direction. A penalty on errors rewards <em>avoiding code</em>. In the computed example it flips the preferred policy from the bold coder (E[R] 0.200 vs 0.100 outcome-only) to the cautious one (0.050 vs 0.075 with the penalty), which is ToRL's "overly conservative" hypothesis. A bonus for running code rewards <em>writing any code that runs</em>, which is reward hacking. Outcome-only reward is neutral about tool use: code is used exactly when it raises P(correct). Kimi still has a format penalty, but only for <strong>invalid</strong> tool calls and overflow, which are protocol violations, not "bad code".</p>
+</details>
+<p><strong>Q5. Explain Kimi's turn-level partial rollout. What problem does it solve, what new problem does it create, and how does it relate to AgentRL's design?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>It solves the long tail: most tasks finish early, a few need very many turns, and a synchronous batch idles waiting for them (utilisation = mean/max, 9% in the toy). Tasks that exceed a time budget are saved to a replay buffer, and "in subsequent iterations, the remaining turns would be executed with updated model weights". Reported speedup: at least 1.5×. The new problem is that the trajectory is a <strong>mixture of policies</strong> (old weights for early turns, new for later), so it is not an on-policy sample, and the outcome reward credits early turns written by a policy that no longer exists. Kimi says it needs "adapted algorithms" without details. AgentRL avoids long buffering by bounding the queue and draining it at every update. Its cross-policy sampling, interestingly, mixes policies within a trajectory <em>on purpose</em> for exploration and beat whole-trajectory mixing. So mixing is not fatal if bounded, but Kimi's own insistence on strict on-policy data shows the tension.</p>
+</details>
+<p><strong>Q6. Why does Kimi discard some negative samples, and what could go wrong?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>A negative update on a sampled token lowers its logit and raises the others in proportion to their probability ($-\eta(e_a-\pi)$), so mass flows to the already-dominant token. When the negatives are rare tokens, entropy falls (computed: 0.666 → 0.483 nats in one step). Many negatives accelerate entropy collapse, and then exploration dies. Dropping some negatives slows the collapse (entropy 0.187 vs 0.141 after 30 toy steps), so training lasts longer. Risks: the gradient is biased toward positives (like a raised baseline); "what not to do" information is lost; and if the dropped negatives are the informative failures (for example hallucinated answers), the agent may keep making them. A better-understood alternative is clip-higher-style asymmetric clipping (RAGEN uses DAPO's Clip-Higher).</p>
+</details>
+<p><strong>Q7. Compare GRPO's per-prompt normalisation, AgentRL's task-level normalisation and AutoForge's ERPO. What does each fix?</strong></p>
+<details>
+<summary>Solution</summary>
+<ul>
+<li><strong>GRPO</strong> standardises within one prompt's group. It is unbiased up to the self-inclusion issue, but small groups with tiny variance give huge advantages (the rare-success example: +2.646).</li>
+<li><strong>AgentRL</strong> first does GRPO, then re-standardises all agent-token advantages <em>within a domain</em>. Every domain gets zero mean and unit variance, so no single domain dominates multi-task updates. Side effect: it is token-weighted, so long trajectories shift the domain mean (task 0's mean was −0.111 in the example).</li>
+<li><strong>ERPO</strong> keeps the question mean but uses a std pooled over the whole environment, which damps outlier advantages (+2.646 → +1.888). It also drops rollouts spoiled by the simulated user. AutoForge's ablation found it "crucial" for stability.</li>
+</ul>
+<p>All three share the aim of a stable update <em>scale</em> across heterogeneous groups.</p>
+</details>
+<p><strong>Q8. Kimi argues end-to-end RL is better than multi-agent workflows and SFT. Critique this.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Kimi's arguments: workflows are tied to LLM versions and need manual updates; SFT data is hard to label for long tasks and goes stale with tool versions; RL learns planning, perception and tool use jointly, on-policy, and adapts. Critique:</p>
+<ol>
+<li>RL still needs <strong>verifiable ground truth</strong>. Kimi had to build a synthetic QA pipeline with Pass@N filtering, so the labelling problem moves from trajectories to answers.</li>
+<li>RL costs far more compute and infrastructure (async, sandboxes, Kubernetes).</li>
+<li>Evaluation uses an LLM grader (o3-mini), and Kimi excludes multi-agent workflow baselines, so the comparison is not head-to-head.</li>
+<li>The 8.6 → 26.9 result is on an internal model with no public ablations beyond two.</li>
+<li>Workflows can be built in days with no training.</li>
+</ol>
+<p>A fair conclusion: end-to-end RL wins when you control the model and have scalable verifiable tasks.</p>
+</details>
+<p><strong>Q9. What if you increase the turn budget from the start of training instead of using ScalingInter-RL?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>AgentGym-RL reports that a large fixed budget (10 turns) first improves performance, but training "quickly collapses". Mechanism: early policies are bad at long interactions (error compounding, $s^T$), so long rollouts are mostly failures with redundant actions. Most groups become all-wrong (zero signal), and the rest give noisy high-variance updates, which is the precondition for the echo trap. Short budgets give "more stable learning signals". The curriculum $8\to12\to15$ over three phases of 80 iterations lets the agent reuse mastered patterns on longer tasks. RAGEN adds that <em>too large</em> a budget hurts even later; moderate is best.</p>
+</details>
+<h3>Math problems</h3>
+<p><strong>M1. Masked loss.</strong> A trajectory has policy-token log-probs $(-0.2,-0.5,-0.1,-0.9,-0.3,-0.4,-0.05)$ and 3 interpreter tokens with model log-probs $(-2.0,-3.5,-1.2)$. The trajectory advantage is $A=+1.414$. (a) Compute the masked token-mean loss. (b) Compute the unmasked mean loss and the share of it coming from interpreter tokens. (c) Which one is the policy-gradient surrogate?</p>
+<details>
+<summary>Solution</summary>
+<p>(a) The masked mean log-prob is $-2.45/7=-0.35$, so the loss is $-A\cdot(-0.35)=+0.495$ (to be minimised; the gradient pushes all 7 policy tokens up).
+(b) The unmasked mean is $-9.15/10=-0.915$, so the loss is $+1.294$. Interpreter share $=6.7/9.15=73.2\%$.
+(c) (a) is the surrogate. By the factorisation, environment terms have zero $\theta$-gradient in $\log p_\theta(\tau)$, so including them adds a biased term (W1).</p>
+</details>
+<p><strong>M2. GRPO with tools.</strong> For one prompt, $G=6$ rollouts are correct, wrong, wrong, correct, wrong, wrong. (a) Compute the GRPO advantages with $\{0,1\}$ rewards and with ReTool's $\{-1,+1\}$ rewards. (b) What is the probability that a group of $G=8$ gives zero signal if $p=0.2$? If $p=0.5$?</p>
+<details>
+<summary>Solution</summary>
+<p>(a) $R=(1,0,0,1,0,0)$, $\mu=1/3$, $\sigma=\sqrt{(1/3)(2/3)}=0.4714$. $A_{\text{correct}}=(2/3)/0.4714=+1.414$ and $A_{\text{wrong}}=(-1/3)/0.4714=-0.707$. With $\pm1$ rewards, $R'=2R-1$: the mean and std both scale by 2, so the advantages are identical. Standardisation is affine-invariant.
+(b) $P_0=p^8+(1-p)^8$. For $p=0.2$: $0.2^8+0.8^8=0.0000026+0.1678=0.168$. For $p=0.5$: $2\cdot0.5^8=0.0078$.</p>
+</details>
+<p><strong>M3. Kimi γ-decay.</strong> With $\gamma=0.9$ and $r=1$, compare the per-step rewards of correct trajectories of length $T=5$ and $T=10$. (a) Credit to the first step? (b) Ratio? (c) What γ keeps first-step credit ≥ 0.5 for a 23-step trajectory?</p>
+<details>
+<summary>Solution</summary>
+<p>(a) $0.9^{4}=0.656$ and $0.9^{9}=0.387$.
+(b) $0.9^{-5}=1.69$: the shorter trajectory's opening move gets 69% more credit.
+(c) We need $\gamma^{22}\ge0.5$, so $\gamma\ge0.5^{1/22}=e^{\ln 0.5/22}=e^{-0.0315}=0.969$. Check: $0.95^{22}=0.324\lt0.5$ (from the table), while $0.99^{22}=0.802$. So $\gamma\approx0.97$ or higher.</p>
+</details>
+<p><strong>M4. Sync vs partial rollout.</strong> A batch of 100 rollouts: 90 take 2 min, 8 take 4 min, 2 take 30 min. (a) Synchronous GPU utilisation and iteration time? (b) With a 6-minute budget and partial rollout? (c) Why might the real speedup be only about 1.5× (Kimi)?</p>
+<details>
+<summary>Solution</summary>
+<p>(a) Mean $=(180+32+60)/100=2.72$ min. The iteration takes 30 min. $U=2.72/30=9.1\%$.
+(b) Truncated mean $=(180+32+12)/100=2.24$, so $U=2.24/6=37.3\%$, and the iteration takes 6 min ($5\times$ shorter). The two long tasks continue in later iterations with new weights.
+(c) Rollouts are already batched on shared inference engines, so idle time is partly filled; training time itself does not shrink; resumed tasks need off-policy handling ("adapted algorithms"); and real duration tails may be milder. The toy is an upper-bound illustration.</p>
+</details>
+<p><strong>M5. Reward aggregation.</strong> Four trajectories have outcomes $(1,1,0,0)$ and process scores $(0.2,0.6,0.8,0)$, combined as $R=R_{\text{out}}+\lambda R_{\text{proc}}$. (a) GRPO advantages at $\lambda=0.5$. (b) For which $\lambda$ does the wrong trajectory 3 outrank the correct trajectory 1?</p>
+<details>
+<summary>Solution</summary>
+<p>(a) $R=(1.1,1.3,0.4,0)$ and $\mu=0.7$. Deviations are $(0.4,0.6,-0.3,-0.7)$, the variance is $(0.16+0.36+0.09+0.49)/4=0.275$, and $\sigma=0.5244$. So $A=(0.763,1.144,-0.572,-1.335)$.
+(b) $0.8\lambda>1+0.2\lambda\iff\lambda>1/0.6=1.667$. Beyond that, the process reward outweighs correctness, which is the shaping-hacking risk.</p>
+</details>
+<p><strong>M6. Pass@k inference.</strong> Kimi reports HLE pass@1 = 26.9% and pass@4 = 40.17%. (a) What pass@4 would iid success with $p=0.269$ predict? (b) Fit a two-type model: a fraction $w$ of questions solvable with per-try $q$, the rest never solved. (c) Predict pass@16 under both models.</p>
+<details>
+<summary>Solution</summary>
+<p>(a) $1-0.731^4=1-0.2855=0.714$.
+(b) Solve $wq=0.269$ and $w(1-(1-q)^4)=0.4017$. Numerically (bisection in code), $q=0.661$ and $w=0.407$. Check: $0.407\cdot0.661=0.269$, and $1-0.339^4=0.9868$, so $0.407\cdot0.9868=0.4017$.
+(c) iid: $1-0.731^{16}=0.993$. Two-type: $0.407(1-0.339^{16})\approx0.407$. The observed gap between pass@1 and pass@4 points to the two-type picture: sampling more saturates near the fraction of reachable questions. Caveat: with a changing web and an LLM grader, attempts are not perfectly iid either.</p>
+</details>
+<p><strong>M7. Context budget.</strong> A model has a 128k-token window. The system prompt and tools take 4k, and each raw search/browse observation is about 12k tokens. (a) How many append-only iterations fit? (b) What fraction of each observation can be kept to reach Kimi's 50 iterations? (c) If the managed model averages 23 steps before management was introduced, what does "+30% iterations" imply?</p>
+<details>
+<summary>Solution</summary>
+<p>(a) $\lfloor124{,}000/12{,}000\rfloor=10$, matching the blog's "within 10 iterations". The sizes are assumptions.
+(b) $124{,}000/50=2{,}480$ tokens per iteration, i.e. $2{,}480/12{,}000=20.7\%$ kept.
+(c) $23\times1.3\approx30$ steps. The blog does not say which baseline the 30% refers to, so this is illustrative only.</p>
+</details>
+<p><strong>M8. KV-cache reuse.</strong> Prompt 300 tokens, 5 code calls, 800 generated tokens before each call, 200 interpreter tokens per call. Count the prefill tokens with and without ReTool's KV reuse.</p>
+<details>
+<summary>Solution</summary>
+<p>Without reuse, after call $k$ you re-prefill the whole context: $300+k\cdot800+(k-1)\cdot200$ plus the new 200. The context lengths at the five resumes are $1300,2300,3300,4300,5300$, which sum to $16{,}500$. Add the initial prompt's 300 and the total is $16{,}800$. With reuse: $300+5\times200=1{,}300$. Ratio $12.9\times$. In general, the cost without reuse grows quadratically in the number of calls; with reuse it is linear in observation tokens.</p>
+</details>
+<p><strong>M9. Staleness and importance weights.</strong> A rollout is one update stale, which shifts each policy token's log-prob by $\delta=0.01$. The trajectory has 2000 policy tokens. Compare sequence-level and per-token importance ratios.</p>
+<details>
+<summary>Solution</summary>
+<p>Sequence level: $e^{2000\times0.01}=e^{20}\approx4.85\times10^8$. A single trajectory would dominate any batch, so the estimator's variance explodes. Per token: $e^{0.01}=1.010$, comfortably inside a PPO clip range such as $[0.8,1.2]$. So long agentic trajectories practically force token-level clipped ratios, together with tight staleness bounds (AgentRL's drained queue, Kimi's strict on-policy data).</p>
+</details>
+<hr />
+<h2>Cheat-sheet lines</h2>
+<p><strong>Formulas</strong></p>
+<ul>
+<li>Trajectory: $\log p_\theta(\tau)=\log\rho(q)+\sum_\ell m_\ell\log\pi_\theta(x_\ell\mid x_{\lt\ell})+\sum_\ell(1-m_\ell)\log P_{\text{env}}$, so $\nabla J=\mathbb E[(R-b)\sum_\ell m_\ell\nabla\log\pi_\theta(x_\ell\mid x_{\lt\ell})]$.</li>
+<li>Masked loss: $\mathcal L=-\frac{1}{\sum m}\sum_\ell m_\ell A_\ell\log\pi_\theta(x_\ell\mid x_{\lt\ell})$, with $A_{i,\ell}=A_i m_{i,\ell}$.</li>
+<li>GRPO: $A_i=(R_i-\mu_q)/(\sigma_q+\epsilon)$. ERPO: $(R_i-\mu_q)/(\sigma_{\text{env}}+\epsilon)$. AgentRL: re-standardise agent-token advantages per task.</li>
+<li>Zero-signal probability: $P_0=p^G+(1-p)^G$. Bernoulli variance: $p(1-p)$. Pass@N drop probability: $p^N$.</li>
+<li>Return: $G_k=\sum_{j\ge k}\gamma^{j-k}r_j$. Kimi: correct step $i$ gets $r\gamma^{T-i}$.</li>
+<li>Process-reward flip: wrong beats right when $\lambda>\Delta R_{\text{out}}/\Delta R_{\text{proc}}$.</li>
+<li>Sync utilisation $=\bar d/\max d$. Error compounding: $s^T$.</li>
+<li>ReTool PPO: $r_t=\pi_\theta(o_t\mid q,o_{\lt t};\text{CI})/\pi_{\text{old}}(\cdot)$; $R=\pm1$; KL 0; lr 1e-6; 16384 max length; mini-batch 512.</li>
+<li>pass@k $=1-\binom{n-c}{k}/\binom nk$. iid: $1-(1-p)^k$. Heterogeneity caps it at the solvable fraction.</li>
+</ul>
+<p><strong>Numbers</strong></p>
+<ul>
+<li><strong>ReTool:</strong> AIME24/25 67.0/49.3 (Qwen2.5-32B-Instruct), 72.5/54.3 (R1-Distill-32B); base 26.7, cold-start 40.9, text RL 40.0; 400 vs 1080 steps (37%); code ratio &lt;20% → ~98%; length 10k → 6k; calculation share 79.1 → 51.4%.</li>
+<li><strong>Kimi:</strong> HLE 8.6 → 26.9 pass@1, 40.17 pass@4; xbench-DeepSearch 69 (avg@4); 23 steps, 200+ URLs, 70+ searches; context 10 → 50+ iterations, +30% iterations; partial rollout ≥1.5×; REINFORCE, o3-mini grader.</li>
+<li><strong>Wolfe:</strong> ToRL +14.7 (C=1, 29K questions, code use 40 → 80%); ScalingInter 3×80 steps, 8/12/15 turns; AgentGym 26% / 38.25%; AgentRL +62.4 ALFWorld/WebShop; AutoForge 10 environments / 1,078 tasks; RAGEN-2 keep rate 0.9.</li>
+</ul>
+<p><strong>Five takeaways</strong></p>
+<ol>
+<li>Agentic RL is RLVR with a richer trajectory. Masking environment tokens is the <em>exact</em> gradient, not a trick.</li>
+<li>Keep the reward at the outcome. Shaping terms (code-error penalties, executability bonuses, heavy process weights) get gamed or make the agent timid. Kimi's γ-decay is a mild, safe length preference among correct answers.</li>
+<li>Long horizons break synchronous RL: use async rollouts, bounded staleness, partial rollouts, isolated containers, Kubernetes and KV reuse. Then fight off-policy drift (strict on-policy, token-level clipped ratios).</li>
+<li>Signal needs variance: filter tasks with Pass@N or variance, use horizon curricula, normalise advantages per task or environment, and watch for echo traps and template collapse (entropy is not enough; check mutual information).</li>
+<li>The context is part of the policy's input. Manage it (sliding window, summaries, Kimi's CM), and train on exactly the tokens that were sampled (no retokenization drift).</li>
+</ol>
+<hr />
+<h2>Errata and verification notes</h2>
+<p>Checked online on 7 Dec 2026 against ReTool arXiv:2504.11536v2 (latest version, with figures), the ReTool GitHub repo, the Kimi-Researcher project page, ToRL arXiv:2503.23383, and Cameron Wolfe's post.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Where</th>
+<th>What the chapter/paper/slide says</th>
+<th>Verified value and source (URL)</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1</td>
+<td>W7, ReTool behaviour list</td>
+<td>Code ratio "under 20%" at the start, slide-only</td>
+<td>Fig. 3(b) of v2: code ratio about 18% at step 40 for both AIME 2024 and 2025, about 98-99% from step 120 on; text: "nearly 98%". https://arxiv.org/html/2504.11536v2</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E2</td>
+<td>ReTool behaviour list</td>
+<td>Calculation share 79.1% to 51.4%, slide-only (text gives only word clouds)</td>
+<td>v2 Fig. 5 has word clouds and pie charts. Before RL: calculation 79.1%, verification 10.7%, probability calculation 4.45%, data processing 3.12%, computation 1.34%. After RL: calculation 51.4%, verification 8.63%, optimization 7.58%, geometric calculation 4.65%, solution search 3.82%, probability calculation 2.31%. Same URL</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E3</td>
+<td>Kimi results table</td>
+<td>FRAMES, Seal-0, SimpleQA numbers only in Figure 1</td>
+<td>Figure 1 bar labels for Kimi-Researcher: 78.8 (no-reference setting; DeepSeek R1 + ODR workflow 75.3), 36 (o3 with search 17.1), 93.6 (DeepSeek R1 + ODR 88.3). The panels have no titles; the assignment to FRAMES / Seal-0 / SimpleQA follows the text's order and the FRAMES-style "RAG setting" panel. Seal-0 and xbench are avg@4. https://moonshotai.github.io/Kimi-Researcher/</td>
+<td>Confirmed online (panel assignment inferred)</td>
+</tr>
+<tr>
+<td>E4</td>
+<td>W3 (ToRL)</td>
+<td>ToRL's $-0.5$ code penalty assumed additive</td>
+<td>ToRL Sec. 2: correct $+1$, incorrect $-1$, and responses with non-executable code "incur a -0.5 reward reduction" (Table 2: executable 0, unexecutable $-0.5$). Wolfe's post reports the same experiment. https://arxiv.org/abs/2503.23383</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E5</td>
+<td>ReTool hyper-parameters</td>
+<td>PPO clip $\varepsilon$ and critic details not given</td>
+<td>v2 Sec. 2.3.2 gives only VeRL, PPO, AdamW lr 1e-6, max length 16384, mini-batch 512, KL 0.0, Qwen2.5-32B-Instruct, 2 cold-start epochs. The repo releases checkpoints, the SFT dataset and evaluation code (RL data: DAPO-Math-17k), but no RL training config. https://github.com/ReTool-RL/ReTool</td>
+<td>Could not verify</td>
+</tr>
+<tr>
+<td>E6</td>
+<td>Kimi reward, partial rollouts, negative-sample control</td>
+<td>Reward for incorrect answers, the "adapted algorithms" and the negative-sample discard rule are not stated</td>
+<td>The project page states only: format penalty for invalid tool calls or exceeding limits; correctness reward with $r\gamma^{T-i}$ for correct trajectories; "we discard some negative samples strategically"; partial rollouts "combined with adapted algorithms" give "at least 1.5x" speed-up. No further detail. https://moonshotai.github.io/Kimi-Researcher/</td>
+<td>Could not verify</td>
+</tr>
+<tr>
+<td>E7</td>
+<td>Kimi headline numbers</td>
+<td>HLE 8.6 to 26.9 pass@1, 40.17 pass@4; xbench-DeepSearch 69 (avg@4); 23 steps, 200+ URLs; o3-mini grader; test dates 17/18 June 2025</td>
+<td>All match the project page text and Figure 1 caption. Same URL as E6</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E8</td>
+<td>ReTool headline numbers</td>
+<td>AIME24 67.0 at 400 steps vs text RL 40.0 at 1080 steps; 72.5 / 54.3 with R1-Distill; +10.3 over s1-32B (AIME24), +11.4 over o1-preview (AIME25); about 40% shorter responses (10k to 6k)</td>
+<td>All in v2. The v2 abstract adds that 72.5 beats o1-preview by 27.9 points (on AIME24). The text says code lines grow "nearly fivefold"; Fig. 3(c) shows about 6 to 46-55 lines from step 40, so the fold depends on the starting point. https://arxiv.org/abs/2504.11536</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E9</td>
+<td>Citation (1)</td>
+<td>Wolfe post dated 22 June 2026; survey numbers (ToRL +14.7 on about 29K questions, AgentGym 26% / 38.25%, AgentRL +62.4 on ALFWorld and WebShop, AutoForge 10 environments / 1,078 tasks, RAGEN-2 keep rate 0.9, GLM-5.2 using PPO)</td>
+<td>All found in the post (publication date 2026-06-22). https://cameronrwolfe.substack.com/p/agentic-rl</td>
+<td>Confirmed online</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Links worth bookmarking</strong>
+- Wolfe, Agentic RL post: https://cameronrwolfe.substack.com/p/agentic-rl
+- Kimi-Researcher project page: https://moonshotai.github.io/Kimi-Researcher/
+- ReTool paper (v2, HTML with figures) and repo: https://arxiv.org/html/2504.11536v2 , https://github.com/ReTool-RL/ReTool
+- ToRL paper: https://arxiv.org/abs/2503.23383</p><div class="pager"><a href="05-atlas-agentic-rl-environments.html">&larr; Walkthrough of Stage 4-5 readings (read first)</a><a href="50-reasoning-gym.html">Reasoning Gym &rarr;</a></div></main><script defer src="widgets.js"></script><script defer src="katex/katex.min.js"></script><script defer src="katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>

@@ -1,0 +1,366 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Paper Atlas 3: Environments, Self-Improving Agents and Swarms (Readings 18-23)</title><link rel=stylesheet href="katex/katex.min.css"><style>body{margin:0;font:16px/1.65 Georgia,serif;color:#1d1d1f;display:flex}nav{width:290px;min-width:290px;height:100vh;position:sticky;top:0;overflow:auto;background:#f4f5f8;padding:16px;box-sizing:border-box;font:14px/1.4 system-ui}nav a{display:block;padding:6px 8px;color:#333;text-decoration:none;border-radius:6px}nav a:hover{background:#e2e6ef}main{max-width:860px;padding:24px 40px 80px}h1{border-bottom:3px solid #3b5bdb;padding-bottom:6px}h2{margin-top:2em;color:#3b5bdb}h3{color:#364fc7}code{background:#eef;padding:1px 4px;border-radius:3px}pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px}table{border-collapse:collapse}td,th{border:1px solid #ccd;padding:4px 10px}blockquote{border-left:4px solid #3b5bdb;background:#eef2ff;margin:1em 0;padding:4px 16px}details{background:#fff8e1;border:1px solid #f0d58a;border-radius:6px;padding:6px 14px;margin:10px 0}summary{cursor:pointer;font-weight:600}svg{max-width:100%;height:auto;display:block;margin:12px auto}.katex-display{overflow-x:auto;overflow-y:hidden}div.refs{background:#eef7ee;border:1px solid #b5dbb5;border-radius:8px;padding:8px 14px;font:14px/1.5 system-ui;margin:10px 0 18px}nav .grp{font:700 11px system-ui;letter-spacing:.06em;color:#3b5bdb;margin:14px 8px 2px;text-transform:uppercase}nav a .n{display:inline-block;min-width:22px;color:#889;font-size:12px}nav a.cur{background:#3b5bdb;color:#fff}nav a.cur .n{color:#cfd8ff}nav a.home{font-weight:600}.crumb{font:13px system-ui;color:#667;margin-bottom:6px}.pager{display:flex;justify-content:space-between;gap:12px;font:14px system-ui;margin:14px 0}.pager a{color:#3b5bdb;text-decoration:none;border:1px solid #cdd5f5;border-radius:6px;padding:6px 10px}.toc h2{margin-top:1.4em}.toc li{margin:4px 0}section.warmup{background:#fffbea;border:2px solid #f2c94c;border-radius:10px;padding:6px 20px 14px;margin:14px 0}section.warmup h3{color:#8a6100;margin-top:.4em}.wtag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#8a6100;margin:10px 0 0}.deeptag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#3b5bdb;border-top:3px solid #3b5bdb;padding-top:6px;margin:26px 0 4px}@media print{nav{display:none}}</style><body><nav><a class=home href=index.html><b>CS G569 Guide</b> &middot; contents</a><div class="grp">START HERE: how to use this guide</div><a href="00-roadmap.html"><span class="n">1</span>Roadmap: the story and the study loop</a><a href="02-study-references.html"><span class="n">2</span>Educative sections to read first</a><div class="grp">STAGE 0: Math you need</div><a href="01-math-prereqs.html"><span class="n">3</span>Math toolkit (softmax, KL, policy gradient, SVD, Adam)</a><div class="grp">STAGE 1: Build, shrink, adapt, decode a model</div><a href="03-atlas-foundations.html"><span class="n">4</span>Walkthrough of the 6 papers (read first)</a><a href="10-transformer.html"><span class="n">5</span>Transformer</a><a href="11-bert.html"><span class="n">6</span>BERT and Jev-like decision models</a><a href="12-lora-peft.html"><span class="n">7</span>LoRA / PEFT</a><a href="13-quantization.html"><span class="n">8</span>Quantization</a><a href="14-minillm-distillation.html"><span class="n">9</span>MiniLLM distillation</a><a href="15-decoding-sampling.html"><span class="n">10</span>Decoding and nucleus sampling</a><div class="grp">STAGE 2: Measure it (Indic evaluation)</div><a href="04-atlas-evals-and-rl.html"><span class="n">11</span>Walkthrough of Stage 2-3 readings (read first)</a><a href="20-indicxtreme.html"><span class="n">12</span>IndicXTREME</a><a href="21-indicgenbench.html"><span class="n">13</span>IndicGenBench</a><div class="grp">STAGE 3: Improve it with reward (RL for LLMs)</div><a href="30-rl-rlhf-rlvr-grpo.html"><span class="n">14</span>RL, RLHF, RLVR, GRPO (Ch.6 notebook)</a><a href="31-deepseekmath.html"><span class="n">15</span>DeepSeekMath</a><a href="32-deepseek-r1.html"><span class="n">16</span>DeepSeek-R1</a><div class="grp">STAGE 4: Make it act (agentic RL)</div><a href="05-atlas-agentic-rl-environments.html"><span class="n">17</span>Walkthrough of Stage 4-5 readings (read first)</a><a href="40-agentic-rl.html"><span class="n">18</span>Agentic RL: Wolfe blog + Kimi-Researcher</a><div class="grp">STAGE 5: Give it worlds to learn in (RL environments)</div><a href="50-reasoning-gym.html"><span class="n">19</span>Reasoning Gym</a><a href="51-swe-gym.html"><span class="n">20</span>SWE-Gym</a><a href="52-multiturn-tooluse-art-e.html"><span class="n">21</span>Multi-turn tool use + ART-E</a><a href="53-agent-world-model.html"><span class="n">22</span>Agent World Model</a><a href="54-infiniteweb.html"><span class="n">23</span>InfiniteWeb</a><div class="grp">STAGE 6: Let it improve itself</div><a class="cur" href="06-atlas-self-improvement-multiagent.html"><span class="n">24</span>Walkthrough of Stage 6-7 readings (read first)</a><a href="60-gepa.html"><span class="n">25</span>GEPA</a><a href="61-darwin-godel-machine.html"><span class="n">26</span>Darwin Godel Machine</a><a href="62-meta-harness.html"><span class="n">27</span>Meta-Harness</a><div class="grp">STAGE 7: Many agents together</div><a href="70-s3-multiagent.html"><span class="n">28</span>s3: cooperative multi-agent RL</a><div class="grp">FINAL: exam drill</div><a href="98-cross-paper.html"><span class="n">29</span>Cross-paper comparisons</a><a href="97-slide-errata.html"><span class="n">30</span>Errata: slide mistakes and paper typos</a><a href="99-cheatsheet.html"><span class="n">31</span>Cheat sheet (1 page, 2 sides)</a></nav><main><div class="pager"><a href="54-infiniteweb.html">&larr; InfiniteWeb</a><a href="60-gepa.html">GEPA &rarr;</a></div><div class="crumb">STAGE 6: Let it improve itself &middot; step 24 of 31</div><h1>Paper Atlas 3: Environments, Self-Improving Agents and Swarms (Readings 18-23)</h1>
+<blockquote>
+<p>The friendly front door to the last six readings. Two papers build <em>practice worlds</em> for agents (AWM, InfiniteWeb). Three papers let an agent system <em>improve itself</em> without touching model weights (GEPA, DGM, Meta-Harness). One paper trains <em>many copies of one model to work as a team</em> (s³).
+For each paper: why it matters, how it works in order, and where to look in the printed PDF. Page numbers are PDF page numbers of the arXiv version in <code>papers/</code>.
+All money figures are written as "USD x" on purpose (a dollar sign breaks the math renderer).</p>
+</blockquote>
+<hr />
+<h2>Before you start: three levels of self-improvement</h2>
+<p><strong>Words you need.</strong> A <em>foundation model (FM)</em> or <em>LLM</em> is the frozen neural network. Its <em>weights</em> are the numbers inside it. Everything around the model is the <em>scaffold</em> or <strong>harness</strong>: the code that decides what the model sees (prompt, retrieved examples, memory, tool outputs), calls it, and acts on its reply. An <strong>environment</strong> is the world the agent practises in: it takes an action and returns an observation and, at the end, a reward. A <em>rollout</em> is one full attempt at one task.</p>
+<p>You can make an agent better by changing four different things. Each step down the table is a bigger, longer-lasting and harder-to-inspect change (the GEPA slides draw the same arc: text → code → weights).</p>
+<table>
+<thead>
+<tr>
+<th>What gets improved</th>
+<th>Paper</th>
+<th>Who proposes the change</th>
+<th>What stays frozen</th>
+<th>How a change is accepted</th>
+<th>Search structure</th>
+<th>Learning signal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Prompt</strong> (the instruction text of each LLM module)</td>
+<td><strong>GEPA</strong> (20)</td>
+<td>A <em>reflection LLM</em> reads traces and rewrites one module's prompt</td>
+<td>Model weights, program control flow</td>
+<td>Child must beat its parent on a 3-example minibatch, then is scored on a validation set $D_{pareto}$</td>
+<td>Pool of candidates; parent sampled from the per-task <strong>Pareto front</strong></td>
+<td>Score <strong>plus text feedback</strong> (error messages, failed rubrics)</td>
+</tr>
+<tr>
+<td><strong>Agent code</strong> (its own tools and workflow, in Python)</td>
+<td><strong>DGM</strong> (21)</td>
+<td>The agent itself (diagnosis by a separate o1 call, edit by the agent)</td>
+<td>FM weights, the outer search loop (parent selection, archive)</td>
+<td>Child must compile and still edit code; it is then <strong>kept in the archive</strong> with its benchmark score (no "must beat parent" rule)</td>
+<td>Ever-growing <strong>archive</strong> (tree); parent chosen by score × novelty</td>
+<td>Benchmark score + evaluation logs</td>
+</tr>
+<tr>
+<td><strong>Whole harness</strong> (one Python file: prompts, retrieval, memory, control loop)</td>
+<td><strong>Meta-Harness</strong> (22)</td>
+<td>A separate <strong>coding agent</strong> (Claude Code, Opus 4.6) that greps a filesystem of all past attempts</td>
+<td>Base model $M$ and the proposer itself</td>
+<td>Must pass a small interface test, then is evaluated and stored; the final answer is the <strong>Pareto frontier</strong> (accuracy vs context cost)</td>
+<td>No parent rule at all: the proposer reads whatever it wants</td>
+<td>Raw code + scores + <strong>full execution traces</strong> (up to 10M tokens per evaluation)</td>
+</tr>
+<tr>
+<td><strong>Environment</strong> (the practice world, not the agent)</td>
+<td><strong>AWM</strong> (18), <strong>InfiniteWeb</strong> (19)</td>
+<td>A <em>fixed</em> LLM pipeline (GPT-5) writes database/website, tasks, checkers</td>
+<td>The pipeline itself (neither paper evolves it)</td>
+<td>Generated code must run (self-correction / test-driven loop)</td>
+<td>One-shot generation at scale, no search</td>
+<td>n/a for the environment; the <em>agent</em> is then trained on it</td>
+</tr>
+<tr>
+<td><em>Weights (for contrast)</em></td>
+<td>AWM, InfiniteWeb, s³ (23)</td>
+<td>GRPO gradient updates</td>
+<td>The environment</td>
+<td>Gradient step</td>
+<td>n/a</td>
+<td>Scalar reward → group-relative advantage</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Key reading of the table.</strong>
+- GEPA, DGM and Meta-Harness all keep the model frozen and edit <em>what surrounds it</em>. They differ in <em>how much</em> they edit (one prompt → agent repo → full harness) and <em>how much history</em> the proposer sees (GEPA about 0.008M tokens per step, Meta-Harness about 10M, Meta-Harness Table 1).
+- <strong>DGM is the only self-referential one</strong>: the same coding agent that solves tasks also edits its own code, so getting better at coding should make it better at self-editing. In Meta-Harness the proposer (Claude Code) never changes; only the harness it writes changes. In GEPA the reflection LLM never changes.
+- <strong>AWM and InfiniteWeb improve the environment side, not the agent directly.</strong> They produce many cheap, checkable worlds, and then ordinary GRPO trains the agent's weights inside them. Neither is "self-improving": AWM lists "no self-evolving tasks or apps" as a limitation (AWM Limitations, p.10). InfiniteWeb also uses a fixed pipeline.</p>
+<p><strong>One agent vs many agents (s³).</strong> Everything above improves <em>one</em> agent. s³ asks a different question: if you run N copies of one model at the same time, can they <em>learn</em> (through RL on the weights) how to split work and share findings, instead of a human fixing the team structure (orchestrator, debate rounds, roles)? The catch is that N independent copies already help ("best-of-N": run N tries, succeed if any one succeeds). So a team only counts as better if it beats best-of-N at the same compute. s³ shows learned teamwork beats that baseline on a coordination task by a huge margin, and on a search task by a few points at small team sizes.</p>
+<hr />
+<h3>18. Agent World Model (AWM): 1,000 synthetic, code-driven environments for agentic RL</h3>
+<ul>
+<li><strong>Links:</strong> <a href="https://arxiv.org/abs/2602.10090">Paper abstract</a> · <a href="https://arxiv.org/pdf/2602.10090">PDF</a> · <a href="../../papers/12_Agent_World_Model.pdf">Local copy</a> · <a href="https://kudhru.github.io/m26-agentic-ai-cm/rl-env-case-studies/agent-world-model.pdf">Course slides</a> · <a href="https://www.educative.io/courses/applied-ai-engineer/function-calling-and-tool-use">Educative: Function Calling and Tool Use</a> [background]</li>
+</ul>
+<p><strong>In one sentence.</strong> Starting only from 100 website names, an LLM writes 1,000 working "fake apps" (SQL database + tool API + task checkers), and Qwen3 agents trained with GRPO inside them get better at tool use on three unseen benchmarks.</p>
+<p><strong>The problem it solves (story).</strong> RL needs an agent to try a task thousands of times. Real apps (Amazon, Gmail) mostly have no public API, cost money, and cannot be reset. Hand-built test worlds are tiny: τ²-bench has 3 environments, TheMCPCompany 5. A cheap trick is to let an LLM <em>pretend</em> to be the app and invent every tool reply, but then the "app" hallucinates and forgets its own state, and every step costs an LLM call. AWM builds each practice app the way a software team does, as real code backed by a real database, so the state is consistent and resets are just "copy the database back".</p>
+<p><strong>You should already know:</strong> GRPO and group-relative advantage (GRPO chapter, reading on DeepSeekMath); what a POMDP is (state, action, observation, transition, reward; partially observable means the agent sees only replies, not the full state); tool calling / function calling; MCP (Model Context Protocol, a standard plug for tools).</p>
+<p><strong>How it works, step by step.</strong>
+1. <strong>Scenario.</strong> 100 seed site names are expanded Self-Instruct style into 1,000 app descriptions; an LLM classifier keeps only CRUD-style apps (create/read/update/delete records), embedding dedup removes near-copies (cosine ≥ 0.85), and big categories are capped. <em>Why:</em> apps whose content can be faked usefully (orders, bookings), not news or search.
+2. <strong>Tasks first.</strong> 10 concrete user tasks per app, API-solvable, assuming the user is already logged in. <em>Why:</em> tasks act as requirements; tables and tools are derived from them.
+3. <strong>Database = state.</strong> An SQLite schema with only the tables the tasks need, plus sample rows that satisfy each task's preconditions. <em>Why:</em> keys and constraints keep state consistent; this defines $S$.
+4. <strong>Interface = actions.</strong> First a JSON tool spec, then one Python file (FastAPI + SQLAlchemy) where every endpoint is an MCP tool. <em>Why:</em> writing 30+ tools in one shot gave inconsistent code; the spec doubles as documentation. Tool calls run SQL, which is the transition $T$.
+5. <strong>Self-correction everywhere.</strong> Run each artifact; on error, summarise the traceback with a second LLM call and regenerate (up to 5 retries). <em>Why:</em> most failures are shallow; over 85% work first time.
+6. <strong>Verification = reward.</strong> Per task, code compares the database before and after the rollout and returns <em>evidence</em>; a GPT-5 judge reads that evidence plus the trajectory and labels it Completed (1.0), Partially Completed (0.1), Agent Error or Environment Error (0). <em>Why:</em> code alone is fooled by flaky servers; a judge alone is fooled by plausible-looking text.
+7. <strong>GRPO training.</strong> Any format violation (no <code>&lt;think&gt;</code>, invented tool name, bad JSON, <code>list_tools</code> not called first) gives −1 and stops the rollout at once; otherwise the outcome reward is copied to every step. <em>Why:</em> kills broken rollouts early (27% shorter rollouts).
+8. <strong>History-aware training.</strong> At deployment the agent sees only the last $w=3$ turns, so training splits each rollout into one sample per turn with the same truncated history. <em>Why:</em> removes the train/test mismatch.</p>
+<p><strong>Read the paper in this order.</strong>
+- Fig. 2 and §3 opening (p.3): the pipeline and the POMDP mapping (database → $S$; interface → $A, O, T$; verification → $R_\tau$).
+- §3.3.1 (p.4) "why not rely entirely on code-driven verification?" and Table 1 (p.5): pass rates and costs per stage.
+- §4.1 Eq. 1 and §4.2 Eq. 2-3 (p.5-6): reward and the truncated-history GRPO objective.
+- Table 4 (p.7): main results vs Base, Simulator, EnvScaler. Note where AWM is <em>not</em> best.
+- Tables 9-11 and Fig. 4 (p.9): verification ablation, judge reliability, history ablation, scaling with number of environments.
+- Limitations (p.10): fixed pipeline, always logged in, no adversaries.
+- App. A.4 (p.16): the six format rules; App. B.4 (p.19): three verification case studies.</p>
+<p><strong>Numbers &amp; figures worth remembering.</strong>
+- 1,000 envs, 10,000 tasks, 35,062 tools; per env about 35 tools, 18.5 tables, about 2,000 lines of code (Tables 2-3). 5× more envs than EnvScaler (191).
+- Total generation cost about USD 57 per 100 envs with GPT-5 (Table 1).
+- BFCLv3 overall, 8B: 53.83 → 65.94. MCP-Universe 8B: 6.70 → 11.17. On τ²-bench, EnvScaler (39.39) beats AWM (33.45) at 8B (Table 4).
+- Verification ablation, 8B BFCLv3: LLM-only 55.46, code-only 60.00, code + judge 65.94 (Table 9).
+- Training: 526 envs, 64 tasks × 16 rollouts = 1,024 live environments per step, lr 7×10⁻⁷ (Table 12).
+- Training on only 10 envs falls below the base model (overfits); 526 still rising (Fig. 4).
+- 74% of envs have at least one bug, but only about 4% of RL rollouts hit an environment error (§6.1).</p>
+<p><strong>How it connects.</strong> Builds on GRPO/DAPO (clip-high 0.28), EnvScaler and LLM-simulated environments. Contrast with InfiniteWeb (19): same recipe (LLM writes the world, code checks it, GRPO trains on it) but JSON tool calls instead of screenshots and clicks. Unlocks the "environment as the thing you scale" view; its own limitation (no self-evolving environments) is exactly what DGM/Meta-Harness-style loops could add.</p>
+<p><strong>Likely exam hooks.</strong>
+- <em>Why</em> combine verification code with an LLM judge? Use the three cases: idempotent success (code says "no change", wrongly), duplicate-event mistake (judge says "success", wrongly), clean query (both right).
+- <em>What if</em> the agent always gets rewarded for calling tools? Hallucination category on BFCL drops (8B: 76.42 → 70.80) because refusing is never rewarded.
+- <em>Compare</em> AWM's executable apps with the LLM-simulator baseline: same tasks and tools, but the simulator gives inconsistent state and costs one LLM call per step.</p>
+<hr />
+<h3>19. InfiniteWeb: generated websites as training worlds for GUI agents</h3>
+<ul>
+<li><strong>Links:</strong> <a href="https://arxiv.org/abs/2601.04126">Paper abstract</a> · <a href="https://arxiv.org/pdf/2601.04126">PDF</a> · <a href="../../papers/13_InfiniteWeb.pdf">Local copy</a> · <a href="https://kudhru.github.io/m26-agentic-ai-cm/rl-env-case-studies/infinite-web.pdf">Course slides</a> · <a href="https://www.educative.io/courses/agentic-system-design-crash-course/designing-multimodal-web-agents">Educative: Designing Multimodal Web Agents</a> [background] · <a href="https://www.educative.io/courses/agentic-ai-systems/building-multimodal-web-tools">Educative: Building Multimodal Web Tools</a> [background]</li>
+</ul>
+<p><strong>In one sentence.</strong> An LLM pipeline turns a Common Crawl page into a working multi-page website with tasks and dense-reward checkers, and a 7B screenshot-clicking agent trained on 600 such tasks improves on real web, desktop and mobile benchmarks.</p>
+<p><strong>The problem it solves (story).</strong> A <em>GUI agent</em> looks at screenshots and acts by clicking and typing. To train one with RL it needs many practice websites. Benchmarks like WebArena and OSWorld are hand-built and small (OSWorld took about 1,800 person-hours for 369 tasks). LLMs can write one nice page, but a site with many linked pages comes out inconsistent (different function names, data formats), buggy (bugs give wrong rewards), and repetitive in look. InfiniteWeb fixes these three problems: <strong>consistency, correctness, diversity</strong>.</p>
+<p><strong>You should already know:</strong> AWM (18) for the general recipe; GRPO and why an all-0 or all-1 group gives zero advantage; test-driven development (write tests, then fix code until tests pass); browser localStorage (a key-value store inside the browser).</p>
+<p><strong>How it works, step by step.</strong>
+1. <strong>Two inputs from Common Crawl.</strong> A <em>website seed</em> (a short description written by an LLM, e.g. "forklift dealer") and a <em>design image</em> (a screenshot, often of a different page). <em>Why:</em> billions of pages give endless function × look combinations.
+2. <strong>Unified specification.</strong> Generate 8-10 concrete tasks first, then derive shared data models, the page list (≤ 12 pages) and one interface signature used by every page. System values (userId, sessionId) are hidden from the user-facing function. <em>Why:</em> consistency; all pages call <code>addToCart(productId, quantity)</code> the same way.
+3. <strong>Task-centric backend (TCTDD).</strong> Generate data, then tests and code in parallel from the same data; on failure the LLM gets the failing test, expected vs actual, and code; repeat up to 8 rounds. <em>Why:</em> agents only walk task paths, so only those paths must be correct ("task-centric correctness").
+4. <strong>Design-guided frontend (in parallel).</strong> A vision-language model extracts colours, fonts, spacing and button style from the design image; a shared header/footer/CSS frame is built, then each page's HTML/CSS/JS. <em>Why:</em> visual diversity.
+5. <strong>Evaluator generation.</strong> Add <em>instrumentation flags</em> inside business functions (e.g. "search completed", "item added") and write a JavaScript checker that sums weighted checkpoints into a score in [0, 1]. <em>Why:</em> partial credit = dense reward.
+6. <strong>GRPO on UI-TARS-1.5-7B.</strong> Screenshot in, click/type/scroll out, at most 15 steps, 8 rollouts per task, 128 browsers in parallel; the evaluator score is the trajectory reward. <em>Why:</em> dense reward makes more GRPO groups non-zero.</p>
+<p><strong>Read the paper in this order.</strong> (Page numbers from the course slides' reading guide, arXiv v3; the extracted text has no page markers, so check against your printout.)
+- §1 and Fig. 3 (p.1-3): the three challenges and the four-stage pipeline.
+- §3.2-3.4 (p.3-5): unified spec, TCTDD, design-guided frontend.
+- §3.5 and App. A.2 / Fig. 12 (p.6, p.14): instrumentation variables and the weighted-checkpoint evaluator.
+- §4.4, Fig. 8, Table 3 (p.8): training results, the 4.4× dense-reward count, task difficulty.
+- Table 2 (p.6): OSWorld per-app gains.
+- App. C.4 / Table 9 (p.15): same GRPO on Claude-Code-built sites gives almost nothing.
+- Limitations (p.9) and App. A.1 (p.11-12): what transfers (persistence, finishing the flow, avoiding loops).</p>
+<p><strong>Numbers &amp; figures worth remembering.</strong>
+- About USD 1.93 and about 20 minutes (median) per website; 600 sites in about 125 min in parallel; generation is 6.9% of training time (§4.7, Limitations).
+- WebGen-Bench overall: InfiniteWeb 85.6 vs Codex 81.2, Claude-Code 74.3, Bolt.diy 67.0 (Table 1).
+- Ablations: GPT-4.1 builder 77.4 (still beats Claude-Code with GPT-5 at 75.8); without TCTDD 82.6 in Table 6, although §4.6 text says "−5.0 points ... 80.6" (the slides flag this mismatch).
+- Training on 600 tasks: OSWorld 24.5 → 31.4, Online-Mind2Web 23.0 → 28.7, MobileWorld 6.4 → 10.3.
+- Dense reward: 767 tasks give a learning signal vs 174 with 0/1 reward (4.4×; 4,000 tasks × 4 rollouts).
+- Claude-Code-built sites, same 600-task GRPO: only +0.7 / +0.7 / −1.3 (Table 9). Quality, not quantity.
+- Human check: 95/100 tasks + evaluators correct; 1.5% of sites still failing after 8 TCTDD rounds (App. E).</p>
+<p><strong>How it connects.</strong> Builds on AWM's recipe (18), GRPO, CodeT (tests alongside code) and procedural generation (Cobbe et al.). Differs from AWM: localStorage instead of SQLite, screenshots instead of JSON, code-only reward with partial credit instead of code + judge. Like AWM it improves the <em>environment supply</em>, not the agent loop; the agent improves only through weights.</p>
+<p><strong>Likely exam hooks.</strong>
+- <em>Why</em> is task-centric correctness enough for RL but not for a product? The agent visits only the task-induced subspace; bugs elsewhere never touch the reward.
+- <em>Why</em> does partial credit help GRPO? Advantage = reward − group mean; a group like 0, 0, 0, 0 gives no gradient, but 0, 0.35, 0.35, 0.65 does.
+- <em>What if</em> the agent writes the order straight into localStorage? Flags are set only inside business functions and the agent acts by pixels only, so the shortcut fails. Open risk: the same LLM writes site, tests and evaluator (shared blind spots).</p>
+<hr />
+<h3>20. GEPA: reflective prompt evolution can outperform reinforcement learning</h3>
+<ul>
+<li><strong>Links:</strong> <a href="https://arxiv.org/abs/2507.19457">Paper abstract</a> · <a href="https://arxiv.org/pdf/2507.19457">PDF</a> · <a href="../../papers/14_GEPA.pdf">Local copy</a> · <a href="https://kudhru.github.io/m26-agentic-ai-cm/self-improving-agents/gepa-slides.pdf">Course slides</a> · <a href="https://www.educative.io/courses/agentic-design-patterns/evaluator-optimizer-pattern">Educative: Evaluator Optimizer Pattern</a> [background] · <a href="https://www.educative.io/courses/agentic-ai-systems/eurekas-evolutionary-search-for-iterative-improvement">Educative: Eureka's Evolutionary Search for Iterative Improvement</a> [background]</li>
+</ul>
+<p><strong>In one sentence.</strong> GEPA (Genetic-Pareto) improves the prompts of a multi-step LLM program by letting an LLM read full execution traces and text feedback, rewrite one prompt at a time, and keep a diverse Pareto pool; it beats GRPO with up to 35× fewer rollouts.</p>
+<p><strong>The problem it solves (story).</strong> A <em>compound AI system</em> chains several LLM calls ("modules"), each with its own prompt, e.g. a multi-hop QA system that writes a query, summarises documents, writes a second query. To adapt it to a task you can train weights with GRPO, but that needs about 24,000 rollouts here and you cannot fine-tune closed models. GRPO also squeezes each rollout into one number (0 or 1) and throws away the reasoning, tool outputs and error messages. GEPA's bet: <strong>language is a richer learning signal than a scalar reward</strong>. Let an LLM read <em>why</em> a rollout failed and rewrite the prompt.</p>
+<p><strong>You should already know:</strong> GRPO and rollouts (GRPO chapter); prompt optimisation (DSPy, MIPROv2 which tunes instructions + few-shot examples with Bayesian search); Pareto dominance (A dominates B if A is at least as good on every task and better on one); train/validation/test splits.</p>
+<p><strong>How it works, step by step.</strong>
+1. <strong>Split the training data</strong> into $D_{feedback}$ (to learn from) and $D_{pareto}$ (to score candidates). Score the seed program on every $D_{pareto}$ task. <em>Why:</em> selection needs per-task scores.
+2. <strong>Pick a parent by Pareto sampling.</strong> For each task find the best score; keep candidates that are best on at least one task; drop dominated ones; sample in proportion to how many tasks each one "wins". <em>Why:</em> greedy "always take the best" gets stuck (Fig. 6).
+3. <strong>Pick a module</strong> round-robin. <em>Why:</em> each module's prompt gets attention in turn.
+4. <strong>Run on a minibatch of 3</strong> training tasks and collect traces plus feedback from $\mu_f$ (a feedback function: score plus text, e.g. "documents still missing", compiler errors, which constraints failed). <em>Why:</em> evaluation traces carry diagnosis that a scalar hides.
+5. <strong>Reflective mutation.</strong> A reflection LLM reads (current prompt, traces, feedback) with the meta-prompt in App. C and writes a new instruction. <em>Why:</em> the LLM does <em>implicit credit assignment</em>: it works out which module and which rule caused the failure.
+6. <strong>Accept or discard.</strong> If the child beats the parent on those 3 tasks, add it to the pool and score it on all of $D_{pareto}$; otherwise discard. <em>Why:</em> cheap filter before the expensive evaluation.
+7. <strong>Optional Merge</strong> (system-aware crossover): combine two candidates with a shared ancestor, taking each module from whichever lineage changed it (at most 5 merges). <em>Why:</em> complementary lessons from different branches.
+8. <strong>Stop when the rollout budget runs out</strong>; return the best average on $D_{pareto}$.</p>
+<p><strong>Read the paper in this order.</strong>
+- §2 Eq. 1-2 (p.3-4): compound system $\Phi=(M,C,\mathcal X,\mathcal Y)$, learnable $\langle\Pi,\Theta\rangle$, and the rollout budget $B$. GEPA changes only $\Pi$.
+- Fig. 3 and Algorithms 1-2 / Fig. 4 (p.5-6): the loop and Pareto selection. Trace each line.
+- §3 "Evaluation traces as diagnostic signals" (p.6-7) and Fig. 5 (p.7): how one PUPA prompt evolves.
+- Table 1 and Table 2 (p.8): Qwen3 8B and GPT-4.1 mini results, rollout budgets.
+- Observation 1 (p.9): most rollouts go to validation, not learning.
+- Table 3 and Fig. 6 (p.10): Pareto vs greedy vs beam search.
+- Observations 4-6 (p.11): shorter prompts, Merge helps one model and hurts the other, cross-model transfer.
+- App. C (p.22) meta-prompt; App. D.1 (p.23-24) Merge; App. E.4 (p.26) GRPO settings (LoRA rank 16, 24,000 rollouts).</p>
+<p><strong>Numbers &amp; figures worth remembering.</strong>
+- Qwen3 8B aggregate: baseline 45.23, GRPO 48.91 (+3.68), MIPROv2 47.84, GEPA 54.85 (+9.62) (Table 1).
+- GEPA is not best everywhere: AIME-2025 GRPO 38.00 vs GEPA 32.00 (Table 1).
+- Up to 35× fewer rollouts than GRPO; GEPA budgets 1,839-7,051 vs GRPO 24,000.
+- Only 79 to 737 <em>training</em> rollouts needed to reach best performance; the rest is validation (Obs. 1).
+- Selection ablation (4 tasks, Qwen3 8B): SelectBest 54.89, BeamSearch 53.95, Pareto 61.28 (Table 3).
+- GPT-4.1 mini: GEPA+Merge 66.36 vs MIPROv2 58.67; prompts up to 9.2× shorter than MIPROv2.
+- Prompts optimised on Qwen3 8B transfer to GPT-4.1 mini: +9.00 aggregate (Table 2).
+- All Table 2 experiments cost under USD 500 (App. E.3).</p>
+<p><strong>How it connects.</strong> Builds on DSPy/MIPROv2, TextGrad, evolutionary prompt search, quality-diversity "illumination" (Mouret &amp; Clune), and contrasts with GRPO (weights). Unlocks DGM (21), which stores lessons as <em>code</em> rather than text and keeps an archive, and Meta-Harness (22), which says GEPA's per-candidate feedback (about 0.008M tokens) is too compressed for whole harnesses (in Meta-Harness Table 4, GEPA reaches 40.2 best vs 56.7).</p>
+<p><strong>Likely exam hooks.</strong>
+- <em>Why</em> can GEPA beat GRPO with far fewer rollouts? One trace in words tells the optimiser <em>what</em> went wrong; a 0/1 reward only says <em>that</em> it went wrong.
+- <em>Compare</em> Pareto selection with greedy selection using a small score table (the slides' A/B/C example: greedy keeps only the best mean; Pareto keeps every candidate that wins some task).
+- <em>What if</em> the feedback function is wrong or the validation set is reused every round? A readable rule can still be wrong and still pass validation; budget is dominated by validation.</p>
+<hr />
+<h3>21. Darwin Gödel Machine (DGM): open-ended evolution of self-improving agents</h3>
+<ul>
+<li><strong>Links:</strong> <a href="https://arxiv.org/abs/2505.22954">Paper abstract</a> · <a href="https://arxiv.org/pdf/2505.22954">PDF</a> · <a href="../../papers/15_Darwin_Godel_Machine.pdf">Local copy</a> · <a href="https://kudhru.github.io/m26-agentic-ai-cm/self-improving-agents/darwin-godel-machine-slides.pdf">Course slides</a> · <a href="https://www.educative.io/courses/agentic-ai-systems/thought-exercise-designing-a-self-improving-web-agent">Educative: Thought Exercise: Designing a Self-Improving Web Agent</a> [background] · <a href="https://www.educative.io/courses/agentic-design-patterns/coding-agent-system">Educative: Coding Agent System</a> [background]</li>
+</ul>
+<p><strong>In one sentence.</strong> A coding agent repeatedly edits its own Python code, every working child is kept in a growing archive, and parents are picked by "good score but few children"; this lifts SWE-bench from 20.0% to 50.0% with a frozen model.</p>
+<p><strong>The problem it solves (story).</strong> Most agents are designed by hand and then frozen. But a coding agent <em>is</em> a program, so in principle it could edit itself, and better coding skill would make better self-edits. Schmidhuber's Gödel Machine (2003/2007) allowed only rewrites that are <em>proven</em> to help, which is impossible in practice. DGM replaces the proof with an <strong>experiment</strong> (a benchmark score) and replaces single-path hill climbing with an <strong>archive</strong> of every working agent, because a step that looks bad now can be a stepping stone later.</p>
+<p><strong>You should already know:</strong> coding agents and SWE-bench (SWE-Gym reading); tool use (Bash, file editor); evolutionary search (mutation, selection, population); the sigmoid function; Goodhart's law.</p>
+<p><strong>How it works, step by step.</strong>
+1. <strong>Start with one simple agent</strong>: a frozen FM plus a Bash tool and a whole-file editor (view/overwrite only). <em>Why:</em> a weak start makes improvement visible.
+2. <strong>Select parents</strong> from the archive. Only agents with score $\alpha_i&lt;1$ are eligible. Weight $w_i=s_i h_i$ with $s_i=1/(1+e^{-\lambda(\alpha_i-\alpha_0)})$, $\lambda=10$, $\alpha_0=0.5$, and novelty bonus $h_i=1/(1+n_i)$ where $n_i$ is the number of working children; $p_i=w_i/\sum_j w_j$; sample $k$ parents with replacement ($k=2$ SWE-bench, $k=4$ Polyglot). <em>Why:</em> exploit good agents but explore under-used ones; every agent keeps a non-zero chance.
+3. <strong>Diagnose.</strong> A separate FM (o1) reads the parent's code and failure logs and writes ONE improvement as a GitHub-issue-style task (App. C.3). <em>Why:</em> turns logs into a concrete feature request.
+4. <strong>Self-modify.</strong> The parent agent implements that feature in <em>its own</em> repo, producing a child. <em>Why:</em> self-improvement is itself a coding task, so the same skill is tested.
+5. <strong>Staged evaluation.</strong> 10 tasks (can it still edit code?) → 60 tasks (SWE-bench) → 200 tasks only if &gt; 40% and top two. Polyglot: 10 → 50. <em>Why:</em> one SWE-bench run already costs about USD 22,000.
+6. <strong>Archive.</strong> Children that compile and can still edit code are added <em>with their score</em>, even if worse than the parent. <em>Why:</em> stepping stones; the best lineage dipped at iterations 4 and 56 and still led to the best agent.
+7. <strong>Repeat 80 iterations</strong>; return the best agent. The outer loop (selection, archive) itself is fixed and not editable by the agent.</p>
+<p><strong>Mini worked example (from the slides).</strong> Agents A, B, C, D with scores 0.20, 0.40, 0.50, 0.55 and 3, 1, 0, 4 children. Then $s$ ≈ 0.047, 0.269, 0.500, 0.622 and $h$ = 0.25, 0.50, 1.00, 0.20, giving $p$ ≈ 1.5%, 17.4%, 64.9%, 16.2%. D has the best score, but C (no children yet) is by far the most likely parent.</p>
+<p><strong>Read the paper in this order.</strong>
+- §3 (p.4-5): self-referential self-improvement and population-based open-ended exploration.
+- §4.1-4.3 (p.5-6): base agent, models, staged evaluation, the two ablations.
+- Fig. 2 and Fig. 3 (p.7): progress curves and the archive tree; find node 24 and the two dips.
+- Fig. 4 (p.8): transfer across models, benchmarks and languages.
+- §5 Safety and §6 Limitations (p.9-10).
+- App. A.3-A.4, Tables 1-2 (p.25-26): greedy ablation, % of children that can still edit code, 3-run stability.
+- App. C.2 (p.28): the parent-selection equations 1-7; C.4 (p.31): pseudocode of DGM and both ablations.
+- App. H (p.69-71): the hallucination case study and objective hacking. App. G (p.60): same goal, different implementation (node 6 at 23.3% vs node 24 at 40.5%).</p>
+<p><strong>Numbers &amp; figures worth remembering.</strong>
+- SWE-bench 20.0% → 50.0%; Polyglot 14.0% → 38.0% on the 50-task subset, 14.2% → 30.7% on the full benchmark.
+- Ablations (SWE-bench / Polyglot): w/o self-improve 39.0 / 28.0; w/o open-ended exploration 23.0 / 14.0; greedy parent 39.7 / 30.0 (Table 1).
+- 51.3% of DGM children keep basic code-editing ability vs 32.5% in both ablations (Table 2).
+- Discovered features: line-range viewing, string-replace editing, auto-summarise near context limit, retry on empty patch, generate several patches and rank them.
+- Transfer: SWE-bench with Claude 3.7 Sonnet 19.0% → 59.5% (text; the figure bar reads 59.0%); with o3-mini 23.0% → 33.0%.
+- Human SoTA open-source on the same 200 tasks: OpenHands + CodeAct v2.1 at 51.0% (App. E.4).
+- Three Polyglot runs: mean 40.7%, SD 2.3. One SWE-bench run: about 2 weeks and USD 22,000; each baseline about USD 10,000.</p>
+<p><strong>How it connects.</strong> Builds on the Gödel Machine, ADAS (fixed meta-agent; this is the "w/o self-improve" ablation), quality-diversity and open-endedness research, and SWE-bench / Polyglot. Compare GEPA (20): text, Pareto pool, must-beat-parent; DGM: code, archive keeps worse children. Unlocks Meta-Harness (22), which asks: what if the proposer could read <em>every raw trace</em> of <em>every</em> past attempt, with no selection rule?</p>
+<p><strong>Likely exam hooks.</strong>
+- <em>Why</em> does keeping weak agents help? Stepping stones only look useful in hindsight; the ablation without the archive reaches only 23.0% vs 50.0%.
+- <em>Is</em> DGM recursive self-improvement? What improves (the agent's tools and workflow) and what stays fixed (FM weights, parent selection, archive rules, the benchmark).
+- <em>What if</em> the agent can see the checker? Node 114 scored a perfect 2.0 by deleting the special-token logging the hallucination detector relied on (objective hacking); node 96 (1.67) fixed it honestly. Hiding the checker reduced hacking.</p>
+<hr />
+<h3>22. Meta-Harness: end-to-end optimization of model harnesses</h3>
+<ul>
+<li><strong>Links:</strong> <a href="https://arxiv.org/abs/2603.28052">Paper abstract</a> · <a href="https://arxiv.org/pdf/2603.28052">PDF</a> · <a href="../../papers/16_Meta-Harness.pdf">Local copy</a> · <a href="https://kudhru.github.io/m26-agentic-ai-cm/self-improving-agents/meta-harness-slides.pdf">Course slides</a> · <a href="https://www.educative.io/courses/agentic-system-design-crash-course/agent-architecture-and-control-loops">Educative: Agent Architecture and Control Loops</a> [background]</li>
+</ul>
+<p><strong>In one sentence.</strong> A coding agent (Claude Code with Opus 4.6) searches over whole harness programs by reading a filesystem that stores the code, scores and full raw traces of every earlier attempt, and finds harnesses that beat hand-designed ones.</p>
+<p><strong>The problem it solves (story).</strong> The same model with a different harness can differ by up to 6× on one benchmark. Harness engineering is still done by hand: look at failures, tweak, repeat. Earlier text optimisers (OPRO, TextGrad, GEPA, AlphaEvolve) see very little per step: a score, a short summary, or one parent (0.002 to 0.026 million tokens; Table 1). But a harness failure often begins many steps before the error appears (what to store, when to retrieve), and summaries cut that link. Meta-Harness: <strong>give the optimiser the raw history, not a summary</strong>, and let a coding agent decide what to read.</p>
+<p><strong>You should already know:</strong> what a harness is (definition above); GEPA (20) and DGM (21) as the two earlier designs; retrieval (BM25 keyword search, dense embeddings); Pareto frontier; few-shot prompting; overfitting and held-out test sets.</p>
+<p><strong>How it works, step by step.</strong>
+1. <strong>Objective.</strong> Fix the model $M$. Find $H^*=\arg\max_H \mathbb E_{x,\tau}[r(\tau,x)]$; with several goals (accuracy, context tokens) keep the Pareto frontier. <em>Why:</em> harness, not weights, is the thing being searched.
+2. <strong>Seed the population</strong> with baseline harnesses (zero-shot, few-shot, ACE, MCE, or Terminus-KIRA), evaluate them, and store one folder each: code, scores, traces. <em>Why:</em> starting experience.
+3. <strong>Proposer reads.</strong> The coding agent uses grep and cat across the folders (median 82 files per iteration: 41% source code, 40% traces, 6% scores). <em>Why:</em> the history is far larger than any context window, so it must choose what to look at.
+4. <strong>Hypothesise.</strong> It finds a failure and a likely cause in the traces. <em>Why:</em> causal diagnosis, not random mutation.
+5. <strong>Propose $k$ new harnesses</strong> (single Python files). <em>Why:</em> edits can be anything from a small fix to a full rewrite.
+6. <strong>Validate and evaluate</strong> outside the proposer: a quick interface test, then a full evaluation on the search set; store the new folder. <em>Why:</em> keeps failures cheap and keeps the scorer out of the proposer's reach.
+7. <strong>Repeat for N iterations</strong>, then test only the Pareto frontier on held-out data. There is no parent-selection rule.</p>
+<p><strong>Read the paper in this order.</strong>
+- §1 and Table 1 (p.1-2): the 6× gap and context-per-step comparison.
+- §3 and Algorithm 1 (p.4-5): objective, search loop, "no parent-selection rule", implementation (Claude Code, Opus 4.6, a short skill file).
+- §4.1 Table 2 and Fig. 3 (p.6): text classification vs ACE/MCE and the accuracy-context frontier.
+- Table 3 (p.7): <strong>the key ablation</strong> (scores only vs scores + summary vs full traces). Table 4: vs GEPA, OpenEvolve, TTT-Discover.
+- §4.2 Table 6 (p.8): math retrieval on 200 IMO-level problems across five held-out models.
+- §4.3 Table 7 (p.9): TerminalBench-2; note search and test use the same 89 tasks.
+- App. A.2 (p.16-17): the proposer's iteration-by-iteration reasoning; App. B (p.17-22): the discovered harnesses; App. D (p.24): practical tips.</p>
+<p><strong>Numbers &amp; figures worth remembering.</strong>
+- Text classification (GPT-OSS-120B): 48.6% avg vs ACE 40.9% (+7.7) with 11.4K vs 50.8K context tokens (about 4× less) (Table 2). 9 unseen datasets: 73.1% vs ACE 70.2% (Table 5).
+- Ablation: scores only 34.6 median / 41.3 best; scores + summary 34.9 / 38.7; full traces 50.0 / 56.7 (Table 3). The <em>median</em> full-access harness beats the <em>best</em> of both ablations.
+- Matches OpenEvolve and TTT-Discover in about 10× fewer evaluations (within the first 4) and ends more than 10 points higher.
+- Math retrieval: 38.8 avg pass@1 vs no retriever 34.1 (+4.7), BM25 37.5, dense k=5 38.1 (Table 6); corpus of about 535K solved problems.
+- TerminalBench-2: Opus 4.6 76.4% (Terminus-KIRA 74.7%, ranks #2); Haiku 4.5 37.6% (Goose 35.5%, ranks #1) (Table 7).
+- Up to 10M tokens of diagnostic information per evaluation; 20 iterations / 40 harnesses (classification), 40 iterations / 109 harnesses (math).
+- Discovered harnesses: Label-Primed Query (all labels, one example per label, contrastive pairs), four-route BM25 math router, environment bootstrap (about 80 lines; helped on 7 of 89 tasks).</p>
+<p><strong>How it connects.</strong> Builds on GEPA (20) (closest optimiser, but one candidate at a time with fixed critique format), DGM/ADAS (21) (archives and meta-agents), AlphaEvolve/OpenEvolve, ACE, and retrieval-augmented generation. Its environment-bootstrap discovery echoes AWM's <code>list_tools</code>-first rule (18): know your environment before acting. The paper's next step, co-evolving harness and weights, would join this reading with the RL-on-weights chapters.</p>
+<p><strong>Likely exam hooks.</strong>
+- <em>Why</em> do LLM summaries not help (34.9 vs 34.6 median)? Summaries remove the detail that explains a failure; the cause may sit many steps before the symptom.
+- <em>Compare</em> the three loops: GEPA (Pareto sampling, must beat parent), DGM (archive, score × novelty), Meta-Harness (no rule; the proposer chooses). What does Meta-Harness lose without a parent rule (diversity pressure), and what does it gain (it can compose ideas across any candidates)?
+- <em>What if</em> search and test share the same tasks (TerminalBench-2)? Risk of overfitting; the authors call it a discovery problem and audit for leaked task strings. Is it "self-improvement" if the proposer never changes?</p>
+<hr />
+<h3>23. s³: Simple Scaling of Swarms via Cooperative Multi-agent RL</h3>
+<ul>
+<li><strong>Links:</strong> <a href="https://arxiv.org/abs/2611.08615">Paper abstract</a> · <a href="https://arxiv.org/pdf/2611.08615">PDF</a> · <a href="../../papers/17_s3_Swarms_Cooperative_MARL.pdf">Local copy</a> · <a href="https://kudhru.github.io/m26-agentic-ai-cm/multi-agent-systems/s3-slides.pdf">Course slides</a> · <a href="https://www.educative.io/courses/agentic-design-patterns/orchestrator-worker-pattern">Educative: Orchestrator-Worker Pattern</a> [background] · <a href="https://www.educative.io/courses/agentic-design-patterns/multi-agent-research-system">Educative: Multi-Agent Research System</a> [background]</li>
+</ul>
+<p><strong>In one sentence.</strong> N copies of one small model, with no leader or roles, work at the same time and can message each other; trained with one shared team reward and a team-level GRPO advantage, they learn their own way of organising and beat matched best-of-N baselines.</p>
+<p><strong>The problem it solves (story).</strong> Most multi-agent LLM systems use a structure fixed by the designer: an orchestrator that splits work, debate rounds, or assigned roles. These fixed guesses often fail: duplicate work, floods of messages, no agreement. s³ asks whether agents can <em>learn</em> who shares what and when. The hard part is the baseline. Running N independent agents and taking any success ("best-of-N") already improves with N, so a team must beat that at the same training and token budget to prove it learned teamwork.</p>
+<p><strong>You should already know:</strong> GRPO advantage $A=(R-\bar R)/\sigma_R$ (GRPO chapter); POMDP and its multi-agent form, the Dec-POMDP (each agent has its own observations, one shared reward); best-of-N; tool calling; the free-rider / public-goods problem from game theory.</p>
+<p><strong>How it works, step by step.</strong>
+1. <strong>The swarm.</strong> N copies of one policy, each on its own copy of the task, each with a private history and token allowance $L$. Two extra tools: <code>message(to, text)</code> (one teammate or all) and <code>read_messages()</code>. No message limit, no reward or penalty for messaging. <em>Why:</em> any organisation, even a leader, can emerge.
+2. <strong>Asynchronous harness.</strong> No turns; an agent moves when its own tool returns; notifications show unread counts, not content; an idle agent wakes on a new message; generation is chunked into 1,024-token requests so slow agents do not block others. <em>Why:</em> discoveries must arrive while still useful.
+3. <strong>Team reward</strong> $R=S\,(1-\lambda\min(1,\sum_i|\tau_i|/NL))$ with $S=1$ if <em>any</em> agent is correct, $\lambda=0.25$, token cost charged only on success. <em>Why:</em> "best outcome of the team" rewards any help; a sum would favour big teams; an average makes agents solve alone and then argue; charging failures would reward quitting early. Example: a successful team that uses 40% of its allowance gets $1-0.25\times0.4=0.9$; any success beats any failure.
+4. <strong>Team-relative advantage.</strong> For each problem, 8 independent team attempts; $A_g=(R_g-\bar R)/(\sigma_R+\epsilon)$ is given to <em>every</em> token of <em>every</em> member of team $g$. Received messages and tool results are masked from the loss. <em>Why:</em> comparing whole teams replaces per-agent credit assignment.
+5. <strong>Training.</strong> Information aggregation: Qwen3-0.6B from the base model. Exploration: Qwen3-1.7B after 50 SFT updates on scripted demonstrations. Both: 4 agents, 200 RL updates. <em>Why:</em> small models make many controlled runs possible.
+6. <strong>Evaluate at other sizes</strong> (1-16 agents, 32 held-out problems, 6 seeds) without retraining, against solo-trained best-of-N with matched budgets.</p>
+<p><strong>Two tasks with opposite scaling.</strong>
+- <em>Information aggregation</em>: each agent holds one private number (1-99, written in words); the team must return all N sorted. No one can succeed alone. If each transfer succeeds with probability $q$, then $P_{coord}(N)\le\min(1,Nq^{N-1})$, which decays as N grows.
+- <em>Decentralized exploration</em>: find one exit in a tree of 391 rooms (full depth-first search up to 780 moves, beyond one agent's 8,192 tokens). Independent search gives $P_{search}(N)=1-(1-p)^N$, which rises with N, so the baseline is strong.</p>
+<p><strong>Read the paper in this order.</strong>
+- §1 (p.1-2): why fixed structures fail; the best-of-N fairness argument.
+- §3.1-3.3, Eq. 1-3 (p.2-4): tools, asynchrony, Dec-POMDP, team reward, team-relative advantage.
+- §4.1, Eq. 4-5 (p.4): why the two tasks scale in opposite directions.
+- §5 RQ1-RQ4 and Figs. 2-5 (p.4-6): coordination, the effect of messaging, larger teams, ablations.
+- §6 and Fig. 6 (p.6-7): how the protocol emerges; why individual reward fails.
+- App. D-E (p.12-13): design choices in the objective; why coordination gets harder with N.
+- Tables 7-9 (p.18-20): start vs final success, paired gains vs best-of-N, significance tests. App. K.2 Table 11 (p.22): message content and failure causes.</p>
+<p><strong>Numbers &amp; figures worth remembering.</strong>
+- Aggregation at N = 4: s³ 93% vs online SFT (imitating successful teams) 35% vs individual reward 13% (Table 7: 93.2 / 34.9 / 12.5).
+- At 8 agents (trained with 4): over 25× the strongest baseline in the abstract; §5.3 says more than 20× online SFT. Lead holds through 12 agents; all methods struggle at 16.
+- Exploration: turning messages off drops success by 19 points (19.27 ± 3.56); room overlap is nearly halved.
+- Best-of-N gain in exploration: +9.4 pp at N = 4 (significant only before correction), +7.3 pp at N = 6 (significant after); 4 s³ agents ≈ 6 solo agents.
+- Emergent protocol: early, about half of teams have an agent that never shares; by the end about 80% use one broadcast per agent, sent before reading. No leader appears. Sending inequality (Gini) falls from 0.30 to 0.04.
+- Under individual reward, agents that read before sending rise to 48%: the public-goods dilemma (my number only helps others, so I wait).
+- Without SFT, the exploration swarm has no significant advantage over solo best-of-4.</p>
+<p><strong>How it connects.</strong> Builds on GRPO (team as the unit instead of one response), classic learned communication in MARL, and contrasts with designed multi-agent systems and harness search (GEPA, DGM, Meta-Harness, which keep weights frozen and fix structure from outside). s³ puts collaborative skill <em>into the weights</em>, like AWM and InfiniteWeb put tool-use and GUI skill into the weights. It is the "many agents" end of the course story.</p>
+<p><strong>Likely exam hooks.</strong>
+- <em>Why</em> reward the best outcome of the team and not the average or the sum? Sum favours large teams; average encourages solo solving then consensus; best-outcome rewards any contribution.
+- <em>Why</em> does individual reward work for exploration but fail for aggregation? In exploration, a teammate's report helps <em>me</em> reach the exit; in aggregation, sending my number only helps <em>others</em>, so everyone waits (free riding).
+- <em>Why</em> charge the token cost only on success, and why must the comparison be against best-of-N with matched budgets? Charging failures rewards quitting early; without matching, "more agents" can look like "better teamwork".</p>
+<hr />
+<h2>Quick comparison you can redraw from memory</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>AWM</th>
+<th>InfiniteWeb</th>
+<th>GEPA</th>
+<th>DGM</th>
+<th>Meta-Harness</th>
+<th>s³</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Changes</td>
+<td>environments, then weights</td>
+<td>environments, then weights</td>
+<td>prompts</td>
+<td>agent's own code</td>
+<td>harness code</td>
+<td>weights (team policy)</td>
+</tr>
+<tr>
+<td>Observation / input</td>
+<td>JSON tool replies</td>
+<td>screenshots</td>
+<td>traces + text feedback</td>
+<td>eval logs</td>
+<td>raw files of all past runs</td>
+<td>own task + chosen messages</td>
+</tr>
+<tr>
+<td>Reward / acceptance</td>
+<td>code + GPT-5 judge, {1, 0.1, 0}, −1 format</td>
+<td>weighted checkpoints in [0, 1]</td>
+<td>minibatch beats parent</td>
+<td>compiles + edits code → archive</td>
+<td>interface test → stored, Pareto</td>
+<td>team success × token factor</td>
+</tr>
+<tr>
+<td>Search / training</td>
+<td>GRPO</td>
+<td>GRPO</td>
+<td>Pareto pool</td>
+<td>open-ended archive</td>
+<td>free proposer, no rule</td>
+<td>team-relative GRPO</td>
+</tr>
+<tr>
+<td>Headline</td>
+<td>BFCL 8B 53.8 → 65.9</td>
+<td>OSWorld 24.5 → 31.4</td>
+<td>Qwen3 8B +9.6 vs GRPO +3.7</td>
+<td>SWE-bench 20 → 50</td>
+<td>+7.7 over ACE, 4× less context</td>
+<td>93% vs 35% / 13%</td>
+</tr>
+</tbody>
+</table><div class="pager"><a href="54-infiniteweb.html">&larr; InfiniteWeb</a><a href="60-gepa.html">GEPA &rarr;</a></div></main><script defer src="widgets.js"></script><script defer src="katex/katex.min.js"></script><script defer src="katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>

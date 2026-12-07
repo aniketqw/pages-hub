@@ -1,0 +1,1350 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Reasoning Gym: Procedurally Generated, Verifiable Reasoning Environments for RLVR</title><link rel=stylesheet href="katex/katex.min.css"><style>body{margin:0;font:16px/1.65 Georgia,serif;color:#1d1d1f;display:flex}nav{width:290px;min-width:290px;height:100vh;position:sticky;top:0;overflow:auto;background:#f4f5f8;padding:16px;box-sizing:border-box;font:14px/1.4 system-ui}nav a{display:block;padding:6px 8px;color:#333;text-decoration:none;border-radius:6px}nav a:hover{background:#e2e6ef}main{max-width:860px;padding:24px 40px 80px}h1{border-bottom:3px solid #3b5bdb;padding-bottom:6px}h2{margin-top:2em;color:#3b5bdb}h3{color:#364fc7}code{background:#eef;padding:1px 4px;border-radius:3px}pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px}table{border-collapse:collapse}td,th{border:1px solid #ccd;padding:4px 10px}blockquote{border-left:4px solid #3b5bdb;background:#eef2ff;margin:1em 0;padding:4px 16px}details{background:#fff8e1;border:1px solid #f0d58a;border-radius:6px;padding:6px 14px;margin:10px 0}summary{cursor:pointer;font-weight:600}svg{max-width:100%;height:auto;display:block;margin:12px auto}.katex-display{overflow-x:auto;overflow-y:hidden}div.refs{background:#eef7ee;border:1px solid #b5dbb5;border-radius:8px;padding:8px 14px;font:14px/1.5 system-ui;margin:10px 0 18px}nav .grp{font:700 11px system-ui;letter-spacing:.06em;color:#3b5bdb;margin:14px 8px 2px;text-transform:uppercase}nav a .n{display:inline-block;min-width:22px;color:#889;font-size:12px}nav a.cur{background:#3b5bdb;color:#fff}nav a.cur .n{color:#cfd8ff}nav a.home{font-weight:600}.crumb{font:13px system-ui;color:#667;margin-bottom:6px}.pager{display:flex;justify-content:space-between;gap:12px;font:14px system-ui;margin:14px 0}.pager a{color:#3b5bdb;text-decoration:none;border:1px solid #cdd5f5;border-radius:6px;padding:6px 10px}.toc h2{margin-top:1.4em}.toc li{margin:4px 0}section.warmup{background:#fffbea;border:2px solid #f2c94c;border-radius:10px;padding:6px 20px 14px;margin:14px 0}section.warmup h3{color:#8a6100;margin-top:.4em}.wtag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#8a6100;margin:10px 0 0}.deeptag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#3b5bdb;border-top:3px solid #3b5bdb;padding-top:6px;margin:26px 0 4px}@media print{nav{display:none}}</style><body><nav><a class=home href=index.html><b>CS G569 Guide</b> &middot; contents</a><div class="grp">START HERE: how to use this guide</div><a href="00-roadmap.html"><span class="n">1</span>Roadmap: the story and the study loop</a><a href="02-study-references.html"><span class="n">2</span>Educative sections to read first</a><div class="grp">STAGE 0: Math you need</div><a href="01-math-prereqs.html"><span class="n">3</span>Math toolkit (softmax, KL, policy gradient, SVD, Adam)</a><div class="grp">STAGE 1: Build, shrink, adapt, decode a model</div><a href="03-atlas-foundations.html"><span class="n">4</span>Walkthrough of the 6 papers (read first)</a><a href="10-transformer.html"><span class="n">5</span>Transformer</a><a href="11-bert.html"><span class="n">6</span>BERT and Jev-like decision models</a><a href="12-lora-peft.html"><span class="n">7</span>LoRA / PEFT</a><a href="13-quantization.html"><span class="n">8</span>Quantization</a><a href="14-minillm-distillation.html"><span class="n">9</span>MiniLLM distillation</a><a href="15-decoding-sampling.html"><span class="n">10</span>Decoding and nucleus sampling</a><div class="grp">STAGE 2: Measure it (Indic evaluation)</div><a href="04-atlas-evals-and-rl.html"><span class="n">11</span>Walkthrough of Stage 2-3 readings (read first)</a><a href="20-indicxtreme.html"><span class="n">12</span>IndicXTREME</a><a href="21-indicgenbench.html"><span class="n">13</span>IndicGenBench</a><div class="grp">STAGE 3: Improve it with reward (RL for LLMs)</div><a href="30-rl-rlhf-rlvr-grpo.html"><span class="n">14</span>RL, RLHF, RLVR, GRPO (Ch.6 notebook)</a><a href="31-deepseekmath.html"><span class="n">15</span>DeepSeekMath</a><a href="32-deepseek-r1.html"><span class="n">16</span>DeepSeek-R1</a><div class="grp">STAGE 4: Make it act (agentic RL)</div><a href="05-atlas-agentic-rl-environments.html"><span class="n">17</span>Walkthrough of Stage 4-5 readings (read first)</a><a href="40-agentic-rl.html"><span class="n">18</span>Agentic RL: Wolfe blog + Kimi-Researcher</a><div class="grp">STAGE 5: Give it worlds to learn in (RL environments)</div><a class="cur" href="50-reasoning-gym.html"><span class="n">19</span>Reasoning Gym</a><a href="51-swe-gym.html"><span class="n">20</span>SWE-Gym</a><a href="52-multiturn-tooluse-art-e.html"><span class="n">21</span>Multi-turn tool use + ART-E</a><a href="53-agent-world-model.html"><span class="n">22</span>Agent World Model</a><a href="54-infiniteweb.html"><span class="n">23</span>InfiniteWeb</a><div class="grp">STAGE 6: Let it improve itself</div><a href="06-atlas-self-improvement-multiagent.html"><span class="n">24</span>Walkthrough of Stage 6-7 readings (read first)</a><a href="60-gepa.html"><span class="n">25</span>GEPA</a><a href="61-darwin-godel-machine.html"><span class="n">26</span>Darwin Godel Machine</a><a href="62-meta-harness.html"><span class="n">27</span>Meta-Harness</a><div class="grp">STAGE 7: Many agents together</div><a href="70-s3-multiagent.html"><span class="n">28</span>s3: cooperative multi-agent RL</a><div class="grp">FINAL: exam drill</div><a href="98-cross-paper.html"><span class="n">29</span>Cross-paper comparisons</a><a href="97-slide-errata.html"><span class="n">30</span>Errata: slide mistakes and paper typos</a><a href="99-cheatsheet.html"><span class="n">31</span>Cheat sheet (1 page, 2 sides)</a></nav><main><div class="pager"><a href="40-agentic-rl.html">&larr; Agentic RL: Wolfe blog + Kimi-Researcher</a><a href="51-swe-gym.html">SWE-Gym &rarr;</a></div><div class="crumb">STAGE 5: Give it worlds to learn in (RL environments) &middot; step 19 of 31</div><h1>Reasoning Gym: Procedurally Generated, Verifiable Reasoning Environments for RLVR</h1><div class="refs"><b>Read alongside:</b> <a href="https://arxiv.org/abs/2505.24760">Paper (arXiv)</a> &middot; <a href="../../papers/10_Reasoning_Gym.pdf">PDF copy</a> &middot; <a href="https://kudhru.github.io/m26-agentic-ai-cm/rl-env-case-studies/reasoning-gym.pdf">Class slides</a> &middot; <a href="05-atlas-agentic-rl-environments.html">Plain-language walkthrough (Paper Atlas)</a> &middot; <a href="02-study-references.html">Educative sections</a></div><section class="warmup"><div class="wtag">100-level warm-up: read this first</div><h3>100-level warm-up: a machine that makes practice problems, and grades them</h3>
+<p><strong>The problem in one story.</strong> A coach trains a chess player with a fixed book of 500 puzzles. After a few passes the player knows every answer by heart. The book score goes up, but the chess does not get better. Now swap the book for a machine. You turn a dial ("3 pieces", "8 pieces"), press a button, and get a puzzle nobody has seen. The machine also computes the answer key itself. The player cannot memorise, you can keep the puzzles just hard enough, and no human writes anything. Reasoning Gym is that machine for language models.</p>
+<p><strong>Words you need first.</strong>
+- <strong>generator</strong> = a small program that makes one kind of problem (it makes "count the legs" questions).
+- <strong>config</strong> = the settings for a generator (at most 2 kinds of animal, or up to 20).
+- <strong>seed</strong> = a number that fixes the random choices (same seed, same problem).
+- <strong>verifier</strong> = code that checks a reply and returns a score from 0 to 1 (<code>score_answer</code>).
+- <strong>RLVR</strong> = reinforcement learning where the reward comes from a verifier, not a human.
+- <strong>rollout</strong> = one full reply the model writes for one prompt.
+- <strong>group</strong> = the G rollouts sampled for the same prompt (here G = 8).
+- <strong>curriculum</strong> = start easy and move to harder levels as the model improves.
+- <strong>pass@k</strong> = the chance that at least one of k tries is right.</p>
+<p><strong>The idea in small steps.</strong>
+1. <strong>Write a program, not a dataset.</strong> A generator takes (config, seed) and returns a question, an answer and some metadata. Why: you never run out of problems, and new seeds give unseen ones. Example: 3 sea slugs, 12 deer, 2 giraffes, 11 elephants gives $0+48+8+44=100$ legs.
+2. <strong>The answer is computed by the same code.</strong> So the label is correct by construction. Why: scraped data has wrong labels, and generated data does not (unless the generator has a bug).
+3. <strong>Add a verifier.</strong> <code>score_answer</code> returns a number in $[0,1]$. Many problems have several right answers (any legal Sudoku fill), so the verifier checks the property instead of comparing strings. Why: that makes it hard to earn reward by copying a surface form.
+4. <strong>Turn the difficulty dial.</strong> Easy: 3 dogs and 1 wasp. Hard: 17 kinds of animals, counts up to 41. Same code, different config. Why: a benchmark that is solved can be made harder, and a model that is lost can be given easier problems.
+5. <strong>Reward = accuracy + a small format bonus.</strong> In the paper the reward is $R = 1.0\cdot\text{accuracy} + 0.2\cdot\text{format}$, so it ranges from 0 to 1.2. Why: the bonus teaches the model quickly to put its answer in the expected tags. Example: correct and tagged gives 1.2, wrong but tagged gives 0.2.
+6. <strong>GRPO learns only when a group disagrees.</strong> If all 8 rollouts get the same reward, every advantage is 0 and that prompt teaches nothing. With success chance $p$ per rollout, the chance of such a useless group is $p^8+(1-p)^8$. At $p=0.5$ that is 0.008. At $p=0.05$ it is 0.663. Why this matters: problems that are far too hard waste most of the compute, so difficulty control is a requirement.
+7. <strong>Use a curriculum.</strong> Start at the easiest level and promote when accuracy is above 70% over 20 steps. Why: it keeps the model in the zone where groups disagree. Example from the paper: Spell Backwards at word length 4 scored 30.00 without curriculum and 70.67 with it.</p>
+<p>What the paper found (a 3B model, GRPO): puzzle training helped within a category, across categories, and on external tests such as MATH (48.5 to 58.2). Some of that may be learning the answer format, so treat the transfer story with care. Even strong reasoning models drop a lot from easy to hard configs (o3-mini loses 71.9 points on code), so their skill is partly template-like.</p>
+<p><strong>Picture it.</strong></p>
+<p><svg viewBox="0 0 760 210" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="14">
+<defs><marker id="w50" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+<rect x="10" y="40" width="150" height="70" rx="8" fill="#e7ecff" stroke="#3b5bdb"/><text x="85" y="68" text-anchor="middle">Generator</text><text x="85" y="90" text-anchor="middle">config + seed</text>
+<rect x="215" y="40" width="150" height="70" rx="8" fill="#fff4e0" stroke="#e8890c"/><text x="290" y="68" text-anchor="middle">Question +</text><text x="290" y="90" text-anchor="middle">hidden answer</text>
+<rect x="420" y="40" width="150" height="70" rx="8" fill="#e6f7ea" stroke="#2b8a3e"/><text x="495" y="68" text-anchor="middle">Model writes</text><text x="495" y="90" text-anchor="middle">8 replies</text>
+<rect x="615" y="40" width="135" height="70" rx="8" fill="#ffe3e3" stroke="#c92a2a"/><text x="682" y="68" text-anchor="middle">Verifier</text><text x="682" y="90" text-anchor="middle">score 0 to 1</text>
+<line x1="160" y1="75" x2="213" y2="75" stroke="#333" stroke-width="2" marker-end="url(#w50)"/>
+<line x1="365" y1="75" x2="418" y2="75" stroke="#333" stroke-width="2" marker-end="url(#w50)"/>
+<line x1="570" y1="75" x2="613" y2="75" stroke="#333" stroke-width="2" marker-end="url(#w50)"/>
+<path d="M682,110 L682,170 L85,170 L85,114" fill="none" stroke="#333" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#w50)"/>
+<text x="380" y="190" text-anchor="middle" font-size="13">reward drives the GRPO update; the curriculum then raises the difficulty</text>
+</svg></p>
+<p><strong>Try it yourself.</strong> First see how often a group gives no signal, then see how extra tries raise the chance of a hit.</p>
+<div class="widget" data-w="zero-signal"></div>
+
+<p>What to try: set the group size to 8 and slide the success rate from 0.02 up to 0.5 and back to 0.95. The wasted fraction is high at both ends and lowest near 0.5. That is why the curriculum aims at problems the model solves about 20% to 60% of the time.</p>
+<div class="widget" data-w="passk"></div>
+
+<p>What to try: set the single-try success rate to 0.3 and raise k. Pass@k climbs quickly. Remember this assumes independent tries, which is a simplification.</p>
+<p><strong>Check yourself.</strong></p>
+<ol>
+<li>Why is a generated answer key correct "by construction"?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>The same program that writes the question computes the answer, so there is no human labelling error. It can still be wrong if the generator has a bug.</p>
+</details>
+<ol start="2">
+<li>What if a task is so hard that the model's success chance is 0.02 per rollout?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>Most groups of 8 are all wrong, so all advantages are 0 and the prompt gives no learning signal ($P_\text{zero}=0.851$). The format bonus is then the main thing that still moves the model. A curriculum fixes this by starting easier.</p>
+</details>
+<ol start="3">
+<li>A group of 8 has rewards 1.2, 1.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2. What is the group mean?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>The sum is $2.4+1.2=3.6$, and $3.6/8=0.45$.</p>
+</details>
+<p><strong>Where to go next.</strong> In the deep chapter, read "Intuition first" (the leg-counting example), then "The math, step by step" Step 2 (how infinite is the data) and Step 5 (zero-signal probability). Then read the curriculum Table 5 discussion. Caution: the partial-credit grader table and the 105-task count come from slides only and are unverified, so rely on the paper's numbers.</p></section><div class="deeptag">Deep chapter starts here: the full math and the paper details</div>
+<blockquote>
+<p><strong>One-line idea.</strong> Don't store a dataset, write a program that produces one. More than 100 generators each take a config and a seed and return a fresh reasoning problem, and each comes with a code verifier (<code>score_answer</code>) and difficulty knobs. RLVR then gets unlimited, checkable, tunable training data, and evaluation gets a benchmark you can make harder.</p>
+<p><strong>Citation.</strong> Zafir Stojanovski, Oliver Stanley, Joe Sharratt, Richard Jones, Abdulhakeem Adefioye, Jean Kaddour, Andreas Köpf. <em>REASONING GYM: Reasoning Environments for Reinforcement Learning with Verifiable Rewards.</em> NeurIPS 2025, Datasets and Benchmarks Track (spotlight). arXiv:2505.24760 (v2, 20 Oct 2025). Code: github.com/open-thought/reasoning-gym, <code>pip install reasoning-gym</code>.</p>
+<p><strong>Where it sits.</strong> DeepSeekMath and DeepSeek-R1 showed that GRPO against a rule-based checker (RLVR) can teach reasoning. They left one question unanswered: where do you get <em>enough</em> checkable questions, at the <em>right difficulty</em>, that the model has not already memorised? Human-written QA sets are expensive, scraped data is noisy, and fixed benchmarks saturate and leak. Reasoning Gym's answer is to generate the data. It is the simplest kind of RL environment: one turn, no tools, no state. That simplicity is what the later agentic environment case studies (ReTool, SWE-Gym, ART-E and the rest of the agentic RL environments atlas) build on. They add tools, state and multiple turns.</p>
+</blockquote>
+<hr />
+<h2>Intuition first</h2>
+<h3>The story</h3>
+<p>Suppose you coach a chess player using a fixed book of 500 puzzles. After a few passes they know the answers by heart. The score in the book goes up, but their chess does not improve. Now replace the book with a machine. You turn a dial ("3 pieces", "8 pieces", "mate in 4"), press a button, and get a puzzle nobody has seen before, plus an answer key the machine computed itself. The player can't memorise anything. You can keep the puzzles just hard enough. And you never pay a human to write a puzzle.</p>
+<p>Reasoning Gym is that machine for LLM reasoning. Each <strong>generator</strong> is a small Python class. Given <code>(config, seed)</code> it:</p>
+<ol>
+<li>samples a problem from a parameterised distribution (for example "count legs of 3 to 10 kinds of animals, 1 to 15 of each"),</li>
+<li>computes the ground truth with ordinary code (it knows how many legs a deer has),</li>
+<li>formats a natural-language question and returns <code>{"question", "answer", "metadata"}</code>.</li>
+</ol>
+<p>A matching <strong>verifier</strong> <code>score_answer(answer, entry)</code> returns a score in $[0,1]$. Training a model on this is RLVR: the reward is the verifier output plus a small format bonus, and GRPO does the rest (see the RL/RLHF/RLVR/GRPO chapter).</p>
+<p>The slides list four problems with fixed datasets, and each maps to a feature of Reasoning Gym:</p>
+<table>
+<thead>
+<tr>
+<th>Problem with fixed data</th>
+<th>Reasoning Gym's fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Cost</strong>: human QA pairs are expensive</td>
+<td>Code writes the questions and computes the answers</td>
+</tr>
+<tr>
+<td><strong>Quality</strong>: scraped data is unreliable</td>
+<td>The answer comes from the same program that built the question, so it is correct by construction</td>
+</tr>
+<tr>
+<td><strong>Memorisation</strong>: the model learns answers, not the method</td>
+<td>Large instance spaces and fresh seeds</td>
+</tr>
+<tr>
+<td><strong>Saturation</strong>: a benchmark stops showing progress</td>
+<td>Turn the difficulty dial up</td>
+</tr>
+</tbody>
+</table>
+<h3>A motivating toy example</h3>
+<p><code>leg_counting</code> (an Arithmetic task, from the slides):</p>
+<blockquote>
+<p><em>How many legs are there in total if you have 3 sea slugs, 12 deers, 2 giraffes, 11 elephants?</em>  Answer: <strong>100</strong></p>
+</blockquote>
+<p>The generator computes $3\cdot0+12\cdot4+2\cdot4+11\cdot4=0+48+8+44=100$ (checked in code). The <strong>easy</strong> config (<code>max_animals=2, max_instances=3</code>) gives "3 dogs, 1 wasp". The <strong>hard</strong> config (<code>max_animals=20, max_instances=50</code>) gives 17 kinds of animal with counts up to 41. It is the same code with different settings. That is the "difficulty dial".</p>
+<p>Now the grader. The slides show this table for the true answer <code>100</code> (the paper gives no partial-credit values; the library's default <code>score_answer</code> produces exactly these, see Errata E3):</p>
+<table>
+<thead>
+<tr>
+<th>Model reply</th>
+<th>Score</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"100"</code></td>
+<td>1.0</td>
+</tr>
+<tr>
+<td><code>" 100"</code></td>
+<td>0.75</td>
+</tr>
+<tr>
+<td><code>"100 legs"</code></td>
+<td>0.375</td>
+</tr>
+<tr>
+<td><code>"The answer is 100"</code></td>
+<td>0.18</td>
+</tr>
+<tr>
+<td><code>"101"</code></td>
+<td>0.0</td>
+</tr>
+</tbody>
+</table>
+<p>Even one extra space lowers the score. Every number in this table fits one rule (worked out in the math section): when the reply <em>contains</em> the right answer, the score is $|\text{answer}|/|\text{reply}|$. So in practice you <strong>extract the final answer before scoring</strong>, for example from <code>&lt;answer&gt;...&lt;/answer&gt;</code> tags.</p>
+<hr />
+<h2>Visual map</h2>
+<h3>1. Reasoning Gym as an RL environment (slides, "five-part environment" view)</h3>
+<p><svg viewBox="0 0 860 380" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="13">
+  <defs>
+    <marker id="a1" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#444"/></marker>
+  </defs>
+  <rect x="20" y="30" width="200" height="110" rx="10" fill="#e8f0fe" stroke="#3b6fd8"/>
+  <text x="120" y="55" text-anchor="middle" font-weight="bold">Task set</text>
+  <text x="120" y="78" text-anchor="middle">generator class</text>
+  <text x="120" y="98" text-anchor="middle">+ config (difficulty knobs)</text>
+  <text x="120" y="118" text-anchor="middle">+ seed</text>
+  <rect x="300" y="30" width="220" height="110" rx="10" fill="#fff4e0" stroke="#d88a1b"/>
+  <text x="410" y="55" text-anchor="middle" font-weight="bold">Entry</text>
+  <text x="410" y="78" text-anchor="middle">question (text prompt)</text>
+  <text x="410" y="98" text-anchor="middle">answer (computed by code)</text>
+  <text x="410" y="118" text-anchor="middle">metadata (source, params)</text>
+  <rect x="600" y="30" width="230" height="110" rx="10" fill="#eaf7ea" stroke="#2f9e44"/>
+  <text x="715" y="55" text-anchor="middle" font-weight="bold">Policy (LLM)</text>
+  <text x="715" y="78" text-anchor="middle">one prompt, one reply</text>
+  <text x="715" y="98" text-anchor="middle">think ... answer ...</text>
+  <text x="715" y="118" text-anchor="middle">harness: none, state: none</text>
+  <line x1="220" y1="85" x2="296" y2="85" stroke="#444" stroke-width="2" marker-end="url(#a1)"/>
+  <text x="258" y="75" text-anchor="middle" font-size="12">sample</text>
+  <line x1="520" y1="85" x2="596" y2="85" stroke="#444" stroke-width="2" marker-end="url(#a1)"/>
+  <text x="558" y="75" text-anchor="middle" font-size="12">prompt</text>
+  <rect x="440" y="210" width="260" height="100" rx="10" fill="#fde8e8" stroke="#c92a2a"/>
+  <text x="570" y="235" text-anchor="middle" font-weight="bold">Grader</text>
+  <text x="570" y="258" text-anchor="middle">score_answer(answer, entry)</text>
+  <text x="570" y="278" text-anchor="middle">accuracy in [0,1]</text>
+  <text x="570" y="298" text-anchor="middle">+ 0.2 x format bonus (training)</text>
+  <line x1="715" y1="140" x2="640" y2="206" stroke="#444" stroke-width="2" marker-end="url(#a1)"/>
+  <text x="712" y="180" font-size="12">reply</text>
+  <line x1="440" y1="260" x2="330" y2="260" stroke="#444" stroke-width="2" marker-end="url(#a1)"/>
+  <rect x="100" y="215" width="226" height="90" rx="10" fill="#f3f0ff" stroke="#7048e8"/>
+  <text x="213" y="240" text-anchor="middle" font-weight="bold">GRPO update (verl)</text>
+  <text x="213" y="262" text-anchor="middle">8 rollouts per prompt</text>
+  <text x="213" y="282" text-anchor="middle">group-relative advantage</text>
+  <text x="385" y="250" text-anchor="middle" font-size="12">reward</text>
+  <line x1="120" y1="215" x2="120" y2="144" stroke="#444" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#a1)"/>
+  <text x="128" y="185" font-size="12">curriculum: raise level</text>
+  <text x="128" y="200" font-size="12">if acc above 70%</text>
+  <text x="430" y="355" text-anchor="middle" font-size="12">Reset = new seed. Episode = one turn. Reward = verifier, so no learned reward model is needed.</text>
+</svg></p>
+<h3>2. The three kinds of parameters, and the difficulty dial</h3>
+<p><svg viewBox="0 0 860 300" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="13">
+  <defs>
+    <marker id="a2" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#444"/></marker>
+  </defs>
+  <rect x="20" y="20" width="250" height="120" rx="10" fill="#fde8e8" stroke="#c92a2a"/>
+  <text x="145" y="45" text-anchor="middle" font-weight="bold">Difficulty parameters</text>
+  <text x="145" y="68" text-anchor="middle">change how hard it is</text>
+  <text x="145" y="90" text-anchor="middle">graph nodes, polynomial degree,</text>
+  <text x="145" y="110" text-anchor="middle">word length, empty cells</text>
+  <rect x="305" y="20" width="250" height="120" rx="10" fill="#fff4e0" stroke="#d88a1b"/>
+  <text x="430" y="45" text-anchor="middle" font-weight="bold">Structural parameters</text>
+  <text x="430" y="68" text-anchor="middle">change what kind of problem</text>
+  <text x="430" y="90" text-anchor="middle">dimensionality, constraint type,</text>
+  <text x="430" y="110" text-anchor="middle">proof depth</text>
+  <rect x="590" y="20" width="250" height="120" rx="10" fill="#eaf7ea" stroke="#2f9e44"/>
+  <text x="715" y="45" text-anchor="middle" font-weight="bold">Stylistic parameters</text>
+  <text x="715" y="68" text-anchor="middle">change surface form only</text>
+  <text x="715" y="90" text-anchor="middle">variable names, number format,</text>
+  <text x="715" y="110" text-anchor="middle">framing (sage/fool vs knight)</text>
+  <line x1="60" y1="210" x2="800" y2="210" stroke="#444" stroke-width="3" marker-end="url(#a2)"/>
+  <circle cx="120" cy="210" r="8" fill="#2f9e44"/>
+  <circle cx="440" cy="210" r="8" fill="#d88a1b"/>
+  <circle cx="760" cy="210" r="8" fill="#c92a2a"/>
+  <text x="120" y="240" text-anchor="middle">easy: max_animals=2</text>
+  <text x="120" y="258" text-anchor="middle">"3 dogs, 1 wasp"</text>
+  <text x="440" y="240" text-anchor="middle">learning zone</text>
+  <text x="440" y="258" text-anchor="middle">pass rate about 20-60%</text>
+  <text x="760" y="240" text-anchor="middle">hard: max_animals=20</text>
+  <text x="760" y="258" text-anchor="middle">17 kinds, counts to 41</text>
+  <text x="430" y="290" text-anchor="middle" font-size="12">Same generator, same verifier: only the config changes (leg_counting, course slides)</text>
+</svg></p>
+<h3>3. The experiment map (Secs. 3-5)</h3>
+<p><svg viewBox="0 0 860 330" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="13">
+  <defs>
+    <marker id="a3" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#444"/></marker>
+  </defs>
+  <rect x="20" y="20" width="250" height="130" rx="10" fill="#e8f0fe" stroke="#3b6fd8"/>
+  <text x="145" y="45" text-anchor="middle" font-weight="bold">Sec. 3 Evaluate (zero-shot)</text>
+  <text x="145" y="68" text-anchor="middle">frontier + open models</text>
+  <text x="145" y="88" text-anchor="middle">easy vs hard configs</text>
+  <text x="145" y="108" text-anchor="middle">o3-mini 63.5% (hard avg)</text>
+  <text x="145" y="128" text-anchor="middle">difficulty cliff: code -71.9</text>
+  <rect x="305" y="20" width="250" height="290" rx="10" fill="#f3f0ff" stroke="#7048e8"/>
+  <text x="430" y="45" text-anchor="middle" font-weight="bold">Sec. 4 Train (GRPO, verl)</text>
+  <text x="430" y="66" text-anchor="middle">Qwen2.5-3B-Instruct</text>
+  <text x="430" y="96" text-anchor="middle" font-weight="bold">4.1 intra-domain</text>
+  <text x="430" y="116" text-anchor="middle">train category X, test held-out X</text>
+  <text x="430" y="136" text-anchor="middle">algebra 5.0 to 16.7</text>
+  <text x="430" y="166" text-anchor="middle" font-weight="bold">4.2 cross-domain</text>
+  <text x="430" y="186" text-anchor="middle">train X, test Y</text>
+  <text x="430" y="206" text-anchor="middle">algorithmic to algebra +29.1</text>
+  <text x="430" y="236" text-anchor="middle" font-weight="bold">4.3 external</text>
+  <text x="430" y="256" text-anchor="middle">MATH 48.5 to 58.2</text>
+  <text x="430" y="276" text-anchor="middle">BBH 8.68 to 16.34, GSM8K +0.5</text>
+  <text x="430" y="296" text-anchor="middle">MMLU-Pro subjects up</text>
+  <rect x="590" y="20" width="250" height="130" rx="10" fill="#eaf7ea" stroke="#2f9e44"/>
+  <text x="715" y="45" text-anchor="middle" font-weight="bold">Sec. 5 Curriculum</text>
+  <text x="715" y="68" text-anchor="middle">start easiest level</text>
+  <text x="715" y="88" text-anchor="middle">promote if acc above 70%</text>
+  <text x="715" y="108" text-anchor="middle">over 20 steps</text>
+  <text x="715" y="128" text-anchor="middle">beats uniform mixture</text>
+  <line x1="270" y1="85" x2="301" y2="85" stroke="#444" stroke-width="2" marker-end="url(#a3)"/>
+  <line x1="555" y1="85" x2="586" y2="85" stroke="#444" stroke-width="2" marker-end="url(#a3)"/>
+  <rect x="20" y="180" width="250" height="130" rx="10" fill="#fde8e8" stroke="#c92a2a"/>
+  <text x="145" y="205" text-anchor="middle" font-weight="bold">Sec. 7 Limits</text>
+  <text x="145" y="228" text-anchor="middle">unstructured / creative domains</text>
+  <text x="145" y="248" text-anchor="middle">verifier misses quality</text>
+  <text x="145" y="268" text-anchor="middle">single-turn, text-only</text>
+  <text x="145" y="288" text-anchor="middle">uniform i.i.d. task mixing</text>
+  <rect x="590" y="180" width="250" height="130" rx="10" fill="#fff4e0" stroke="#d88a1b"/>
+  <text x="715" y="205" text-anchor="middle" font-weight="bold">Budget</text>
+  <text x="715" y="228" text-anchor="middle">about 1,500 A6000 GPU-hours</text>
+  <text x="715" y="248" text-anchor="middle">4 x A6000 node (Runpod)</text>
+  <text x="715" y="268" text-anchor="middle">3 runs, 50 eval problems</text>
+  <text x="715" y="288" text-anchor="middle">reward = acc 1.0 + format 0.2</text>
+</svg></p>
+<hr />
+<h2>The math, step by step</h2>
+<p>The paper itself has <strong>no equations</strong>: its checklist says "No theoretical results". Everything below is the analytical model an examiner can ask you to build around it. Each step says which parts are stated by the paper or slides and which parts are our own derivation. Every number was computed in Python.</p>
+<h3>Step 0: notation</h3>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+<th>Shape / type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$g$</td>
+<td>a generator (e.g. <code>leg_counting</code>)</td>
+<td>Python class</td>
+</tr>
+<tr>
+<td>$c$</td>
+<td>a config (difficulty, structural and stylistic params)</td>
+<td>dict</td>
+</tr>
+<tr>
+<td>$s$</td>
+<td>a seed; <code>random.Random(seed + idx)</code> in the slides' custom-task code</td>
+<td>integer</td>
+</tr>
+<tr>
+<td>$x=(q,a^\star,m)$</td>
+<td>entry: question, gold answer, metadata</td>
+<td>strings + dict</td>
+</tr>
+<tr>
+<td>$\mathcal X_c$</td>
+<td>set of distinct instances config $c$ can produce</td>
+<td>finite set, size $M$</td>
+</tr>
+<tr>
+<td>$y$</td>
+<td>model reply (after answer extraction)</td>
+<td>string</td>
+</tr>
+<tr>
+<td>$v(y,x)\in[0,1]$</td>
+<td>verifier score, <code>score_answer</code></td>
+<td>scalar</td>
+</tr>
+<tr>
+<td>$f(y)\in\{0,1\}$</td>
+<td>format check (<code>&lt;think&gt;</code>/<code>&lt;answer&gt;</code> tags)</td>
+<td>scalar</td>
+</tr>
+<tr>
+<td>$R$</td>
+<td>training reward</td>
+<td>scalar in $[0,1.2]$</td>
+</tr>
+<tr>
+<td>$\ell$</td>
+<td>difficulty level of a curriculum</td>
+<td>integer</td>
+</tr>
+<tr>
+<td>$p_\ell$</td>
+<td>model's success probability at level $\ell$</td>
+<td>scalar</td>
+</tr>
+<tr>
+<td>$G$</td>
+<td>GRPO group size (verl <code>rollout.n</code> = 8)</td>
+<td>integer</td>
+</tr>
+</tbody>
+</table>
+<h3>Step 1: generation is a deterministic function of the seed</h3>
+<p>$$
+x = g(c, s), \qquad a^\star = \text{solve}_g(q)
+$$</p>
+<p>Same $(g,c,s)$ gives the same $x$. The same seed always gives the same tasks (each item $i$ is generated from <code>Random(seed + i)</code>; Errata E4), which is what makes runs reproducible. A new seed is the environment <strong>reset</strong>. Because $a^\star$ is computed by the code that built $q$, the label noise that comes with scraped data is zero by construction (principle P1, "algorithmic verifiability"). It is zero only up to bugs in the generator, which is a real but different failure mode.</p>
+<p>Composite datasets mix generators with weights $w_g$. Each item is drawn from generator $g$ with probability $\pi_g = w_g/\sum_h w_h$, and its metadata stores <code>source_dataset</code> so the right verifier scores it. In the slides' example, <code>leg_counting</code> has weight 2 and <code>basic_arithmetic</code> weight 1, so $\pi=(2/3,1/3)$. With 6 items the expected count is $6\cdot 2/3 = 4$ leg-counting tasks, as in the slides' "4 and 2". The library draws each item's generator independently (from a per-item seeded RNG), so getting exactly 4 has probability $\binom64(2/3)^4(1/3)^2 = 0.329$: the slide shows one realisation, not a guaranteed split (Errata E5).</p>
+<h3>Step 2: how "infinite" is the data? Distinct instances and collisions</h3>
+<p>The paper says procedural generation "eliminates memorization concerns by ensuring that no two generated instances are identical" (Sec. 1). That is a claim about the size $M=|\mathcal X_c|$ of the instance space. Draw $N$ instances uniformly with replacement.</p>
+<p><strong>Expected number of distinct instances.</strong> Write $D=\sum_{u\in\mathcal X_c}\mathbb 1[u\text{ drawn at least once}]$. By linearity of expectation,</p>
+<p>$$
+\mathbb E[D] = M\left(1-\left(1-\tfrac1M\right)^N\right).
+$$</p>
+<p><strong>Probability of at least one duplicate</strong> (birthday bound). $P(\text{no dup})=\prod_{i=0}^{N-1}(1-i/M)\approx \exp\!\big(-\sum i/M\big)$, so</p>
+<p>$$
+P(\text{dup}) \approx 1-\exp\!\left(-\frac{N(N-1)}{2M}\right).
+$$</p>
+<p><strong>Train/test overlap.</strong> A fixed held-out item appears in a training set of $N$ draws with probability $1-(1-1/M)^N\approx 1-e^{-N/M}$.</p>
+<p>Worked numbers. Training uses <code>dataset_size: 20000</code> from the verl config in Appendix A.6; the eval sets have 50 items.</p>
+<table>
+<thead>
+<tr>
+<th>Config</th>
+<th>$M$</th>
+<th>$N$</th>
+<th>$\mathbb E[D]$</th>
+<th>distinct fraction</th>
+<th>$P(\text{dup})$</th>
+<th>$P(\text{test item seen})$ at $N=20000$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>prime_factorization</code> easy, value in 2..1000</td>
+<td>999</td>
+<td>50</td>
+<td>48.8</td>
+<td>0.976</td>
+<td>0.707</td>
+<td></td>
+</tr>
+<tr>
+<td>same</td>
+<td>999</td>
+<td>20000</td>
+<td>999</td>
+<td><strong>0.050</strong></td>
+<td>1.0</td>
+<td><strong>1.000</strong></td>
+</tr>
+<tr>
+<td><code>prime_factorization</code> hard, 1000..5000</td>
+<td>4001</td>
+<td>20000</td>
+<td>3974</td>
+<td>0.199</td>
+<td>1.0</td>
+<td>0.993</td>
+</tr>
+<tr>
+<td><code>spiral_matrix</code> 3x3, digits 0-9</td>
+<td>$10^9$</td>
+<td>20000</td>
+<td>19999.8</td>
+<td>1.000</td>
+<td>0.181</td>
+<td>$2\times10^{-5}$</td>
+</tr>
+<tr>
+<td><code>mini_sudoku</code>, 12 blanks (upper bound $288\binom{16}{12}$)</td>
+<td>524,160</td>
+<td>20000</td>
+<td>19623</td>
+<td>0.981</td>
+<td>1.0</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>What this proves.</strong> "No two instances identical" holds only when $M\gg N^2$ (for 50% duplicate risk at $M=10^9$ you need $N\approx\sqrt{2M\ln2}=37{,}233$). For small-range generators (prime factorisation of numbers up to 1000), a training run sees <strong>every</strong> instance about 20 times, and the held-out set is almost certainly in the training set. Memorisation is still <em>possible</em> there. What stops it from mattering is that the test can be moved: raise the range and the old memorised answers are useless. So the real anti-contamination property is the <strong>adjustable</strong> distribution (P2 "large solution spaces" plus P3 "parametric difficulty"). Infinite instances are not the reason.</p>
+<h3>Step 3: the verifier and the partial-credit rule</h3>
+<p>From the slides' table, every non-zero score equals $|a^\star|/|y|$ when $a^\star$ is a substring of $y$:</p>
+<p>$$
+v(y,x)=\begin{cases}1 &amp; y=a^\star\\[2pt] \dfrac{|a^\star|}{|y|} &amp; a^\star\subset y\\[2pt] 0&amp;\text{otherwise}\end{cases}
+\qquad
+\frac{3}{3}=1,\ \frac34=0.75,\ \frac38=0.375,\ \frac{3}{17}=0.176\approx0.18 .
+$$</p>
+<p>This rule is the library's default <code>score_answer</code> (exact match 1.0, else $|a^\star|/|y|$ if $a^\star$ is a substring of $y$, else 0; Errata E3). Many tasks override it with custom verifiers:
+- <strong>Set-valued answers.</strong> Knights-and-knaves accepts either order of names. Countdown and <code>puzzle24</code> parse and evaluate the submitted expression and check the numbers used, so any valid expression that reaches the target scores; malformed answers get a token 0.01.
+- <strong>Numeric tolerance.</strong> Geometry answers are "rounded to 3 decimal places".
+- <strong>Simulation.</strong> Rush Hour, Rubik's cube and Sokoban accept <em>any</em> valid move sequence. The verifier replays it, so many answers are right (P2, large solution spaces).</p>
+<p><strong>Hackability.</strong> Under the length-ratio rule, a reply that lists many numbers, "99 100 101", gets $3/11=0.27$ whenever the gold answer is among them. Repeating the answer, "100 100", gets $3/7=0.43$ for no extra understanding. This is why you extract the final answer before scoring, and why the partial credit is <em>small</em> compared with an exact hit.</p>
+<h3>Step 4: the training reward (Sec. 4, Fig. 5 caption, App. A.6)</h3>
+<p>$$
+R(y,x)=\underbrace{1.0\cdot v(y,x)}_{\text{accuracy}} + \underbrace{0.2\cdot f(y)}_{\text{format}} \in[0,\,1.2].
+$$</p>
+<p>The Fig. 5 caption says the format reward is "worth 0.2, with an accuracy reward worth 1.0". The Arithmetic panel of Fig. 4 goes up to about 1.2, which fits a model that is almost always right and well formatted. The App. A.6 config also lists a <code>length</code> secondary reward with scaling 0.2. The repo's run configs differ: only some include <code>length</code> (Errata E7). <strong>The evaluation tables report only the accuracy part</strong>, as a percentage.</p>
+<table>
+<thead>
+<tr>
+<th>case</th>
+<th>$v$</th>
+<th>$f$</th>
+<th>$R$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>correct, well-formatted</td>
+<td>1</td>
+<td>1</td>
+<td>1.2</td>
+</tr>
+<tr>
+<td>wrong, well-formatted</td>
+<td>0</td>
+<td>1</td>
+<td>0.2</td>
+</tr>
+<tr>
+<td>correct, bad tags</td>
+<td>1</td>
+<td>0</td>
+<td>1.0</td>
+</tr>
+<tr>
+<td>partial "100 legs", tags OK</td>
+<td>0.375</td>
+<td>1</td>
+<td>0.575</td>
+</tr>
+</tbody>
+</table>
+<p><strong>GRPO arithmetic.</strong> Restating the result from the GRPO chapter: $\hat A_i=(R_i-\bar R)/\sigma_R$, computed within a group of $G$ rollouts. Take a group of 8 with rewards $[1.2,1.2,0.2,0.2,0.2,0.2,0,0.2]$ (two correct, five formatted wrong, one unformatted wrong). Then $\bar R=0.425$, $\sigma=0.452$, and the advantages are $[1.714, 1.714, -0.498\times5, -0.940]$. With accuracy only, $[1,1,0,\dots,0]$, the advantages are $[1.732,1.732,-0.577\times6]$. The format bonus does not change <em>which</em> replies are favoured among the formatted ones. It adds a second, separate gradient that pushes the unformatted reply down harder ($-0.94$ vs $-0.50$). That is why reward curves jump at the start of training (Fig. 4/5 captions): the format part is learned within a few steps.</p>
+<h3>Step 5: why difficulty matters for GRPO, the zero-signal probability</h3>
+<p>From the GRPO chapter: if all $G$ rewards are equal, every advantage is 0 and the prompt gives no policy gradient. With binary accuracy and success probability $p$ per rollout,</p>
+<p>$$
+P_{\text{zero}}(p)=p^G+(1-p)^G,\qquad G=8.
+$$</p>
+<table>
+<thead>
+<tr>
+<th>$p$</th>
+<th>0.02</th>
+<th>0.05</th>
+<th>0.1</th>
+<th>0.2</th>
+<th>0.3</th>
+<th>0.5</th>
+<th>0.7</th>
+<th>0.8</th>
+<th>0.9</th>
+<th>0.95</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$P_\text{zero}$</td>
+<td>0.851</td>
+<td>0.663</td>
+<td>0.431</td>
+<td>0.168</td>
+<td>0.058</td>
+<td>0.008</td>
+<td>0.058</td>
+<td>0.168</td>
+<td>0.431</td>
+<td>0.663</td>
+</tr>
+<tr>
+<td>$p(1-p)$ (reward variance)</td>
+<td>0.020</td>
+<td>0.048</td>
+<td>0.090</td>
+<td>0.160</td>
+<td>0.210</td>
+<td>0.250</td>
+<td>0.210</td>
+<td>0.160</td>
+<td>0.090</td>
+<td>0.048</td>
+</tr>
+</tbody>
+</table>
+<p>The function is symmetric around $p=\tfrac12$ and has its minimum there. The slides' in-class exercise ("find settings with a 20% to 60% pass rate ... where GRPO would learn the most") is exactly the region where $P_\text{zero}\le 0.17$ and the reward variance is at least 0.16. This is the quantitative reason why <strong>difficulty control is not a nicety but a requirement</strong> for RLVR: a fixed dataset that is too hard ($p\approx0.02$) wastes 85% of prompts.</p>
+<h3>Step 6: accuracy against difficulty, a compounding-error model</h3>
+<p>Model a task of difficulty $L$ as $L$ steps, each done correctly with independent probability $q$. Then</p>
+<p>$$
+p(L)=q^L \quad\Longleftrightarrow\quad \log p(L)=L\log q,
+$$</p>
+<p>a straight line on a log scale. Test it on Table 5, Spell Backwards with curriculum training, level = word length $L$:</p>
+<table>
+<thead>
+<tr>
+<th>$L$</th>
+<th>acc (%)</th>
+<th>implied per-letter $q=p^{1/L}$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4</td>
+<td>70.67</td>
+<td>0.917</td>
+</tr>
+<tr>
+<td>6</td>
+<td>30.00</td>
+<td>0.818</td>
+</tr>
+<tr>
+<td>8</td>
+<td>3.37</td>
+<td>0.655</td>
+</tr>
+<tr>
+<td>10</td>
+<td>0.01</td>
+<td>0.398</td>
+</tr>
+</tbody>
+</table>
+<p>$q$ is <strong>not</strong> constant. It falls as $L$ grows. A least-squares fit of $\log p$ on $L=4,6,8$ gives slope $-0.761$, meaning each extra letter multiplies accuracy by about $0.47$. A constant-$q$ model would predict a factor of 0.917. So per-step errors get <em>worse</em> with length. Possible reasons are tokenisation (a longer word splits into multi-letter tokens that must be reversed internally) and position tracking over longer spans. This is the "difficulty cliff" in small form: accuracy decays faster than exponentially in problem size. The paper's reading of this is "shallow competencies ... solution templates".</p>
+<p>A smoother alternative for curriculum design is a logistic (item-response) curve, $p_\ell=\sigma(a(\theta-\ell))$, where $\theta$ is model ability. Solving $p_\ell\ge 0.7$ gives $\ell\le\theta-\ln(0.7/0.3)/a=\theta-0.847/a$. So the "70% rule" keeps the model about $0.85/a$ levels below its 50% point. That is inside the learning zone of Step 5, but on the easy side of it.</p>
+<h3>Step 7: the curriculum schedule</h3>
+<p>The paper (Sec. 5): "starting with the easiest level and progressively increasing the difficulty when performance exceeds 70% over 20 training steps". The A.6 config exposes <code>last_k: 20</code>, <code>success_threshold: 0.70</code>, <code>failure_threshold: 0.10</code>, <code>update_steps: 30</code>. The failure threshold does let the level go <em>down</em>: the repo's trainer demotes a task when its success rate over the last $k$ samples falls below it, although the paper only describes promotion (Errata E6). As a rule:</p>
+<p>$$
+\ell_{t+1}=\begin{cases}\ell_t+1 &amp; \bar a_t=\frac1{20}\sum_{k=t-19}^{t} \text{acc}_k > 0.70\\ \ell_t &amp; \text{otherwise}\end{cases}
+$$</p>
+<p><strong>How noisy is the promotion test?</strong> With batch 32 prompts per step (A.6), a 20-step window has about $n=640$ scored prompts (rollouts within a group are correlated, so treat this as an optimistic count). Then $\text{sd}(\bar a)=\sqrt{p(1-p)/640}$ and</p>
+<table>
+<thead>
+<tr>
+<th>true $p$</th>
+<th>0.65</th>
+<th>0.68</th>
+<th>0.70</th>
+<th>0.72</th>
+<th>0.75</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sd</td>
+<td>0.019</td>
+<td>0.018</td>
+<td>0.018</td>
+<td>0.018</td>
+<td>0.017</td>
+</tr>
+<tr>
+<td>$P(\bar a>0.70)$</td>
+<td>0.004</td>
+<td>0.139</td>
+<td>0.5</td>
+<td>0.870</td>
+<td>0.998</td>
+</tr>
+</tbody>
+</table>
+<p>So the gate is sharp: a model at 65% almost never gets promoted early, and one at 75% almost always does.</p>
+<p><strong>Minimum time per level.</strong> Each promotion needs a full 20-step window, so $k$ promotions take at least $20k$ steps. Mini Sudoku has 4 levels (3 promotions) and reached the top level by step 72, so about $72/3=24$ steps per level, close to the 20-step minimum. Promotion was almost immediate each time. Count Primes never got off level 1 (accuracy never above 70%).</p>
+<p><strong>Why curriculum gives more signal (worked).</strong> Use the <em>baseline</em> Spell Backwards accuracies $(0.12,0.033,0,0)$ for $L=4,6,8,10$. Uniform sampling over the four levels gives $P_\text{zero}=\tfrac14(0.360+0.763+1+1)=0.781$. The curriculum's first level alone gives $0.360$. So at the start the curriculum turns about 2.9 times as many prompts into useful gradient ($0.64$ vs $0.22$).</p>
+<h3>Step 8: evaluation metrics and their standard errors</h3>
+<ul>
+<li><strong>Acc@3</strong> (Tables 1-2): accuracy averaged over three independent runs on the <em>same</em> 50 problems (Sec. 4.1). Since the 50 problems are fixed, the 3 runs reduce run-to-run noise but <strong>not</strong> item-sampling noise. That is still $\sqrt{p(1-p)/50}$: about 7.1 points at $p=0.5$ and 3.1 points at $p=0.05$.</li>
+<li><strong>External benchmarks</strong> (Table 3) give binomial standard errors. Check: GSM8K has 1,319 test items, and $\sqrt{0.762\cdot0.238/1319}=1.17\%$ matches the table's 1.17. For MATH the SE of 0.68 at $p=0.485$ implies $n\approx5{,}400$. That is close to the 5,000-item test set (the lm-eval harness version may differ; check paper).</li>
+<li><strong>Significance of a difference.</strong> $z=\Delta/\sqrt{\text{SE}_1^2+\text{SE}_2^2}$. GSM8K: $0.5/\sqrt{1.17^2+1.16^2}=0.30$ (not significant). MATH: $9.7/\sqrt{0.68^2+0.66^2}=10.2$. BBH: $7.66/\sqrt{0.30^2+0.40^2}=15.3$. The paired SE would be smaller still, but unpaired is the conservative bound.</li>
+<li><strong>Category averages.</strong> Fig. 3a scores are averages over tasks (macro-style averages over generators). The "22% gap" is $63.51-41.50=22.01$ points: o3-mini against the best non-reasoning model, Llama 4 Maverick.</li>
+</ul>
+<hr />
+<h2>Why it works: proofs &amp; intuitions</h2>
+<h3>W1. Why generators beat fixed datasets for RLVR (contamination, saturation, signal)</h3>
+<ol>
+<li><strong>Contamination.</strong> A fixed benchmark $B$ can leak into pre-training. Once $B$ is in the corpus, accuracy measures recall. A generator exposes the <em>data-generating process</em>, which the paper lists as its second difference from fixed benchmarks in Sec. 6. You can draw a fresh test set or move to a config region nobody has trained on. Step 2 adds the caveat: freshness is only guaranteed when $M\gg N$.</li>
+<li><strong>Saturation.</strong> A fixed set has a ceiling. With a dial, "100% on easy" becomes the cue to measure on hard. Fig. 2 shows that hard configs are far from saturated (rush hour, rubiks cube and maze are near 0-8% even for o3-mini and R1).</li>
+<li><strong>Signal.</strong> GRPO needs $p$ in the middle (Step 5). Only a tunable distribution can keep a <em>changing</em> model there. That is the argument for curriculum.</li>
+<li><strong>Cost and label noise.</strong> The answer is computed, so it is correct and free. This answers the "data scarcity" bottleneck in Sec. 1.</li>
+</ol>
+<h3>W2. Why "large solution spaces" (P2) reduces overfitting and reward hacking</h3>
+<p>If a generator produced only $M$ distinct items with $M$ small, a policy could store a lookup table. That would be reward hacking by memorisation. When $M$ is large and fresh items keep arriving, the only policy that keeps a high expected reward is one that computes the answer. Formally, expected reward is $\mathbb E_{x\sim\mathcal D_c}[v(\pi(x),x)]$. If almost every $x$ is new, no finite memorised table helps, so the optimum is the algorithm. Many valid answers (any legal Sudoku fill, any Rush Hour solution) also mean the verifier checks <em>properties</em>, not string equality. That makes it hard to get the reward by imitating surface form.</p>
+<h3>W3. Why reasoning models hold up better on hard configs</h3>
+<p>Fig. 3a: o3-mini 63.5, R1 59.5, Grok 3 Mini 55.1 against Maverick 41.5, Claude 3.5 Sonnet 40.3, Gemma 3 27B 20.3. The paper reads this as "RLVR unlocks a step change". In the compounding model (Step 6), a long chain of thought with self-checking raises the per-step reliability $q$. Because accuracy is $q^L$, a small rise in $q$ gives large gains at big $L$: $0.95^{20}=0.36$ while $0.90^{20}=0.12$. So reasoning models should beat non-reasoning ones by more on long-horizon tasks. Even so, Fig. 3b shows reasoning models with the <em>largest</em> absolute drops in some categories (o3-mini code $-71.9$). They start high on easy configs, so they have more to lose.</p>
+<h3>W4. Why transfer can happen, and why it can be negative</h3>
+<p>Algorithmic training raised algebra by $+29.1$ and geometry by $+22.3$ (Table 2). A plausible mechanism: the 32 algorithmic tasks drill exact multi-step procedures (careful arithmetic, state tracking, output formatting). Those primitives are used in algebra and geometry answers too. Part of the gain is also <em>format</em>: the base model may lose points by not giving a clean, extractable final answer, and RL fixes that across all domains. Negative cells (ARC $-2.3$ after algebra or games training) fit ARC needing grid perception that maths drills do not train. RL also sharpens the policy toward the training distribution. In the GRPO chapter's terms, it moves probability mass and may take it away from skills the training reward never touched.</p>
+<h3>W5. Why curriculum helps even at the levels it never trained on long</h3>
+<p>In Table 5, curriculum beats non-curriculum at <em>every</em> level, including the easy ones (Spell Backwards $L=4$: 70.67 vs 30.00). That may look odd, since the non-curriculum model saw easy items all through training. Step 5 explains it. Uniform sampling spends most prompts on unsolvable hard levels ($P_\text{zero}\approx1$), so it gets fewer useful gradients in total. The curriculum keeps $p$ near the learning zone, so more of its compute turns into learning. Its lower <em>final training</em> reward (Fig. 6) is not a contradiction: it is training only on the hardest level it has reached.</p>
+<h3>W6. Limiting cases</h3>
+<ul>
+<li>$q\to1$ (perfect per-step reliability): the difficulty cliff disappears and accuracy is flat in $L$.</li>
+<li>$M\to\infty$ (continuous parameters): duplicate probability goes to 0 and memorisation is impossible.</li>
+<li>$p\to0$ for every prompt: GRPO learns nothing from accuracy. Only the format bonus gives signal, which is why games training "plateaus early" (Fig. 5) and Count Primes never advanced.</li>
+<li>Format weight $\to$ large: the policy optimises tags over answers. The 0.2 weight keeps format at about a sixth of the maximum reward.</li>
+</ul>
+<hr />
+<h2>What the paper actually did</h2>
+<h3>Library (Sec. 2, App. A.1)</h3>
+<ul>
+<li><strong>Design principles.</strong> (P1) algorithmic verifiability, (P2) large solution spaces, (P3) parametric difficulty control.</li>
+<li><strong>Parameter types.</strong> Difficulty, structural, stylistic.</li>
+<li><strong>Task counts. The sources disagree, so know both:</strong></li>
+<li>The paper says "over 100" generators. Table 6 lists Algebra 6, Algorithms 32, Arithmetic 11, Cognition (+ARC) 14, Code 2, Games 18, Geometry 4, Graphs 6, Induction 2, Logic 7. Those add up to 102 entries, with <code>boxnet</code> listed under both Cognition and Games.</li>
+<li><strong>Paper:</strong> "over 100" generators; Table 6 lists 102 entries in 10 categories. <strong>Current library (and slide):</strong> 105 tasks in 12 groups: Algorithmic 34, Arithmetic 18, Games 17, Cognition 7, Logic 7, Algebra 6, Graphs 6, plus ARC 3, geometry 2, code 2, induction 2, probability 1 (sum 105); 102 of the 105 ship a curriculum (Errata E1). In Table 6, the ones marked without a curriculum are <code>gsm_symbolic</code>, <code>list_functions</code> and <code>acre</code>.</li>
+<li>The categorisation also shifts between them. Table 6 puts <code>complex_arithmetic</code> under Algebra in A.2 but under Arithmetic in the A.3/A.4 plots.</li>
+<li><strong>Examples (Fig. 1, A.2).</strong> Rubik's cube (Singmaster notation), Rush Hour, figlet fonts, binary matrix (distance to nearest 0), circuit logic, spiral matrix, arc_1d, prime factorisation, BF programs, mini Sudoku, orthocentre geometry, shortest path, ACRE blicket detection, knights and knaves.</li>
+<li><strong>API (checked against the repo).</strong> <code>rg.create_dataset(name, size, seed)</code>, <code>data.score_answer(answer=reply, entry=x)</code>, <code>create_curriculum(name)</code> with <code>increment_attr_level</code>, composite <code>DatasetSpec(name, weight, config)</code>. The repo has TRL, Unsloth (LoRA GRPO on one GPU), verifiers and verl examples, plus <code>eval/</code> and <code>GALLERY.md</code>.</li>
+</ul>
+<h3>Zero-shot evaluation (Sec. 3, Figs. 2, 3, 7, 8)</h3>
+<p>Hard-config average scores (Fig. 3a):</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Type</th>
+<th>Avg (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>o3-mini</td>
+<td>reasoning</td>
+<td><strong>63.51</strong></td>
+</tr>
+<tr>
+<td>DeepSeek-R1</td>
+<td>reasoning</td>
+<td>59.52</td>
+</tr>
+<tr>
+<td>Grok 3 Mini (beta)</td>
+<td>reasoning</td>
+<td>55.06</td>
+</tr>
+<tr>
+<td>Llama 4 Maverick</td>
+<td>general</td>
+<td>41.50</td>
+</tr>
+<tr>
+<td>QwQ-32B</td>
+<td>reasoning</td>
+<td>40.52</td>
+</tr>
+<tr>
+<td>Claude 3.5 Sonnet</td>
+<td>general</td>
+<td>40.33</td>
+</tr>
+<tr>
+<td>Llama 4 Scout</td>
+<td>general</td>
+<td>30.01</td>
+</tr>
+<tr>
+<td>Gemma 3 27B</td>
+<td>general</td>
+<td>20.26</td>
+</tr>
+</tbody>
+</table>
+<p>The assignment of the 41.50/40.52/40.33 bars is read from the extracted figure order. The text gives Maverick 41.5 and Claude 40.3 explicitly, so QwQ = 40.52 by elimination (check paper). The per-task heatmaps (Figs. 7/8) also include Mistral Small 3.1 24B, Llama 3.3 70B and, for hard configs, Llama 3.2 3B.</p>
+<ul>
+<li><strong>What it proves.</strong> There is a gap of about 22 points between the best reasoning and best non-reasoning model. Maths categories are relatively strong. Text-encoded visual-spatial tasks (cognition, games) stay under 50% even for the best models.</li>
+<li><strong>Examiner angle.</strong> QwQ-32B is a reasoning model but scores like non-reasoning ones. So "reasoning-trained" is not enough by itself, and model scale and quality matter too.</li>
+</ul>
+<p><strong>Difficulty cliff (Fig. 3b): easy minus hard, in points.</strong> Selected rows:</p>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>o3-mini</th>
+<th>R1</th>
+<th>Maverick</th>
+<th>QwQ</th>
+<th>Claude 3.5</th>
+<th>Scout</th>
+<th>Gemma 3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>code</td>
+<td><strong>-71.93</strong></td>
+<td>-61.82</td>
+<td>-24.67</td>
+<td>-21.50</td>
+<td>-37.20</td>
+<td>-4.17</td>
+<td>0.00</td>
+</tr>
+<tr>
+<td>graphs</td>
+<td>-33.80</td>
+<td>-29.60</td>
+<td>-30.00</td>
+<td>-45.40</td>
+<td>-29.00</td>
+<td>+6.40</td>
+<td>-16.40</td>
+</tr>
+<tr>
+<td>geometry</td>
+<td>-33.13</td>
+<td>-11.83</td>
+<td>-26.15</td>
+<td>-38.60</td>
+<td>-12.12</td>
+<td>-18.38</td>
+<td>-46.79</td>
+</tr>
+<tr>
+<td>algorithmic</td>
+<td>-25.57</td>
+<td>-27.85</td>
+<td>-31.65</td>
+<td>-36.28</td>
+<td>-27.52</td>
+<td>-21.27</td>
+<td>-8.80</td>
+</tr>
+<tr>
+<td>algebra</td>
+<td>-15.01</td>
+<td>-15.86</td>
+<td>-19.49</td>
+<td>-27.67</td>
+<td>-26.64</td>
+<td>-18.00</td>
+<td>-26.45</td>
+</tr>
+<tr>
+<td>induction</td>
+<td>-9.00</td>
+<td>-1.00</td>
+<td>-8.00</td>
+<td>-7.00</td>
+<td>-12.00</td>
+<td>-2.00</td>
+<td>0.00</td>
+</tr>
+<tr>
+<td>logic</td>
+<td>-2.93</td>
+<td>-5.49</td>
+<td>-20.20</td>
+<td>-22.70</td>
+<td>-12.15</td>
+<td>-10.93</td>
+<td>-18.16</td>
+</tr>
+</tbody>
+</table>
+<p>Column means over all 11 categories (our computation): o3-mini $-24.96$, R1 $-21.64$, Maverick $-21.28$, QwQ $-25.90$, Claude $-22.08$, Scout $-9.21$, Gemma $-13.99$. The weak models have <em>small</em> cliffs because they were already near 0 on easy configs: a floor effect, not robustness. The introduction's headline "algorithmic (28%), code (62%), graphs (30%)" uses the <strong>DeepSeek-R1</strong> column. Sec. 3.2 quotes o3-mini's $-71.9/-33.8/-33.1/-25.6$.</p>
+<ul>
+<li><strong>What it proves.</strong> Competence is shallow: templates break as size grows. The paper links this to concurrent work on RL reweighting rather than creating reasoning.</li>
+</ul>
+<h3>RLVR training setup (Sec. 4, App. A.6)</h3>
+<ul>
+<li><strong>Model.</strong> Qwen2.5-3B-Instruct for every training experiment. <strong>Algorithm:</strong> GRPO via verl (the RG-Math model used separate code under <code>qwen-math</code>).</li>
+<li><strong>Key config (A.6 example).</strong> <code>dataset_size</code> 20000 (procedural, so the parquet files are unused); max prompt 4096 and max response 2048 tokens; train batch 32; <code>rollout.n</code> 8; temperature 1.0; lr $10^{-6}$ constant; clip ratio 0.2; KL loss coefficient 0.001 (<code>low_var_kl</code>, the k3 estimator); entropy coefficient 0.001; 1 PPO epoch; 500 total steps; 4×A6000 with vLLM rollouts at TP=4. At 500 steps × 32 prompts = 16,000 prompts (0.8 of the 20,000-item dataset) × 8 rollouts = 128,000 sampled responses per run.</li>
+<li><strong>Reward.</strong> Accuracy 1.0 + format 0.2. The tables report accuracy only.</li>
+<li><strong>Compute.</strong> About 1,500 A6000 GPU-hours for all reported results, on rented Runpod GPUs. Three runs per experiment; eval on 50 problems.</li>
+</ul>
+<h3>4.1 Intra-domain transfer (Table 1, Acc@3)</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Algebra</th>
+<th>Algorithmic</th>
+<th>Arithmetic</th>
+<th>Cognition</th>
+<th>Games</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Baseline</td>
+<td>5.0</td>
+<td>52.3</td>
+<td>89.7</td>
+<td>40.3</td>
+<td>0.0</td>
+</tr>
+<tr>
+<td>RG-RLVR</td>
+<td>16.7 (+11.7)</td>
+<td>59.7 (+7.4)</td>
+<td>96.0 (+6.3)</td>
+<td>42.3 (+2.0)</td>
+<td>3.3 (+3.3)</td>
+</tr>
+</tbody>
+</table>
+<p>Mean gain is +6.1 points. Measured as <strong>relative error reduction</strong> $(\text{after}-\text{before})/(100-\text{before})$, arithmetic is the biggest (0.61): it removes 61% of the remaining errors. Algebra is 0.12 and games 0.03.
+- <strong>Proves.</strong> Training on some tasks of a category improves a held-out task of that category. Games goes from 0 to 3.3, a "bootstrapped" capability.
+- <strong>Caveat.</strong> 3.3% on 50 items over 3 runs is 5 correct out of 150 attempts. The SE is about 1.5 points (treating them as independent), and fewer than 2 distinct problems' worth of success per run. So it is weak evidence.
+- <strong>Arithmetic as a control.</strong> The base model is already strong there (ceiling), and the paper argues this shows the gains are "genuine learning rather than artifacts".</p>
+<h3>4.2 Cross-domain transfer (Table 2, Acc@3)</h3>
+<table>
+<thead>
+<tr>
+<th>Test ↓ / Trained on →</th>
+<th>Baseline</th>
+<th>RG-Algebra</th>
+<th>RG-Algorithmic</th>
+<th>RG-Logic</th>
+<th>RG-Games</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Algebra</td>
+<td>23.83</td>
+<td>—</td>
+<td><strong>52.89 (+29.1)</strong></td>
+<td>—</td>
+<td>45.61 (+21.8)</td>
+</tr>
+<tr>
+<td>Algorithmic</td>
+<td>13.49</td>
+<td>20.68 (+7.2)</td>
+<td>—</td>
+<td>16.43 (+2.9)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>ARC</td>
+<td>6.49</td>
+<td>4.18 (−2.3)</td>
+<td>—</td>
+<td>—</td>
+<td>4.26 (−2.2)</td>
+</tr>
+<tr>
+<td>Arithmetic</td>
+<td>29.56</td>
+<td>46.14 (+16.6)</td>
+<td>45.17 (+15.6)</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Cognition</td>
+<td>11.62</td>
+<td>—</td>
+<td>—</td>
+<td>24.94 (+13.3)</td>
+<td>24.71 (+13.1)</td>
+</tr>
+<tr>
+<td>Games</td>
+<td>8.40</td>
+<td>9.23 (+0.8)</td>
+<td>—</td>
+<td>7.64 (−0.8)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Geometry</td>
+<td>0.83</td>
+<td>—</td>
+<td>23.17 (+22.3)</td>
+<td>—</td>
+<td>6.83 (+6.0)</td>
+</tr>
+<tr>
+<td>Graphs</td>
+<td>19.81</td>
+<td>—</td>
+<td>—</td>
+<td>28.86 (+9.1)</td>
+<td>22.49 (+2.7)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Proves.</strong> Training on one category moves others. Geometry goes from 0.83 to 23.17 (×28) after algorithmic training.</li>
+<li><strong>Examiner angles.</strong>
+  1. The table is <strong>sparse</strong>: not every train/test pair was run. So "transfers broadly" rests on selected cells.
+  2. The baselines differ from Table 1 (algebra 23.83 vs 5.0), so different held-out tasks or configs were used (check paper).
+  3. Part of the transfer may be format learning: the base model scores 0.83 on geometry, which a format fix alone could move.
+  4. "Games plateaus early" in training (Fig. 5) yet games training transfers +21.8 to algebra. That fits the format/procedure explanation.</li>
+</ul>
+<h3>4.3 External benchmarks (Tables 3-4)</h3>
+<p>RG-Math: 800 GRPO steps on algebra + arithmetic + geometry. RG-Algorithmic: the Sec. 4.2 checkpoint. Evaluated with the LM Evaluation Harness.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>GSM8K (8-shot CoT)</th>
+<th>MATH (0-shot CoT)</th>
+<th>BBH (3-shot CoT)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Baseline</td>
+<td>76.2 ± 1.17</td>
+<td>48.5 ± 0.68</td>
+<td>8.68 ± 0.30</td>
+</tr>
+<tr>
+<td>RG-Math</td>
+<td>76.7 (+0.5) ± 1.16</td>
+<td><strong>58.2 (+9.7)</strong> ± 0.66</td>
+<td>16.34 (+7.66) ± 0.40</td>
+</tr>
+</tbody>
+</table>
+<p>MMLU-Pro (Table 4):</p>
+<table>
+<thead>
+<tr>
+<th>Subject</th>
+<th>Base</th>
+<th>RG-Algorithmic</th>
+<th>RG-Math</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Math</td>
+<td>54.63</td>
+<td>53.89 (−0.74)</td>
+<td>60.25 (+5.62)</td>
+</tr>
+<tr>
+<td>Computer Science</td>
+<td>37.80</td>
+<td>40.73 (+2.93)</td>
+<td>42.20 (+4.40)</td>
+</tr>
+<tr>
+<td>Physics</td>
+<td>38.49</td>
+<td>39.26 (+0.77)</td>
+<td>44.19 (+5.70)</td>
+</tr>
+<tr>
+<td>Engineering</td>
+<td>28.28</td>
+<td>31.48 (+3.20)</td>
+<td>31.17 (+2.89)</td>
+</tr>
+<tr>
+<td>Economics</td>
+<td>50.59</td>
+<td>53.44 (+2.85)</td>
+<td>53.55 (+2.96)</td>
+</tr>
+<tr>
+<td>Business</td>
+<td>51.58</td>
+<td>53.36 (+1.78)</td>
+<td>54.12 (+2.54)</td>
+</tr>
+<tr>
+<td>Psychology</td>
+<td>50.75</td>
+<td>55.01 (+4.26)</td>
+<td>56.77 (+6.02)</td>
+</tr>
+<tr>
+<td>Biology</td>
+<td>56.90</td>
+<td>59.00 (+2.10)</td>
+<td>61.09 (+4.19)</td>
+</tr>
+</tbody>
+</table>
+<p>Mean gain (our computation): RG-Algorithmic <strong>+2.14</strong>, RG-Math <strong>+4.29</strong> points.
+- <strong>Proves.</strong> Puzzle-style RLVR helps real benchmarks, most on MATH and BBH. The GSM8K gain is not significant ($z=0.3$, Step 8).
+- <strong>Examiner angles.</strong>
+  1. BBH baseline 8.68% is suspiciously low for a 3B instruct model on 3-shot CoT. It suggests the baseline fails the harness's answer extraction, so part of the +7.66 may be format compliance (our hypothesis; check paper).
+  2. Gains on psychology and biology (knowledge subjects) suggest better answer formatting or more careful reading, more than new knowledge.
+  3. GSM8K is probably near the 3B model's ceiling and heavily trained on in Qwen2.5's SFT.</p>
+<h3>5. Curriculum RLVR (Table 5, Fig. 6)</h3>
+<p>Setup: Qwen2.5-3B, GRPO, one epoch. <strong>Curriculum</strong> = start at the easiest level and promote when accuracy is above 70% over 20 steps. <strong>Non-curriculum</strong> = sample uniformly from all levels. Eval on 50 holdout items per level.</p>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Baseline</th>
+<th>Non-curriculum</th>
+<th>Curriculum</th>
+<th>Δ (C − NC)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Spell Backwards (word length)</em></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>4</td>
+<td>12.00</td>
+<td>30.00</td>
+<td>70.67</td>
+<td>+40.67</td>
+</tr>
+<tr>
+<td>6</td>
+<td>3.33</td>
+<td>10.67</td>
+<td>30.00</td>
+<td>+19.33</td>
+</tr>
+<tr>
+<td>8</td>
+<td>0.00</td>
+<td>1.13</td>
+<td>3.37</td>
+<td>+2.24</td>
+</tr>
+<tr>
+<td>10</td>
+<td>0.00</td>
+<td>0.01</td>
+<td>0.01</td>
+<td>+0.00</td>
+</tr>
+<tr>
+<td><em>Mini Sudoku (# empty cells)</em></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>4-6</td>
+<td>1.13</td>
+<td>54.00</td>
+<td>56.00</td>
+<td>+2.00</td>
+</tr>
+<tr>
+<td>6-8</td>
+<td>0.00</td>
+<td>25.33</td>
+<td>28.00</td>
+<td>+2.67</td>
+</tr>
+<tr>
+<td>8-10</td>
+<td>0.00</td>
+<td>6.67</td>
+<td>20.00</td>
+<td>+13.33</td>
+</tr>
+<tr>
+<td>10-12</td>
+<td>0.00</td>
+<td>1.13</td>
+<td>5.33</td>
+<td>+4.20</td>
+</tr>
+<tr>
+<td><em>Count Primes (number range)</em></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>100-500</td>
+<td>12.00</td>
+<td>4.00</td>
+<td>30.67</td>
+<td>+26.67</td>
+</tr>
+<tr>
+<td>100-1000</td>
+<td>3.33</td>
+<td>5.03</td>
+<td>12.67</td>
+<td>+7.64</td>
+</tr>
+<tr>
+<td>100-5000</td>
+<td>1.33</td>
+<td>0.00</td>
+<td>3.03</td>
+<td>+3.03</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>The curriculum is never worse. Spell Backwards $L=10$ is a tie at 0.01, so the paper's "superior ... in all environments and difficulty levels" is not strictly true there.</li>
+<li>The text says "+26.27%" for Count Primes but the table gives $30.67-4.00=26.67$: a typo in the paper (still in v2; Errata E2).</li>
+<li><strong>Count Primes</strong> never advanced past level 1, but the curriculum still beat uniform, which actually went <em>below</em> baseline at 100-500 (4.00 vs 12.00). So the effect comes from concentrating on a learnable level, not from progression.</li>
+<li><strong>Mini Sudoku</strong> reached the top level by step 72.</li>
+<li><strong>Spell Backwards</strong>: reward drops sharply after each promotion (Fig. 6).</li>
+<li><strong>Authors' caveat.</strong> The value may be "more limited in environments where progression paths are ambiguous or difficult to formalize".</li>
+</ul>
+<h3>Limitations (Sec. 7, plus slides)</h3>
+<ol>
+<li>Domains that need knowledge or creativity, or have unstructured answers, are hard to generate procedurally.</li>
+<li>Verifiers may miss aspects of quality that humans value, so there is still a role for RLHF and human data.</li>
+<li>Single-turn and text-only: no multi-turn, multimodal or agentic tasks.</li>
+<li>Uniform i.i.d. task mixing. Continual and non-stationary settings, and forgetting (regularisation, model merging, replay), are left to future work.</li>
+</ol>
+<p>The slides add (each also stated in the paper: templates and saturation in Sec. 3.2, games plateau in Sec. 4.2, single-turn in Sec. 7):</p>
+<ol start="5">
+<li>Models may learn templates.</li>
+<li>Text-encoded spatial tasks stay hard, and games training plateaued.</li>
+<li>Basic arithmetic is close to saturation.</li>
+<li>Puzzles are not real work: one turn and no tools.</li>
+</ol>
+<p>Our additions:</p>
+<ol start="9">
+<li>All training is on a single 3B model, so scale effects are unknown.</li>
+<li>Eval sets of 50 items are noisy.</li>
+<li>The partial-credit grader can be gamed if you do not extract the answer first.</li>
+<li>Small-range generators can repeat (Step 2).</li>
+</ol>
+<hr />
+<h2>Examiner questions</h2>
+<h3>Reasoning questions</h3>
+<p><strong>Q1. The paper claims procedural generation "eliminates memorization concerns by ensuring that no two generated instances are identical". Critique this.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>It depends on the size of the instance space $M$ relative to the number of draws $N$. Expected distinct instances are $M(1-(1-1/M)^N)$, and duplicates become likely once $N\gtrsim\sqrt{2M\ln 2}$. For <code>prime_factorization</code> easy (values 2-1000, $M=999$), a 20,000-item training run covers every instance about 20 times. Only 5% of draws are distinct, and any held-out item is in the training set with probability $\approx1$. For a 3×3 spiral matrix with digits 0-9 ($M=10^9$) the claim holds: $P(\text{dup})=0.18$ at $N=20{,}000$, and test overlap is $2\times10^{-5}$. The defensible version of the claim is this: the generator's <strong>parameters can be moved</strong> to a region not seen in training (P3), and for most tasks $M$ is astronomically large. So contamination can be <em>controlled</em>, not just hoped against.</p>
+</details>
+<p><strong>Q2. Why does the curriculum model beat the non-curriculum model even at the <em>easiest</em> level, which the non-curriculum model also trained on throughout?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>With GRPO, a prompt gives gradient only if its 8 rollouts disagree: $P_\text{zero}=p^8+(1-p)^8$. Uniform sampling over four Spell Backwards levels with baseline accuracies (0.12, 0.033, 0, 0) wastes $78\%$ of prompts at the start (levels 8 and 10 have $P_\text{zero}=1$). The curriculum begins at level 4 ($P_\text{zero}=0.36$), so about $2.9\times$ as many prompts produce useful gradient ($0.64$ vs $0.22$). More useful updates on short words build the per-letter skill faster. That skill shows up at level 4 (70.67 vs 30.00) and carries over to level 6. Count Primes shows the same effect without progression: the curriculum stayed on level 1 and still won 30.67 vs 4.00.</p>
+</details>
+<p><strong>Q3. Algorithmic training improved algebra by +29.1 but algebra or games training <em>hurt</em> ARC by about 2.3. Give two explanations and an experiment to tell them apart.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>(a) <strong>Shared procedural primitives.</strong> Algorithmic tasks drill exact multi-step state tracking and arithmetic, which algebra answers need. ARC needs grid perception and inducing a rule from examples, which maths drills do not train. (b) <strong>Format and answer-extraction learning.</strong> RL teaches the model to give a clean final answer, which helps any domain whose baseline loses points to formatting. ARC answers (whole grids) may be hurt if RL made the model's outputs shorter or more template-like. Negative transfer can also come from RL concentrating the policy on its training distribution. <strong>Experiment:</strong> train a control with <em>format reward only</em> (no accuracy) on algorithmic tasks, and also score the baseline with lenient answer extraction. If most of the +29.1 survives under lenient extraction and is not reproduced by the format-only control, that supports (a). Also check whether the ARC drop is larger than its SE: with 50 items and $p\approx0.06$, the SE is about 3.4 points, so $-2.3$ is within noise.</p>
+</details>
+<p><strong>Q4. Larger non-reasoning models (Llama 4 Maverick, Claude 3.5 Sonnet) score below smaller reasoning models. Why, and what does the difficulty-cliff table add?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>RG tasks are long procedures whose correctness compounds: $p=q^L$. Reasoning-trained models produce long chains of thought with checking, which raises per-step reliability $q$. Small rises in $q$ give large gains at large $L$ ($0.95^{20}=0.36$ vs $0.90^{20}=0.12$). Parameter count adds knowledge, but these tasks need little knowledge and a lot of careful execution. The cliff table shows that reasoning models are still brittle: o3-mini loses 71.9 points on code and 33.8 on graphs from easy to hard. They have not learned length-general algorithms. Weak models show small cliffs (Gemma code 0.00) only because they were near zero to begin with (a floor effect). And QwQ-32B (a reasoning model at 40.5%) shows that a reasoning label alone is not sufficient.</p>
+</details>
+<p><strong>Q5. A student proposes dropping the 0.2 format reward "because the tables report accuracy only anyway". What would change?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Early in training, the base model often produces unparseable replies. Then accuracy is 0 for all 8 rollouts and $P_\text{zero}$ is high, so there is no gradient. The format bonus breaks those ties: formatted-wrong replies get 0.2 and unformatted ones get 0, so the policy quickly learns to emit <code>&lt;answer&gt;</code> tags. That is the sharp early reward jump in Figs. 4-5. After that, accuracy can be extracted and learned. Without the bonus, learning starts slower, especially on hard tasks. The risk the bonus brings is over-optimising format. At 0.2 against 1.0, the best possible format-only policy gets 1/6 of the maximum reward. And because GRPO advantages are relative, among formatted replies only correctness separates good from bad.</p>
+</details>
+<p><strong>Q6. Is a model that learns a "solution template" for Spell Backwards doing something bad? Connect to the slides' discussion question.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Not necessarily. A template that <em>is</em> the algorithm (reverse letters one by one, writing each out) is exactly the target skill, and it generalises across lengths if run faithfully. The worry is a template that only works in-distribution: implicit reversal that works for short words but drifts for longer ones. Step 6 shows this: per-letter accuracy falls from 0.92 at $L=4$ to 0.40 at $L=10$, so the learned procedure does not extrapolate. A template-but-algorithmic solution would keep $q$ roughly constant across $L$. The test is length extrapolation beyond the training range, which RG's dial makes trivial to run.</p>
+</details>
+<p><strong>Q7. Compare Reasoning Gym with the environments in later agentic RL case studies. What exactly is missing, and why does that matter?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>In the five-part environment view, RG has a task set (generator + config + seed), a grader (<code>score_answer</code>) and reset (a new seed). It has <strong>no harness and no state</strong>: one prompt, one reply, no tools, no multi-turn interaction (limitation 3 in Sec. 7). Agentic settings need tool calls, partial observability, long horizons and credit assignment over turns, and RG trains none of that. Its strength is that its reward is exact and cheap, and difficulty is controllable. Agentic environments often lose these: test suites are partial, outcomes are delayed or LLM-judged, and difficulty is hard to set. So RG is the clean lab for studying RLVR dynamics (curriculum, transfer), and agentic environments are where those findings have to be re-tested.</p>
+</details>
+<p><strong>Q8. The BBH baseline is 8.68% for a 3B instruct model with 3-shot CoT, and RG-Math reaches 16.34%. What should an examiner be suspicious of?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>BBH contains many multiple-choice tasks where chance is well above 8.68%. That points to the baseline failing the harness's answer-extraction pattern, not failing to reason. RL with a format reward teaches the model to state a final answer cleanly, which could account for much of the +7.66. Statistically the gain is real ($z\approx15$), but its <em>cause</em> may be output formatting rather than reasoning. To separate them: rescore both models with lenient extraction or an LLM-based answer extractor, and compare. Similar logic applies to the 0.83% geometry baseline in Table 2.</p>
+</details>
+<h3>Math problems</h3>
+<p><strong>M1. Partial-credit arithmetic.</strong> Under the rule $v=|a^\star|/|y|$ when $a^\star\subset y$, compute the score for gold answer <code>100</code> and replies (a) <code>"100."</code>, (b) <code>"Answer: 100"</code>, (c) <code>"100 100"</code>, (d) <code>"99 100 101"</code>. Then compute the training reward $R$ for (b) with correct tags, and say which reply a reward-hacking policy prefers among (c) and (d).</p>
+<details>
+<summary>Solution</summary>
+<p>Lengths: (a) 4, giving $3/4=0.75$. (b) 11 characters, giving $3/11=0.273$. (c) 7, giving $3/7=0.429$. (d) 10, giving $3/10=0.30$. With tags, $R=0.273+0.2=0.473$. A hacking policy that is unsure between 99, 100 and 101 gets $0.30$ in expectation from (d) whichever of the three is right, whereas committing to one guess gets $1/3\cdot1=0.333$. So hedging is close to, but slightly worse than, guessing. The same holds for more candidates: 4 candidates "98 99 100 101" (13 chars) give $3/13=0.231$ against a $1/4=0.25$ guess, and 5 candidates (16 chars) give $0.1875$ against $0.20$. Lesson: for 3-digit numbers the length-ratio rule penalises a $k$-way hedge slightly <em>more</em> than the $1/k$ a single guess earns, so hedging is roughly hack-neutral. That is a coincidence of answer length, not a guarantee: for long gold answers with short distractors, hedging would win. But (c) "100 100" scoring 0.43 with no hedging at all shows that non-exact output still earns reward, which is why you extract the answer first.</p>
+</details>
+<p><strong>M2. Collision and contamination.</strong> A generator picks two integers independently and uniformly from 1-1000 (an ordered pair). (a) How many distinct instances are there? (b) With 20,000 training draws, what is the expected number of distinct instances, and the probability that at least one pair repeats? (c) What is the probability that a fixed held-out instance was seen in training? (d) How large must the range $[1,K]$ be for the held-out-overlap probability to fall below 1%?</p>
+<details>
+<summary>Solution</summary>
+<p>(a) $M=10^6$. (b) $\mathbb E[D]=10^6(1-(1-10^{-6})^{20000})\approx 19{,}801$ (about 199 repeats). $P(\text{dup})\approx1-e^{-20000\cdot19999/(2\cdot10^6)}=1-e^{-200}\approx1$. (c) $1-(1-10^{-6})^{20000}\approx 1-e^{-0.02}=0.0198$, about 2%. (d) Need $1-e^{-20000/K^2}\lt 0.01$, i.e. $20000/K^2\lt 0.01005$, so $K^2\gt 1.99\times10^6$ and $K\gtrsim 1{,}411$. (Computed: $e^{-0.02}=0.98020$, so $P=0.0198$; solving $K=\sqrt{20000/(-\ln 0.99)}=1{,}411$.) Note that duplicates <em>within</em> training are certain long before held-out overlap matters.</p>
+</details>
+<p><strong>M3. GRPO zero signal and the learning zone.</strong> With $G=8$ rollouts and binary accuracy, (a) compute $P_\text{zero}$ at $p=0.05, 0.3, 0.5, 0.9$. (b) A task family has three levels with $p=(0.9,0.3,0.02)$. Compare the expected fraction of informative prompts under uniform level sampling against a curriculum that stays on the level with $p=0.3$. (c) What is the largest $p\lt0.5$ with $P_\text{zero}\ge 0.5$?</p>
+<details>
+<summary>Solution</summary>
+<p>(a) 0.663, 0.058, 0.008, 0.431. (b) Uniform: $1-\tfrac13(0.431+0.058+0.851)=1-0.447=0.553$. Curriculum: $1-0.058=0.942$, about 1.7 times more informative prompts. (c) Solve $(1-p)^8+p^8=0.5$. For small $p$, $(1-p)^8\approx0.5$ gives $p\approx1-0.5^{1/8}=0.083$. The $p^8$ term is negligible ($\sim10^{-9}$), so $p\approx0.083$. Below about 8% success, more than half of prompts are wasted.</p>
+</details>
+<p><strong>M4. Accuracy against difficulty.</strong> Curriculum Spell Backwards accuracies are 70.67%, 30.00%, 3.37% at $L=4,6,8$. (a) Under $p=q^L$, what $q$ does each level imply? (b) Fit $\log p = \alpha L + \beta$ by least squares and give the accuracy multiplier per extra letter. (c) Predict $L=10$ under the fit, and compare with the observed 0.01%.</p>
+<details>
+<summary>Solution</summary>
+<p>(a) $q=0.917, 0.818, 0.655$. (b) $\alpha=-0.761$, $\beta=2.918$, so each extra letter multiplies accuracy by $e^{-0.761}=0.467$. (c) $\hat p(10)=\exp(2.918-7.61)=\exp(-4.69)=0.0092$, about 0.9%. The observed 0.01% is about 90 times lower, so the decay <em>accelerates</em> beyond the training range. This is the difficulty cliff: the length-dependent failure is super-exponential, which fits a procedure that has not generalised.</p>
+</details>
+<p><strong>M5. Curriculum gate statistics.</strong> The curriculum promotes when the 20-step mean accuracy exceeds 0.70, with 32 prompts per step. Treat the 640 outcomes as independent. (a) What is the probability of promotion if the true accuracy is 0.68? 0.72? (b) Mini Sudoku has 4 levels and reached the top by step 72. What is the minimum possible step, and what does the observed value say? (c) If rollouts are strongly correlated so that the effective $n$ is 160, redo (a) for $p=0.68$.</p>
+<details>
+<summary>Solution</summary>
+<p>(a) $\text{sd}=\sqrt{0.68\cdot0.32/640}=0.0184$, $z=(0.70-0.68)/0.0184=1.09$, $P=0.139$. For 0.72: $\text{sd}=0.0177$, $z=-1.13$, $P=0.870$. (b) Three promotions, each needing a full 20-step window, so at least step 60. Reaching it at 72 means about 24 steps per level: the model cleared each level almost as soon as it could be measured. (c) $\text{sd}=\sqrt{0.2176/160}=0.0369$, $z=0.54$, $P\approx0.29$. Correlation doubles the false-promotion rate, so a longer window or a higher threshold would be safer.</p>
+</details>
+<p><strong>M6. Significance of external gains.</strong> Using Table 3 SEs, test whether GSM8K (+0.5), MATH (+9.7) and BBH (+7.66) gains are significant at the 5% level (unpaired $z$). Then estimate the number of items behind the MATH SE.</p>
+<details>
+<summary>Solution</summary>
+<p>$z_\text{GSM8K}=0.5/\sqrt{1.17^2+1.16^2}=0.30$: not significant. $z_\text{MATH}=9.7/0.948=10.2$: significant. $z_\text{BBH}=7.66/0.50=15.3$: significant. For MATH, $n=p(1-p)/\text{SE}^2=0.485\cdot0.515/0.0068^2\approx5{,}400$, which is consistent with the 5,000-problem MATH test set given rounding of the SE. For GSM8K, $n\approx1{,}325$, which matches the 1,319-item test set.</p>
+</details>
+<p><strong>M7. Reward and advantage.</strong> A GRPO group of 8 has outcomes: 3 correct and formatted, 4 wrong and formatted, 1 wrong and unformatted. Compute the rewards, the group mean and std (population), and the advantages. What would the advantages be without the format bonus?</p>
+<details>
+<summary>Solution</summary>
+<p>Rewards are $[1.2,1.2,1.2,0.2,0.2,0.2,0.2,0]$. Mean $=4.4/8=0.55$. Deviations are $0.65$ (×3), $-0.35$ (×4), $-0.55$. Variance $=(3\cdot0.4225+4\cdot0.1225+0.3025)/8=(1.2675+0.49+0.3025)/8=0.2575$, so std $=0.5074$. Advantages: $+1.281$ (×3), $-0.690$ (×4), $-1.084$. Without format: $[1,1,1,0,0,0,0,0]$, mean 0.375, std 0.484, advantages $+1.291$ (×3) and $-0.775$ (×5). The format bonus splits the wrong replies, pushing the unformatted one down harder.</p>
+</details>
+<hr />
+<h2>Cheat-sheet lines</h2>
+<ul>
+<li><strong>Entry</strong> $x=g(c,s)$: deterministic in the seed; the answer is computed by code. <strong>Reward</strong> $R=1.0\,v+0.2\,f\in[0,1.2]$; the tables report $v$ only.</li>
+<li><strong>Partial credit</strong> (library default <code>score_answer</code>): $v=|a^\star|/|y|$ if $a^\star\subset y$ ("100" 1, " 100" 0.75, "100 legs" 0.375, "The answer is 100" 0.18). Extract the answer first.</li>
+<li><strong>Distinct instances</strong> $\mathbb E[D]=M(1-(1-1/M)^N)$. Duplicates: $P\approx1-e^{-N^2/2M}$. Test overlap: $1-e^{-N/M}$. "Infinite" only if $M\gg N^2$.</li>
+<li><strong>GRPO zero signal</strong> $P_\text{zero}=p^G+(1-p)^G$ ($G=8$): 0.66 at $p=0.05$, 0.008 at $p=0.5$. Learning zone is 20-60%.</li>
+<li><strong>Compounding</strong> $p=q^L$. Spell Backwards: about ×0.47 per extra letter (super-exponential decay).</li>
+<li><strong>Curriculum</strong>: promote when the 20-step mean accuracy is above 0.70 (<code>last_k</code> 20, <code>success_threshold</code> 0.70, <code>failure_threshold</code> 0.10).</li>
+<li><strong>Counts</strong>: <strong>Paper:</strong> "&gt;100" (Table 6 lists 102 entries in 10 categories). <strong>Current repo (= slide):</strong> 105 tasks, 12 groups, 102 with a curriculum.</li>
+<li><strong>Zero-shot hard averages</strong>: o3-mini 63.5, R1 59.5, Grok3-mini 55.1, Maverick 41.5, Claude 3.5 40.3, Gemma3 20.3. Gap about 22 points. Cliff for o3-mini: code −71.9, graphs −33.8, geometry −33.1, algorithmic −25.6.</li>
+<li><strong>Training</strong>: Qwen2.5-3B-Instruct, GRPO (verl), n=8, lr 1e-6, KL 0.001, batch 32, about 1,500 A6000 GPU-hours, 3 runs, 50 eval problems.</li>
+<li><strong>Transfer</strong>: intra algebra 5.0→16.7, games 0→3.3. Cross: algorithmic→algebra +29.1, →geometry +22.3; →ARC −2.3. External: MATH 48.5→58.2, BBH 8.68→16.34, GSM8K +0.5 (not significant). MMLU-Pro mean +4.3 (Math) and +2.1 (Algorithmic).</li>
+<li><strong>Curriculum (Table 5)</strong>: Spell Backwards L4 30.00→70.67; Mini Sudoku 8-10 6.67→20.00; Count Primes 100-500 4.00→30.67 (text's "26.27" is a typo for 26.67).</li>
+</ul>
+<p><strong>Five takeaways</strong>
+1. Generators replace datasets: answers correct by construction, free, reproducible by seed, and the difficulty can move as models improve.
+2. Difficulty control matters for RLVR because GRPO only learns from prompts where rollouts disagree. A curriculum keeps $p$ in the learning zone.
+3. Even frontier reasoning models fall off a difficulty cliff, so their competence is template-like and not length-general.
+4. Puzzle RLVR on a 3B model transfers within and across categories and to MATH and BBH. Some of this may be format learning, so check baselines and answer extraction.
+5. Limits: single-turn, text-only, no tools; hard for creative or unstructured domains; verifiers can be gamed; "infinite" data needs a large instance space.</p>
+<hr />
+<h2>Errata and verification notes</h2>
+<p>Checked online on 7 Dec 2026 against arXiv:2505.24760v2 (20 Oct 2025, the latest version) and the <code>main</code> branch of github.com/open-thought/reasoning-gym (commit of 30 Nov 2026; <code>reasoning_gym.__version__</code> = 0.1.19, <code>pyproject</code> 0.1.26.dev0).</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Where</th>
+<th>What the chapter/paper/slide says</th>
+<th>Verified value and source (URL)</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1</td>
+<td>Task counts, cheat-sheet</td>
+<td>Paper: "over 100", Table 6 lists 102. Slide: 105 tasks in 12 groups, 102 with a curriculum (earlier marked as a slide error)</td>
+<td>Repo README: "more than 100" tasks. GALLERY.md heading: "Available Datasets (105)". Counting <code>register_dataset</code> calls in the package (composite excluded): algorithmic 34, arithmetic 18, games 17, cognition 7, logic 7, algebra 6, graphs 6, arc 3, geometry 2, code 2, induction 2, probability 1 = 105. Registered without a curriculum: <code>gsm_symbolic</code>, <code>acre</code>, <code>list_functions</code>, so 102 have one. The slide matches the current library; the paper's 102 reflects its own Table 6. https://github.com/open-thought/reasoning-gym/blob/main/GALLERY.md</td>
+<td>Corrected (slide was right for the current repo)</td>
+</tr>
+<tr>
+<td>E2</td>
+<td>Curriculum results, cheat-sheet</td>
+<td>Text "+26.27%" vs Table 5's 30.67 - 4.00 = 26.67</td>
+<td>v2 still has "+26.27%" in the text and "+26.67" in Table 5. https://arxiv.org/html/2505.24760v2</td>
+<td>Paper typo (paper-supported value stated: 26.67)</td>
+</tr>
+<tr>
+<td>E3</td>
+<td>Grader table, partial-credit rule, cheat-sheet</td>
+<td>Partial-credit scores (1, 0.75, 0.375, 0.18) slide-only; rule $\vert a^\star\vert/\vert y\vert$ was our reconstruction</td>
+<td><code>ProceduralDataset.score_answer</code>: 1.0 if <code>answer == oracle</code>, else <code>len(oracle)/len(answer)</code> if the oracle is a substring, else 0.0. That gives exactly 1, 3/4, 3/8, 3/17 = 0.176. https://github.com/open-thought/reasoning-gym/blob/main/reasoning_gym/dataset.py</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E4</td>
+<td>Seeds</td>
+<td>"Same seed gives the same tasks" slide-only</td>
+<td>Composite and procedural items are generated from <code>Random(seed + idx)</code>, so they are deterministic per (seed, index). https://github.com/open-thought/reasoning-gym/blob/main/reasoning_gym/composite.py</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E5</td>
+<td>Composite datasets</td>
+<td>Slide's exact 4/2 split suggested allocation by weight (check repo)</td>
+<td><code>CompositeDataset.__getitem__</code> draws each item's sub-dataset with <code>rng.choices(..., weights=self.weights, k=1)</code> from a per-item RNG: independent weighted sampling, not allocation. The README example says leg_counting "will make up two thirds" (in expectation). Same URL as E4</td>
+<td>Corrected</td>
+</tr>
+<tr>
+<td>E6</td>
+<td>Curriculum rule</td>
+<td>Failure threshold suggests demotion; paper describes only promotion</td>
+<td><code>training/trainers/ray_grpo_trainer.py</code>: with <code>automatic: False</code>, a task is promoted when its last-$k$ success rate &gt; <code>success_threshold</code> and demoted when it is &lt; <code>failure_threshold</code>; with <code>automatic: True</code> it is promoted every <code>update_steps</code> steps regardless of score. The repo's <code>spell_backward.yaml</code> uses <code>automatic: False</code>, <code>last_k: 20</code>, 0.70 / 0.10. https://github.com/open-thought/reasoning-gym/tree/main/training</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E7</td>
+<td>Reward</td>
+<td>Whether the <code>length</code> secondary reward (0.2) in A.6 was used</td>
+<td>Only 3 of the repo's 14 training configs list <code>length</code>; the others use <code>format</code> (0.2), and <code>spell_backward.yaml</code> uses <code>cosine</code> (0.3) + <code>format</code> (0.2). Which config produced each reported run is not stated. https://github.com/open-thought/reasoning-gym/tree/main/training/configs</td>
+<td>Could not verify (per run)</td>
+</tr>
+<tr>
+<td>E8</td>
+<td>Citation</td>
+<td>NeurIPS 2025 D&amp;B spotlight, slide-only</td>
+<td>arXiv comments: "NeurIPS 2025 Spotlight"; NeurIPS 2025 virtual site lists it as a poster in the D&amp;B track. https://arxiv.org/abs/2505.24760 , https://neurips.cc/virtual/2025/poster/121745</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E9</td>
+<td>Set-valued verifiers</td>
+<td>Countdown / puzzle24 "presumably" evaluate any expression (check repo)</td>
+<td>Both <code>score_answer</code> methods parse the expression with sympy, check the numbers used and the target, and return 0.01 for malformed answers; knights-and-knaves normalises name/role pairs regardless of order. https://github.com/open-thought/reasoning-gym/tree/main/reasoning_gym/games</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E10</td>
+<td>Model comparison figure</td>
+<td>QwQ = 40.52 assigned by elimination</td>
+<td>The value is only in the figure, not the text of v2.</td>
+<td>Could not verify</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Links worth bookmarking</strong>
+- Paper (v2): https://arxiv.org/abs/2505.24760
+- Code and dataset gallery: https://github.com/open-thought/reasoning-gym , https://github.com/open-thought/reasoning-gym/blob/main/GALLERY.md
+- NeurIPS 2025 page: https://neurips.cc/virtual/2025/poster/121745</p><div class="pager"><a href="40-agentic-rl.html">&larr; Agentic RL: Wolfe blog + Kimi-Researcher</a><a href="51-swe-gym.html">SWE-Gym &rarr;</a></div></main><script defer src="widgets.js"></script><script defer src="katex/katex.min.js"></script><script defer src="katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>

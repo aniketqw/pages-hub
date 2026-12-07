@@ -1,0 +1,342 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Paper Atlas 5: Agentic RL and RL Environments (Readings 12-17)</title><link rel=stylesheet href="katex/katex.min.css"><style>body{margin:0;font:16px/1.65 Georgia,serif;color:#1d1d1f;display:flex}nav{width:290px;min-width:290px;height:100vh;position:sticky;top:0;overflow:auto;background:#f4f5f8;padding:16px;box-sizing:border-box;font:14px/1.4 system-ui}nav a{display:block;padding:6px 8px;color:#333;text-decoration:none;border-radius:6px}nav a:hover{background:#e2e6ef}main{max-width:860px;padding:24px 40px 80px}h1{border-bottom:3px solid #3b5bdb;padding-bottom:6px}h2{margin-top:2em;color:#3b5bdb}h3{color:#364fc7}code{background:#eef;padding:1px 4px;border-radius:3px}pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px}table{border-collapse:collapse}td,th{border:1px solid #ccd;padding:4px 10px}blockquote{border-left:4px solid #3b5bdb;background:#eef2ff;margin:1em 0;padding:4px 16px}details{background:#fff8e1;border:1px solid #f0d58a;border-radius:6px;padding:6px 14px;margin:10px 0}summary{cursor:pointer;font-weight:600}svg{max-width:100%;height:auto;display:block;margin:12px auto}.katex-display{overflow-x:auto;overflow-y:hidden}div.refs{background:#eef7ee;border:1px solid #b5dbb5;border-radius:8px;padding:8px 14px;font:14px/1.5 system-ui;margin:10px 0 18px}nav .grp{font:700 11px system-ui;letter-spacing:.06em;color:#3b5bdb;margin:14px 8px 2px;text-transform:uppercase}nav a .n{display:inline-block;min-width:22px;color:#889;font-size:12px}nav a.cur{background:#3b5bdb;color:#fff}nav a.cur .n{color:#cfd8ff}nav a.home{font-weight:600}.crumb{font:13px system-ui;color:#667;margin-bottom:6px}.pager{display:flex;justify-content:space-between;gap:12px;font:14px system-ui;margin:14px 0}.pager a{color:#3b5bdb;text-decoration:none;border:1px solid #cdd5f5;border-radius:6px;padding:6px 10px}.toc h2{margin-top:1.4em}.toc li{margin:4px 0}section.warmup{background:#fffbea;border:2px solid #f2c94c;border-radius:10px;padding:6px 20px 14px;margin:14px 0}section.warmup h3{color:#8a6100;margin-top:.4em}.wtag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#8a6100;margin:10px 0 0}.deeptag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#3b5bdb;border-top:3px solid #3b5bdb;padding-top:6px;margin:26px 0 4px}@media print{nav{display:none}}</style><body><nav><a class=home href=index.html><b>CS G569 Guide</b> &middot; contents</a><div class="grp">START HERE: how to use this guide</div><a href="00-roadmap.html"><span class="n">1</span>Roadmap: the story and the study loop</a><a href="02-study-references.html"><span class="n">2</span>Educative sections to read first</a><div class="grp">STAGE 0: Math you need</div><a href="01-math-prereqs.html"><span class="n">3</span>Math toolkit (softmax, KL, policy gradient, SVD, Adam)</a><div class="grp">STAGE 1: Build, shrink, adapt, decode a model</div><a href="03-atlas-foundations.html"><span class="n">4</span>Walkthrough of the 6 papers (read first)</a><a href="10-transformer.html"><span class="n">5</span>Transformer</a><a href="11-bert.html"><span class="n">6</span>BERT and Jev-like decision models</a><a href="12-lora-peft.html"><span class="n">7</span>LoRA / PEFT</a><a href="13-quantization.html"><span class="n">8</span>Quantization</a><a href="14-minillm-distillation.html"><span class="n">9</span>MiniLLM distillation</a><a href="15-decoding-sampling.html"><span class="n">10</span>Decoding and nucleus sampling</a><div class="grp">STAGE 2: Measure it (Indic evaluation)</div><a href="04-atlas-evals-and-rl.html"><span class="n">11</span>Walkthrough of Stage 2-3 readings (read first)</a><a href="20-indicxtreme.html"><span class="n">12</span>IndicXTREME</a><a href="21-indicgenbench.html"><span class="n">13</span>IndicGenBench</a><div class="grp">STAGE 3: Improve it with reward (RL for LLMs)</div><a href="30-rl-rlhf-rlvr-grpo.html"><span class="n">14</span>RL, RLHF, RLVR, GRPO (Ch.6 notebook)</a><a href="31-deepseekmath.html"><span class="n">15</span>DeepSeekMath</a><a href="32-deepseek-r1.html"><span class="n">16</span>DeepSeek-R1</a><div class="grp">STAGE 4: Make it act (agentic RL)</div><a class="cur" href="05-atlas-agentic-rl-environments.html"><span class="n">17</span>Walkthrough of Stage 4-5 readings (read first)</a><a href="40-agentic-rl.html"><span class="n">18</span>Agentic RL: Wolfe blog + Kimi-Researcher</a><div class="grp">STAGE 5: Give it worlds to learn in (RL environments)</div><a href="50-reasoning-gym.html"><span class="n">19</span>Reasoning Gym</a><a href="51-swe-gym.html"><span class="n">20</span>SWE-Gym</a><a href="52-multiturn-tooluse-art-e.html"><span class="n">21</span>Multi-turn tool use + ART-E</a><a href="53-agent-world-model.html"><span class="n">22</span>Agent World Model</a><a href="54-infiniteweb.html"><span class="n">23</span>InfiniteWeb</a><div class="grp">STAGE 6: Let it improve itself</div><a href="06-atlas-self-improvement-multiagent.html"><span class="n">24</span>Walkthrough of Stage 6-7 readings (read first)</a><a href="60-gepa.html"><span class="n">25</span>GEPA</a><a href="61-darwin-godel-machine.html"><span class="n">26</span>Darwin Godel Machine</a><a href="62-meta-harness.html"><span class="n">27</span>Meta-Harness</a><div class="grp">STAGE 7: Many agents together</div><a href="70-s3-multiagent.html"><span class="n">28</span>s3: cooperative multi-agent RL</a><div class="grp">FINAL: exam drill</div><a href="98-cross-paper.html"><span class="n">29</span>Cross-paper comparisons</a><a href="97-slide-errata.html"><span class="n">30</span>Errata: slide mistakes and paper typos</a><a href="99-cheatsheet.html"><span class="n">31</span>Cheat sheet (1 page, 2 sides)</a></nav><main><div class="pager"><a href="32-deepseek-r1.html">&larr; DeepSeek-R1</a><a href="40-agentic-rl.html">Agentic RL: Wolfe blog + Kimi-Researcher &rarr;</a></div><div class="crumb">STAGE 4: Make it act (agentic RL) &middot; step 17 of 31</div><h1>Paper Atlas 5: Agentic RL and RL Environments (Readings 12-17)</h1>
+<p>This atlas covers the "make the model act, then give it somewhere to practise" part of the course. Reading 12 (Wolfe) and reading 13 (Kimi-Researcher) explain how RL changes when the model takes many turns and calls tools. Readings 14-17 are four case studies, and each one answers the same question differently: <em>who builds the environment, and who hands out the reward?</em>
+Read the primer first. Every entry below reuses its five-part vocabulary (task set, harness, state, grader, reset).</p>
+<hr />
+<h2>Primer: what is an RL environment, and where do rewards come from?</h2>
+<p><strong>The idea in one picture.</strong> In RL the model (the <em>policy</em>) learns by trial and error. It tries something, gets a score, and becomes more likely to repeat whatever scored well. The <em>environment</em> is everything outside the model that makes this possible: it sets the task, reacts to the model's actions, and gives the score.</p>
+<pre><code>            task (prompt)                     tool call / answer
+ ┌─────────────┐  ───────────────►  ┌────────┐  ───────────────►  ┌──────────────┐
+ │ ENVIRONMENT │                    │ POLICY │                    │ ENVIRONMENT  │
+ │ (task set)  │  ◄───────────────  │  (LLM) │  ◄───────────────  │ tools + state│
+ └─────────────┘   reward at end    └────────┘   observation      └──────────────┘
+        ▲                                                                 │
+        └──────────── grader compares final answer / final state ─────────┘
+</code></pre>
+<p><strong>Five parts of an environment</strong> (this split comes from the course's case-study slides):</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Plain meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Task set</strong></td>
+<td>Where the questions come from</td>
+<td>2,438 GitHub issues; a puzzle generator</td>
+</tr>
+<tr>
+<td><strong>Harness</strong></td>
+<td>The tools and the loop the model runs in</td>
+<td><code>search_inbox</code>, <code>read_email</code>, at most 10 turns</td>
+</tr>
+<tr>
+<td><strong>State</strong></td>
+<td>What the model's actions can change</td>
+<td>Files in a repo, a flight booking, a database</td>
+</tr>
+<tr>
+<td><strong>Grader</strong></td>
+<td>The code (or model) that gives the reward</td>
+<td>Unit tests, an exact-match check, an LLM judge</td>
+</tr>
+<tr>
+<td><strong>Reset</strong></td>
+<td>How you get a fresh copy for the next try</td>
+<td>New random seed; a new Docker container</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Single-turn vs agentic.</strong> In single-turn RL (DeepSeekMath, DeepSeek-R1) a rollout is one prompt and one answer, and each token counts as one action. In <em>agentic</em> RL a rollout is a whole conversation: the model thinks, calls a tool, reads the result, and repeats. The environment's state changes along the way, and tool results can be random. Tokens that came from tools are not the model's own output, so they are <strong>masked</strong> out of the loss (the <em>action mask</em>).</p>
+<p><strong>Where rewards come from: six sources, roughly from most to least trustworthy.</strong>
+1. <strong>A code verifier.</strong> A function checks the answer exactly (Reasoning Gym's <code>score_answer</code>; ReTool's <code>is_equivalent</code>). Cheap and objective, but it only works when the answer can be checked.
+2. <strong>Execution and tests.</strong> Run the model's code against unit tests (SWE-Gym's FAIL_TO_PASS / PASS_TO_PASS).
+3. <strong>A state check.</strong> Compare the environment's final state with the expected one (Bespoke/BFCL: was the right flight booked?).
+4. <strong>An LLM judge with a reference answer.</strong> Another LLM decides whether the answer matches a gold answer (ART-E; Kimi-Researcher compares against ground truth).
+5. <strong>A learned verifier or reward model.</strong> A model trained to predict success (SWE-Gym's 32B verifier used to rerank attempts).
+6. <strong>A relative judge.</strong> An LLM ranks a group of attempts against each other (ART-E's later RULER reward).</p>
+<p><strong>Three rules that come up in every reading.</strong>
+- <strong>Outcome first.</strong> Reward the final result. Extra "shaping" rewards (for running code, taking turns, using the right format) are often hacked: the model collects them without solving the task. ToRL, ReTool, Bespoke and ART-E all report this.
+- <strong>No spread, no learning.</strong> GRPO scores each rollout against the others in its group: advantage $A_i = (r_i - \bar r)/\sigma_r$. If all rollouts get the same reward, every $A_i = 0$ and nothing is learned. So tasks should sit in a "learning zone": the model succeeds sometimes, not always and not never.
+- <strong>Read the rollouts.</strong> A rising reward curve can hide a hack. Look at the actual transcripts.</p>
+<hr />
+<h2>Comparison table: the six readings at a glance</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Reading</th>
+<th>Environment type</th>
+<th>Reward source</th>
+<th>Task</th>
+<th>Scale (as reported)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>12</td>
+<td>Wolfe, <em>Agentic RL</em> (survey)</td>
+<td>Many: code interpreter (ToRL), WebArena/SciWorld (AgentGym-RL), ALFWorld/WebShop (Agent-R1, AgentRL), synthetic tool environments (AutoForge)</td>
+<td>Mostly verifiable outcome rewards; some process rewards</td>
+<td>General multi-turn agents</td>
+<td>Survey of 8 papers (ToRL, AgentGym-RL, Agent-R1, AgentRL, AutoForge, RAGEN, RAGEN-2)</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Kimi-Researcher</td>
+<td>The live web: search tool, text browser, code tool (dynamic, real)</td>
+<td>Format penalty + correctness against ground truth, with γ-decay for shorter paths</td>
+<td>Hard multi-hop research QA</td>
+<td>About 23 reasoning steps and 200+ URLs per task; 70+ searches in some trajectories</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Reasoning Gym</td>
+<td>Procedural generators; single turn, no tools, no state</td>
+<td>Code verifier, score 0-1 (+0.2 format bonus in training)</td>
+<td>Puzzles, math, algorithms, logic, games</td>
+<td>100+ generators (105 in v0.1.19), unlimited instances</td>
+</tr>
+<tr>
+<td>15</td>
+<td>SWE-Gym</td>
+<td>Real Python repos, one Docker image per task</td>
+<td>Unit tests</td>
+<td>Fix real GitHub issues</td>
+<td>2,438 tasks, 11 repos, 6 TB of images</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Bespoke multi-turn tool use</td>
+<td>Simulated Python APIs (BFCL v3, 8 domains)</td>
+<td>Binary: state check AND response check</td>
+<td>Chain tool calls (book flights, trade, file system)</td>
+<td>100 train / 100 test tasks; 7B model; 1,600 GRPO steps</td>
+</tr>
+<tr>
+<td>17</td>
+<td>ART-E (OpenPipe)</td>
+<td>Read-only SQLite of real Enron inboxes; 3 tools</td>
+<td>LLM judge vs reference answer (+ small turn bonus, wrong-answer penalty); later RULER</td>
+<td>Answer questions from an inbox</td>
+<td>About 4,000 synthetic questions; 14B model on 1 H100, about $80</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3>12. Agentic RL: Frameworks and Best Practices (Cameron R. Wolfe)</h3>
+<ul>
+<li><strong>Links:</strong> <a href="https://cameronrwolfe.substack.com/p/agentic-rl">Blog post</a> · <a href="../../web/agentic_rl_wolfe.html">Local copy</a> · <a href="https://kudhru.github.io/m26-agentic-ai-cm/retool/retool-slides.pdf">Course slides (related ReTool deck)</a> · Educative: <a href="https://www.educative.io/courses/llm-bootcamp/types-of-fine-tuning-supervised-instruction-and-rlhf">Types of Fine-Tuning: Supervised, Instruction, and RLHF</a> [background] · <a href="https://www.educative.io/courses/applied-ai-engineer/function-calling-and-tool-use">Function Calling and Tool Use</a> [background]</li>
+</ul>
+<p><strong>In one sentence.</strong> A survey that extends the RL recipe from "one prompt, one answer" to "many turns with tools", then collects the design patterns that recur across seven recent agentic-RL frameworks.</p>
+<p><strong>The problem it solves (story).</strong> Most RL work on LLMs (GRPO, R1) scores a single answer. Real agents work differently. They call tools, change files and databases, read error messages, and may run for dozens of turns. That breaks the old setup in three ways. Rollouts take very different amounts of time, so GPUs sit idle. Each rollout needs its own copy of the environment, so one attempt cannot damage another. And training becomes unstable in new ways. The post is a map of how recent papers handle each of these problems.</p>
+<p><strong>You should already know:</strong> GRPO and PPO (DeepSeekMath reading), RLVR and outcome rewards (DeepSeek-R1), the ReTool deck (tool tokens masked from the loss), the basic agent loop (ReAct-style tool calling).</p>
+<p><strong>How it works, step by step.</strong>
+1. <strong>Define the agent.</strong> An agent is an LLM backbone, instructions, and tools, running in a loop until a stop condition holds. <em>Why:</em> the harness, not just the weights, decides behaviour.
+2. <strong>Recast RL as an MDP.</strong> In single-turn RL the state is the token context, an action is one token, and the transition is deterministic. In agentic RL the state is the context <em>plus</em> the external environment state, and the transition can be random. <em>Why:</em> this explains why rollouts are harder to sample.
+3. <strong>Isolate every rollout.</strong> Each rollout gets its own Docker container, scheduled with Kubernetes at scale. <em>Why:</em> GRPO samples several rollouts per task, and they must not overwrite each other's state.
+4. <strong>Mask non-generated tokens.</strong> Tool outputs and prompts get mask 0, so only the model's own tokens get gradient. <em>Why:</em> the model should not be trained to "predict" what the sandbox printed.
+5. <strong>Run rollouts asynchronously.</strong> Training and inference run on separate engines. A bounded queue limits how stale (off-policy) the data can get. <em>Why:</em> long-tail rollouts no longer block the whole batch (AgentRL).
+6. <strong>Stabilise.</strong> Use a horizon curriculum (ScalingInter-RL: 8→12→15 turns), task-level advantage normalisation (AgentRL) or environment-level normalisation (AutoForge's ERPO), and keep only high-variance tasks (RAGEN). <em>Why:</em> to prevent entropy collapse, "echo traps", and one task dominating the update.
+7. <strong>Synthesise environments when real ones are scarce.</strong> AutoForge builds a state, Python tools, a tool-dependency graph and a gold final state, starting from tool docs alone. <em>Why:</em> real environments with ground truth are expensive.</p>
+<p><strong>Read the paper in this order</strong> (blog, no page numbers; use headings).
+- "Key Components of an Agent": the agent loop, Qwen3 <code>&lt;tool_call&gt;</code> tokens, termination conditions.
+- "A Formulation for Agentic RL": the single-turn vs multi-turn MDP lists. Memorise both.
+- "Environment execution and scaling": isolation, the DeepSWE quote about 512 Docker containers.
+- ToRL [1]: the reward table (+1 / −1 / −0.5) and why the code-error penalty did not help.
+- AgentGym-RL [3]: ScalingInter-RL and the remark that RL helps most on rule-based environments.
+- AgentRL [5] and AutoForge [6]: the advantage-normalisation code and the ERPO denominator.
+- RAGEN [7] / RAGEN-2 [8]: echo trap, template collapse, entropy vs mutual information.
+- "Key Takeaways": the eight design principles. Good exam revision.</p>
+<p><strong>Numbers &amp; figures worth remembering.</strong>
+- ToRL: at most C tool calls per problem, C = 1 in most runs. Code-using solutions rose from 40% to 80% after 100 steps. +14.7% absolute over an SFT baseline (Qwen2.5-Math-7B). About 29K math questions.
+- ScalingInter-RL: N = 3 phases of Δ = 80 iterations, with turn budgets 8, 12, 15.
+- AgentGym-RL: 26% (web search) and 38.25% (deep research) for its best 7B-scale model.
+- AgentRL gains over the base Qwen2.5-32B: ALFWorld +62.4, DB +43.2, OS +31.1, KG +14.6, WebShop +62.4 (points).
+- AutoForge: 10 synthesised environments with 1,078 tasks. Reward 1 only if the final state exactly matches the gold state.
+- RAGEN-2: SNR filtering keeps the top-variance tasks, with keep rate p = 0.9.</p>
+<p><strong>How it connects.</strong> <em>Builds on</em> DeepSeekMath (GRPO), DeepSeek-R1 (RLVR), ReTool (tool tokens in the rollout, loss masking). <em>Unlocks</em> Kimi-Researcher (a production example), and readings 14-17, which are concrete environments built on these principles. Agent World Model and InfiniteWeb continue the environment-synthesis idea.</p>
+<p><strong>Likely exam hooks.</strong>
+- Why does the multi-turn MDP have a non-deterministic transition function, and how does that change rollout infrastructure (async, isolation)?
+- Compare GRPO's per-prompt advantage with AgentRL's task-level and ERPO's environment-level normalisation. What does each fix?
+- ToRL found a −0.5 penalty for broken code hurt performance. Explain using reward-hacking or conservatism reasoning.</p>
+<hr />
+<h3>13. Kimi-Researcher: End-to-End RL Training for Emerging Agentic Capabilities (Moonshot AI)</h3>
+<ul>
+<li><strong>Links:</strong> <a href="https://moonshotai.github.io/Kimi-Researcher/">Blog post</a> · <a href="../../web/kimi_researcher.html">Local copy</a> · Course slides: no dedicated deck (use the ReTool deck for the agentic-RL session) · Educative: <a href="https://www.educative.io/courses/agentic-design-patterns/multi-agent-research-system">Multi-Agent Research System</a> [background, the workflow approach Kimi argues against] · <a href="https://www.educative.io/courses/llm-bootcamp/handling-information-overload-and-context-window-limits">Handling Information Overload and Context Window Limits</a> [background]</li>
+</ul>
+<p><strong>In one sentence.</strong> A single model learns to search, browse and run code over very long trajectories purely through end-to-end RL with outcome rewards. On Humanity's Last Exam it rises from 8.6% to 26.9% Pass@1.</p>
+<p><strong>The problem it solves (story).</strong> A research agent can be built in two older ways. One is a hand-written multi-agent workflow, which breaks whenever the model or the tools change. The other is imitation learning (SFT) on human demonstrations, which are very hard to collect for long tasks and go stale when tool versions change. Moonshot instead trains one model end to end: it explores strategies, gets rewarded for correct answers, and learns from the whole trajectory. This raises four new problems: the web keeps changing, trajectories are long (hundreds of thousands of tokens), good training data is scarce, and rollouts are slow. The post explains how each was handled.</p>
+<p><strong>You should already know:</strong> REINFORCE / policy gradient (math prereqs chapter), Wolfe's agentic MDP (reading 12), context windows, Pass@k.</p>
+<p><strong>How it works, step by step.</strong>
+1. <strong>Formal loop.</strong> Given state $s_t$, the model emits $(\text{think}_t, \text{action}_t)$. If the action is a tool call, a context manager builds $s_{t+1}$ from the tool result. If the action is "finish", the trajectory stops. <em>Why:</em> the context manager, not plain appending, decides what the model sees next.
+2. <strong>Three tools.</strong> A parallel real-time internal search, a text browser, and a code executor. <em>Why:</em> together they cover lookup, reading, and computation.
+3. <strong>Synthesise training data.</strong> Prompts are built so they <em>need</em> tools, plus math/code and "hard search" questions. An automated pipeline generates QA pairs, extracts reliable ground truth, and filters with Pass@N so trivial questions are dropped. <em>Why:</em> no large agentic QA dataset exists, and too-easy tasks give no learning signal.
+4. <strong>Reward.</strong> A format penalty for invalid tool calls or for exceeding context/iteration limits. Otherwise a correctness reward against ground truth. For correct trajectories, step $i$ gets $r\gamma^{T-i}$. <em>Why:</em> among two correct trajectories, the shorter one earns more credit for its early steps.
+5. <strong>Optimise with REINFORCE, strictly on-policy.</strong> Format enforcers are switched off during rollouts, and some negative samples are discarded. <em>Why:</em> off-policy tokens and too many negatives push toward entropy collapse.
+6. <strong>Context management.</strong> The model keeps important information and drops unneeded documents. This stretches a rollout from about 10 iterations (naive) to 50+. <em>Why:</em> without it, long research runs overflow the context.
+7. <strong>Infrastructure.</strong> Fully asynchronous rollouts behind a Gym-like interface. <em>Turn-level partial rollout</em>: tasks that run past their time budget are saved to a replay buffer and finished later with newer weights. A Kubernetes sandbox, with tools reached via MCP. <em>Why:</em> long-tail tasks would otherwise stall the GPUs.</p>
+<p><strong>Read the paper in this order</strong> (blog, no page numbers; use headings).
+- Opening and Figure 1: HLE, xbench and the other benchmark scores, and how they were evaluated (o3-mini as grader, avg@4).
+- "End-to-end agentic RL is promising but challenging": the formal loop and the four challenges.
+- "Training data": tool-centric tasks, reasoning tasks, the Pass@N filtering funnel (Figures 3-4).
+- "RL training": REINFORCE, on-policy, negative-sample control, the reward and γ-decay.
+- "Context management": the 10 → 50+ iterations claim and the 30% more iterations ablation.
+- "Large-scale agent RL infra" (Figure 5): async rollout, partial rollout, sandbox.
+- "Emerging agentic capacities": the two case studies (resolving conflicting sources; cross-checking before answering).</p>
+<p><strong>Numbers &amp; figures worth remembering.</strong>
+- HLE: 8.6% → <strong>26.9% Pass@1</strong>; Pass@4 <strong>40.17%</strong>.
+- xbench-DeepSearch: <strong>69% pass@1</strong> (average of 4 runs).
+- Averages about <strong>23 reasoning steps</strong> and explores <strong>200+ URLs</strong> per task. Can run <strong>70+ searches</strong> in a trajectory (measured on a small set of queries).
+- Context management: naive agent overflows within <strong>10</strong> iterations; managed agent reaches <strong>50+</strong>; the trained model uses <strong>30%</strong> more iterations.
+- Partial rollout speeds up rollouts by <strong>at least 1.5×</strong>.
+- Reward per step for correct trajectories: $r\gamma^{T-i}$, with $0&lt;\gamma&lt;1$.</p>
+<p><strong>How it connects.</strong> <em>Builds on</em> Wolfe's agentic RL principles (async, isolation, outcome reward), REINFORCE, and the idea behind OpenAI Deep Research. <em>Unlocks</em> a contrast with ART-E (reading 17), a much smaller search agent, and with Reasoning Gym (reading 14), which also uses Pass@N-style "learning zone" filtering.</p>
+<p><strong>Likely exam hooks.</strong>
+- Show with the γ-decay formula why two equally correct trajectories of length 5 and 10 receive different credit for their first step.
+- Why might discarding some negative samples help against entropy collapse? What is the risk?
+- Compare end-to-end RL with a multi-agent workflow and with SFT, using Kimi's three arguments.</p>
+<hr />
+<h3>14. Reasoning Gym: Reasoning Environments for RL with Verifiable Rewards (Stojanovski et al., NeurIPS 2025 D&amp;B)</h3>
+<ul>
+<li><strong>Links:</strong> <a href="https://arxiv.org/abs/2505.24760">Paper abstract</a> · <a href="https://arxiv.org/pdf/2505.24760">PDF</a> · <a href="../../papers/10_Reasoning_Gym.pdf">Local copy</a> · <a href="https://kudhru.github.io/m26-agentic-ai-cm/rl-env-case-studies/reasoning-gym.pdf">Course slides</a> · Educative: <a href="https://www.educative.io/courses/llm-bootcamp/common-llm-evaluation-tasks-and-benchmark-datasets">Common LLM Evaluation Tasks and Benchmark Datasets</a> [background]</li>
+</ul>
+<p><strong>In one sentence.</strong> Instead of storing a fixed dataset, write more than 100 <em>generators</em>, each with an automatic verifier and difficulty knobs, so RLVR gets unlimited, never-repeating, checkable tasks.</p>
+<p><strong>The problem it solves (story).</strong> RLVR (the R1 recipe) needs questions with checkable answers. Human-written QA pairs are expensive. Scraped data is unreliable. Fixed benchmarks get memorised and eventually saturate. Reasoning Gym's answer: do not store tasks, generate them. A generator plus a config plus a seed gives a fresh problem, and a <code>score_answer</code> function grades the reply. You can turn the difficulty up as the model improves.</p>
+<p><strong>You should already know:</strong> RLVR and GRPO (DeepSeekMath, DeepSeek-R1), the primer's five-part environment, Acc@k, curriculum learning.</p>
+<p><strong>How it works, step by step.</strong>
+1. <strong>Three design principles (§2).</strong> P1: every task is checked by code. P2: solution spaces are large. P3: difficulty is set by parameters. <em>Why:</em> objective rewards, less memorisation, adjustable difficulty.
+2. <strong>Environment view.</strong> Task set = generator + config + seed. Harness and state = none (one prompt, one answer). Grader = <code>score_answer</code> in [0, 1]. Reset = a new seed. <em>Why:</em> the simplest possible RL environment.
+3. <strong>Three kinds of parameters.</strong> Difficulty (graph size, polynomial degree), structural (dimensions, proof depth), stylistic (names, number formats). <em>Why:</em> each property can be varied separately.
+4. <strong>Benchmark frontier models zero-shot (§3).</strong> Compare easy and hard configs. <em>Why:</em> to show where models break (the "difficulty cliff").
+5. <strong>Train Qwen2.5-3B-Instruct with GRPO (§4).</strong> Reward = accuracy 1.0 + format 0.2. Test transfer within a category, across categories, and to external benchmarks. <em>Why:</em> to check that puzzle skill carries over to real tasks.
+6. <strong>Curriculum RLVR (§5).</strong> Start easy. Move up a level when accuracy exceeds 70% over 20 steps. <em>Why:</em> keeps tasks in the learning zone.
+7. <strong>Mix tasks with weights</strong> (composite datasets). Each item records which generator made it, so the right grader scores it.</p>
+<p><strong>Read the paper in this order.</strong>
+- §1 (p.2): the data bottleneck and the seven bullet findings.
+- §2 (p.2-3): principles P1-P3 and the three parameter types. Table 6 (p.20) lists every category and generator.
+- §3.1-3.2 + Figure 3 (p.4): reasoning vs non-reasoning gap; the difficulty cliff.
+- §4.1 + Table 1 (p.5-6): intra-domain transfer. Note the ~1,500 A6000-hour budget.
+- §4.2 + Table 2 (p.6-7): cross-domain transfer, including the negative ARC cells.
+- §4.3 + Tables 3-4 (p.7-8): MATH, GSM8K, BBH, MMLU-Pro.
+- §5 + Table 5, Figure 6 (p.8-9): curriculum vs uniform difficulty.
+- §7 (p.10): limitations (single-turn, text-only, hard to capture creative domains). Appendix A.6 (p.41): verl config.</p>
+<p><strong>Numbers &amp; figures worth remembering.</strong>
+- Zero-shot on hard configs: o3-mini <strong>63.5%</strong>, DeepSeek-R1 59.5%, Grok 3 Mini 55.1%, Llama 4 Maverick 41.5%, Claude 3.5 Sonnet 40.3%, Gemma 3 27B 20.3%. About a <strong>22-point</strong> reasoning vs non-reasoning gap.
+- Difficulty cliff for o3-mini: code <strong>−71.9</strong>, graphs −33.8, geometry −33.1, algorithms −25.6 (points).
+- Intra-domain (Acc@3): algebra 5.0 → 16.7; games 0.0 → 3.3, a capability that did not exist before training.
+- Cross-domain: algorithmic training → algebra <strong>+29.1</strong>, geometry +22.3. Algebra training → ARC −2.3.
+- External: MATH 48.5 → <strong>58.2</strong> (+9.7), BBH 8.68 → 16.34, GSM8K 76.2 → 76.7.
+- Curriculum: Spell Backwards (word length 4) 30.00 → 70.67 compared with non-curriculum training.</p>
+<p><strong>How it connects.</strong> <em>Builds on</em> DeepSeek-R1's RLVR (a verifiable reward is all you need) and GRPO. <em>Unlocks</em> the other case studies. Readings 15-17 add what Reasoning Gym lacks: tools, state and multiple turns. The curriculum idea reappears as ScalingInter-RL in Wolfe.</p>
+<p><strong>Likely exam hooks.</strong>
+- The grader gives "100" 1.0 but "100 legs" 0.375. How could a model hack partial credit, and why extract the answer before scoring?
+- Why might algorithm practice help algebra but slightly hurt ARC?
+- What is the "learning zone" (about 20-60% pass rate), and why does GRPO learn most there? Use the advantage formula.</p>
+<hr />
+<h3>15. SWE-Gym: Training Software Engineering Agents and Verifiers (Pan et al., ICML 2025)</h3>
+<ul>
+<li><strong>Links:</strong> <a href="https://arxiv.org/abs/2412.21139">Paper abstract</a> · <a href="https://arxiv.org/pdf/2412.21139">PDF</a> · <a href="../../papers/11_SWE-Gym.pdf">Local copy</a> · <a href="https://kudhru.github.io/m26-agentic-ai-cm/rl-env-case-studies/swe-smith-and-swe-gym.pdf">Course slides</a> · <a href="../../papers/extra_SWE-smith_2504.21798.pdf">SWE-smith (companion, local)</a> · Educative: <a href="https://www.educative.io/courses/agentic-design-patterns/coding-agent-system">Coding Agent System</a> [background]</li>
+</ul>
+<p><strong>In one sentence.</strong> The first public <em>training</em> environment for repository-level coding: 2,438 real GitHub issues, each with an executable Docker image and unit tests that act as the reward.</p>
+<p><strong>The problem it solves (story).</strong> Coding is the environment labs want most, because unit tests give a clean automatic reward. Building one is painful, though. Every task needs the repository at the right commit with every dependency installed. SWE-Bench's training split had only the final patches: no runnable environments and no success signal. SWE-Gym builds that missing piece by hand. Authors spent about 200 hours setting up dependencies so the tests actually run. It then shows that trajectories filtered by those tests can train agents and verifiers. One honest caveat: the main training method is <em>rejection-sampling fine-tuning</em>, not online RL.</p>
+<p><strong>You should already know:</strong> the primer (tests as a grader), agent scaffolds (ReAct / OpenHands), SFT, Pass@k, outcome reward models (from verifier ideas in the RL chain).</p>
+<p><strong>How it works, step by step.</strong>
+1. <strong>Mine repositories (§3.1).</strong> 358 Python repos (pre-July 2022, &gt;500 stars, &gt;500 PRs, 100+ contributors) give 64,689 raw tasks (SWE-Gym Raw). <em>Why:</em> lots of real issues, kept separate from SWE-Bench's repos to avoid contamination.
+2. <strong>Build environments for 11 repos.</strong> Group instances by version, set dependencies by hand from files of that date, and keep a task only if the gold patch passes more tests than the old code. <em>Why:</em> the reward must actually work.
+3. <strong>Define the reward.</strong> FAIL_TO_PASS tests must start passing, and PASS_TO_PASS tests must keep passing. <em>Why:</em> the fix must work without breaking anything else.
+4. <strong>Collect trajectories.</strong> GPT-4o and Claude 3.5 Sonnet act inside OpenHands. Only test-passing runs are kept: 491 trajectories. <em>Why:</em> the grader chooses the training data (filtered behaviour cloning).
+5. <strong>Fine-tune Qwen2.5-Coder 7B/14B/32B (§4.2).</strong> Resolve rate rises and "stuck in loop" behaviour falls. Self-training on the 32B model's own rollouts <em>hurt</em>.
+6. <strong>Self-improve in a narrower scaffold (§4.3).</strong> MoatlessTools, with iterative rejection sampling and a cap of 2 successes per task. <em>Why:</em> otherwise easy tasks dominate the data.
+7. <strong>Train a verifier (§5.1).</strong> A 32B model learns P(success) from 2,636 trajectories (half pass, half fail) and picks the best of k attempts. <em>Why:</em> inference-time scaling.</p>
+<p><strong>Read the paper in this order.</strong>
+- Figure 1 + §1 (p.1-2): the two scaling plots (training trajectories; inference rollouts).
+- Table 1 (p.3): why earlier datasets fail (no executable environment or not real).
+- §3.1 + Table 2 (p.3-4): the construction funnel, 200 human hours, 6 TB, and why SWE-Gym is harder than SWE-Bench.
+- §4.1-4.2 + Table 3 (p.5-6): rejection-sampling FT results, empty-patch and stuck-in-loop metrics, the failed self-improvement.
+- §4.3 + Table 4 (p.6): MoatlessTools, per-instance capping.
+- §5.1.1 + Figure 3 (p.6-7): verifier, Pass@k vs Best@k.
+- §5.2 + Figure 5 (p.8) and §6 (p.9): no saturation; the bottleneck is compute for sampling; future work is environment synthesis and RL.</p>
+<p><strong>Numbers &amp; figures worth remembering.</strong>
+- Funnel: 358 repos → 64,689 raw tasks → 11 repos → <strong>2,438</strong> validated tasks. SWE-Gym Lite has 230.
+- About <strong>200</strong> human hours, <strong>10,000</strong> CPU core hours, <strong>6 TB</strong> of Docker images.
+- SWE-Bench Verified after FT on 491 trajectories: 7B 1.8 → 10.6, 14B 4.0 → 16.4, <strong>32B 7.0 → 20.6</strong>.
+- Self-training: 32B on Lite dropped <strong>15.3 → 8.7</strong>.
+- Verifier with 32B: Pass@8 37.8 vs Best@8 29.8; Pass@16 <strong>42.8</strong> vs Best@16 <strong>32.0</strong>.
+- Average successful trajectory: about 19 turns, about 19,000 tokens.</p>
+<p><strong>How it connects.</strong> <em>Builds on</em> SWE-Bench (task format), OpenHands, outcome-supervised reward models. <em>Unlocks</em> SWE-smith (same task format, but bugs are injected into working code: 50,137 tasks from 128 repos, one image per repo), DeepSWE / R2E-Gym (online RL with Kubernetes, mentioned in Wolfe), and the "environment synthesis" line (AutoForge, Agent World Model).</p>
+<p><strong>Likely exam hooks.</strong>
+- Is SWE-Gym "RL"? Explain rejection-sampling fine-tuning as filtered behaviour cloning and contrast it with GRPO.
+- Why does the Pass@k vs Best@k gap matter, and what does it say about the verifier?
+- Compare SWE-Gym and SWE-smith on cost, scale, realism and storage (one image per task vs one per repo).</p>
+<hr />
+<h3>16. Improving Multi-Turn Tool Use with Reinforcement Learning (Bespoke Labs)</h3>
+<ul>
+<li><strong>Links:</strong> <a href="https://bespokelabs.ai/blog/improving-multi-turn-tool-use-with-reinforcement-learning">Blog post</a> · <a href="../../web/bespoke_multiturn.html">Local copy</a> · <a href="https://kudhru.github.io/m26-agentic-ai-cm/rl-env-case-studies/bespoke-labs-multi-turn-tool-use.pdf">Course slides</a> · Educative: <a href="https://www.educative.io/courses/applied-ai-engineer/function-calling-and-tool-use">Function Calling and Tool Use</a> [background] · <a href="https://www.educative.io/courses/llm-bootcamp/json-and-openai-function-calling-agents">JSON and OpenAI Function-Calling Agents</a> [background]</li>
+</ul>
+<p><strong>In one sentence.</strong> With GRPO, one binary reward and only 100 training tasks, a 7B model learns to chain tool calls (look up the airport → get the price → book). Held-out accuracy rises from 55% to 78%.</p>
+<p><strong>The problem it solves (story).</strong> Prompt-engineered agents need a new hand-written rule for every edge case. SFT needs demonstrations from humans or a teacher, and a student trained this way rarely does better than its teacher. In April 2025 most open RL work was still single-turn. Bespoke asked whether RL can teach <em>multi-step</em> tool orchestration with no demonstrations at all. Before training, the model called <code>book_flight</code> directly with a non-existent airport ("NYC") and cost 0. After training, it first looks up both airports and the price, then books. Most of the post is about the failures they hit on the way.</p>
+<p><strong>You should already know:</strong> GRPO (group size, KL to a reference model, μ), DAPO's overlong filtering and Dr. GRPO (named in the post), tool calling.</p>
+<p><strong>How it works, step by step.</strong>
+1. <strong>Environment.</strong> BFCL v3 multi-turn base: 8 simulated domains (file system, travel, vehicle, trading, messages, social posts, tickets, math). The state is the objects behind the APIs. Up to 10 tool calls. <em>Why:</em> stateful and checkable, with no real money at stake.
+2. <strong>Split.</strong> 200 tasks: 100 for training, 100 held out. Only the first user request of each task is used. <em>Why:</em> the test measures skill rather than memory, and training runs faster.
+3. <strong>Grader.</strong> Reward 1 if <em>both</em> the state check (backend matches the expected state) and the response check (the minimal correct calls are present) pass. Otherwise 0. <em>Why:</em> one clean bit that is hard to game.
+4. <strong>Train with GRPO.</strong> Qwen2.5-7B-Instruct, G = 8, μ = 2 (one on-policy and one off-policy step per batch), β = 0.001, reference model refreshed every 100 steps, 1,600 steps (100 epochs).
+5. <strong>Fight length blow-up.</strong> Outputs grew longer, turned into gibberish, and accuracy collapsed. Dr. GRPO did not fix it. A −1 gibberish penalty from a judge made it happen <em>sooner</em>. Removing the KL term collapsed around step 300, and β = 0.04 also collapsed. <strong>Overlong filtering + β = 0.001</strong> was stable. <em>Why:</em> masking over-long rollouts avoids a negative signal, and a small KL keeps the policy anchored.
+6. <strong>Simplify the reward.</strong> A three-part reward (successful tool executions + format + correctness) was less stable than correctness alone. <em>Why:</em> the extra parts invited reward hacking.</p>
+<p><strong>Read the paper in this order</strong> (blog, no page numbers; use headings).
+- "Introduction" and "The Promise of RL": the Bitter Lesson argument (prompting/SFT vs RL).
+- "Learning to Orchestrate Tools Without Demonstration": the before (step 52) and after (step 1202) flight example.
+- "Our Training Recipe": every hyperparameter, and the 55% → 78% result.
+- "Findings 1) Mitigating Completion Length Blowup": the four treatments, in order.
+- "Less Is More for Reward Design": the green/red/pink three-reward ablation.
+- "Reference Model Update Boosts Performance": why the KL anchor should move.</p>
+<p><strong>Numbers &amp; figures worth remembering.</strong>
+- <strong>55% → 78%</strong> held-out accuracy (the post calls it "23%"; it is 23 percentage points).
+- 100 training tasks, <strong>no demonstrations</strong>.
+- 4 × H200 (3 train, 1 vLLM). LR 1e-6 constant, 20 warm-up steps. Gradient clip 0.2. Max completion 2,048 tokens.
+- G = 8, μ = 2, <strong>β = 0.001</strong>, reference sync every <strong>100</strong> steps, 1,600 steps = 100 epochs.
+- Removing KL collapsed at about step <strong>300</strong>.</p>
+<p><strong>How it connects.</strong> <em>Builds on</em> DeepSeekMath (GRPO, μ, reference updates), DAPO (overlong filtering), Will Brown's <code>verifiers</code> library. <em>Unlocks</em> the general rule "start with one binary correctness reward", which ReTool, ToRL (in Wolfe) and ART-E also reach. Compare with AutoForge's exact-state reward.</p>
+<p><strong>Likely exam hooks.</strong>
+- Why did a −1 gibberish penalty make the blow-up happen <em>earlier</em>? (The post's hypothesis: negative rewards push exploration.)
+- β = 0 and β = 0.04 both collapsed, but 0.001 worked. Explain the KL trade-off and why refreshing the reference helps.
+- 100 epochs on 100 tasks: what can the model learn, what might it miss, and why does the held-out split matter?</p>
+<hr />
+<h3>17. ART-E: An Email Search Agent Trained with RL (OpenPipe; ZenML case study)</h3>
+<ul>
+<li><strong>Links:</strong> <a href="https://www.zenml.io/llmops-database/building-art-e-reinforcement-learning-for-email-search-agent-development">Case study</a> · <a href="../../web/art_e_zenml.html">Local copy</a> · <a href="https://kudhru.github.io/m26-agentic-ai-cm/rl-env-case-studies/art-e-email-agent.pdf">Course slides</a> · Educative: <a href="https://www.educative.io/courses/applied-ai-engineer/automated-llm-evaluation">Automated LLM Evaluation</a> [background, LLM-as-judge] · <a href="https://www.educative.io/courses/llm-evaluation/traces-and-error-analysis-explained">Traces and Error Analysis Explained</a> [background, reading rollouts]</li>
+</ul>
+<p><strong>In one sentence.</strong> A 14B model trained with GRPO in a tiny, three-tool inbox environment answers email questions more accurately than o3 on that task, for about $80 of GPU time.</p>
+<p><strong>The problem it solves (story).</strong> "What time is my brother's flight on Friday?" The answer sits in one email among thousands. Keyword search is clumsy, and hand-written search rules do not scale. OpenPipe built an environment from the public Enron corpus (about 500K emails). GPT-4.1 wrote the questions, and an LLM judge does the grading. RL then teaches the model good search habits. The case is famous for its honest list of what did <em>not</em> work, especially a reward hack in which the model padded its turns.</p>
+<p><strong>You should already know:</strong> GRPO and reward spread, LLM-as-judge, the primer's "read the rollouts" rule, Bespoke (reading 16) for comparison.</p>
+<p><strong>How it works, step by step.</strong>
+1. <strong>Make tasks.</strong> GPT-4.1 reads batches of 20 emails from one inbox and writes a question, the answer, the source message IDs, and a <code>how_realistic</code> score from 0 to 1. Low-realism questions are dropped. Result: about 4,000 questions. <em>Why:</em> no real dataset of this kind existed.
+2. <strong>Split by inbox.</strong> 20 inboxes for training, 8 different inboxes for testing. Each query has a date, so search only sees earlier emails. <em>Why:</em> no leakage across people and no "reading the future".
+3. <strong>Harness.</strong> <code>search_emails(keywords, sent_after, sent_before)</code> returns up to 10 results. <code>read_email(id)</code>. <code>return_final_answer(answer, sources)</code>. SQLite FTS5, at most 10 turns, a plain loop. <em>Why:</em> small and safe; the model learns the strategy.
+4. <strong>Prompted baseline first.</strong> Evaluate o3, o4-mini and others before any training. <em>Why:</em> a bad baseline usually points to a broken environment, and the baseline sets the target.
+5. <strong>Reward.</strong> An LLM judge checks the answer against the reference. Correctness dominates. A small bonus for fewer turns. "I don't know" scores better than a wrong answer, which gets a big penalty. Partial credit for finding or reading the right email did not speed up training. <em>Why:</em> this cuts hallucination without inviting hacks.
+6. <strong>Catch the hack.</strong> An early reward paid for extra turns, and the model repeated its last tool call until it hit the limit. They found it by reading rollouts, and removed the turn credit.
+7. <strong>Train.</strong> ART library with GRPO. 12 questions × 4 rollouts = 48 per step. Validation every 30 steps on 100 questions. Watch the reward standard deviation within each group. <em>Why:</em> no spread means no gradient.</p>
+<p><strong>Read the paper in this order</strong> (web case study, no page numbers; use headings).
+- "Overview" and "Data Generation and Synthetic Datasets": the Enron corpus and the realism score.
+- "Agent Environment Design": the three tools and the simple loop.
+- "Baseline Evaluation Strategy": the three reasons to benchmark first.
+- "Reward Function Engineering": what worked, what did not, the turn-padding hack.
+- "Training Infrastructure and Methodology": batch shape, hyperparameters, cost.
+- "Monitoring and Observability" + "Claims and Assessment": reward standard deviation, the 15 metrics, the narrow-task caveat.
+- Slides: the RULER section (relative ranking judge).</p>
+<p><strong>Numbers &amp; figures worth remembering.</strong>
+- About <strong>4,000</strong> questions. 20 train / 8 test inboxes, each with at least 5,000 emails.
+- <strong>12 × 4 = 48</strong> rollouts per step. LR <strong>1.2e-5</strong>, 2 epochs. Validation every 30 steps.
+- One <strong>H100</strong>, under a day, about <strong>$80</strong>. 15 training runs and 15 tracked metrics.
+- Accuracy about <strong>96%</strong> vs o3 about <strong>90%</strong> (errors 10% → 4%, from the slides).
+- Cost per 1,000 searches: o3 about $55, o4-mini about $8, ART-E about 10× cheaper than o4-mini (slides).
+- At the end of training, about one turn fewer than o3 on average.</p>
+<p><strong>How it connects.</strong> <em>Builds on</em> GRPO, LLM-as-judge evaluation, and the Deep Research idea also behind Kimi-Researcher (reading 13). <em>Unlocks</em> RULER, a judge-ranked reward that only needs the ordering within a group, which is exactly what GRPO uses. Compare it with Bespoke's state-check reward and SWE-Gym's tests: here the grader is a model, so it can itself be fooled.</p>
+<p><strong>Likely exam hooks.</strong>
+- Explain the turn-padding reward hack and give a general rule for avoiding shaping rewards like it.
+- Why should "I don't know" earn more than a wrong answer? What happens to hallucination if it does not?
+- Why does RULER's relative ranking suit GRPO? What check do you still need in order to trust it?</p><div class="pager"><a href="32-deepseek-r1.html">&larr; DeepSeek-R1</a><a href="40-agentic-rl.html">Agentic RL: Wolfe blog + Kimi-Researcher &rarr;</a></div></main><script defer src="widgets.js"></script><script defer src="katex/katex.min.js"></script><script defer src="katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>

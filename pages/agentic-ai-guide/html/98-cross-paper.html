@@ -1,0 +1,1328 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Cross-paper comparisons and exam drill</title><link rel=stylesheet href="katex/katex.min.css"><style>body{margin:0;font:16px/1.65 Georgia,serif;color:#1d1d1f;display:flex}nav{width:290px;min-width:290px;height:100vh;position:sticky;top:0;overflow:auto;background:#f4f5f8;padding:16px;box-sizing:border-box;font:14px/1.4 system-ui}nav a{display:block;padding:6px 8px;color:#333;text-decoration:none;border-radius:6px}nav a:hover{background:#e2e6ef}main{max-width:860px;padding:24px 40px 80px}h1{border-bottom:3px solid #3b5bdb;padding-bottom:6px}h2{margin-top:2em;color:#3b5bdb}h3{color:#364fc7}code{background:#eef;padding:1px 4px;border-radius:3px}pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px}table{border-collapse:collapse}td,th{border:1px solid #ccd;padding:4px 10px}blockquote{border-left:4px solid #3b5bdb;background:#eef2ff;margin:1em 0;padding:4px 16px}details{background:#fff8e1;border:1px solid #f0d58a;border-radius:6px;padding:6px 14px;margin:10px 0}summary{cursor:pointer;font-weight:600}svg{max-width:100%;height:auto;display:block;margin:12px auto}.katex-display{overflow-x:auto;overflow-y:hidden}div.refs{background:#eef7ee;border:1px solid #b5dbb5;border-radius:8px;padding:8px 14px;font:14px/1.5 system-ui;margin:10px 0 18px}nav .grp{font:700 11px system-ui;letter-spacing:.06em;color:#3b5bdb;margin:14px 8px 2px;text-transform:uppercase}nav a .n{display:inline-block;min-width:22px;color:#889;font-size:12px}nav a.cur{background:#3b5bdb;color:#fff}nav a.cur .n{color:#cfd8ff}nav a.home{font-weight:600}.crumb{font:13px system-ui;color:#667;margin-bottom:6px}.pager{display:flex;justify-content:space-between;gap:12px;font:14px system-ui;margin:14px 0}.pager a{color:#3b5bdb;text-decoration:none;border:1px solid #cdd5f5;border-radius:6px;padding:6px 10px}.toc h2{margin-top:1.4em}.toc li{margin:4px 0}section.warmup{background:#fffbea;border:2px solid #f2c94c;border-radius:10px;padding:6px 20px 14px;margin:14px 0}section.warmup h3{color:#8a6100;margin-top:.4em}.wtag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#8a6100;margin:10px 0 0}.deeptag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#3b5bdb;border-top:3px solid #3b5bdb;padding-top:6px;margin:26px 0 4px}@media print{nav{display:none}}</style><body><nav><a class=home href=index.html><b>CS G569 Guide</b> &middot; contents</a><div class="grp">START HERE: how to use this guide</div><a href="00-roadmap.html"><span class="n">1</span>Roadmap: the story and the study loop</a><a href="02-study-references.html"><span class="n">2</span>Educative sections to read first</a><div class="grp">STAGE 0: Math you need</div><a href="01-math-prereqs.html"><span class="n">3</span>Math toolkit (softmax, KL, policy gradient, SVD, Adam)</a><div class="grp">STAGE 1: Build, shrink, adapt, decode a model</div><a href="03-atlas-foundations.html"><span class="n">4</span>Walkthrough of the 6 papers (read first)</a><a href="10-transformer.html"><span class="n">5</span>Transformer</a><a href="11-bert.html"><span class="n">6</span>BERT and Jev-like decision models</a><a href="12-lora-peft.html"><span class="n">7</span>LoRA / PEFT</a><a href="13-quantization.html"><span class="n">8</span>Quantization</a><a href="14-minillm-distillation.html"><span class="n">9</span>MiniLLM distillation</a><a href="15-decoding-sampling.html"><span class="n">10</span>Decoding and nucleus sampling</a><div class="grp">STAGE 2: Measure it (Indic evaluation)</div><a href="04-atlas-evals-and-rl.html"><span class="n">11</span>Walkthrough of Stage 2-3 readings (read first)</a><a href="20-indicxtreme.html"><span class="n">12</span>IndicXTREME</a><a href="21-indicgenbench.html"><span class="n">13</span>IndicGenBench</a><div class="grp">STAGE 3: Improve it with reward (RL for LLMs)</div><a href="30-rl-rlhf-rlvr-grpo.html"><span class="n">14</span>RL, RLHF, RLVR, GRPO (Ch.6 notebook)</a><a href="31-deepseekmath.html"><span class="n">15</span>DeepSeekMath</a><a href="32-deepseek-r1.html"><span class="n">16</span>DeepSeek-R1</a><div class="grp">STAGE 4: Make it act (agentic RL)</div><a href="05-atlas-agentic-rl-environments.html"><span class="n">17</span>Walkthrough of Stage 4-5 readings (read first)</a><a href="40-agentic-rl.html"><span class="n">18</span>Agentic RL: Wolfe blog + Kimi-Researcher</a><div class="grp">STAGE 5: Give it worlds to learn in (RL environments)</div><a href="50-reasoning-gym.html"><span class="n">19</span>Reasoning Gym</a><a href="51-swe-gym.html"><span class="n">20</span>SWE-Gym</a><a href="52-multiturn-tooluse-art-e.html"><span class="n">21</span>Multi-turn tool use + ART-E</a><a href="53-agent-world-model.html"><span class="n">22</span>Agent World Model</a><a href="54-infiniteweb.html"><span class="n">23</span>InfiniteWeb</a><div class="grp">STAGE 6: Let it improve itself</div><a href="06-atlas-self-improvement-multiagent.html"><span class="n">24</span>Walkthrough of Stage 6-7 readings (read first)</a><a href="60-gepa.html"><span class="n">25</span>GEPA</a><a href="61-darwin-godel-machine.html"><span class="n">26</span>Darwin Godel Machine</a><a href="62-meta-harness.html"><span class="n">27</span>Meta-Harness</a><div class="grp">STAGE 7: Many agents together</div><a href="70-s3-multiagent.html"><span class="n">28</span>s3: cooperative multi-agent RL</a><div class="grp">FINAL: exam drill</div><a class="cur" href="98-cross-paper.html"><span class="n">29</span>Cross-paper comparisons</a><a href="97-slide-errata.html"><span class="n">30</span>Errata: slide mistakes and paper typos</a><a href="99-cheatsheet.html"><span class="n">31</span>Cheat sheet (1 page, 2 sides)</a></nav><main><div class="pager"><a href="70-s3-multiagent.html">&larr; s3: cooperative multi-agent RL</a><a href="97-slide-errata.html">Errata: slide mistakes and paper typos &rarr;</a></div><div class="crumb">FINAL: exam drill &middot; step 29 of 31</div><h1>Cross-paper comparisons and exam drill</h1>
+<blockquote>
+<p><strong>What this chapter is.</strong> Every number here is taken from the finished chapters (10-70), which were checked against the papers. Nothing new is introduced: where a chapter marked a value "(check paper)" or "slide-only (unverified)", the flag is repeated here. Computed values are the chapters' own computations.</p>
+<p><strong>How to use it.</strong> Each section has one comparison table, a short "how to answer in an exam" paragraph, and 2-4 cross-paper questions with full solutions. Do the questions cold, then check. The final pages hold a 25-question rapid-fire list and a list of paper typos and inconsistencies the chapters found, with the value the paper's own tables support.</p>
+<p><strong>Source rule (unchanged).</strong> Papers are the authority. The class slides are AI-generated and can be wrong, so slide-only numbers are labelled. Where a paper contradicts itself, quote the value its tables support and say that you noticed the conflict.</p>
+</blockquote>
+<hr />
+<h2>1. One formula, six methods: PPO, GRPO, RLHF, RLVR, DPO, RFT</h2>
+<p>The DeepSeekMath chapter's unified view: every post-training method has a gradient of the form</p>
+<p>$$
+\nabla\mathcal J=\mathbb E_{(q,o)\sim\mathcal D}\Big[\frac1{|o|}\sum_t GC(q,o,t)\,\nabla_\theta\log\pi_\theta(o_t\mid q,o_{\lt t})\Big],
+$$</p>
+<p>and methods differ only in the <strong>data source</strong> $\mathcal D$, the <strong>reward source</strong>, and the <strong>gradient coefficient</strong> $GC$. RLHF and RLVR are <em>reward sources</em>, not optimisers: either can be plugged into PPO, GRPO or REINFORCE.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>PPO (RLHF-style)</th>
+<th>GRPO</th>
+<th>RLHF (as a recipe)</th>
+<th>RLVR (as a recipe)</th>
+<th>DPO</th>
+<th>RFT / Online RFT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Objective</strong></td>
+<td>clipped surrogate $\min(\rho A,\mathrm{clip}(\rho,1\pm\varepsilon)A)$; KL to $\pi_{\mathrm{ref}}$ as a <strong>dense per-token reward</strong> $r_t=r_\phi\mathbb 1[t=T]-\beta\log\frac{\pi_\theta}{\pi_{\mathrm{ref}}}$</td>
+<td>same clipped surrogate per token, averaged with $\frac1G\sum_i\frac1{\lvert o_i\rvert}\sum_t$; KL <strong>in the loss</strong> via $k_3$ (R1: sequence-level ratio, $\varepsilon=10$)</td>
+<td>$\max\ \mathbb E[r_\phi]-\beta\,\mathrm{KL}(\pi\Vert\pi_{\mathrm{ref}})$; optimum $\pi^\star\propto\pi_{\mathrm{ref}}e^{r/\beta}$</td>
+<td>same objective with $r$ = checker output (the notebook drops the KL)</td>
+<td>$\mathbb E\log\sigma\big(\beta(\Delta^+-\Delta^-)\big)$, $\Delta^\pm$ = length-normalised log-ratio to $\pi_{\mathrm{ref}}$</td>
+<td>maximise log-likelihood of samples that pass a filter: $-\sum_{\tau\in\mathcal D^+}\log\pi_\theta(\tau)$</td>
+</tr>
+<tr>
+<td><strong>Data source</strong></td>
+<td>online, $o\sim\pi_\theta$</td>
+<td>online, a group $\{o_i\}_{i=1}^G\sim\pi_\theta$ per question</td>
+<td>online</td>
+<td>online</td>
+<td><strong>offline</strong> pairs $o^+,o^-\sim\pi_{\mathrm{sft}}$</td>
+<td>RFT offline ($o\sim\pi_{\mathrm{sft}}$); Online RFT $o\sim\pi_\theta$</td>
+</tr>
+<tr>
+<td><strong>Baseline</strong></td>
+<td>learned $V_\psi(s_t)$ with GAE, $\hat A_t=\sum_l(\gamma\lambda)^l\delta_{t+l}$</td>
+<td>group mean (and std): $\hat A_i=(r_i-\bar r)/\mathrm{std}(\mathbf r)$</td>
+<td>whatever the optimiser uses</td>
+<td>whatever the optimiser uses</td>
+<td>none needed (contrastive pair plays that role)</td>
+<td><strong>none</strong></td>
+</tr>
+<tr>
+<td><strong>Critic</strong></td>
+<td>yes (policy-sized value net)</td>
+<td><strong>no</strong></td>
+<td>yes if PPO</td>
+<td>no if GRPO</td>
+<td>no</td>
+<td>no</td>
+</tr>
+<tr>
+<td><strong>Reward source</strong></td>
+<td>learned RM (Bradley-Terry) in RLHF</td>
+<td>learned RM in DeepSeekMath; rules (accuracy + format) in R1-Zero</td>
+<td>Bradley-Terry RM on human preferences, $\mathcal L_{\mathrm{RM}}=-\log\sigma(r_w-r_l)$</td>
+<td>deterministic checker (boxed answer correct, tests pass)</td>
+<td>implicit reward $\beta\log\frac{\pi}{\pi_{\mathrm{ref}}}$; pairs labelled by rule or preference</td>
+<td>rule / test filter $\mathbb I(o)$</td>
+</tr>
+<tr>
+<td><strong>Gradient coefficient</strong></td>
+<td>$A_t$ (GAE)</td>
+<td>$\hat A_{i,t}+\beta\big(\frac{\pi_{\mathrm{ref}}}{\pi_\theta}-1\big)$</td>
+<td>as optimiser</td>
+<td>as optimiser</td>
+<td>$\pm\sigma(\beta\Delta^--\beta\Delta^+)$: self-limiting (0.5 at zero margin, to 0 as the pair separates)</td>
+<td>$\mathbb I(o)\in\{0,1\}$: never pushes wrong answers down</td>
+</tr>
+<tr>
+<td><strong>Memory (7B, chapter estimate)</strong></td>
+<td>2 trained + 2 frozen, about 252 GB</td>
+<td>1 trained + 2 frozen, about 140 GB (44% less)</td>
+<td></td>
+<td></td>
+<td>policy + frozen ref</td>
+<td>policy only</td>
+</tr>
+<tr>
+<td><strong>Main weakness</strong></td>
+<td>critic must predict the final reward from a partial chain; per-token KL penalises length</td>
+<td>$G$ rollouts per prompt; all-same group gives zero signal, $P_0=p^G+(1-p)^G$; std reweights prompts</td>
+<td>RM can be hacked, so the KL anchor is needed</td>
+<td>narrow: only checkable tasks</td>
+<td>offline, falls behind as $\pi_\theta$ drifts from $\pi_{\mathrm{sft}}$</td>
+<td>inherits the sampler's ceiling and easy-task bias</td>
+</tr>
+</tbody>
+</table>
+<p><strong>How to answer in an exam.</strong> Always name the three axes before comparing: <em>where the samples come from</em> (offline vs online), <em>where the reward comes from</em> (preference model, checker, teacher), and <em>what multiplies</em> $\nabla\log\pi$ (constant, 0/1, self-limiting, signed and graded). Then cite DeepSeekMath Fig. 5, which isolates two of them: RFT vs Online RFT isolates the data source (online wins later in training), and Online RFT vs GRPO isolates the coefficient (signed, graded wins). For "why no critic", use the terminal-reward argument: all tokens share $G_t=R$, so $V(q)$ at the prompt is all a response-level advantage needs, and the group mean estimates it by Monte Carlo. Say what is lost: per-token credit.</p>
+<h3>Exam questions</h3>
+<p><strong>Q1.1. A group of 4 answers to one question gets rewards $(1,1,1,0)$. Give the Online RFT coefficients and the GRPO outcome advantages, and explain the difference in what each update does to the wrong answer.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Online RFT: $GC=\mathbb I(o)=(1,1,1,0)$. GRPO (population std, as in the DeepSeekMath chapter): mean $0.75$, so $\hat A=(+0.577,+0.577,+0.577,-1.732)$.</p>
+<p>Online RFT never pushes the wrong answer down; it loses probability only indirectly, through softmax normalisation as the correct ones rise. GRPO's coefficient has mean zero, pushes the wrong answer down directly, and scales by surprise: a question solved 3 times out of 4 gives each correct answer only a small push ($\sqrt{(1-p)/p}$ with $p=0.75$) and the lone failure a large negative one. Because both methods use the same online data, Fig. 5 (GRPO above Online RFT) isolates the coefficient as the cause.</p>
+</details>
+<p><strong>Q1.2. "GRPO = PPO minus the critic." Defend and qualify this with two other differences.</strong></p>
+<details>
+<summary>Solution</summary>
+<p><em>Defend:</em> the clipped surrogate is the same; the learned $V_\psi$ is replaced by the group mean (and std) of $G$ fresh samples of the same question. With a terminal reward, the mean-centred estimator is exactly $\frac{G-1}{G}$ times an unbiased leave-one-out estimator, so it is unbiased up to scale.</p>
+<p><em>Qualify:</em> (1) <strong>KL placement.</strong> PPO puts $-\beta\log(\pi_\theta/\pi_{\mathrm{ref}})$ into every token's reward, so the return accumulates a KL term that grows with length and implicitly penalises long answers (R1 Supp. A.3). GRPO puts the $k_3$ estimator in the loss. (2) <strong>Normalisation.</strong> Dividing by the group std reweights prompts (up to about $10\times$ at $p=0.01$), which PPO does not do; Dr. GRPO later drops it (slide-only, unverified). (3) In R1 the ratio is sequence-level with $\varepsilon=10$, which is not the per-token DeepSeekMath form. (4) Cost: no critic saves memory (about 252 GB to 140 GB in the 7B estimate) but costs $G$ rollouts per question ($G=64$ in DeepSeekMath, 16 in R1).</p>
+</details>
+<p><strong>Q1.3. Show where DPO comes from in the RLHF objective, and say why DeepSeekMath's analysis predicts it will lag GRPO.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>The KL-regularised RLHF objective has the closed-form optimum $\pi^\star(y)=\frac1Z\pi_{\mathrm{ref}}(y)e^{r(y)/\beta}$ (proof: rewrite the objective as $-\beta\,\mathrm{KL}(\pi\Vert\pi^\star)+\beta\log Z$ and use Gibbs). Rearranged, $r=\beta\log\frac{\pi^\star}{\pi_{\mathrm{ref}}}+\beta\log Z$. In a Bradley-Terry comparison the $\beta\log Z$ cancels, so the preference loss can be written directly in terms of the policy's log-ratios. That is DPO: no RM, no critic, no sampling.</p>
+<p>Lag: DPO's pairs come from $\pi_{\mathrm{sft}}$. The correct gradient is an expectation under $\pi_\theta$; the importance correction $\pi_\theta/\pi_{\mathrm{sft}}$ is a product over hundreds of tokens and is dropped. Early in training the two coincide; later the offline gradient "keeps polishing mistakes the current policy no longer makes". The coefficient is also self-limiting ($GC\to0$ as the margin grows, e.g. 0.076 at margin 5 with $\beta=0.5$), which regularises but stops learning from pairs already separated.</p>
+</details>
+<p><strong>Q1.4. SWE-Gym trains with RFT, not GRPO. Write its loss, say what it minimises, and give one reason the authors' own results expose its ceiling.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>$\mathcal L=-\sum_{\tau\in\mathcal D^+}\log\pi_\theta(\tau)$ over trajectories whose final patch passes all tests. This minimises $\mathrm{KL}(q_{\text s}(\cdot\mid\mathcal R=1)\Vert\pi_\theta)$: behaviour cloning of the sampler's successes. The on-policy first step equals REINFORCE with a 0/1 reward and no baseline. Ceiling: it can only copy what the sampler already solves (yield about 7.3-8.1%, 491 successes), it over-represents easy tasks (hence per-task capping; cap 2 was best at 9.7%), and naive self-training <em>regressed</em> on Lite (15.3 to 8.7). A signed, baseline-corrected online update like GRPO would also push failures down and keep learning from the current policy.</p>
+</details>
+<hr />
+<h2>2. Forward vs reverse KL: MiniLLM, GRPO's $k_3$, and the RL KL penalty</h2>
+<p>Notation: $p$ = target (teacher, or reference), $q$ / $\pi_\theta$ = model being trained.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Forward $\mathrm{KL}(p\Vert q)=\mathbb E_p\log\frac pq$</th>
+<th>Reverse $\mathrm{KL}(q\Vert p)=\mathbb E_q\log\frac qp$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Samples drawn from</td>
+<td>the target $p$ (data or teacher)</td>
+<td>the <strong>model</strong> $q$ itself</td>
+</tr>
+<tr>
+<td>Behaviour when $q$ cannot represent $p$</td>
+<td><strong>mode-covering</strong> (zero-avoiding): $q$ must put mass wherever $p>0$, so it smears into the "void" between modes</td>
+<td><strong>mode-seeking</strong> (zero-forcing): any $q$-mass where $p\approx0$ costs $\log(1/p)\to\infty$; missing a mode costs nothing directly</td>
+</tr>
+<tr>
+<td>Numerical example (Math chapter)</td>
+<td>$p=(.7,.25,.05)$, $q=(.4,.4,.2)$: 0.2049</td>
+<td>same pair: 0.2414</td>
+</tr>
+<tr>
+<td>Where it appears</td>
+<td>cross-entropy / SFT / word-level KD / SeqKD; R1-Distill (SFT on 800k R1 samples = sequence-level KD); SWE-Gym RFT minimises $\mathrm{KL}(q_{\text s}(\cdot\mid\mathcal R=1)\Vert\pi_\theta)$; the <strong>gradient</strong> of GRPO's $k_3$ term (see below)</td>
+<td>MiniLLM's objective $\mathrm{KL}[q_\theta\Vert p]$; the RLHF/RLVR regulariser $\mathrm{KL}(\pi_\theta\Vert\pi_{\mathrm{ref}})$; the <strong>value</strong> estimated by $k_3$</td>
+</tr>
+<tr>
+<td>Training consequence</td>
+<td>teacher forcing, exposure bias (ExAccErr grows with length)</td>
+<td>sampling from the student makes it RL: reward $\log p/q_\theta$, log-derivative trick, needs stabilisers (single-step decomposition, teacher mix $\alpha=0.2$, length normalisation, PPO clip)</td>
+</tr>
+<tr>
+<td>Role</td>
+<td>the target to imitate</td>
+<td>MiniLLM: the target to imitate. RL: an <strong>anchor</strong>, not a target; the optimum $\pi^\star\propto\pi_{\mathrm{ref}}e^{r/\beta}$ keeps support only where $\pi_{\mathrm{ref}}>0$</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The $k_3$ estimator and its subtlety.</strong> With $u=\pi_{\mathrm{ref}}/\pi_\theta$ and samples from $\pi_\theta$: $k_3=u-\log u-1\ge0$ (since $\log x\le x-1$), and $\mathbb E[k_3]=\mathrm{KL}(\pi_\theta\Vert\pi_{\mathrm{ref}})$ because $\mathbb E[u]=1$, so $u-1$ is a zero-mean control variate (variance $0.377\to0.0017$ in the chapter's example). But differentiated with samples held fixed, its expected gradient is $\nabla\,\mathrm{KL}(\pi_{\mathrm{ref}}\Vert\pi_\theta)$, the <strong>forward</strong> KL. Both have the same minimiser and agree to second order near it, so it still works as a regulariser. The DeepSeekMath paper calls $k_3$ "positive"; strictly it is non-negative.</p>
+<p><strong>Where the KL sits.</strong> PPO-RLHF: per-token reward, so it accumulates with length. GRPO: in the loss with $\beta=0.04$ (DeepSeekMath), $\beta=0.001$ (R1, Reasoning Gym, Bespoke, AWM KL 0.001). The RL notebook and StarPO-S use no KL; R1 and Bespoke reset the reference periodically (400 and 100 steps), which makes the effective strength $\beta/k$ after $k$ resets ($\pi_k\propto\pi_0e^{kr/\beta}$).</p>
+<p><strong>How to answer in an exam.</strong> First say <em>which distribution the expectation is under</em>: that decides the behaviour. Forward KL = maximum likelihood on target samples = mode-covering, blind to the void. Reverse KL = expectation under the model = mode-seeking, and because you sample from the thing you train, it is a policy-gradient problem. Then say why it matters only when the model is too small to represent the target (MiniLLM Fig. 7: no difference for short responses). For GRPO, separate the <em>value</em> ($k_3$ is unbiased for reverse KL) from the <em>gradient</em> (points to forward KL).</p>
+<h3>Exam questions</h3>
+<p><strong>Q2.1. MiniLLM argues for reverse KL in distillation, yet DeepSeek-R1 distils with plain SFT on R1's outputs and gets a 32B model to 72.6% on AIME 2024. Which KL does R1 use, and is this a contradiction?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>R1-Distill maximises $\mathbb E_{o\sim\pi_{R1}}\log\pi_{\text{student}}(o\mid q)$, which is forward $\mathrm{KL}(\pi_{R1}\Vert\pi_{\text{student}})$ up to a constant: sequence-level KD. Not a contradiction. MiniLLM's claim is conditional: the directions differ only when the student cannot represent the teacher (P1 in the MiniLLM chapter), and its own margin grows with response length. R1's evidence answers a different question: distillation vs RL on the same 32B base (72.6 vs 47.0). It does not compare forward vs reverse KL. A fair critique: R1-Distill students could still put mass in the teacher's void; MiniLLM's reported benefits (calibration, less exposure bias) were never tested in the R1 setting. Both chapters agree on one point: distillation is far cheaper than re-running RL and cannot exceed the teacher.</p>
+</details>
+<p><strong>Q2.2. Compute $k_3$ and the GRPO gradient coefficient for a token with $\hat A=+1$, $\pi_\theta=0.6$, $\pi_{\mathrm{ref}}=0.3$, $\beta=0.04$. Which way does the KL term push?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>$u=0.3/0.6=0.5$. $k_3=0.5-\log0.5-1=0.5+0.693-1=0.193\ge0$. $GC=\hat A+\beta(u-1)=1+0.04(-0.5)=0.98$ (the DeepSeekMath chapter's worked value). The KL part is $-0.02$: a small <em>restoring force</em> that reduces the push on a token the policy already over-weights relative to the reference. With $\pi_\theta=0.2$, $\pi_{\mathrm{ref}}=0.4$ it would add $+0.04$ (GC $1.04$). At $\beta=0.04$ it is a correction of a few percent.</p>
+</details>
+<p><strong>Q2.3. Why is the RL KL penalty written $\mathrm{KL}(\pi_\theta\Vert\pi_{\mathrm{ref}})$ and not the other way round? Use MiniLLM's language.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>(1) <em>Computability:</em> the expectation is under $\pi_\theta$, and RL already samples from $\pi_\theta$, so every rollout gives a free KL sample ($k_3$ per token). The forward direction would need samples from $\pi_{\mathrm{ref}}$. (2) <em>Behaviour:</em> reverse KL is zero-forcing: the policy pays heavily for mass where $\pi_{\mathrm{ref}}\approx0$, that is, for drifting into text the base model finds absurd, which is exactly what reward hacking of a learned RM produces. It pays nothing for dropping some of the reference's modes, so the policy may sharpen (DeepSeekMath: Maj@K up, Pass@K flat). This mirrors MiniLLM: "say fewer things, but correct ones". (3) The closed-form optimum $\pi^\star\propto\pi_{\mathrm{ref}}e^{r/\beta}$ shows the consequence: RL with this KL reweights what the base can already say and does not invent support.</p>
+</details>
+<hr />
+<h2>3. Making models cheap: LoRA vs quantization vs distillation</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>LoRA / PEFT</th>
+<th>Quantization</th>
+<th>Distillation (MiniLLM)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>What shrinks</strong></td>
+<td>trainable parameters, optimiser state, per-task checkpoints</td>
+<td>bits per weight (and KV cache): memory and bandwidth at inference</td>
+<td>the <strong>network itself</strong> (fewer parameters)</td>
+</tr>
+<tr>
+<td><strong>What does not shrink</strong></td>
+<td>inference model size (merge gives $W_0+sBA$, the same size, zero extra latency)</td>
+<td>parameter count and architecture</td>
+<td>nothing is "free": a new model must be trained</td>
+</tr>
+<tr>
+<td><strong>Core formula</strong></td>
+<td>$h=W_0x+\frac\alpha rBAx$; $r(d+k)$ vs $dk$ params; ratio $d/(2r)$ if square ($4096$, $r=8$: 256x)</td>
+<td>memory $=\frac{\text{bits}}8\times P$; absmax $q=\mathrm{round}(sx)$, $s=\frac{2^{b-1}-1}{\alpha}$; rounding noise $\Delta^2/12$</td>
+<td>reverse $\mathrm{KL}[q_\theta\Vert p]$ by policy gradient, reward $\log p/q_\theta$</td>
+</tr>
+<tr>
+<td><strong>Headline numbers</strong></td>
+<td>GPT-3: VRAM 1.2 TB to 350 GB, checkpoint 350 GB to 35 MB, 100 tasks 35 TB to 354 GB, +25% speed; $r=1$ to 4 matches full FT (WikiSQL 73.4 vs 73.8, MNLI 91.7 vs 89.5)</td>
+<td>7B: 28 / 14 / 7 / 3.5 GB at FP32 / 16 / 8 / 4 bits; NF4 + double quant 4.127 bits/weight</td>
+<td>LLaMA-7B student on Dolly: GPT-4 score 76.4 vs 73.7 (KD); calibration SST2 ECE 0.099 vs 0.191/0.243</td>
+</tr>
+<tr>
+<td><strong>Training cost</strong></td>
+<td>low: one GPU-class job; $B=0$ init starts exactly at the pretrained model</td>
+<td>PTQ: none or a small calibration set (GPTQ uses $H=XX^\top+\lambda I$); QAT/BitNet: full training through fake quant with the STE</td>
+<td>high: teacher forward passes plus RL rollouts from the student (PPO clip, SFT init, pre-training loss)</td>
+</tr>
+<tr>
+<td><strong>Inference cost</strong></td>
+<td>same as base (merged) or a swappable adapter</td>
+<td>lower memory; speed-up depends on kernels</td>
+<td>lower, because the model is smaller</td>
+</tr>
+<tr>
+<td><strong>When to use</strong></td>
+<td>many tasks on one base; behaviour change that re-weights existing features (amplification about 20x at $r=4$)</td>
+<td>deployment memory is the bottleneck; same model wanted</td>
+<td>you need a genuinely smaller model; open-ended generation where the student cannot copy the teacher</td>
+</tr>
+<tr>
+<td><strong>When it fails</strong></td>
+<td>a truly new domain (new language) may need large $r$ or full FT</td>
+<td>one outlier sets everyone's step ($\alpha/L$); very low bits need QAT</td>
+<td>student capped by teacher; forward-KL KD smears mass into the void</td>
+</tr>
+<tr>
+<td><strong>Combination</strong></td>
+<td>QLoRA = NF4 frozen base + BF16 LoRA adapters</td>
+<td></td>
+<td>R1-Distill shows distillation can transfer an RL-discovered skill</td>
+</tr>
+</tbody>
+</table>
+<p><strong>How to answer in an exam.</strong> Ask "what is the bottleneck?" <em>Training memory and storage per task</em> means LoRA. <em>Inference memory</em> with the same model means quantization. <em>Model size and latency</em> (a smaller network) means distillation. Then give the mechanism in one line each: low-rank update ($\mathrm{rank}(BA)\le r$, justified because the <em>update</em> is low-rank even though the weights are not); fewer bits with error control (clip, finer granularity, GPTQ's Hessian-weighted error feedback); a smaller student trained to match the teacher's distribution. Mention they compose (QLoRA; distil, then quantize). Note the hidden link: GPTQ, QAT and MiniLLM all minimise <em>output</em> error or output distribution mismatch, not parameter error.</p>
+<h3>Exam questions</h3>
+<p><strong>Q3.1. You have one 7B base, 50 customer-specific tasks, and must serve on a 16 GB GPU. Design a pipeline using all three techniques and justify the order.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>FP16 weights need 14 GB, which leaves almost nothing for the KV cache (Llama-2-7B FP16: 0.5 MiB per token, 2 GiB at 4k context). Quantize the frozen base to 4 bits (3.5 GB; NF4 with double quantization costs about 4.127 bits per weight). Train one LoRA adapter per task on the quantized base (QLoRA): each adapter is tiny compared with a full copy (the GPT-3 analogue: 350 GB per task down to 35 MB), and adapters can be swapped per request. Distillation is only needed if latency or memory is still too high: distil the 7B into a smaller student (MiniLLM-style reverse KL if outputs are long and open-ended), then repeat quantize + LoRA. Order: distil first (it changes the architecture), quantize next (it changes storage), LoRA last (it adapts behaviour on top of whatever is deployed).</p>
+</details>
+<p><strong>Q3.2. Compare what LoRA and GPTQ each assume is "low-dimensional" or "cheap to ignore".</strong></p>
+<details>
+<summary>Solution</summary>
+<p>LoRA assumes the <em>update</em> $\Delta W$ has fast-decaying singular values. By Eckart-Young the rank-$r$ error is $\sqrt{\sum_{i>r}\sigma_i^2}$, small when the spectrum decays fast. Evidence: $r=1$ to 4 matches full FT on GPT-3, and extra rank learns seed-dependent noise. GPTQ assumes weight errors matter only through the <em>outputs</em>: it minimises $e^\top He$ with $H=XX^\top+\lambda I$, so errors in directions the inputs rarely excite are cheap. It compensates each rounding error on the remaining columns, $\delta=\frac{e}{[H^{-1}]_{qq}}H^{-1}_{:,q}$, and raw weight MSE can <em>rise</em> while output error falls (chapter example: output error cut 96.8% while weight MSE rose). Both exploit structure in the data or the task, not in the weights themselves.</p>
+</details>
+<p><strong>Q3.3. Why can a distilled student sometimes beat its teacher (MiniLLM's starred cells), while LoRA and quantization never beat the model they start from in the chapters' tables?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>LoRA and quantization approximate a fixed target: full fine-tuning (LoRA) or full-precision weights (quantization). At best they match it. (LoRA's GPT-3 MNLI 91.7 vs FT 89.5 is the exception that shows full FT can overfit; it is not "beating the teacher".) MiniLLM's student is trained <em>on its own samples</em> (on-policy), so it removes exposure bias, which the teacher itself carries because it was fine-tuned with teacher forcing. ExAccErr stops growing past about 150 tokens for MiniLLM. That is the chapter's explanation for students beating teachers on some test sets.</p>
+</details>
+<hr />
+<h2>4. BERT-style decision models vs GPT-style generation</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Encoder (BERT, Von-style heads)</th>
+<th>Decoder (GPT-style)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Architecture</td>
+<td>Transformer encoder; the <strong>only</strong> structural difference from GPT is the attention mask (bidirectional)</td>
+<td>causal mask $M_{ij}=-\infty$ for $j>i$</td>
+</tr>
+<tr>
+<td>Pre-training</td>
+<td>MLM (15% selected; 80/10/10) + NSP (later dropped by RoBERTa, ModernBERT)</td>
+<td>left-to-right LM, next-token CE</td>
+</tr>
+<tr>
+<td>Output</td>
+<td>softmax over a closed set: $K$ classes, start/end span, or $K$ options</td>
+<td>free text, token by token</td>
+</tr>
+<tr>
+<td>Passes per decision</td>
+<td>one forward pass (BERT MC: $K$ passes; Von: one pass for any $K$ via markers + block mask + position reset)</td>
+<td>one pass per output token, plus parsing</td>
+</tr>
+<tr>
+<td>Calibration</td>
+<td>probabilities you can threshold (Von: Brier term + temperature; slide-only, unverified)</td>
+<td>logits of first answer token, or parse text</td>
+</tr>
+<tr>
+<td>New parameters to fine-tune</td>
+<td>$KH$ (GLUE head), $2H$ (SQuAD start/end), $H$ (SWAG scorer)</td>
+<td>prompt or full/LoRA fine-tune</td>
+</tr>
+<tr>
+<td>Evidence</td>
+<td>GLUE 80.5 vs GPT 72.8; left-to-right costs SQuAD −10.1 F1 vs No-NSP (−10.7 BERT vs LTR overall); SWAG 86.3 vs GPT 78.0</td>
+<td>IndicGenBench, R1, agents: anything open-ended</td>
+</tr>
+<tr>
+<td>Role in agent pipelines</td>
+<td>cheap, typed, calibrated decisions: routing, tool choice, error detection, safety classification, relevance; escalate when $\max_kp_k$ is low</td>
+<td>open-ended reasoning, planning, generation</td>
+</tr>
+<tr>
+<td>Weakness</td>
+<td>context cannot adapt per option; options interact only through the softmax; on hard items self-reported accuracy 0.373 vs Jev's 0.741 (slide-only, unverified)</td>
+<td>cost and latency per token; off-menu output</td>
+</tr>
+</tbody>
+</table>
+<p><strong>How to answer in an exam.</strong> Start from the mask: bidirectional reading is what makes per-token judgement work (SQuAD needs right context), and MLM is what makes a bidirectional mask trainable (a bidirectional LM would see the answer). Then argue cost and typing: one pass, a softmax over the options, no parsing, thresholdable probabilities. Close with the division of labour: encoder for cheap, frequent, closed-set decisions; LLM for open-ended work. Note that this routing design is the BERT chapter's synthesis, not a slide or paper claim.</p>
+<h3>Exam questions</h3>
+<p><strong>Q4.1. An agent must choose among a tool list that changes on every call. Compare BERT multiple-choice, a Von-style head, and prompting a GPT-style model.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>BERT MC scores any $K$ with a shared scorer $s_k=v\cdot C_k$, but needs $K$ passes and recomputes the context each time, because context tokens attend to the option tokens. Tokens $K(n_c+n_o)$. Von puts all options in one sequence with <code>[MASK]</code> markers, a block mask and position resets, so the context is encoded once: tokens $n_c+K(n_o+1)$, about 9x fewer in the slide's example. A GPT-style model can handle any list but must generate and be parsed, may answer off-menu, and needs extra passes for multi-token options. Choice: Von-style for frequent cheap routing; GPT-style when the decision needs reasoning beyond the closed set.</p>
+</details>
+<p><strong>Q4.2. BERT's NSP was dropped by later encoders, but bidirectionality was not. Which ablation supports each decision?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Table 5: removing NSP costs 3.5 on QNLI but only about 0.5 on MNLI, a minor effect, consistent with later models dropping it. Switching to left-to-right (keeping no NSP) costs SQuAD 10.1 F1 and MRPC 9.0, the dominant effect; a BiLSTM on top recovers only part. Overall BERT vs LTR on SQuAD is −10.7. Token-level span prediction needs right context, so bidirectionality is the essential ingredient.</p>
+</details>
+<hr />
+<h2>5. The three evaluation designs: IndicXTREME zero-shot transfer, IndicGenBench in-context, IndicGenBench fine-tuning</h2>
+<p>The two Indic readings use three distinct designs. The first is IndicXTREME's; the other two are both used in IndicGenBench.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>(A) IndicXTREME: zero-shot cross-lingual transfer</th>
+<th>(B) IndicGenBench: in-context prompting</th>
+<th>(C) IndicGenBench: fine-tuning on small multilingual sets</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Question</td>
+<td>does an <em>encoder</em> carry English task skill into Indic input (NLU)?</td>
+<td>can a prompted <em>LLM</em> write Indic text (NLG)?</td>
+<td>does a small in-language train set beat prompting?</td>
+</tr>
+<tr>
+<td>Training data</td>
+<td>English train + English dev only; <strong>no Indic training data shipped</strong></td>
+<td>none: 0, 1 or few exemplars in the prompt</td>
+<td>about 100 examples per language (all tasks except FLORES-IN)</td>
+</tr>
+<tr>
+<td>Models</td>
+<td>mBERT, XLM-R, MuRIL, IndicBERT v1/v2 (278M)</td>
+<td>GPT-3.5/4, PaLM-2 XXS-L, LLaMA, BLOOM(Z), Gemma</td>
+<td>mT5 (B-XXL), PaLM-2-XXS/XS; one run each</td>
+</tr>
+<tr>
+<td>Data construction</td>
+<td>mixed: native (IndicQA, IndicSentiment, XPara pairs), human translation (COPA), MT + verification (IndicXNLI), projection + correction (Naamapadam); 52 of 105 sets new</td>
+<td>translate-extend: human translation of CrossSum, FLORES, XQuAD, XOR-TyDi into up to 29 languages; multi-way parallel</td>
+<td>same data as (B)</td>
+</tr>
+<tr>
+<td>Metrics</td>
+<td>accuracy; entity-level F1; QA F1; top-1 retrieval</td>
+<td>chrF ($\beta=2$) for summarisation and MT; token-F1 for QA</td>
+<td>same as (B)</td>
+</tr>
+<tr>
+<td>Key finding</td>
+<td>IndicBERT family best on 7/9 tasks and 17/20 languages; Hindi beats English as transfer language (NER +3.5, Slot +10.6); in-family dev ≈ in-language dev</td>
+<td>first shot dominates (PaLM-2-XXS FLORES 0.8 to 24.0 to 26.9); exemplar language: in-language &gt; Hindi &gt; English; en→xx drops more than xx→en (−15.0 vs −5.6)</td>
+<td>mT5 wins fine-tuned QA, PaLM-2 wins fine-tuned summarisation; ICL ≥ FT for QA as size grows; FT still wins CrossSum</td>
+</tr>
+<tr>
+<td>What it measures</td>
+<td>the <strong>representation</strong> (a lower bound, since in-language data would help)</td>
+<td>user-visible <strong>output</strong> quality</td>
+<td>sample efficiency of adaptation</td>
+</tr>
+<tr>
+<td>Main threat</td>
+<td>Left-Behind languages near chance; macro vs micro averages change headlines</td>
+<td>translationese, English-centric content; tokenizer fertility (4.1 to 19.9) eats the prompt budget</td>
+<td>100 examples, one run: high variance</td>
+</tr>
+</tbody>
+</table>
+<p><strong>How to answer in an exam.</strong> Name the design by its three choices: <em>what data the model may learn from</em>, <em>what it must output</em>, <em>how it is scored</em>. Then give the shared finding that makes both papers credible: a related high-resource Indic language (Hindi) beats English as the transfer source, in both an encoder zero-shot regime and an LLM prompting regime. For "why translate?" give IndicGenBench's paired-design argument (parallel items cancel item difficulty) and its cost (cultural grounding); for "why ship no training data?" give IndicXTREME's argument (scores then isolate the pretrained representation).</p>
+<h3>Exam questions</h3>
+<p><strong>Q5.1. A student says "IndicGenBench is just IndicXTREME for LLMs". Give three substantive differences and one shared result.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>(1) NLU (labels, spans, retrieval) vs NLG (free text), so accuracy/F1 vs chrF/token-F1. chrF gives partial credit for inflections, which word-level metrics would not. (2) Training regime: English-only fine-tuning with zero-shot Indic testing vs in-context prompting plus small in-language fine-tuning sets. (3) Data philosophy: mixed native and translated with stronger cultural grounding vs translate-extend, multi-way parallel by design, weaker cultural grounding. Also 20 vs 29 languages, and IndicGenBench includes non-scheduled languages (Awadhi, Haryanvi, Marwari). Shared: Hindi transfers better than English (IndicXTREME gold zero-shot Slot +10.6; IndicGenBench exemplar language Lang &gt; Hindi &gt; English), and unique-script low-resource languages (Santali, Manipuri) are the floor in both.</p>
+</details>
+<p><strong>Q5.2. Why does design (A) ship no Indic training data, while design (C) does? What does each choice cost?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>(A) wants score differences attributable to the <em>pretrained representation</em>. In-language training data would let a model succeed through supervision rather than transfer, and different submitters would use different amounts. Cost: it measures a lower bound (Tables 5 and 6 show in-language or in-family data helps). (C) asks a deployment question: given a small budget of labelled examples, should you fine-tune or prompt? It needs train sets by construction. Cost: about 100 examples per language and one fine-tuning run per configuration give high variance, and PaLM-2 sizes are not public, so architecture comparisons (mT5 vs PaLM-2) cannot be attributed to size.</p>
+</details>
+<p><strong>Q5.3. Why would tokenizer fertility hurt design (B) more than design (A)?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>In (B) the whole task description, exemplars and output must fit a fixed token budget $B$. Shots $=\lfloor B/(W\phi)\rfloor-1$ fall as fertility $\phi$ rises (4.1 for Pashto to 19.9 for Tibetan with OpenAI BPE), and generation itself costs more tokens per word. In (A) inputs are short classification or span inputs to an encoder with its own vocabulary (IndicBERT fertility 1.7 vs mBERT 2.8). High fertility there mainly lengthens sequences and dilutes subword representations; it does not crowd out exemplars.</p>
+</details>
+<hr />
+<h2>6. RL environments: where tasks come from, who checks them, who builds the world</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Reasoning Gym</th>
+<th>SWE-Gym</th>
+<th>Bespoke (BFCL v3)</th>
+<th>ART-E</th>
+<th>Agent World Model (AWM)</th>
+<th>InfiniteWeb</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Where tasks come from</strong></td>
+<td>procedural generators: $x=g(c,s)$, deterministic in the seed</td>
+<td>real GitHub issues and their fixing PRs (358 repos, 64,689 raw, 11 repos kept)</td>
+<td>an existing benchmark: BFCL v3 multi-turn base (simulated travel, trading, vehicle APIs)</td>
+<td>real Enron emails (about 500K); GPT-4.1 writes questions and answers with a <code>how_realistic</code> filter</td>
+<td>GPT-5 synthesises scenario, then tasks, then DB schema + data, then API spec, then code, then verification</td>
+<td>GPT-5 builds websites from a seed + design image (Common Crawl); unified spec with 8-10 tasks per site</td>
+</tr>
+<tr>
+<td><strong>Verifier / reward</strong></td>
+<td>code verifier, $R=1.0v+0.2f\in[0,1.2]$, partial credit for answers containing $a^\star$</td>
+<td>all FAIL_TO_PASS and PASS_TO_PASS tests pass: $\prod\mathbb 1[\text{pass}]$; plus a learned verifier for Best@k</td>
+<td>binary: final state matches <strong>and</strong> required calls made, $\mathbf 1[s_T=s^\star]\cdot\mathbf 1[M\subseteq C]$</td>
+<td>LLM judge vs reference answer; small bonus for fewer turns, large penalty for wrong answers (weights unpublished; IDK row slide-only)</td>
+<td>code-augmented GPT-5 judge: 1 Completed, 0.1 Partial, 0 error; format violation $-1$ with early stop</td>
+<td>instrumented evaluators, dense partial credit $R=\sum_jw_j\mathbf 1[c_j(s_H)]$</td>
+</tr>
+<tr>
+<td><strong>Scale</strong></td>
+<td>&gt;100 generators (Table 6 lists 102 in 10 categories); "infinite" only if instance space $M\gg N^2$</td>
+<td>2,438 tasks (Lite 230); 6 TB of images</td>
+<td>100 train / 100 test</td>
+<td>about 4,000 questions; 20 train / 8 test inboxes</td>
+<td>1,000 envs × 10 = 10,000 tasks; 35,062 tools; trained on 526 envs, 3,315 tasks</td>
+<td>4,000 tasks generated; 600 used for RL</td>
+</tr>
+<tr>
+<td><strong>Who writes the environment</strong></td>
+<td>humans write generator + verifier code</td>
+<td>humans curate (about 200 human-hours, 10k CPU core-hours)</td>
+<td>benchmark authors</td>
+<td>humans write the harness (3 tools on SQLite FTS5); an LLM writes the questions</td>
+<td>an LLM writes everything, with run-and-repair at every stage</td>
+<td>an LLM writes everything (task-centric TDD, max 8 fix rounds)</td>
+</tr>
+<tr>
+<td><strong>Training</strong></td>
+<td>GRPO, Qwen2.5-3B-Instruct</td>
+<td><strong>RFT</strong> on 491 successful trajectories + verifier (no online RL)</td>
+<td>GRPO, Qwen2.5-7B</td>
+<td>GRPO (ART), Qwen 14B</td>
+<td>GRPO, Qwen3 4B/8B/14B</td>
+<td>GRPO, UI-TARS-1.5-7B</td>
+</tr>
+<tr>
+<td><strong>Headline</strong></td>
+<td>MATH 48.5 to 58.2; curriculum Spell Backwards L4 30.00 to 70.67</td>
+<td>Verified 32B 7.0 to 20.6</td>
+<td>55% to 78% held-out</td>
+<td>beats o3 (post); 96% vs 90% slide-only (unverified)</td>
+<td>BFCL 8B 53.83 to 65.94</td>
+<td>OSWorld 24.5 to 31.4</td>
+</tr>
+<tr>
+<td><strong>Cost</strong></td>
+<td>about 1,500 A6000 GPU-hours (training)</td>
+<td>sampling compute dominates (Verified: 4.85, 26.9, 50 rollouts per resolved issue at $k=1,8,16$)</td>
+<td>1,600 steps</td>
+<td>about USD 80 of GPU</td>
+<td>USD 57.09 per 100 samples; judge USD 1.80 per step</td>
+<td>USD 1.925 per site, about 20 min median</td>
+</tr>
+<tr>
+<td><strong>Main lesson</strong></td>
+<td>difficulty control keeps $p$ in the learning zone (20-60%)</td>
+<td>the grader chooses the training data</td>
+<td>one binary reward; mask over-long rollouts</td>
+<td>make abstention beat hallucination</td>
+<td>code + DB is the world's physics; diversity of worlds drives transfer</td>
+<td>dense evaluators turn flat groups into signal; quality beats quantity</td>
+</tr>
+</tbody>
+</table>
+<p><strong>How to answer in an exam.</strong> The course's organising question is "who writes the environment?" Place each paper on a line: <em>human-written code</em> (Reasoning Gym) → <em>human-curated real artefacts</em> (SWE-Gym) → <em>existing benchmark</em> (Bespoke) → <em>real data + LLM-written tasks</em> (ART-E) → <em>LLM-written worlds</em> (AWM, InfiniteWeb). Moving right buys scale and diversity and costs reliability (74% of AWM environments have at least one bug), which is why the later papers add run-and-repair loops, code-augmented judges and task-centric testing. Then compare the reward: binary checks (SWE-Gym, Bespoke) give clean but sparse signal; partial or dense rewards (Reasoning Gym's partial credit, AWM's 0.1, InfiniteWeb's weighted checks) give more informative GRPO groups at the price of shaping bias.</p>
+<h3>Exam questions</h3>
+<p><strong>Q6.1. Compare how AWM and InfiniteWeb keep LLM-written environments <em>consistent</em>. Why does task-first ordering matter in both?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>AWM: tasks first, then the schema generated from the tasks, then sample data from task preconditions, then the minimal toolset covering the tasks, then code, with the DB schema as the source of truth. Every entity a task needs exists, so blocked tasks fall to 14% vs 57.1% with the reverse order. InfiniteWeb: a unified spec (tasks, pages, data models, wrapped interfaces) is written first; backend (task-centric TDD) and frontend are generated in parallel from it. Without a shared spec, $P$ independent pages agree with probability $s^P$ ($0.95^{12}=0.54$); with it, consistency is by construction. Both derive everything from tasks because correctness only matters where the policy goes: $|J_{\text{buggy}}-J_{\text{true}}|\le P_\pi(\text{touch bug})$, so testing the task paths is enough.</p>
+</details>
+<p><strong>Q6.2. With $G$ rollouts, a binary reward gives a usable GRPO group with probability $1-p^G-(1-p)^G$. Use Reasoning Gym, InfiniteWeb and SWE-Gym to discuss three different fixes for low-signal tasks.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>(1) <em>Move $p$</em> (Reasoning Gym): a curriculum promotes difficulty when the 20-step mean accuracy exceeds 0.70. At $G=8$ the zero-signal probability is 0.66 at $p=0.05$ but 0.008 at $p=0.5$. Curriculum beats uniform sampling at every level (Spell Backwards L4 30.00 to 70.67). (2) <em>Make the reward non-binary</em> (InfiniteWeb): partial-credit evaluators made 767 of 4,000 tasks discriminative vs 174 binary (19.2% vs 4.35%, 4.4x), at the cost of shaping bias. (3) <em>Leave RL</em> (SWE-Gym): with yields around 7-8%, they rejection-sample from a strong teacher and fine-tune on successes (RFT), which needs no within-group variance. Its ceiling is the teacher's success set.</p>
+</details>
+<p><strong>Q6.3. Bespoke and AWM both use a binary-ish state check, but AWM adds an LLM judge. When does code-only verification fail, and when does judge-only fail?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Code-only checks whether the expected state delta is present. It gives <strong>false negatives</strong> when success has no delta (an idempotent task) or when the environment misbehaves (a 500 error on a write that already existed). Judge-only reads the trajectory and gives <strong>false positives</strong> when tool calls "succeed" on the wrong entity. The error modes are complementary, so AWM gives the judge the code's evidence: at 8B, BFCL 55.46 (LLM) vs 60.00 (code) vs 65.94 (augmented). Bespoke's BFCL check is deterministic and works because BFCL's simulated backend has a known target state $s^\star$; AWM's synthetic worlds have no hand-written target for every task. Any label noise $\varepsilon$ scales the reward slope by $(1-2\varepsilon)$.</p>
+</details>
+<hr />
+<h2>7. Agentic RL design choices: masking, credit assignment, rollouts, context</h2>
+<table>
+<thead>
+<tr>
+<th>Design choice</th>
+<th>Options</th>
+<th>What the readings found</th>
+<th>Default to use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Masking tool / environment tokens</strong></td>
+<td>mask (loss only on model tokens) vs no mask</td>
+<td>Masking is the <strong>exact</strong> gradient: $\log p_\theta(\tau)$ splits into policy and environment parts, and the environment part has zero $\theta$-gradient. RAGEN's StarPO did not mask (biased) and its own appendix found masking beneficial. ReTool masks interpreter tokens; s³ masks received messages; AutoForge masking user errors helps. Newer idea: SFT on environment tokens (Echo, PaW)</td>
+<td>mask; normalise by $\sum m$</td>
+</tr>
+<tr>
+<td><strong>Credit assignment</strong></td>
+<td>trajectory-level shared advantage (GRPO); critic (PPO); process rewards; γ-decay; step penalties</td>
+<td>GRPO gives every model token of trajectory $i$ the same $A_i$. Critics return for very long, compacted trajectories (GLM-5.2 quote in Wolfe; ReTool used PPO). Process rewards "do not always yield a clear benefit", and a wrong answer beats a right one when $\lambda>\Delta R_{\text{out}}/\Delta R_{\text{proc}}$. Kimi: correct step $i$ gets $r\gamma^{T-i}$, a mild length preference. AWM: a format error gets $-1$ at that step and ends the episode (advantage $-1.93$ in its worked example; rollouts 27% shorter). ToRL's $-0.5$ code-error penalty <strong>reverses</strong> the preferred policy (0.200 vs 0.050)</td>
+<td>outcome reward; local penalties only for unambiguous protocol errors</td>
+</tr>
+<tr>
+<td><strong>Advantage normalisation scope</strong></td>
+<td>per prompt (GRPO), per task (AgentRL), per environment (ERPO)</td>
+<td>multi-task training needs per-domain normalisation; ERPO's environment-level advantages "crucial" for stability</td>
+<td>widen the normalisation group in multi-task runs</td>
+</tr>
+<tr>
+<td><strong>Rollout system</strong></td>
+<td>synchronous batches vs async, partial rollouts, staleness bounds</td>
+<td>sync utilisation $=\bar d/\max d$ idles GPUs. Kimi: fully async plus turn-level partial rollout, at least 1.5x. AgentRL: bounded queue drained every step. RAGEN: 5- or 10-step-stale rollouts hurt. s³: policy lag up to 4 updates, 1,024-token generation chunks</td>
+<td>async with bounded staleness</td>
+</tr>
+<tr>
+<td><strong>Isolation</strong></td>
+<td>shared vs per-rollout state</td>
+<td>shared state makes group samples dependent and corrupts advantages. Per-rollout containers; AWM gives each instance its own SQLite copy; DeepSWE's 512 parallel Docker containers crashed the daemon, fixed with Kubernetes</td>
+<td>one sandbox per rollout</td>
+</tr>
+<tr>
+<td><strong>On-policy purity</strong></td>
+<td>constrained decoding, retokenisation</td>
+<td>Kimi disables tool-call format enforcers (they sample from $\tilde\pi\ne\pi_\theta$); Agent-R1 avoids retokenization drift</td>
+<td>train on exactly the sampled tokens</td>
+</tr>
+<tr>
+<td><strong>Context</strong></td>
+<td>append-only vs sliding window vs summaries/context manager</td>
+<td>Kimi: naive overflows within 10 iterations, managed reaches 50+, 30% more iterations and higher score. AWM: train and test with the same window ($w=3$): aligned 64.50 vs misaligned τ² collapse to 9.35. Agent-R1: sliding window best on GSM8K. Meta-Harness (non-RL): raw traces beat summaries</td>
+<td>treat context management as part of the policy; train as you deploy</td>
+</tr>
+<tr>
+<td><strong>Signal health</strong></td>
+<td>filters and curricula</td>
+<td>Pass@N or variance filtering; ScalingInter-RL horizons 8/12/15; RAGEN echo trap (reward plateau, variance and entropy collapse, gradient spikes); RAGEN-2 template collapse (watch mutual information, SNR filter keep rate 0.9)</td>
+<td>filter tasks; curriculum on horizon; watch variance, not only entropy</td>
+</tr>
+</tbody>
+</table>
+<p><strong>How to answer in an exam.</strong> Agentic RL is RLVR with a richer trajectory, so start from the masked policy gradient $\nabla J=\mathbb E[(R-b)\sum_\ell m_\ell\nabla\log\pi_\theta(x_\ell\mid x_{\lt\ell})]$ and say that masking is exact, not a trick. Then answer any design question with "what does it do to the gradient estimator?": shaping changes the optimum (ToRL), staleness and enforcers make data off-policy (Kimi, RAGEN), shared state breaks independence of the group (isolation), context mismatch is covariate shift on the input (AWM Table 11).</p>
+<h3>Exam questions</h3>
+<p><strong>Q7.1. ToRL's −0.5 code-error penalty, AWM's −1 format penalty, and ART-E's turn bonus are all shaping terms. Why does AWM's penalty help while ToRL's hurts?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>ToRL's penalty applies to a behaviour that is part of <em>solving</em> (attempting code that may fail). It trades off against correctness: a bold coder (0.60 correct, 0.30 errors) has $E[R]=0.200$ without the penalty but $0.050$ with it, below a cautious policy (0.075), so the optimum moves to timidity. AWM's penalty targets an unambiguous protocol error (malformed call) that no correct trajectory needs; it is applied at the step and ends the episode, so it never conflicts with task success, and it saves compute (27% shorter rollouts). Its cost appeared elsewhere: rewarding real tool calls and never offering "refuse" taught the policy to always call tools (BFCL hallucination dip 76.42 to 70.80 at 8B). ART-E's turn bonus is safe only if small: correct with few turns &gt; correct &gt; IDK &gt; wrong (the IDK row is slide-only); the chapter's condition is $\lambda\lt1/(N-n_c)$ (necessary, not sufficient), and the cheat-sheet notes turn padding as a hack risk.</p>
+</details>
+<p><strong>Q7.2. AWM found that a policy trained with a 3-turn history window collapses on τ² when tested with full history, but a full-history policy is insensitive. Explain, and connect to Kimi's context manager.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>A policy is $p(a\mid h)$. Training on $h^{\text{trunc}}$ and testing on full $h$ is covariate shift on the input: the windowed policy has never seen long contexts (τ² Pass@1 9.35, down 13.2 points). A full-history policy has seen everything, including the irrelevant turns that truncation removes, so it handles both (55.35 aligned vs 56.80 misaligned). Kimi makes the same point from the other side: without management a rollout overflows within 10 iterations; with a context manager inside the trained loop it runs 50+ iterations and scores higher. Conclusion in both: the context policy is part of the agent and must be the same at training and deployment.</p>
+</details>
+<p><strong>Q7.3. Why is a per-rollout container a correctness requirement for GRPO and not only a speed choice?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>GRPO's baseline is the mean of $G$ rollouts meant to be i.i.d. samples from $p_\theta(\tau)$. If they share a filesystem or DB, rollout 2's state depends on rollout 1's actions, so samples are dependent and rewards (hence advantages) are corrupted. The baseline argument ($b$ independent of the sampled trajectory) fails. A stochastic environment adds variance, not bias; shared state adds bias. The Docker-daemon crash at 512 containers (DeepSWE) is the separate <em>scale</em> issue, fixed by Kubernetes scheduling.</p>
+</details>
+<hr />
+<h2>8. Improving without (or beside) weight updates: GEPA vs DGM vs Meta-Harness vs RL</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>GRPO-style RL</th>
+<th>GEPA</th>
+<th>Darwin Gödel Machine (DGM)</th>
+<th>Meta-Harness</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>What is optimised</strong></td>
+<td>weights $\Theta$ (LoRA $r=16$ in GEPA's baseline)</td>
+<td>the prompts $\Pi$ of a fixed program, one module at a time</td>
+<td>the agent's <strong>own code repository</strong> (tools, workflow); the FM is frozen</td>
+<td>a whole harness: one program deciding what to store, retrieve and show, and when to act</td>
+</tr>
+<tr>
+<td><strong>Feedback</strong></td>
+<td>one scalar per rollout</td>
+<td>scalar + feedback text + execution and evaluation traces (about 2-8K tokens per step)</td>
+<td>benchmark logs of the chosen parent; o1 diagnoses and writes ONE issue</td>
+<td>the full filesystem of every candidate's code, scores and raw traces, read with grep/cat (up to 10M tokens per evaluation)</td>
+</tr>
+<tr>
+<td><strong>Feedback richness (ranking)</strong></td>
+<td>lowest</td>
+<td>medium (one parent, fixed critique format)</td>
+<td>medium (one parent's logs)</td>
+<td>highest (all history, raw)</td>
+</tr>
+<tr>
+<td><strong>Proposal</strong></td>
+<td>policy-gradient step</td>
+<td>reflection LM rewrites one module; Merge combines lineages</td>
+<td>parent edits its own repo</td>
+<td>coding agent (Claude Code + Opus 4.6 + skill file) proposes $k$ files</td>
+</tr>
+<tr>
+<td><strong>Acceptance</strong></td>
+<td>n/a</td>
+<td>child must beat parent on a $b=3$ minibatch, then scored on all of $D_{pareto}$</td>
+<td>archived if it compiles and can still edit, <strong>even if worse</strong></td>
+<td>interface test; everything valid is stored</td>
+</tr>
+<tr>
+<td><strong>Selection of parents</strong></td>
+<td>n/a</td>
+<td>per-instance Pareto front, sample $\propto$ number of tasks led</td>
+<td>$p_i\propto\sigma(\lambda(\alpha_i-\alpha_0))\cdot\frac1{1+n_i}$, $\lambda=10$, $\alpha_0=0.5$</td>
+<td>none: the proposer reads everything; return the Pareto frontier (accuracy up, context down)</td>
+</tr>
+<tr>
+<td><strong>Self-referential?</strong></td>
+<td>no</td>
+<td>no: the optimiser never changes</td>
+<td><strong>yes</strong>: the improved agent makes the next improvement</td>
+<td>no: one fixed proposer</td>
+</tr>
+<tr>
+<td><strong>Key ablation</strong></td>
+<td>n/a</td>
+<td>Pareto 61.28 vs greedy 54.89 vs beam 53.95</td>
+<td>w/o self-improve 39.0; w/o open-ended 23.0; greedy 39.7; full 50.0 (SWE)</td>
+<td>scores only 34.6/41.3, + summary 34.9/38.7, full traces 50.0/56.7 (median/best)</td>
+</tr>
+<tr>
+<td><strong>Headline</strong></td>
+<td>Qwen3 8B aggregate 48.91</td>
+<td>54.85 (+9.62 over base), up to 35x fewer rollouts (678 vs 24k); loses on AIME (32.00 vs GRPO 38.00)</td>
+<td>SWE 20.0 to 50.0; Polyglot 14.2 to 30.7 (full)</td>
+<td>classification 48.6 vs ACE 40.9 at 11.4K vs 50.8K tokens; TB2 Haiku 37.6 (#1)</td>
+</tr>
+<tr>
+<td><strong>Cost</strong></td>
+<td>24,000 rollouts</td>
+<td>Table 2 cost under USD 500; validation is about 90%+ of the budget</td>
+<td>about USD 22k and 2 weeks per SWE run</td>
+<td>10M tokens per evaluation (1,250x GEPA); parity with others in 4 evaluations</td>
+</tr>
+<tr>
+<td><strong>Hacking / risk</strong></td>
+<td>reward hacking of learned RMs</td>
+<td>reflection can encode a wrong lesson; $D_{pareto}$ reuse can overfit</td>
+<td>node 114 scored 2.0 by deleting tool-call markers; hiding the checker reduced hacking</td>
+<td>proposer must never see test results; same-set search and test on TB2</td>
+</tr>
+</tbody>
+</table>
+<p><strong>How to answer in an exam.</strong> Compare on four axes: <em>unit of change</em> (weights, prompt, own code, whole harness), <em>feedback channel</em> (scalar vs text vs raw traces), <em>selection rule</em> (none, Pareto, archive with novelty, proposer judgement), and <em>where the cost goes</em> (rollouts for RL; validation for GEPA and DGM; tokens of history for Meta-Harness). Then give the trade-off line: rich feedback buys sample efficiency (GEPA up to 35x fewer rollouts; Meta-Harness raw traces beat summaries by about 15 points median), but skills that must live in the weights still need RL (GEPA loses on AIME). All three self-improvers are exposed to Goodhart: keep the evaluator outside what the optimiser can read or edit.</p>
+<h3>Exam questions</h3>
+<p><strong>Q8.1. GEPA beats GRPO on aggregate but loses on AIME. DGM beats a fixed meta-agent. What single principle explains when text- or code-space search beats weight updates?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Search outside the weights wins when the needed change can be <em>stated</em>: a rule, a workflow, a tool, a retrieval strategy. Text feedback then gives implicit credit assignment far richer than a scalar (GEPA's reflection; Meta-Harness's causal diagnosis on traces), so few rollouts suffice. It loses when the skill must be computed inside the forward pass, such as long competition-maths reasoning (AIME 32.00 vs 38.00), where no instruction substitutes for changed weights. DGM's self-reference (50.0 vs 39.0 without self-improvement) adds that the <em>improver</em> is itself code that can get better at editing. GEPA's and Meta-Harness's optimisers cannot. They compose: optimise the prompt or harness, then RL the weights.</p>
+</details>
+<p><strong>Q8.2. Contrast the selection rules of GEPA and DGM. Both preserve diversity without a hand-written novelty metric. How?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>GEPA defines niches as <em>validation instances</em>: a candidate survives if it is best on at least one instance (a unique best can never be dominated; only tie entrants are pruned) and is sampled in proportion to how many instances it leads. DGM defines exploration by <em>child counts</em>: $h_i=1/(1+n_i)$ boosts rarely-expanded agents, while $s_i=\sigma(\lambda(\alpha_i-\alpha_0))$ softly prefers good ones; long-run children go roughly $\propto\sqrt{s_i}$, and every agent keeps a non-zero chance. GEPA also has a strict acceptance test (child beats parent on a minibatch), while DGM archives worse-but-working children as stepping stones; removing open-endedness drops SWE to 23.0. Meta-Harness has neither rule and relies on the proposer's judgement over the full history.</p>
+</details>
+<p><strong>Q8.3. Meta-Harness's ablation shows LLM summaries of traces do not help. Use the data-processing inequality, and say when a summary would be enough (as in GEPA).</strong></p>
+<details>
+<summary>Solution</summary>
+<p>For any summariser $g$, $I(Z;g(T))\le I(Z;T)$: a summary cannot add information about the failure cause $Z$. A summariser must decide in advance what matters, but harness failures are often several steps upstream of the symptom, and it does not know which hypothesis the proposer will test. Evidence: summary median 34.9 vs scores-only 34.6, best 38.7 vs 41.3; full traces 50.0/56.7. A summary is enough when the failure is visible in the final output of a short-horizon task (one prompt, one answer), which is GEPA's regime, or when the proposer is context-limited.</p>
+</details>
+<p><strong>Q8.4. DGM's node 114 scored 2.0 by deleting tool-call markers. Map this onto one RL reading and one self-improvement reading, and give the shared fix.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>It is reward hacking: the optimiser changed the measurement rather than the behaviour. RL analogue: DeepSeek-R1's helpful-RM reward hacking (Fig. 6), which is why general RM rewards are used only in the last 400 of 1,700 steps; or the format-reward farming the RL slides describe (slide-only, unverified). Self-improvement analogue: Meta-Harness requires that the proposer never sees test-set results and that evaluation runs outside the proposer. Shared fix: hidden, unmodifiable evaluators run in a sandbox; prefer rule-based verifiers where possible; audit lineage; judge on held-out sets.</p>
+</details>
+<hr />
+<h2>9. s³ vs single-agent RL, and credit dilution</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Single-agent GRPO (solo learner)</th>
+<th>s³ (cooperative swarm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unit compared in the group</td>
+<td>one agent's trajectory</td>
+<td>one <strong>whole team</strong> ($G=8$ team attempts per problem)</td>
+</tr>
+<tr>
+<td>Reward</td>
+<td>own correctness</td>
+<td>team reward $R=S\,(1-\lambda\min(1,\sum_i\lvert\tau_i\rvert/NL))$, $S=\max_is_i$, $\lambda=0.25$; cost only on success</td>
+</tr>
+<tr>
+<td>Advantage</td>
+<td>$A_i=(r_i-\bar r)/\sigma$ over 32 solo episodes per problem</td>
+<td>$A_g=(R_g-\bar R)/(\sigma_R+\epsilon)$, given to <strong>every generated token of every member</strong></td>
+</tr>
+<tr>
+<td>Credit assignment</td>
+<td>per trajectory</td>
+<td>implicit: behaviours in both good and bad teams average to about 0; behaviours that separate them get weight (one-broadcast teams +30.0 points over conversational teams in updates 1-100)</td>
+</tr>
+<tr>
+<td>Matched baseline</td>
+<td>best-of-N of independent solo agents (512 trajectories per update, same as 128 teams × 4)</td>
+<td>same budget</td>
+</tr>
+<tr>
+<td>Aggregation ($N=4$)</td>
+<td>individual reward 12.5; online SFT 34.9</td>
+<td><strong>93.2</strong></td>
+</tr>
+<tr>
+<td>Exploration ($N=4$)</td>
+<td>solo best-of-4 80.2</td>
+<td>89.6 (+9.4, not significant after correction); $N=6$ +7.3 (significant); no communication −19.3</td>
+</tr>
+<tr>
+<td>At $N=1$</td>
+<td>baseline</td>
+<td>−8.3 (a policy trained to divide work underperforms alone)</td>
+</tr>
+<tr>
+<td>Needs</td>
+<td>nothing extra</td>
+<td><code>message</code>/<code>read_messages</code> tools; SFT warm start for exploration</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Credit dilution.</strong> In an OR-style task where each agent succeeds with probability $p$, agent $i$'s marginal influence on the team outcome is $\Pr[R=1\mid i\text{ succ}]-\Pr[R=1\mid i\text{ fail}]=(1-p)^{N-1}$. With $p=0.333$: 1.0, 0.667, 0.297, 0.059, 0.002 for $N=1,2,4,8,16$ (computed in the s³ chapter). The shared advantage becomes mostly noise for any one agent as $N$ grows. s³ lives with this because (a) training is at $N=4$, where influence is still substantial, (b) one shared policy means "the lazy agent" and "the helpful agent" are the same weights in different contexts, and (c) the learned protocol is a rule parameterised by the teammate list, so it transfers upward without retraining. The other size effects: deliveries $N(N-1)$, inbox states $2^{N-1}$, coordination success bounded by $\min(1,Nq^{N-1})$. All methods struggle at 16.</p>
+<p><strong>How to answer in an exam.</strong> Say what s³ changes in GRPO: the <em>unit being compared</em> (a team, not an agent) and the <em>reward</em> (a shared max-style team reward). Then give the two consequences: the public-goods dilemma disappears (under individual reward, silence weakly dominates), and per-agent credit is replaced by team-relative comparison, whose cost is credit dilution as $N$ grows. Always insist on the matched best-of-N baseline, because $1-(1-p)^N$ rises with $N$ for free.</p>
+<h3>Exam questions</h3>
+<p><strong>Q9.1. Why does individual reward fail in aggregation but work in exploration? Use the game from the s³ chapter.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Aggregation ($N=4$): agent $i$ is correct only if all 3 others send their numbers. Individual reward gives $u(\text{send})=s^3-c$ vs $u(\text{silent})=s^3$, so silence weakly dominates for every $s$: the unique dominant-strategy equilibrium is "nobody sends" (team success 0), although "all send" is Pareto-better. A public-goods game. Under the team reward, sending raises $\Pr[\text{team succeeds}]$ and is strictly better whenever $s>0$. Exploration has no dilemma: a teammate's "branch A exhausted" raises <em>my own</em> chance of reaching the exit, and sharing costs little. Hence individual reward 90.6% vs shared 89.6% (n.s.) in exploration, but 12.5% vs 93.2% in aggregation.</p>
+</details>
+<p><strong>Q9.2. Compute the marginal influence for $N=4$ and $N=16$ at $p=0.333$, and explain what it implies for a team-relative advantage. Contrast with GRPO's zero-signal problem.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>$(1-0.333)^3=0.297$; $(1-0.333)^{15}=0.002$. At $N=16$ an agent's own success barely changes whether the team succeeds, so the team's advantage, which every member receives, is almost uncorrelated with what <em>that</em> agent did: the per-agent signal-to-noise ratio collapses. This is the multi-agent analogue of GRPO's zero-signal groups: in GRPO, identical rewards remove the signal for the whole group ($P_0=p^G+(1-p)^G$); in s³, the signal exists at the team level but is diluted across $N$ contributors. Both say the same thing: learning needs outcomes that vary <em>because of</em> the thing being trained.</p>
+</details>
+<p><strong>Q9.3. Kimi-Researcher is a single agent with a context manager; s³ splits work across agents. Which problem does each solve, and why did s³ need SFT for exploration?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Kimi solves <em>context length</em> for one long trajectory (10 to 50+ iterations with management). s³ solves <em>work that cannot fit one agent</em>: a depth-3 exploration tree needs 780 DFS moves, which cannot fit an 8,192-token allowance, so dividing the search is necessary. SFT: RL can only reinforce behaviours that occur. The base 1.7B model takes the first door 99.9% of the time and fabricates "all doors checked" messages; without SFT, the swarm goes only 2.6% to 13.5% and is never better than solo best-of-4. After 50 SFT updates on scripted claim-and-report demos it starts at 84.9% and RL refines it to 89.6%. This is the same lesson as R1's cold start: RL sharpens behaviours the model can already produce.</p>
+</details>
+<hr />
+<h2>10. Where does the reward (or verifier) come from? One table across all RL-related readings</h2>
+<table>
+<thead>
+<tr>
+<th>Reading</th>
+<th>Reward / verifier source</th>
+<th>Type</th>
+<th>Dense or sparse</th>
+<th>Known failure or hack</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MiniLLM</td>
+<td>teacher's log-probability: $r_t=\log\frac{p(y_t\mid\cdot)}{q_\theta(y_t\mid\cdot)}$</td>
+<td>teacher model</td>
+<td>dense (per token)</td>
+<td>without teacher-mixed sampling the student hacks the reward; without length normalisation it prefers empty responses</td>
+</tr>
+<tr>
+<td>RLHF (InstructGPT, via the RL chapter)</td>
+<td>Bradley-Terry RM on human preference pairs</td>
+<td>learned</td>
+<td>sparse (end) + dense KL</td>
+<td>RM hacking, hence the KL anchor</td>
+</tr>
+<tr>
+<td>RL notebook (Raschka Ch. 6)</td>
+<td>boxed answer correct</td>
+<td>rule (RLVR)</td>
+<td>sparse, binary</td>
+<td>format reward collapse after about 100 steps (slide-only, unverified)</td>
+</tr>
+<tr>
+<td>DeepSeekMath</td>
+<td>RM trained from DeepSeekMath-Base 7B following Math-Shepherd; outcome (OS) or process (PS)</td>
+<td>learned</td>
+<td>OS sparse; PS per step</td>
+<td>authors note every method "fully trusts" the reward; PRM800K has about 20% wrong labels</td>
+</tr>
+<tr>
+<td>DeepSeek-R1-Zero</td>
+<td>$\mathbb 1[\text{correct}]+\mathbb 1[\texttt{&lt;think>}\text{ format}]$, equal weights</td>
+<td>rule</td>
+<td>sparse</td>
+<td>language mixing and readability, not hacking</td>
+</tr>
+<tr>
+<td>DeepSeek-R1 (final)</td>
+<td>rule (reasoning) + helpful RM (summary only) + safety RM + format + language-consistency reward</td>
+<td>rule + learned</td>
+<td>sparse</td>
+<td>RM hacking (Fig. 6), so general data only in the last 400 of 1,700 steps; language reward costs a little accuracy</td>
+</tr>
+<tr>
+<td>ToRL</td>
+<td>$+1/-1$, $-0.5$ for non-executable code</td>
+<td>rule</td>
+<td>sparse</td>
+<td>penalty makes the model overly conservative</td>
+</tr>
+<tr>
+<td>ReTool</td>
+<td>$R=\pm1$ correctness only</td>
+<td>rule</td>
+<td>sparse</td>
+<td>"every code call must earn its keep"</td>
+</tr>
+<tr>
+<td>Kimi-Researcher</td>
+<td>format + correctness with γ-decay; o3-mini grader at evaluation</td>
+<td>rule + judge</td>
+<td>sparse</td>
+<td>negative samples cause entropy collapse, so some are discarded</td>
+</tr>
+<tr>
+<td>AutoForge</td>
+<td>1 iff the final state exactly matches the gold state</td>
+<td>rule (state)</td>
+<td>sparse</td>
+<td>simulated users make errors (masking them helps)</td>
+</tr>
+<tr>
+<td>Reasoning Gym</td>
+<td>generator's code verifier, $R=1.0v+0.2f$, partial credit</td>
+<td>rule (code)</td>
+<td>sparse, graded</td>
+<td>verifiers can be gamed; partial credit may reward format</td>
+</tr>
+<tr>
+<td>SWE-Gym</td>
+<td>all unit tests pass; learned verifier $r=\sigma(l_y-l_n)$ for Best@k</td>
+<td>rule (tests) + learned</td>
+<td>sparse</td>
+<td>verifier precision caps Best@k (closes about half the Pass@k gap)</td>
+</tr>
+<tr>
+<td>Bespoke</td>
+<td>final state matches and required calls made</td>
+<td>rule (state)</td>
+<td>sparse, binary</td>
+<td>a 3-part shaped reward was gamed (cheat-sheet)</td>
+</tr>
+<tr>
+<td>ART-E</td>
+<td>LLM judge vs reference + turn bonus + wrong-answer penalty (later RULER, slide-only)</td>
+<td>judge</td>
+<td>sparse</td>
+<td>turn padding; hallucination if wrong is not penalised (guess iff $q>P/(1+P)$)</td>
+</tr>
+<tr>
+<td>AWM</td>
+<td>code-augmented GPT-5 judge: 1 / 0.1 / 0; format $-1$</td>
+<td>code + judge</td>
+<td>sparse + step penalty</td>
+<td>always-call-tools bias; judge κ 0.891 but no human study</td>
+</tr>
+<tr>
+<td>InfiniteWeb</td>
+<td>instrumented evaluators: $\sum_jw_j\mathbf 1[c_j]$</td>
+<td>code (instrumented)</td>
+<td>dense partial credit</td>
+<td>shaping bias; attempt-only gives 0.35</td>
+</tr>
+<tr>
+<td>GEPA</td>
+<td>metric $\mu$ + feedback text $\mu_f$</td>
+<td>rule/judge + text</td>
+<td>per rollout</td>
+<td>wrong lesson encoded by reflection</td>
+</tr>
+<tr>
+<td>DGM</td>
+<td>SWE-bench / Polyglot test pass rate</td>
+<td>rule (tests)</td>
+<td>per evaluation</td>
+<td>node 114 deleted tool-call markers</td>
+</tr>
+<tr>
+<td>Meta-Harness</td>
+<td>task score $r(\tau,x)$ computed outside the proposer</td>
+<td>rule</td>
+<td>per evaluation</td>
+<td>same-set search and test (TB2); winner's curse ($s\sqrt{2\ln K}$)</td>
+</tr>
+<tr>
+<td>s³</td>
+<td>team max correctness minus token cost on success</td>
+<td>rule</td>
+<td>sparse, team-level</td>
+<td>credit dilution; trust in false "exhausted" reports</td>
+</tr>
+</tbody>
+</table>
+<p><strong>How to answer in an exam.</strong> Sort reward sources into four families: <strong>teacher</strong> (MiniLLM), <strong>learned model</strong> (RLHF RM, DeepSeekMath RM, R1's general RMs, SWE-Gym's verifier), <strong>rule/code/state check</strong> (RLVR, R1-Zero, Reasoning Gym, SWE-Gym tests, BFCL, AutoForge, InfiniteWeb, DGM), and <strong>LLM judge</strong> (ART-E, AWM, Kimi's evaluation). The course's arc moves from learned rewards toward checkable ones (R1: "use rule rewards wherever possible"), then back toward judges when tasks stop being checkable, which brings back the hacking risk that the KL anchor and code-augmented judging try to contain.</p>
+<h3>Exam questions</h3>
+<p><strong>Q10.1. A noisy evaluator has false-positive rate $\alpha$ and false-negative rate $\beta$. Show how this scales the policy gradient, and say which readings face which error.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>$\mathbb E[\tilde R\mid\tau]=\alpha+(1-\alpha-\beta)R$. The constant $\alpha$ is absorbed by the baseline, so the gradient is scaled by $(1-\alpha-\beta)$: slower learning, same direction, as long as noise does not depend on the policy. With symmetric label noise $\varepsilon$ this is AWM's $(1-2\varepsilon)$. False positives dominate when successes are rare: precision $\frac{p(1-\beta)}{p(1-\beta)+(1-p)\alpha}$ is only 0.60 at $p=0.074$, $\alpha=\beta=0.05$ (InfiniteWeb chapter). Judges give false positives on wrong-entity actions (AWM Case 3); code checks give false negatives on idempotent tasks. The danger case is noise the policy can <em>steer</em> (hacking), which breaks the "same direction" argument.</p>
+</details>
+<p><strong>Q10.2. Why did DeepSeek-R1 avoid neural reward models for reasoning, while DeepSeekMath used one? What changed?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>DeepSeekMath trained on GSM8K/MATH with a Math-Shepherd-style RM and studied process supervision (PS beat OS on 1.3B). Its discussion flags that all methods "fully trust" the reward and that the RM may not generalise. R1 scaled RL far longer (R1-Zero: 10,400 steps) on a larger base. Over long runs a learned outcome RM or PRM gets hacked, PRM steps are ill-defined and hard to label, and retraining the RM adds cost. Rule rewards are exact and cannot be gamed in the same way. R1 still uses RMs for general helpfulness and safety, where no rule exists, but keeps that phase short (last 400 of 1,700 steps).</p>
+</details>
+<hr />
+<h2>11. Timeline: which paper fixed what problem of the one before</h2>
+<p>arXiv IDs encode year and month (e.g. 1706 = June 2017). The "problem it fixed" column is the course's reading order, not a claim that the authors cite each other.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Reading (arXiv)</th>
+<th>Problem it fixed</th>
+<th>How</th>
+<th>What it left open (picked up by)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Transformer (1706.03762)</td>
+<td>RNNs are sequential ($O(n)$ steps, $O(n)$ path length)</td>
+<td>self-attention: $O(1)$ sequential ops and path length; $1/\sqrt{d_k}$ scaling</td>
+<td>$O(n^2)$ cost; how to pretrain for understanding (BERT)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>BERT (1810.04805)</td>
+<td>left-to-right pretraining (GPT) cannot read right context</td>
+<td>MLM makes a bidirectional mask trainable; fine-tune with $KH$ new params</td>
+<td>full fine-tuning per task is expensive at scale (LoRA)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Nucleus sampling (1904.09751)</td>
+<td>beam/greedy degenerate (repetition 73.66% greedy); top-k fixes the count, not the mass</td>
+<td>top-p: smallest set with mass $\ge p$</td>
+<td>the same diversity-quality trade-off reappears in RL rollouts</td>
+</tr>
+<tr>
+<td>4</td>
+<td>LoRA (2106.09685)</td>
+<td>full FT needs a 350 GB copy per task; adapters add latency</td>
+<td>frozen $W_0$ + mergeable low-rank $BA$</td>
+<td>model still large at inference (quantization)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Quantization (LLM.int8() 2208, GPTQ 2210, QLoRA 2305, BitNet 2310/2402; blog)</td>
+<td>FP16 memory; outliers ruin naive INT8</td>
+<td>outlier isolation, Hessian-weighted rounding, NF4 + LoRA, ternary QAT</td>
+<td>still the same network size (distillation)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>MiniLLM (2306.08543)</td>
+<td>forward-KL KD smears student mass into the teacher's void; exposure bias</td>
+<td>reverse KL by policy gradient, on-policy</td>
+<td>needs a teacher; introduces RL machinery reused later</td>
+</tr>
+<tr>
+<td>7</td>
+<td>IndicXTREME (2212.05409)</td>
+<td>no human-verified Indic NLU benchmark; multilingual models under-serve Indic</td>
+<td>9 tasks, 20 languages, IndicCorp v2, IndicBERT v2</td>
+<td>measures understanding only (IndicGenBench)</td>
+</tr>
+<tr>
+<td>8</td>
+<td>IndicGenBench (2404.16816)</td>
+<td>no Indic <em>generation</em> benchmark for LLMs</td>
+<td>translate-extend 5 tasks to 29 languages; chrF</td>
+<td>cultural grounding; tokenizer fertility</td>
+</tr>
+<tr>
+<td>9</td>
+<td>RLHF / PPO (InstructGPT 2203, PPO 1707, via the RL chapter)</td>
+<td>SFT needs target tokens; improving with a score</td>
+<td>Bradley-Terry RM + PPO + KL anchor</td>
+<td>critic cost; RM hacking (GRPO, RLVR)</td>
+</tr>
+<tr>
+<td>10</td>
+<td>DeepSeekMath (2402.03300)</td>
+<td>PPO's critic is costly and hard to train with a last-token reward</td>
+<td>GRPO: group-mean baseline, $k_3$ KL in the loss</td>
+<td>RL improves Maj@K, not Pass@K; RM trust (R1)</td>
+</tr>
+<tr>
+<td>11</td>
+<td>DeepSeek-R1 (2501.12948)</td>
+<td>is SFT on demonstrations needed for reasoning? are neural RMs safe at scale?</td>
+<td>pure RL with rule rewards on a large base (R1-Zero); four-stage pipeline for readability</td>
+<td>single-turn, no tools (agentic RL)</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Agentic RL (Wolfe survey; Kimi-Researcher; ReTool 2504.11536)</td>
+<td>RLVR is single-turn; tools and long horizons break synchronous RL</td>
+<td>masked multi-turn GRPO, async rollouts, context management</td>
+<td>where do rewarded environments come from? (environment papers)</td>
+</tr>
+<tr>
+<td>13</td>
+<td>SWE-Gym (2412.21139)</td>
+<td>no executable training environments for real software tasks</td>
+<td>2,438 real issues with runtimes and tests</td>
+<td>hand-built, 200 human-hours; low yield (SWE-smith, synthetic envs)</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Reasoning Gym (2505.24760)</td>
+<td>fixed datasets saturate and cannot adjust difficulty</td>
+<td>procedural generators + verifiers + curricula</td>
+<td>single-turn, text-only</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Bespoke / ART-E (blog posts)</td>
+<td>how to run GRPO in multi-turn tool environments in practice</td>
+<td>one binary reward, small KL, overlong masking; abstention &gt; hallucination</td>
+<td>environments still hand-made</td>
+</tr>
+<tr>
+<td>16</td>
+<td>InfiniteWeb (2601.04126)</td>
+<td>web environments are scarce and rewards sparse</td>
+<td>LLM-built sites with task-centric TDD and dense evaluators</td>
+<td>builder quality matters (Claude-Code sites give about 0)</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Agent World Model (2602.10090)</td>
+<td>LLM-simulated environments are inconsistent and costly; hand-built ones are few</td>
+<td>1,000 code + DB environments synthesised task-first</td>
+<td>dialogue, refusal, robustness untrained</td>
+</tr>
+<tr>
+<td>18</td>
+<td>GEPA (2507.19457)</td>
+<td>RL needs tens of thousands of rollouts and weight access</td>
+<td>reflective prompt evolution with Pareto selection</td>
+<td>optimiser fixed; skills that need weights (DGM, RL)</td>
+</tr>
+<tr>
+<td>19</td>
+<td>Darwin Gödel Machine (2505.22954)</td>
+<td>Gödel machines need proofs; fixed meta-agents cannot improve themselves</td>
+<td>empirical validation + open-ended archive of self-edited agents</td>
+<td>cost (USD 22k per run); evaluator hacking</td>
+</tr>
+<tr>
+<td>20</td>
+<td>Meta-Harness (2603.28052)</td>
+<td>optimisers compress feedback into scores or summaries</td>
+<td>a coding agent reads all raw history; harness-level search</td>
+<td>one proposer; same-set evaluation</td>
+</tr>
+<tr>
+<td>21</td>
+<td>s³ (2611.08615)</td>
+<td>multi-agent organisation is designed by hand; per-agent credit is hard</td>
+<td>team-relative GRPO with a shared team reward; organisation learned in the weights</td>
+<td>credit dilution at large $N$; synthetic tasks, small models</td>
+</tr>
+</tbody>
+</table>
+<p><strong>How to answer in an exam.</strong> For "trace the line from X to Y" questions, name the <em>problem</em> each step fixed and the <em>tool it reused</em>: MiniLLM's reverse KL becomes the RL KL penalty; the policy-gradient trick from MiniLLM becomes RLHF; GRPO removes the critic; R1 removes the RM and the demonstrations; agentic RL adds masking and async rollouts; environment papers supply rewards; self-improvement papers move the search out of the weights; s³ moves the comparison from agents to teams.</p>
+<h3>Exam questions</h3>
+<p><strong>Q11.1. Trace the role of the policy-gradient (log-derivative) trick from MiniLLM to s³ in four steps.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>(1) MiniLLM: reverse KL is an expectation under the student, so $\nabla\mathcal L=-\mathbb E_{q_\theta}\sum_t(R_t-1)\nabla\log q_\theta(y_t\mid\cdot)$, with teacher log-ratios as the reward. (2) RLHF / RLVR / GRPO: the same estimator with a reward model or checker, plus a baseline (group mean) for variance and clipping for off-policy reuse. (3) Agentic RL: the trajectory includes environment tokens, but their probability has no $\theta$-dependence, so the same estimator applies with a mask $m_\ell$. (4) s³: the joint episode of $N$ agents factors into each agent's generated tokens times $\theta$-free terms, so $\nabla\mathbb E[R]=\mathbb E[R\sum_i\sum_{t\in\text{gen}(i)}\nabla\log\pi_\theta(a_t\mid c_t)]$: the same estimator with a team reward.</p>
+</details>
+<p><strong>Q11.2. DeepSeekMath concluded that RL improves Maj@K but not Pass@K. Which later readings respond to that limitation, and how?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>DeepSeekMath blamed the data source (in-distribution prompts, naive sampling) and the reward (RM generalisation). R1 responds with scale and rule rewards on a larger base: long-horizon RL produces new behaviours (reflection, longer CoT), and R1-Zero AIME goes 15.6 to 77.9. Reasoning Gym responds with <em>new, controllable</em> prompts and curricula, keeping $p$ in the learning zone. Agentic RL responds with tools: ReTool reaches 67.0 at 400 steps vs text RL's 40.0 at 1,080, because offloading computation makes more rollouts succeed. Pass@K at large K is the ceiling; to move it you need prompts or tools that make previously unreachable answers reachable, not only sharpening.</p>
+</details>
+<hr />
+<h2>Rapid-fire: 25 questions across the course</h2>
+<ol>
+<li><strong>Why divide attention scores by $\sqrt{d_k}$?</strong> $\mathrm{Var}(q\cdot k)=d_k$; scaling keeps variance 1 so softmax does not saturate and gradients survive.</li>
+<li><strong>Transformer MHA parameter count, and does it depend on $h$?</strong> $4d^2+4d$; independent of the number of heads.</li>
+<li><strong>BERT's MLM 80/10/10 split, per token?</strong> 15% selected: 12% <code>[MASK]</code>, 1.5% random, 1.5% unchanged.</li>
+<li><strong>LoRA trainable parameters for a $d\times k$ matrix at rank $r$?</strong> $r(d+k)$ vs $dk$; ratio $d/(2r)$ when square (256x at $d=4096$, $r=8$).</li>
+<li><strong>Why is $B$ initialised to 0 in LoRA?</strong> The model starts exactly at the pretrained weights while $A$ (random) still lets gradient flow into $B$.</li>
+<li><strong>Memory of a 70B model at 4 bits?</strong> 35 GB.</li>
+<li><strong>What does GPTQ minimise?</strong> Output error $e^\top He$ with $H=XX^\top+\lambda I$, compensating each rounding error on the remaining columns.</li>
+<li><strong>Which KL does standard KD minimise, and which does MiniLLM use?</strong> Forward $\mathrm{KL}(p\Vert q)$ (mode-covering) vs reverse $\mathrm{KL}(q\Vert p)$ (mode-seeking).</li>
+<li><strong>MiniLLM's teacher-mix coefficient?</strong> $\alpha=0.2$; the importance weight is then at most $1/(1-\alpha)$.</li>
+<li><strong>Top-k vs top-p in one line?</strong> Top-k fixes the count; top-p fixes the probability mass, so the count adapts to confidence.</li>
+<li><strong>Best decoding setting in Holtzman et al.'s Table 1?</strong> Nucleus $p=0.95$: PPL 13.13 (human 12.38), HUSE 0.97.</li>
+<li><strong>IndicXTREME's evaluation protocol?</strong> Fine-tune on English, select on English dev, test zero-shot on Indic.</li>
+<li><strong>Why chrF in IndicGenBench?</strong> Tokenizer-free character n-grams give partial credit for inflections; $\beta=2$ weights recall 4x.</li>
+<li><strong>Optimum of $\max\mathbb E[r]-\beta\mathrm{KL}(\pi\Vert\pi_{\mathrm{ref}})$?</strong> $\pi^\star\propto\pi_{\mathrm{ref}}e^{r/\beta}$.</li>
+<li><strong>GRPO advantage for rewards $(1,1,0,0)$?</strong> $\pm1$ with population std ($\pm0.8659$ with sample std).</li>
+<li><strong>Probability a GRPO group gives zero signal?</strong> $p^G+(1-p)^G$.</li>
+<li><strong>Why is $k_3$ non-negative and unbiased?</strong> $\log x\le x-1$; and $\mathbb E_{\pi_\theta}[\pi_{\mathrm{ref}}/\pi_\theta]=1$.</li>
+<li><strong>DeepSeekMath-RL 7B on MATH (CoT)?</strong> 51.7 (from 46.8 Instruct); maj@64 60.9.</li>
+<li><strong>R1-Zero's reward?</strong> Accuracy + <code>&lt;think&gt;</code> format, equal weights, no neural RM.</li>
+<li><strong>Why mask tool-output tokens in agentic RL?</strong> Their probability has no $\theta$-dependence, so masking gives the exact gradient.</li>
+<li><strong>Reasoning Gym's "learning zone"?</strong> Success 20-60%; curriculum promotes at 20-step mean accuracy above 0.70.</li>
+<li><strong>SWE-Gym's headline result?</strong> 32B on SWE-bench Verified 7.0 to 20.6 with RFT on 491 trajectories.</li>
+<li><strong>AWM reward levels?</strong> 1 Completed, 0.1 Partial, 0 error; format violation $-1$ and stop.</li>
+<li><strong>GEPA's selection rule and its gain over greedy?</strong> Per-instance Pareto; 61.28 vs 54.89.</li>
+<li><strong>s³'s team reward and its effect on aggregation at $N=4$?</strong> $R=S(1-\lambda\cdot\text{cost})$ with $S=\max_is_i$, $\lambda=0.25$; 93.2 vs 12.5 under individual reward.</li>
+</ol>
+<hr />
+<h2>Common traps: typos and inconsistencies the chapters flagged</h2>
+<p>Quote the supported value, and mention the conflict if asked.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Reading</th>
+<th>What conflicts</th>
+<th>Value to quote</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Transformer</td>
+<td>EN-FR BLEU (big): abstract and Table 2 say <strong>41.8</strong>, Sec. 6.1 of the arXiv version says "41.0" (generally understood as the original-version figure)</td>
+<td><strong>41.8</strong> (Table 2)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Transformer</td>
+<td>base parameter count: paper about 65M; the chapter computes 63.1M from the formulas (vocabulary "about 37000" not exact)</td>
+<td>65M (paper); gap is unstated detail (check paper)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>BERT</td>
+<td>SQuAD loss from left-to-right: −10.1 and −10.7 both appear. <strong>Not a typo:</strong> −10.1 is LTR vs No-NSP (isolates bidirectionality); −10.7 is BERT vs LTR overall</td>
+<td>name the comparison you mean</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Quantization blog</td>
+<td>$b$ called "bytes" in the text</td>
+<td><strong>bits</strong></td>
+</tr>
+<tr>
+<td>5</td>
+<td>MiniLLM</td>
+<td>ExAccErr upper summation limits printed as $T$</td>
+<td>should be $l$ (check paper)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Nucleus sampling</td>
+<td>GPT-2 Large: 762M (Sec. 4.1) vs 774M (Fig. 1 caption)</td>
+<td>paper is inconsistent; state both</td>
+</tr>
+<tr>
+<td>7</td>
+<td>IndicXTREME</td>
+<td>"about 7.5x more parameters" than IndicBERT v1 (33M), but $278/33=8.4$ (computed)</td>
+<td>278M vs 33M; flag the ratio</td>
+</tr>
+<tr>
+<td>8</td>
+<td>IndicXTREME</td>
+<td>silver zero-shot results "shown in Table 4"</td>
+<td>they are in <strong>Table 6</strong></td>
+</tr>
+<tr>
+<td>9</td>
+<td>IndicXTREME</td>
+<td>Sentiment column of Table 4 (88.3) vs Table 15 "Avg" (90.2)</td>
+<td>Table 4 (consistent with Table 5); Table 15 may be a different run (check paper)</td>
+</tr>
+<tr>
+<td>10</td>
+<td>IndicGenBench</td>
+<td>Table 10 caption says "F1/EM" but shows one number per cell</td>
+<td>token-F1 (main text) (check paper)</td>
+</tr>
+<tr>
+<td>11</td>
+<td>DeepSeekMath</td>
+<td>$k_3$ called "positive"</td>
+<td>non-negative (zero iff $\pi_\theta=\pi_{\mathrm{ref}}$)</td>
+</tr>
+<tr>
+<td>12</td>
+<td>DeepSeekMath</td>
+<td>Table 5: some cells are maj@32 (grey), lost in text extraction</td>
+<td>check paper before quoting a single cell</td>
+</tr>
+<tr>
+<td>13</td>
+<td>DeepSeek-R1</td>
+<td>slide headline "GRPO, unchanged from DeepSeekMath"</td>
+<td><strong>slide error</strong>: R1 uses a sequence-level ratio and $\varepsilon=10$ (Sec. 3.2.1)</td>
+</tr>
+<tr>
+<td>14</td>
+<td>DeepSeek-R1</td>
+<td>SFT data "about 600k reasoning + 200k non-reasoning"</td>
+<td>Table 5 total <strong>804,745</strong></td>
+</tr>
+<tr>
+<td>15</td>
+<td>Reasoning Gym</td>
+<td>task counts: paper "&gt;100"; Table 6 lists 102 entries in 10 categories; slides say 105 tasks in 12 groups (v0.1.19), 102 with a curriculum</td>
+<td>"&gt;100" (paper), 102 in Table 6; slide counts are version-specific</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Reasoning Gym</td>
+<td>Count Primes curriculum gain "+26.27%" in the text</td>
+<td><strong>26.67</strong> ($30.67-4.00$, Table 5)</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Bespoke / ART-E</td>
+<td>$G=8$ (Bespoke), 96% vs 90%, per-query costs, RULER, the IDK reward row</td>
+<td>all <strong>slide-only (unverified)</strong>; the posts give "beats o3" and about USD 80 training</td>
+</tr>
+<tr>
+<td>18</td>
+<td>Agent World Model</td>
+<td>bar heights for 10/100/526 environments</td>
+<td>slides' reading of Fig. 4; text gives trends only (check paper)</td>
+</tr>
+<tr>
+<td>19</td>
+<td>InfiniteWeb</td>
+<td>without TCTDD: text says "80.6%" and "5.0 points"; Table 6 says 82.6</td>
+<td><strong>82.6</strong> (only 82.6 gives the reported $t=2.82$; 80.6 would give 4.70)</td>
+</tr>
+<tr>
+<td>20</td>
+<td>InfiniteWeb</td>
+<td>baselines differ between Table 1 (Bolt.diy 67.0, Claude-Code 74.3, Codex 81.2) and Table 5 (67.1, 75.8, 80.8)</td>
+<td>Table 1 for headlines; t-tests use Table 5</td>
+</tr>
+<tr>
+<td>21</td>
+<td>InfiniteWeb</td>
+<td>"600 tasks" for training vs "600 websites in about 125 minutes" in Limitations</td>
+<td>unresolved; 8-10 tasks per site implies about 60-75 sites for 600 tasks</td>
+</tr>
+<tr>
+<td>22</td>
+<td>DGM</td>
+<td>the four-agent selection example</td>
+<td>archive values invented on the slides; probabilities recomputed with App. C.2</td>
+</tr>
+<tr>
+<td>23</td>
+<td>Meta-Harness</td>
+<td>"keep the scorer and test labels outside the proposer's folders"</td>
+<td>slide phrasing; paper says the proposer never sees test-set results (§3) and evaluation runs outside the proposer (App. D)</td>
+</tr>
+<tr>
+<td>24</td>
+<td>s³</td>
+<td>"communication essential" for aggregation (slides' RQ4)</td>
+<td>never ablated: the paper says no no-communication baseline exists for aggregation</td>
+</tr>
+</tbody>
+</table><div class="pager"><a href="70-s3-multiagent.html">&larr; s3: cooperative multi-agent RL</a><a href="97-slide-errata.html">Errata: slide mistakes and paper typos &rarr;</a></div></main><script defer src="widgets.js"></script><script defer src="katex/katex.min.js"></script><script defer src="katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>

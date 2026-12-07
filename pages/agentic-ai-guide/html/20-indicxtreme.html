@@ -1,0 +1,1409 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>IndicXTREME: Corpus, Benchmark and Model for Indic Language Understanding</title><link rel=stylesheet href="katex/katex.min.css"><style>body{margin:0;font:16px/1.65 Georgia,serif;color:#1d1d1f;display:flex}nav{width:290px;min-width:290px;height:100vh;position:sticky;top:0;overflow:auto;background:#f4f5f8;padding:16px;box-sizing:border-box;font:14px/1.4 system-ui}nav a{display:block;padding:6px 8px;color:#333;text-decoration:none;border-radius:6px}nav a:hover{background:#e2e6ef}main{max-width:860px;padding:24px 40px 80px}h1{border-bottom:3px solid #3b5bdb;padding-bottom:6px}h2{margin-top:2em;color:#3b5bdb}h3{color:#364fc7}code{background:#eef;padding:1px 4px;border-radius:3px}pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px}table{border-collapse:collapse}td,th{border:1px solid #ccd;padding:4px 10px}blockquote{border-left:4px solid #3b5bdb;background:#eef2ff;margin:1em 0;padding:4px 16px}details{background:#fff8e1;border:1px solid #f0d58a;border-radius:6px;padding:6px 14px;margin:10px 0}summary{cursor:pointer;font-weight:600}svg{max-width:100%;height:auto;display:block;margin:12px auto}.katex-display{overflow-x:auto;overflow-y:hidden}div.refs{background:#eef7ee;border:1px solid #b5dbb5;border-radius:8px;padding:8px 14px;font:14px/1.5 system-ui;margin:10px 0 18px}nav .grp{font:700 11px system-ui;letter-spacing:.06em;color:#3b5bdb;margin:14px 8px 2px;text-transform:uppercase}nav a .n{display:inline-block;min-width:22px;color:#889;font-size:12px}nav a.cur{background:#3b5bdb;color:#fff}nav a.cur .n{color:#cfd8ff}nav a.home{font-weight:600}.crumb{font:13px system-ui;color:#667;margin-bottom:6px}.pager{display:flex;justify-content:space-between;gap:12px;font:14px system-ui;margin:14px 0}.pager a{color:#3b5bdb;text-decoration:none;border:1px solid #cdd5f5;border-radius:6px;padding:6px 10px}.toc h2{margin-top:1.4em}.toc li{margin:4px 0}section.warmup{background:#fffbea;border:2px solid #f2c94c;border-radius:10px;padding:6px 20px 14px;margin:14px 0}section.warmup h3{color:#8a6100;margin-top:.4em}.wtag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#8a6100;margin:10px 0 0}.deeptag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#3b5bdb;border-top:3px solid #3b5bdb;padding-top:6px;margin:26px 0 4px}@media print{nav{display:none}}</style><body><nav><a class=home href=index.html><b>CS G569 Guide</b> &middot; contents</a><div class="grp">START HERE: how to use this guide</div><a href="00-roadmap.html"><span class="n">1</span>Roadmap: the story and the study loop</a><a href="02-study-references.html"><span class="n">2</span>Educative sections to read first</a><div class="grp">STAGE 0: Math you need</div><a href="01-math-prereqs.html"><span class="n">3</span>Math toolkit (softmax, KL, policy gradient, SVD, Adam)</a><div class="grp">STAGE 1: Build, shrink, adapt, decode a model</div><a href="03-atlas-foundations.html"><span class="n">4</span>Walkthrough of the 6 papers (read first)</a><a href="10-transformer.html"><span class="n">5</span>Transformer</a><a href="11-bert.html"><span class="n">6</span>BERT and Jev-like decision models</a><a href="12-lora-peft.html"><span class="n">7</span>LoRA / PEFT</a><a href="13-quantization.html"><span class="n">8</span>Quantization</a><a href="14-minillm-distillation.html"><span class="n">9</span>MiniLLM distillation</a><a href="15-decoding-sampling.html"><span class="n">10</span>Decoding and nucleus sampling</a><div class="grp">STAGE 2: Measure it (Indic evaluation)</div><a href="04-atlas-evals-and-rl.html"><span class="n">11</span>Walkthrough of Stage 2-3 readings (read first)</a><a class="cur" href="20-indicxtreme.html"><span class="n">12</span>IndicXTREME</a><a href="21-indicgenbench.html"><span class="n">13</span>IndicGenBench</a><div class="grp">STAGE 3: Improve it with reward (RL for LLMs)</div><a href="30-rl-rlhf-rlvr-grpo.html"><span class="n">14</span>RL, RLHF, RLVR, GRPO (Ch.6 notebook)</a><a href="31-deepseekmath.html"><span class="n">15</span>DeepSeekMath</a><a href="32-deepseek-r1.html"><span class="n">16</span>DeepSeek-R1</a><div class="grp">STAGE 4: Make it act (agentic RL)</div><a href="05-atlas-agentic-rl-environments.html"><span class="n">17</span>Walkthrough of Stage 4-5 readings (read first)</a><a href="40-agentic-rl.html"><span class="n">18</span>Agentic RL: Wolfe blog + Kimi-Researcher</a><div class="grp">STAGE 5: Give it worlds to learn in (RL environments)</div><a href="50-reasoning-gym.html"><span class="n">19</span>Reasoning Gym</a><a href="51-swe-gym.html"><span class="n">20</span>SWE-Gym</a><a href="52-multiturn-tooluse-art-e.html"><span class="n">21</span>Multi-turn tool use + ART-E</a><a href="53-agent-world-model.html"><span class="n">22</span>Agent World Model</a><a href="54-infiniteweb.html"><span class="n">23</span>InfiniteWeb</a><div class="grp">STAGE 6: Let it improve itself</div><a href="06-atlas-self-improvement-multiagent.html"><span class="n">24</span>Walkthrough of Stage 6-7 readings (read first)</a><a href="60-gepa.html"><span class="n">25</span>GEPA</a><a href="61-darwin-godel-machine.html"><span class="n">26</span>Darwin Godel Machine</a><a href="62-meta-harness.html"><span class="n">27</span>Meta-Harness</a><div class="grp">STAGE 7: Many agents together</div><a href="70-s3-multiagent.html"><span class="n">28</span>s3: cooperative multi-agent RL</a><div class="grp">FINAL: exam drill</div><a href="98-cross-paper.html"><span class="n">29</span>Cross-paper comparisons</a><a href="97-slide-errata.html"><span class="n">30</span>Errata: slide mistakes and paper typos</a><a href="99-cheatsheet.html"><span class="n">31</span>Cheat sheet (1 page, 2 sides)</a></nav><main><div class="pager"><a href="04-atlas-evals-and-rl.html">&larr; Walkthrough of Stage 2-3 readings (read first)</a><a href="21-indicgenbench.html">IndicGenBench &rarr;</a></div><div class="crumb">STAGE 2: Measure it (Indic evaluation) &middot; step 12 of 31</div><h1>IndicXTREME: Corpus, Benchmark and Model for Indic Language Understanding</h1><div class="refs"><b>Read alongside:</b> <a href="https://aclanthology.org/2023.acl-long.693/">Paper (ACL)</a> &middot; <a href="../../papers/06_IndicXTREME.pdf">PDF copy</a> &middot; <a href="https://kudhru.github.io/m26-agentic-ai-cm/indicxtreme/indicxtreme-slides.pdf">Class slides</a> &middot; <a href="04-atlas-evals-and-rl.html">Plain-language walkthrough (Paper Atlas)</a> &middot; <a href="02-study-references.html">Educative sections</a></div><section class="warmup"><div class="wtag">100-level warm-up: read this first</div><h3>100-level warm-up: how do you grade a model on languages it was never taught with labels?</h3>
+<p><strong>The problem in one story.</strong> Imagine a teacher who trains a student only on English maths worksheets. Then she hands the student a Hindi exam, an Odia exam and a Santali exam, with no practice in any of them. Is the student good at maths, or just good at English worksheets? To find out, the exam itself must be fair. Nobody should be able to pass by spotting the translator's style, or by memorising a practice set. IndicXTREME is that exam for Indian languages. It also brings the study material (a text corpus) and a student (a model) to show the exam can tell students apart.</p>
+<p><strong>Words you need first.</strong>
+- <strong>encoder</strong> = a model that reads text and turns it into numbers (BERT is one).
+- <strong>fine-tune</strong> = a short extra round of training on one task with labels (train on English sentiment labels).
+- <strong>zero-shot cross-lingual transfer</strong> = fine-tune in one language, test in another with no labels there (train on English, test on Odia).
+- <strong>benchmark</strong> = a fixed set of test sets everyone is scored on.
+- <strong>test set</strong> = examples used only for scoring, never for training.
+- <strong>accuracy</strong> = share of answers that are exactly right (7 right out of 10 = 70%).
+- <strong>chance level</strong> = the score from pure guessing (two choices: 50%).
+- <strong>exact match (EM)</strong> = 1 if the predicted answer equals the gold answer, else 0.
+- <strong>F1</strong> = a score that gives partial credit for overlap between predicted and gold answers.
+- <strong>macro average</strong> = average over languages, each language counting once, however big its test set.</p>
+<p><strong>The idea in small steps.</strong>
+1. <strong>Pretrain once on raw text of many languages.</strong> No labels are needed. Why: the model learns word patterns for every language it sees. The paper's corpus has 20.9B tokens over 24 languages.
+2. <strong>Fine-tune on English labels only.</strong> Why: English has the labelled data. Everyone is forced to follow the same protocol, so scores compare fairly.
+3. <strong>Test directly on Indic test sets.</strong> If the model places an English sentence and its Odia translation near each other, the English-trained classifier still works. That is the whole bet of zero-shot transfer.
+4. <strong>Ship test sets only, no Indic training data.</strong> Why: if Odia training data were given, a high Odia score could come from that data and not from transfer.
+5. <strong>Build each test set so shortcuts fail.</strong> Example: for the cause-and-effect task (IndicCOPA), the premise and the two choices go to different translators. No single translator sees the whole item, so style cannot leak the answer.
+6. <strong>Score each task with the right metric.</strong> Accuracy for classification, F1 for QA and tagging. Always compare with chance. A 62.7 on a two-choice task sounds fine, but the share of room above chance used is only $(62.7-50)/(100-50)=25.4\%$.
+7. <strong>Average carefully.</strong> Table 4 is a macro average over languages. Two languages with F1 80 (1080 test items) and 60 (607 items) give macro $(80+60)/2=70.0$. Pooling by items instead gives $(80\cdot1080+60\cdot607)/1687=72.8$. Same data, different headline.</p>
+<p><strong>Picture it.</strong></p>
+<p><svg viewBox="0 0 760 200" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="14">
+<defs><marker id="w20" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+<rect x="10" y="50" width="150" height="70" rx="8" fill="#e8f1fb" stroke="#2b6cb0"/>
+<text x="85" y="80" text-anchor="middle">Raw text,</text><text x="85" y="100" text-anchor="middle">24 languages</text>
+<rect x="215" y="50" width="150" height="70" rx="8" fill="#eaf7ea" stroke="#2f855a"/>
+<text x="290" y="80" text-anchor="middle">Fine-tune on</text><text x="290" y="100" text-anchor="middle">ENGLISH labels</text>
+<rect x="420" y="50" width="150" height="70" rx="8" fill="#fdf0e6" stroke="#c05621"/>
+<text x="495" y="80" text-anchor="middle">Test on Indic</text><text x="495" y="100" text-anchor="middle">test sets</text>
+<rect x="625" y="50" width="125" height="70" rx="8" fill="#f3e8fb" stroke="#6b46c1"/>
+<text x="687" y="80" text-anchor="middle">Score vs</text><text x="687" y="100" text-anchor="middle">chance</text>
+<line x1="160" y1="85" x2="213" y2="85" stroke="#333" stroke-width="2" marker-end="url(#w20)"/>
+<line x1="365" y1="85" x2="418" y2="85" stroke="#333" stroke-width="2" marker-end="url(#w20)"/>
+<line x1="570" y1="85" x2="623" y2="85" stroke="#333" stroke-width="2" marker-end="url(#w20)"/>
+<text x="190" y="75" text-anchor="middle" font-size="13">pretrain</text>
+<text x="392" y="75" text-anchor="middle" font-size="13">zero-shot</text>
+<text x="495" y="170" text-anchor="middle" font-size="13">No Indic labels are ever seen</text>
+</svg></p>
+<p><strong>Try it yourself.</strong> This widget scores a predicted answer against a gold answer by token overlap.</p>
+<div class="widget" data-w="metric-f1"></div>
+
+<p>What to try: use gold "Mughal emperor Shah Jahan". Predict "Shah Jahan" (F1 0.667, EM 0), then "Mughal emperor Shah Jahan" (F1 1.0, EM 1). Notice that F1 gives partial credit while EM gives none. The paper reports F1 for its QA task (IndicQA). Caution: token overlap is not equally strict across languages. Tamil glues case endings onto words, so "Chennai" vs "Chennaiyil" scores 0 (this is the chapter's own reasoning, not the paper's).</p>
+<p><strong>Check yourself.</strong></p>
+<ol>
+<li>What does "zero-shot" mean here?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>Fine-tuning uses English labels only, and the model is tested on Indic languages with no Indic labels seen.</p>
+</details>
+<ol start="2">
+<li>What if the benchmark did include 10k Odia training examples? What would go wrong?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>A good Odia score could come from those examples, so the benchmark would no longer measure how well the pretrained model transfers.</p>
+</details>
+<ol start="3">
+<li>Gold has 4 tokens, prediction is "emperor Shah Jahan in 1632" (5 tokens, 3 shared). What is F1?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>Precision 3/5 = 0.6, recall 3/4 = 0.75, F1 = 2(0.6)(0.75)/1.35 = 0.667.</p>
+</details>
+<p><strong>Where to go next.</strong> In the deep chapter, read "Intuition first" and the visual map of the four ways test sets were made. Then "The math, step by step" sections 2 to 4 (accuracy, span F1, entity F1) and section 6 (macro averaging and the Table 24 trap).</p></section><div class="deeptag">Deep chapter starts here: the full math and the paper details</div>
+<blockquote>
+<p><strong>One-line idea:</strong> to measure (and improve) how well pretrained encoders understand Indic languages, build three things together: a clean, human-verified Indic pretraining corpus (IndicCorp v2, 20.9B tokens, 24 languages), a human-supervised <strong>zero-shot cross-lingual</strong> benchmark (IndicXTREME, 9 tasks, 105 language-task test sets, 52 of them new), and an Indic-only BERT (IndicBERT v2, 278M parameters) that shows the benchmark can tell models apart.</p>
+<p><strong>Citation:</strong> Sumanth Doddapaneni, Rahul Aralikatte, Gowtham Ramesh, Shreya Goyal, Mitesh M. Khapra, Anoop Kunchukuttan, Pratyush Kumar. <em>Towards Leaving No Indic Language Behind: Building Monolingual Corpora, Benchmark and Models for Indic Languages.</em> ACL 2023 (Long Papers), pp. 12402-12426. arXiv:2212.05409 (v3, May 2023).</p>
+<p><strong>Where it sits:</strong> the chapters from Transformer to Decoding and sampling taught us how to <em>build, adapt, shrink and decode</em> a model. None of them asked how we know the model is any good, and especially for whom. The BERT chapter showed "pretrain with MLM, fine-tune on English tasks". Multilingual BERTs promise that this also works for languages they were never fine-tuned on (zero-shot transfer). The open problem: existing multilingual benchmarks (XTREME, XTREME-R, XGLUE) barely contain Indic languages, so nobody could check that promise for 1B+ speakers. IndicXTREME supplies the measuring stick for <em>understanding</em> (classification, tagging, extractive QA, retrieval). The next chapter, IndicGenBench, does the same for <em>generation</em>. It needs generation metrics (chrF, token-F1 on generated answers) instead of the classification metrics used here.</p>
+</blockquote>
+<hr />
+<h2>Intuition first</h2>
+<p><strong>The story.</strong> Suppose you build a sentiment classifier for Hindi, Odia and Santali, but you only have labelled reviews in English. The multilingual-model recipe is:</p>
+<ol>
+<li>pretrain one encoder on raw text from many languages (no labels),</li>
+<li>fine-tune it on <strong>English</strong> labelled data,</li>
+<li>run it <strong>directly</strong> on Odia or Santali test sentences.</li>
+</ol>
+<p>Step 3 is <em>zero-shot cross-lingual transfer</em>. It works only if the pretrained encoder puts "good phone, bad battery" in English and its Odia translation in nearby places of representation space. Three things can break this for Indic languages (paper section 1):</p>
+<ul>
+<li><strong>Model coverage.</strong> Of the 22 languages in the 8th Schedule of the Indian constitution, XLM-R supports only 15. Bodo, Dogri and Kashmiri simply are not in CC-100 or mC4.</li>
+<li><strong>Data starvation.</strong> Even "supported" languages have much less pretraining text than English. They get a small share of model capacity and vocabulary, so words shatter into many subword pieces.</li>
+<li><strong>Benchmark coverage.</strong> In XTREME-R only 3 of 10 tasks have more than two Indic languages, no task has more than seven, and 15 of the 22 constitutional languages appear in no task at all. You cannot fix what you cannot measure.</li>
+</ul>
+<p>The paper attacks all three. IndicCorp v2 handles data, IndicBERT v2 handles the model, and IndicXTREME handles measurement. The exam-relevant core is the benchmark: <em>how</em> each test set was built so that the score means something.</p>
+<p><strong>Toy example: why "translated test sets" can lie.</strong> Take an English COPA item:</p>
+<blockquote>
+<p>Premise: <em>The man broke his toe.</em> What was the CAUSE?
+(a) He dropped a hammer on his foot. (b) He got a hole in his sock.</p>
+</blockquote>
+<p>Suppose one translator renders the premise and the correct choice (a) in a careful, formal style, and a second translator renders (b) in a casual style. A model can then pick (a) by <em>style matching</em>, without any causal reasoning. IndicCOPA guards against this. The premise and the two choices are <strong>shuffled and given to different translators</strong>, then regrouped afterwards (section 3.1). Now no single translator sees a whole item, so no translator can leak the answer through consistent wording. This is the general theme of the paper: every design choice in the benchmark exists to stop some shortcut, artifact or leak from inflating scores.</p>
+<p><strong>A second toy: why the benchmark ships no Indic training data.</strong> If IndicXTREME gave you 10k Odia training examples, a good Odia score could come from those examples rather than from cross-lingual transfer. By releasing <strong>only test sets</strong> (and a few dev sets), every model is forced into the same protocol: train on English, test on Indic. The score then isolates the property the benchmark wants to measure, namely how well the <em>pretrained representation</em> transfers.</p>
+<hr />
+<h2>Visual map</h2>
+<h3>1. Three contributions and how they connect</h3>
+<p><svg viewBox="0 0 860 380" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <defs>
+    <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+  </defs>
+  <rect x="20" y="30" width="230" height="150" rx="10" fill="#e8f1fb" stroke="#2b6cb0"/>
+  <text x="135" y="55" text-anchor="middle" font-weight="bold" font-size="15">IndicCorp v2</text>
+  <text x="135" y="78" text-anchor="middle">20.9B tokens, 24 languages</text>
+  <text x="135" y="98" text-anchor="middle">14.4B Indic + 6.5B Indian English</text>
+  <text x="135" y="118" text-anchor="middle">news sites, human-verified URLs</text>
+  <text x="135" y="138" text-anchor="middle">LID + script + punct + offensive</text>
+  <text x="135" y="158" text-anchor="middle">filters (23.1B to 20.9B)</text>
+  <rect x="315" y="30" width="230" height="150" rx="10" fill="#eaf7ea" stroke="#2f855a"/>
+  <text x="430" y="55" text-anchor="middle" font-weight="bold" font-size="15">IndicBERT v2</text>
+  <text x="430" y="78" text-anchor="middle">BERT-base, 12 layers, d=768</text>
+  <text x="430" y="98" text-anchor="middle">278M params, 250K WordPiece</text>
+  <text x="430" y="118" text-anchor="middle">MLM (+TLM ablations)</text>
+  <text x="430" y="138" text-anchor="middle">lang-id tokens, T=0.3 sampling</text>
+  <text x="430" y="158" text-anchor="middle">1M steps, batch 4096</text>
+  <rect x="610" y="30" width="230" height="150" rx="10" fill="#fdf0e6" stroke="#c05621"/>
+  <text x="725" y="55" text-anchor="middle" font-weight="bold" font-size="15">IndicXTREME</text>
+  <text x="725" y="78" text-anchor="middle">9 tasks, 4 categories</text>
+  <text x="725" y="98" text-anchor="middle">7 to 18 languages per task</text>
+  <text x="725" y="118" text-anchor="middle">105 test sets, 52 new</text>
+  <text x="725" y="138" text-anchor="middle">all human-supervised</text>
+  <text x="725" y="158" text-anchor="middle">test (+ some dev) only</text>
+  <line x1="250" y1="105" x2="312" y2="105" stroke="#333" stroke-width="2" marker-end="url(#a1)"/>
+  <text x="281" y="96" text-anchor="middle">pretrain</text>
+  <line x1="545" y1="105" x2="607" y2="105" stroke="#333" stroke-width="2" marker-end="url(#a1)"/>
+  <text x="576" y="96" text-anchor="middle">evaluate</text>
+  <rect x="170" y="235" width="520" height="120" rx="10" fill="#f7f7f7" stroke="#555"/>
+  <text x="430" y="260" text-anchor="middle" font-weight="bold" font-size="14">Zero-shot evaluation protocol (section 6.1)</text>
+  <text x="430" y="285" text-anchor="middle">1. fine-tune each LM separately per task on ENGLISH train data</text>
+  <text x="430" y="307" text-anchor="middle">2. pick hyperparameters (lr, weight decay) on the ENGLISH dev set</text>
+  <text x="430" y="329" text-anchor="middle">3. test on every Indic test set, no Indic labels ever seen</text>
+  <line x1="430" y1="180" x2="430" y2="232" stroke="#333" stroke-width="2" marker-end="url(#a1)"/>
+  <line x1="725" y1="180" x2="650" y2="232" stroke="#333" stroke-width="2" marker-end="url(#a1)"/>
+  <text x="735" y="215">test sets</text>
+  <text x="440" y="215">model</text>
+</svg></p>
+<h3>2. The task suite: 9 tasks in 4 categories, with language counts (Table 2)</h3>
+<p><svg viewBox="0 0 860 420" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <text x="430" y="22" text-anchor="middle" font-weight="bold" font-size="15">Languages per task (bar length) and metric; total = 105 language-task test sets</text>
+  <g>
+    <rect x="10" y="40" width="120" height="175" fill="#e8f1fb" stroke="#2b6cb0"/>
+    <text x="70" y="125" text-anchor="middle" font-weight="bold">Classification</text>
+    <text x="70" y="143" text-anchor="middle">(5 tasks)</text>
+    <rect x="10" y="220" width="120" height="70" fill="#eaf7ea" stroke="#2f855a"/>
+    <text x="70" y="250" text-anchor="middle" font-weight="bold">Structure</text>
+    <text x="70" y="267" text-anchor="middle">prediction (2)</text>
+    <rect x="10" y="295" width="120" height="35" fill="#fdf0e6" stroke="#c05621"/>
+    <text x="70" y="317" text-anchor="middle" font-weight="bold">QA (1)</text>
+    <rect x="10" y="335" width="120" height="35" fill="#f3e8fb" stroke="#6b46c1"/>
+    <text x="70" y="357" text-anchor="middle" font-weight="bold">Retrieval (1)</text>
+  </g>
+  <g font-size="12">
+    <text x="140" y="60">IndicSentiment (HA)</text><rect x="300" y="48" width="260" height="16" fill="#2b6cb0"/><text x="566" y="61">13 langs  Acc  test 1000</text>
+    <text x="140" y="95">IndicXNLI (MT, verif.)</text><rect x="300" y="83" width="240" height="16" fill="#2b6cb0"/><text x="546" y="96">12 langs  Acc  test 5010</text>
+    <text x="140" y="130">IndicCOPA (HA, new)</text><rect x="300" y="118" width="360" height="16" fill="#2b6cb0"/><text x="666" y="131">18  Acc  test 500</text>
+    <text x="140" y="165">IndicXPara (HA, new)</text><rect x="300" y="153" width="200" height="16" fill="#2b6cb0"/><text x="506" y="166">10 langs  Acc  test 2002</text>
+    <text x="140" y="200">M-Intent (MASSIVE)</text><rect x="300" y="188" width="140" height="16" fill="#2b6cb0"/><text x="446" y="201">7 langs  Acc  test 2974</text>
+    <text x="140" y="240">Naamapadam NER</text><rect x="300" y="228" width="180" height="16" fill="#2f855a"/><text x="486" y="241">9 langs  F1  test 607-1080</text>
+    <text x="140" y="275">M-SlotFill</text><rect x="300" y="263" width="140" height="16" fill="#2f855a"/><text x="446" y="276">7 langs  F1  test 2974</text>
+    <text x="140" y="317">IndicQA (HA, new)</text><rect x="300" y="305" width="220" height="16" fill="#c05621"/><text x="526" y="318">11 langs  F1  test 1517-2017</text>
+    <text x="140" y="357">FLORES retrieval</text><rect x="300" y="345" width="360" height="16" fill="#6b46c1"/><text x="666" y="358">18  Acc  test 1012</text>
+  </g>
+  <text x="430" y="400" text-anchor="middle">13+12+18+10+7+9+7+11+18 = 105 sets; union of languages over tasks = 21 (paper says 20; see notes)</text>
+</svg></p>
+<h3>3. Four ways a test set was made, and the human step in each</h3>
+<p><svg viewBox="0 0 860 400" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="12.5">
+  <defs>
+    <marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+  </defs>
+  <text x="430" y="20" text-anchor="middle" font-weight="bold" font-size="15">Creation paths (every path ends with a human check)</text>
+  <rect x="10" y="40" width="200" height="300" rx="8" fill="#e8f1fb" stroke="#2b6cb0"/>
+  <text x="110" y="62" text-anchor="middle" font-weight="bold">A. Human translation</text>
+  <text x="110" y="85" text-anchor="middle">IndicCOPA, IndicSentiment</text>
+  <text x="110" y="115" text-anchor="middle">English source</text>
+  <line x1="110" y1="122" x2="110" y2="150" stroke="#333" marker-end="url(#a3)"/>
+  <text x="110" y="168" text-anchor="middle">shuffle pieces across</text>
+  <text x="110" y="184" text-anchor="middle">translators (COPA)</text>
+  <line x1="110" y1="192" x2="110" y2="220" stroke="#333" marker-end="url(#a3)"/>
+  <text x="110" y="238" text-anchor="middle">manual translation</text>
+  <line x1="110" y1="246" x2="110" y2="274" stroke="#333" marker-end="url(#a3)"/>
+  <text x="110" y="292" text-anchor="middle">regroup; n-way parallel</text>
+  <rect x="225" y="40" width="200" height="300" rx="8" fill="#fdf0e6" stroke="#c05621"/>
+  <text x="325" y="62" text-anchor="middle" font-weight="bold">B. Native creation</text>
+  <text x="325" y="85" text-anchor="middle">IndicQA (no English source)</text>
+  <text x="325" y="115" text-anchor="middle">Indic Wikipedia paragraph</text>
+  <line x1="325" y1="122" x2="325" y2="150" stroke="#333" marker-end="url(#a3)"/>
+  <text x="325" y="168" text-anchor="middle">split: big part + 2-3 sent.</text>
+  <text x="325" y="184" text-anchor="middle">MT both parts to English</text>
+  <line x1="325" y1="192" x2="325" y2="220" stroke="#333" marker-end="url(#a3)"/>
+  <text x="325" y="238" text-anchor="middle">annotator 1 writes Indic Qs</text>
+  <line x1="325" y1="246" x2="325" y2="274" stroke="#333" marker-end="url(#a3)"/>
+  <text x="325" y="292" text-anchor="middle">annotator 2 marks spans on</text>
+  <text x="325" y="308" text-anchor="middle">big part only; rest = NA</text>
+  <rect x="440" y="40" width="200" height="300" rx="8" fill="#eaf7ea" stroke="#2f855a"/>
+  <text x="540" y="62" text-anchor="middle" font-weight="bold">C. MT then verify</text>
+  <text x="540" y="85" text-anchor="middle">IndicXParaphrase, IndicXNLI</text>
+  <text x="540" y="115" text-anchor="middle">English sentences</text>
+  <line x1="540" y1="122" x2="540" y2="150" stroke="#333" marker-end="url(#a3)"/>
+  <text x="540" y="168" text-anchor="middle">IndicTrans / prior MT</text>
+  <line x1="540" y1="176" x2="540" y2="204" stroke="#333" marker-end="url(#a3)"/>
+  <text x="540" y="222" text-anchor="middle">humans verify + correct</text>
+  <line x1="540" y1="230" x2="540" y2="258" stroke="#333" marker-end="url(#a3)"/>
+  <text x="540" y="276" text-anchor="middle">XPara: humans then write</text>
+  <text x="540" y="292" text-anchor="middle">1 paraphrase + 1 non-para.</text>
+  <text x="540" y="316" text-anchor="middle">XNLI: partial (in progress)</text>
+  <rect x="655" y="40" width="195" height="300" rx="8" fill="#f3e8fb" stroke="#6b46c1"/>
+  <text x="752" y="62" text-anchor="middle" font-weight="bold">D. Adopt / project</text>
+  <text x="752" y="85" text-anchor="middle">Naamapadam, MASSIVE, FLORES</text>
+  <text x="752" y="115" text-anchor="middle">NER: tag English side</text>
+  <line x1="752" y1="122" x2="752" y2="150" stroke="#333" marker-end="url(#a3)"/>
+  <text x="752" y="168" text-anchor="middle">project tags via word</text>
+  <text x="752" y="184" text-anchor="middle">alignment to Indic side</text>
+  <line x1="752" y1="192" x2="752" y2="220" stroke="#333" marker-end="url(#a3)"/>
+  <text x="752" y="238" text-anchor="middle">annotators correct (IOB2)</text>
+  <text x="752" y="276" text-anchor="middle">MASSIVE, FLORES: already</text>
+  <text x="752" y="292" text-anchor="middle">human-made, taken as-is</text>
+  <text x="430" y="375" text-anchor="middle" font-size="13">Created from scratch with no English translation at any stage: NER, QA, paraphrase (paper, section 1)</text>
+</svg></p>
+<h3>4. Headline results: averaged over languages (Table 4), best of IndicBERT v2 family vs best baseline</h3>
+<p><svg viewBox="0 0 860 330" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="12">
+  <text x="430" y="20" text-anchor="middle" font-weight="bold" font-size="14">Per-task score: MuRIL (grey) vs best IndicBERT v2 variant (green). Scale 0-100.</text>
+  <line x1="60" y1="270" x2="840" y2="270" stroke="#333"/>
+  <line x1="60" y1="270" x2="60" y2="40" stroke="#333"/>
+  <text x="52" y="274" text-anchor="end">0</text><text x="52" y="159" text-anchor="end">50</text><text x="52" y="44" text-anchor="end">100</text>
+  <line x1="60" y1="155" x2="840" y2="155" stroke="#ccc" stroke-dasharray="4"/>
+  <g>
+    <rect x="75" y="74.3" width="30" height="195.7" fill="#999"/><rect x="107" y="66.9" width="30" height="203.1" fill="#2f855a"/><text x="106" y="290" text-anchor="middle">Sent</text><text x="106" y="305" text-anchor="middle">85.1/88.3</text>
+    <rect x="160" y="103.5" width="30" height="166.5" fill="#999"/><rect x="192" y="99.1" width="30" height="170.9" fill="#2f855a"/><text x="191" y="290" text-anchor="middle">XNLI</text><text x="191" y="305" text-anchor="middle">72.4/74.3</text>
+    <rect x="245" y="134.5" width="30" height="135.5" fill="#999"/><rect x="277" y="122.3" width="30" height="147.7" fill="#2f855a"/><text x="276" y="290" text-anchor="middle">COPA</text><text x="276" y="305" text-anchor="middle">58.9/64.2</text>
+    <rect x="330" y="130.2" width="30" height="139.8" fill="#999"/><rect x="362" y="138.9" width="30" height="131.1" fill="#2f855a"/><text x="361" y="290" text-anchor="middle">XPara</text><text x="361" y="305" text-anchor="middle">60.8/57.0</text>
+    <rect x="415" y="92.4" width="30" height="177.6" fill="#999"/><rect x="447" y="84.4" width="30" height="185.6" fill="#2f855a"/><text x="446" y="290" text-anchor="middle">Intent</text><text x="446" y="305" text-anchor="middle">77.2/80.7</text>
+    <rect x="500" y="99.1" width="30" height="170.9" fill="#999"/><rect x="532" y="101.6" width="30" height="168.4" fill="#2f855a"/><text x="531" y="290" text-anchor="middle">NER</text><text x="531" y="305" text-anchor="middle">74.3/73.2</text>
+    <rect x="585" y="138.9" width="30" height="131.1" fill="#999"/><rect x="617" y="138.2" width="30" height="131.8" fill="#2f855a"/><text x="616" y="290" text-anchor="middle">Slot</text><text x="616" y="305" text-anchor="middle">57.0/57.3</text>
+    <rect x="670" y="158.9" width="30" height="111.1" fill="#999"/><rect x="702" y="155.7" width="30" height="114.3" fill="#2f855a"/><text x="701" y="290" text-anchor="middle">QA</text><text x="701" y="305" text-anchor="middle">48.3/49.7</text>
+    <rect x="755" y="149.7" width="30" height="120.3" fill="#999"/><rect x="787" y="106.2" width="30" height="163.8" fill="#2f855a"/><text x="786" y="290" text-anchor="middle">FLORES</text><text x="786" y="305" text-anchor="middle">52.3/71.2</text>
+  </g>
+  <text x="430" y="325" text-anchor="middle">MuRIL wins XPara (-3.8) and NER (-1.1); IndicBERT v2 family wins the other 7 (largest: FLORES +18.9, COPA +5.3)</text>
+</svg></p>
+<hr />
+<h2>The math, step by step</h2>
+<p>This is an evaluation paper, so the "math" is metric math. We need to know exactly what each number in Tables 4 to 24 averages over, because most examiner traps live there. For the MLM objective itself see the BERT chapter. It is restated briefly in step 8.</p>
+<h3>1. Notation</h3>
+<ul>
+<li>$\mathcal{T}$: the set of 9 tasks; $t\in\mathcal{T}$.</li>
+<li>$\mathcal{L}_t$: languages with a test set for task $t$ (sizes 7 to 18; Table 2). $\sum_t |\mathcal{L}_t| = 105$.</li>
+<li>$D_{t,\ell}=\{(x_i,y_i)\}_{i=1}^{N_{t,\ell}}$: the test set of task $t$ in language $\ell$.</li>
+<li>$f_\theta$: the fine-tuned model. $\theta$ is obtained by fine-tuning the pretrained encoder on <strong>English</strong> training data $D^{\text{train}}_{t,\text{en}}$.</li>
+<li>$s_{t,\ell}\in[0,100]$: the score of the model on $D_{t,\ell}$ (accuracy or F1, given by the task).</li>
+</ul>
+<h3>2. Accuracy (Sentiment, XNLI, COPA, XPara, Intent, FLORES)</h3>
+<p>$$
+\mathrm{Acc}_{t,\ell} = \frac{100}{N_{t,\ell}}\sum_{i=1}^{N_{t,\ell}} \mathbf{1}\left[\hat y_i = y_i\right].
+$$</p>
+<p>Always compare with the <strong>chance level</strong> $c$:</p>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Output space</th>
+<th>Chance $c$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IndicSentiment</td>
+<td>positive / negative</td>
+<td>50%</td>
+</tr>
+<tr>
+<td>IndicXNLI</td>
+<td>entail / neutral / contradict</td>
+<td>33.3%</td>
+</tr>
+<tr>
+<td>IndicCOPA</td>
+<td>choice 1 / choice 2</td>
+<td>50%</td>
+</tr>
+<tr>
+<td>IndicXParaphrase</td>
+<td>paraphrase / not</td>
+<td>50% (each sentence has one of each, so the set is balanced)</td>
+</tr>
+<tr>
+<td>M-Intent</td>
+<td>60 intents</td>
+<td>about 1.67% if uniform</td>
+</tr>
+<tr>
+<td>FLORES retrieval</td>
+<td>1012 candidates</td>
+<td>about 0.099%</td>
+</tr>
+</tbody>
+</table>
+<p>A <strong>chance-normalised</strong> score shows how much of the room above chance a model uses:</p>
+<p>$$
+\tilde s = \frac{s-c}{100-c}.
+$$</p>
+<p>Computed: IndicBERT v2 on COPA, $(62.7-50)/50 = 25.4\%$. MuRIL on XPara, $(60.8-50)/50 = 21.6\%$. IndicBERT v2 on XPara, $13.8\%$. IndicBERT v2 on XNLI, $(73.0-33.3)/66.7 = 59.5\%$. The raw numbers make XPara (57) look "about as hard as" COPA (63). After normalisation, both sit only a quarter or less of the way from chance to perfect. Paraphrase detection is the task where every model is closest to guessing.</p>
+<h3>3. Span F1 and Exact Match for QA (IndicQA, section 3.1, Table 2)</h3>
+<p>IndicXTREME reports <strong>F1</strong> for IndicQA (Table 2: metric F1). EM is the standard companion metric in SQuAD-style QA, but the paper does not report it. We still define it, because examiners like to contrast the two.</p>
+<p>Let the predicted answer be the token multiset $P$ and the gold answer $G$, after normalisation (lower-casing, stripping punctuation; the English SQuAD script also removes "a/an/the"). Then:</p>
+<p>$$
+\text{common} = |P \cap G|_{\text{multiset}},\qquad
+\mathrm{Prec}=\frac{\text{common}}{|P|},\qquad
+\mathrm{Rec}=\frac{\text{common}}{|G|},
+$$</p>
+<p>$$
+\mathrm{F1}(P,G)=\frac{2\,\mathrm{Prec}\,\mathrm{Rec}}{\mathrm{Prec}+\mathrm{Rec}} \;(=0 \text{ if common}=0),\qquad
+\mathrm{EM}(P,G)=\mathbf{1}[P=G \text{ as sequences}].
+$$</p>
+<p>The dataset score is the mean over questions, times 100. If there are several gold answers, take the max over them (SQuAD convention; IndicQA has one marked span per question as far as the paper says).</p>
+<p><strong>Unanswerable questions.</strong> IndicQA has 5,292 unanswerable ("NA") questions (Table 7). The usual SQuAD-2.0 convention is: if the gold answer is empty, score $1$ when the prediction is empty and $0$ otherwise (both F1 and EM). The paper does not spell out its NA scoring (see Errata E5).</p>
+<p><strong>Worked token-overlap example (computed in code).</strong> Gold answer: <em>"Mughal emperor Shah Jahan"</em> (4 tokens).</p>
+<table>
+<thead>
+<tr>
+<th>Prediction</th>
+<th>common</th>
+<th>$\lvert P\rvert$</th>
+<th>Prec</th>
+<th>Rec</th>
+<th>F1</th>
+<th>EM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"emperor Shah Jahan in 1632"</td>
+<td>3</td>
+<td>5</td>
+<td>0.600</td>
+<td>0.750</td>
+<td><strong>0.667</strong></td>
+<td>0</td>
+</tr>
+<tr>
+<td>"Shah Jahan"</td>
+<td>2</td>
+<td>2</td>
+<td>1.000</td>
+<td>0.500</td>
+<td><strong>0.667</strong></td>
+<td>0</td>
+</tr>
+<tr>
+<td>"Mughal emperor Shah Jahan"</td>
+<td>4</td>
+<td>4</td>
+<td>1.000</td>
+<td>1.000</td>
+<td><strong>1.000</strong></td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>Row 1 in detail: $P=\{\text{emperor, Shah, Jahan, in, 1632}\}$ and $G=\{\text{Mughal, emperor, Shah, Jahan}\}$, so common $=3$. Then $\mathrm{Prec}=3/5$, $\mathrm{Rec}=3/4$, and $\mathrm{F1}=2(0.6)(0.75)/(1.35)=0.9/1.35=0.667$. Over these 3 questions, $\mathrm{F1}=77.78$ and $\mathrm{EM}=33.33$. F1 gives partial credit for overlapping spans, while EM gives none.</p>
+<p>Now add two NA questions: one where the model correctly abstains (score 1) and one where it answers "Agra" although the gold is empty (score 0). Add also an answerable question where the model wrongly abstains (score 0). The 5-question set {row1, row2, correct-NA, false-answer, false-abstain} gives $\mathrm{F1}=(0.667+0.667+1+0+0)/5=46.67$ and $\mathrm{EM}=20.0$ (computed).</p>
+<p><strong>Indic-specific trap: agglutination.</strong> Whitespace-token F1 assumes a word is a unit of meaning. In Tamil or Malayalam, case markers fuse onto the noun. Gold <em>"Chennai"</em> vs prediction <em>"Chennaiyil"</em> ("in Chennai") gives common $=0$, so $\mathrm{F1}=0$ (computed), even though the answer is essentially right. In Hindi the postposition is a separate word (<em>"Shah Jahan ne"</em>), which yields partial credit instead. So token-F1 is <strong>not equally strict across languages</strong>. This is one reason the guidelines cap answers at <strong>5 words</strong> and forbid pronouns and whole sentences (Appendix E.3): short spans give less room for boundary disagreement. This is my reasoning; the paper does not discuss it.</p>
+<h3>4. Entity-level F1 for structure prediction (Naamapadam NER, MASSIVE slot filling)</h3>
+<p>Tags use IOB2 (section 3.2): <code>B-X</code> starts an entity of type X, <code>I-X</code> continues it, <code>O</code> is outside. An entity is a tuple (start, end, type). In the standard (seqeval/CoNLL) convention a predicted entity counts as correct only if <strong>both boundaries and type match exactly</strong>. The paper says only "F1"; the released code uses <code>seqeval</code>, i.e. this standard (see Errata E6).</p>
+<p>$$
+\mathrm{P}=\frac{|\hat E\cap E|}{|\hat E|},\quad \mathrm{R}=\frac{|\hat E\cap E|}{|E|},\quad \mathrm{F1}=\frac{2\mathrm{PR}}{\mathrm{P}+\mathrm{R}}.
+$$</p>
+<p><strong>Worked example (computed).</strong> "Narendra Modi visited Banaras Hindu University in Varanasi".</p>
+<ul>
+<li>Gold: <code>B-PER I-PER O B-ORG I-ORG I-ORG O B-LOC</code>, so $E=\{(0,2,\text{PER}),(3,6,\text{ORG}),(7,8,\text{LOC})\}$.</li>
+<li>Pred: <code>B-PER I-PER O B-LOC O O O B-LOC</code>, so $\hat E=\{(0,2,\text{PER}),(3,4,\text{LOC}),(7,8,\text{LOC})\}$.</li>
+<li>$|\hat E\cap E|=2$, which gives $P=2/3$, $R=2/3$ and $\mathrm{F1}=0.667$.</li>
+</ul>
+<p>Token-level accuracy would be $5/8=0.625$. That looks similar here, but in general token accuracy is inflated by the many easy <code>O</code> tokens. Entity F1 ignores <code>O</code> and punishes a half-found multiword entity as a full miss (ORG here).</p>
+<h3>5. Retrieval accuracy (FLORES, no fine-tuning, section 3.2)</h3>
+<p>Each sentence is embedded as the <strong>mean of last-layer token vectors</strong> (section 6.1):</p>
+<p>$$
+\mathbf{e}(x)=\frac{1}{n}\sum_{j=1}^{n}\mathbf{h}^{(L)}_j \in\mathbb{R}^{768}.
+$$</p>
+<p>For source sentence $x_i$ in language $\ell$ and candidates $\{y_1,\dots,y_{1012}\}$ in the other language, predict $\hat\jmath(i)=\arg\max_j \cos(\mathbf{e}(x_i),\mathbf{e}(y_j))$. Then</p>
+<p>$$
+\mathrm{Acc}=\frac{100}{1012}\sum_i \mathbf{1}[\hat\jmath(i)=\pi(i)],
+$$</p>
+<p>where $\pi(i)$ is the index of the true translation. The paper does not state the pairing direction; the released code searches with English queries over Indic candidates (see Errata E7).</p>
+<p><strong>Toy example (computed), 2-d embeddings, 3 sentences.</strong> The source means are $(0.9,0.3)$, $(0.2,0.95)$ and $(0.95,0.45)$. The target means are $(0.95,0.3)$, $(0.65,0.7)$ and $(0.1,0.95)$. The true pairing is $0\to0$, $1\to2$, $2\to1$. The cosine matrix rows are
+$[0.9999, 0.8773, 0.4138]$, $[0.4911, 0.8573, 0.9947]$ and $[0.9907, 0.9286, 0.5203]$, so the argmaxes are $0,2,0$. Source 2 lands on target 0 (0.9907 beats the true target's 0.9286), and accuracy is $2/3$. The lesson: retrieval measures whether <em>translation-equivalent sentences are nearest neighbours</em> in raw representation space. That is the purest probe of cross-lingual alignment in the benchmark, because no fine-tuning can repair a bad space.</p>
+<h3>6. Averaging: macro over languages, then over tasks</h3>
+<p><strong>Table 4</strong> reports, for each task, the <strong>unweighted (macro) mean over languages</strong>:</p>
+<p>$$
+\bar s_t=\frac{1}{|\mathcal{L}_t|}\sum_{\ell\in\mathcal{L}_t}s_{t,\ell}.
+$$</p>
+<p>A <strong>micro</strong> (pooled) average would weight each language by its test size: $\bar s^{\mu}_t=\sum_\ell N_{t,\ell}s_{t,\ell}/\sum_\ell N_{t,\ell}$. Macro treats every language as equally important (the inclusivity stance of the paper). Micro treats every <em>example</em> equally, so big test sets dominate.</p>
+<p>Computed for IndicQA (IndicBERT v2, Table 22 with sizes from Table 7): macro $48.31$ vs micro $48.20$. For mBERT: $32.88$ vs $32.68$. The difference is small because IndicQA sizes are similar (1517 to 2017). It would matter for Naamapadam, whose test sizes range from 607 to 1080. For example, two languages at F1 80 (N=1080) and 60 (N=607) give macro 70.0 but micro 72.8 (computed).</p>
+<p><strong>Table 24</strong> reports, for each language, the mean over <em>the tasks available in that language</em>:</p>
+<p>$$
+\bar s_\ell=\frac{1}{|\mathcal{T}_\ell|}\sum_{t\in\mathcal{T}_\ell}s_{t,\ell},\qquad \mathcal{T}_\ell=\{t:\ell\in\mathcal{L}_t\}.
+$$</p>
+<p><strong>Trap.</strong> $|\mathcal{T}_\ell|$ ranges from 1 to 9 (computed from the language-wise tables). Bengali, Hindi, Kannada, Malayalam and Telugu are in all 9 tasks. Bodo, Konkani, Sindhi, Kashmiri and Manipuri are in <strong>one</strong> task each. The Table 24 entries confirm it: Kashmiri = its FLORES score (0.9 for IndicBERT), Bodo = its Sentiment score (80.4), Sindhi = its COPA score (59.2). So comparing Bodo (80.4) with Hindi (68.6) in Table 24 compares <em>an easy binary task</em> with <em>a 9-task mix</em>. It does not show that Bodo is "easier". Table 24 also mixes accuracy and F1 in one mean.</p>
+<p><strong>Abstract claim check.</strong> "Averaged across languages and tasks, ... absolute improvement of 2 points over a strong baseline." Averaging the 9 Table 4 columns (computed): MuRIL $65.14$, IndicBERT v2 $67.41$ (+2.27), IndicBERT-SS $67.57$ (+2.43). This matches "2 points". Averaging Table 24 instead gives MuRIL 53.29 vs IndicBERT 57.75 (+4.46). The headline therefore depends on which averaging is used.</p>
+<h3>7. Transfer gap, dev-set gain and transfer-language gain</h3>
+<p><strong>Cross-lingual transfer gap</strong> (XTREME's definition): $\Delta_t = s_{t,\text{en}} - \bar s_t$, i.e. how much worse the model does on target languages than on the source language it was fine-tuned in. IndicXTREME does not report English test scores in Table 4, so this exact gap cannot be computed from the paper. The paper instead measures gaps <strong>relative to Hindi</strong>:</p>
+<p>$$
+\Delta^{\text{rel}}_{t}(\ell)=100\cdot\frac{s_{t,\text{hi}}-s_{t,\ell}}{s_{t,\text{hi}}}.
+$$</p>
+<p>The claim "Santhali and Sindhi ... on IndicXCOPA is 25.9% &amp; 17.7% less than Hindi" (section 7) reproduces exactly with the <strong>+Samanantar</strong> row of Table 17 (computed): hi 63.7, sat 47.2, sd 52.4 give $(63.7-47.2)/63.7=25.9\%$ and $(63.7-52.4)/63.7=17.7\%$. The absolute gaps are 16.5 and 11.3 points. With the plain IndicBERT v2 row the drops would be 22.8% and 5.1%. So the claim is model-specific, and the text does not say which row it uses.</p>
+<p><strong>Dev-set gain (Table 5).</strong> Each entry is $X_Y$ with $Y = X - X_{\text{en-dev}}$. Back out the English-dev score: IndicBERT Sentiment $92.5-4.2=88.3$, MuRIL $89.3-4.2=85.1$, mBERT $72.9-3.4=69.5$, IndicBERT Intent $79.1-0.3=78.8$, MuRIL XNLI $74.0-1.6=72.4$. All match Table 4 exactly (computed). So Table 4 uses English-dev model selection, as section 6.1 says.</p>
+<p><strong>Transfer-language gain (Table 6, gold zero-shot).</strong> Gain $=s(\text{fine-tune on Hindi}) - s(\text{fine-tune on English})$, computed: NER $75.9-72.4=+3.5$, Intent $81.9-78.8=+3.1$, Slot $67.9-57.3=+10.6$.</p>
+<h3>8. Pretraining pieces (sections 4 and 5, Appendix C)</h3>
+<p><strong>MLM</strong> (from the BERT chapter): mask about 15% of tokens and minimise $-\sum_{j\in M}\log p_\theta(x_j\mid x_{\setminus M})$.</p>
+<p><strong>TLM</strong> (Conneau and Lample 2019): concatenate a sentence and its translation $[x;\,y]$, mask tokens in both halves and predict them. To recover a masked Hindi word, the model may attend to the English translation. This explicitly rewards aligned representations, but it requires parallel data.</p>
+<p><strong>Temperature (exponential) sampling with $\alpha=0.3$</strong> (section 5): if language $i$ holds fraction $p_i$ of the data, sample it with probability</p>
+<p>$$
+q_i=\frac{p_i^{\alpha}}{\sum_j p_j^{\alpha}}.
+$$</p>
+<p>$\alpha=1$ gives proportional sampling and $\alpha=0$ gives uniform sampling. The upsampling factor is</p>
+<p>$$
+\frac{q_i}{p_i}=\frac{p_i^{\alpha-1}}{\sum_j p_j^{\alpha}}.
+$$</p>
+<p>Since $\alpha-1\lt 0$, this is strictly decreasing in $p_i$: the smaller the language, the bigger the boost. Worked example (computed, using only the Table 3 IndicCorp counts as an illustration, since the real mix also includes Wikipedia and OSCAR): Hindi $p=29.19\%\to q=10.66\%$ (factor 0.37), Assamese $0.32\%\to 2.75\%$ (8.6x), Santali $0.019\%\to1.18\%$ (62x), Kashmiri $0.0003\%\to0.335\%$ (about 1169x). The cost: tiny languages are repeated many times, which risks memorising them.</p>
+<p><strong>Fertility</strong> (Table 1, Appendix K) $=\dfrac{\#\text{subword tokens}}{\#\text{words}}$. mBERT 2.8, XLM-R 2.2, MuRIL 1.7, IndicBERT 1.7 (lower is better). With a 512-token context, about $512/2.8\approx183$ words fit for mBERT vs $512/1.7\approx301$ for IndicBERT (computed). Lower fertility also means each token carries more meaning and is seen more often in pretraining.</p>
+<p><strong>Parameter count, verifying 278M (Appendix C).</strong> $V=250{,}000$, $d=768$, $L=12$, FFN width $3072$, max length 512.
+- Embeddings: $Vd + 512d + 2d + 2d$ (token, position, segment, LayerNorm) $=192{,}396{,}288$.
+- One encoder layer: attention $4(d^2+d)$, FFN $2\cdot d\cdot 3072 + 3072 + d$, two LayerNorms $4d$, for a total of $7{,}087{,}872$. Twelve layers give $85{,}054{,}464$.
+- Pooler: $d^2+d$.
+- Total: $278{,}041{,}344\approx 278$M (computed). About <strong>69.2%</strong> of the parameters are the embedding table. The "big" model is mostly vocabulary, which is what a 24-language, 13-script model needs. It is the same size as XLM-R (also 250K vocab, 278M). The paper claims "about 7.5x more parameters" than IndicBERT v1 (33M), but $278/33=8.4$ (see Errata E3).</p>
+<hr />
+<h2>Why it works: proofs &amp; intuitions</h2>
+<h3>A. Why zero-shot cross-lingual transfer works at all</h3>
+<p>Fine-tuning learns a head $g$ on top of encoder outputs, $\hat y = g(\mathbf{h}(x))$, using English $x$ only. At test time we apply $g$ to $\mathbf{h}(x')$ for an Indic sentence $x'$. If the encoder maps translation pairs close together, $\mathbf{h}(x')\approx\mathbf{h}(x)$, and $g$ is $K$-Lipschitz, then</p>
+<p>$$
+\|g(\mathbf{h}(x'))-g(\mathbf{h}(x))\| \le K\,\|\mathbf{h}(x')-\mathbf{h}(x)\|.
+$$</p>
+<p>Transfer error is therefore bounded by <em>misalignment</em> times head sensitivity. Everything in the paper that improves transfer either shrinks misalignment or reduces the need for it:
+- shared subwords and a shared script (IndicBERT-SS) make identical pieces in different languages share embeddings;
+- TLM directly trains aligned representations;
+- related transfer languages (Hindi instead of English) start closer;
+- in-family dev sets choose a $g$ that generalises in the right direction.</p>
+<p>FLORES retrieval measures $\|\mathbf{h}(x')-\mathbf{h}(x)\|$ almost directly (no $g$ at all), which explains why it separates models so dramatically (XLM-R 3.1, MuRIL 52.3, IndicBERT 69.4).</p>
+<h3>B. Why an Indic-only model beats massively multilingual ones ("capacity dilution")</h3>
+<p>With a fixed parameter budget, languages compete for (i) vocabulary slots and (ii) layer capacity. XLM-R spends its 250K vocabulary on 100 languages. IndicBERT spends 250K on 24. A rough per-language budget is $250\text{K}/100=2.5\text{K}$ vs $250\text{K}/24\approx10.4\text{K}$ slots. This is only a heuristic, because vocabularies are shared and learned by frequency, but the direction is right. It shows up as lower fertility (1.7 vs 2.2). The sampling distribution also changes: in XLM-R, Indic languages are a sliver next to English and other European languages, while here they are the whole mix. The paper's evidence (section 7): IndicBERT v2 trained with plain MLM only "by itself performs much better than the standard baselines" and wins 7 of 9 tasks. This is an <em>empirical</em> argument, not a proof. Model families also differ in data, so the comparison is not perfectly controlled (see the critique questions).</p>
+<h3>C. Why the two-phase IndicQA protocol removes two shortcuts at once</h3>
+<ol>
+<li><strong>Lexical-overlap shortcut.</strong> If annotators write questions while looking at the Indic text, they copy a sentence and prepend a wh-word. A model then answers by string matching. In Phase 1 annotators see only an <strong>English machine translation</strong> of the paragraph but write questions <strong>in the Indic language</strong>. They cannot copy an Indic sentence they never saw, so overlap between question and context drops.</li>
+<li><strong>"There is always an answer" shortcut.</strong> In Phase 2 a <em>different</em> annotator sees only the first (larger) part of the original paragraph and marks spans. Questions written about the withheld last 2 to 3 sentences become <strong>naturally unanswerable</strong>: they are on-topic and plausible but have no answer in the visible text. That is much harder than random unanswerables. The result is 13,283 answerable and 5,292 unanswerable questions (about 28%; Table 7).</li>
+</ol>
+<h3>D. Why COPA translators are randomized</h3>
+<p>If one person translates a whole item, systematic choices such as length, register or shared words between premise and correct alternative can correlate with the label. Splitting premise, choice 1 and choice 2 across translators makes translation style independent of the label, which removes this artifact channel (section 3.1).</p>
+<h3>E. Why non-paraphrases are made by entity swaps, not back-translation</h3>
+<p>A bag-of-words model scores "John drove Jane to the market" and "Jane drove John to the market" as identical (same multiset). Pairs with <strong>high lexical overlap but different meaning</strong> therefore force the model to use word order and roles. Paraphrases are written to <strong>minimise</strong> overlap (synonyms, voice change, temporal swap). Overlap is then anti-correlated with the label, the opposite of the naive heuristic. Back-translation (used to build PAWS-X style data) introduces MT noise that a model might detect instead of meaning (Appendix F). Negation and antonyms are restricted because they are easy surface cues.</p>
+<h3>F. Why IndicSentiment uses aspect-based synthetic reviews</h3>
+<p>Real reviews are "highly polarized and one-dimensional" (section 3.1): "Terrible!!! 1 star". Lexicon lookup solves them, so accuracy saturates and stops separating models. Writing reviews about chosen aspects (for a dress: material, colour, sleeves) yields nuanced, mixed text. Writing in English and then translating manually gives a 13-way <strong>parallel</strong> set: the same 1000 items in every language. Score differences across languages then reflect the language, not different content.</p>
+<h3>G. Why in-family dev sets select models nearly as well as in-language ones</h3>
+<p>Model selection picks $\hat h=\arg\max_h \hat s_{\text{dev}}(h)$ over the hyperparameter grid. It is good to the extent that the dev score ranks configurations the way the <em>target</em> score would. A sibling language (Hindi for Indo-Aryan, Tamil for Dravidian) shares more structure with the target than English does, so its ranking is better correlated with the target's. Table 5 confirms: in-family gains are almost always equal to in-language gains (e.g. IndicBERT Sentiment +4.2 in both). Both are better than English-dev selection.</p>
+<h3>H. Why translating the training data (silver) helps some tasks and hurts others</h3>
+<p>Translating English training data into Hindi moves the source closer to the targets (helps, as in section A). It also injects MT noise. For sentence-level labels (sentiment, NLI, paraphrase) the label survives small translation errors, so the net effect is positive: +2.0, +2.7, +0.5 (Table 6 vs +Samanantar row, computed). For <strong>COPA</strong> the label depends on fine causal plausibility between two short sentences. Small errors can flip which alternative is more plausible, and the result is $63.0\to51.9$ ($-11.1$, almost chance). For <strong>QA</strong> the answer span must be located in the translated context, and MT moves or rewrites spans (the paper: "translating QA datasets by preserving the answer spans is typically error prone"). The result is $49.2\to46.4$ ($-2.8$).</p>
+<h3>I. Why noisy parallel data (Back-Trans TLM) hurts</h3>
+<p>TLM forces the model to treat $x$ and its pair $y$ as mutually predictive. If $y$ is a poor machine translation (IndicTrans is weak for very low-resource languages such as Assamese, section 6.2), the model learns to align with <em>errors</em>, and it spends capacity modelling translationese. Back-Trans is below plain IndicBERT v2 on <strong>every</strong> task in Table 4 (computed deltas $-0.8,-3.3,-8.9,-6.2,-1.4,-1.3,-2.1,-5.5,-0.8$). High-quality Samanantar data is neutral to slightly positive on classification and QA, but loses 4.7 on retrieval.</p>
+<h3>J. Limiting cases worth knowing</h3>
+<ul>
+<li>$\alpha\to 0$: uniform sampling. Kashmiri (0.06M tokens) would be seen as often as Hindi (6.1B), i.e. memorised thousands of times over.</li>
+<li>If a language is <strong>absent</strong> from pretraining, transfer collapses. Natural ablation: IndicBERT trained on v1 data has no Urdu, and it gets XNLI-Urdu 34.0 (chance is 33.3), Intent-Urdu 1.1 and Slot-Urdu 0.8 (Tables 16, 19, 21).</li>
+<li>If test and pretraining <strong>scripts differ</strong>, it also collapses. Manipuri in FLORES is in Bengali script, but IndicCorp has Meitei script: retrieval about 0.3 for IndicBERT (Table 23), and LID accuracy 0 (Table 11).</li>
+</ul>
+<hr />
+<h2>What the paper actually did</h2>
+<h3>Motivation and comparison with existing resources (Table 1)</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>XTREME</th>
+<th>XTREME-R</th>
+<th>XGLUE</th>
+<th><strong>IndicXTREME</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td># Indic language-task sets</td>
+<td>25</td>
+<td>28</td>
+<td>5</td>
+<td><strong>105</strong></td>
+</tr>
+<tr>
+<td>Avg # test instances/task (Indic)</td>
+<td>1691.9</td>
+<td>1842.7</td>
+<td>3845.6</td>
+<td>2008</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Corpus</th>
+<th>Wikipedia</th>
+<th>CC-100</th>
+<th>mC4</th>
+<th><strong>IndicCorp</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td># Indic langs</td>
+<td>20</td>
+<td>15</td>
+<td>12</td>
+<td><strong>23</strong></td>
+</tr>
+<tr>
+<td># Indic tokens</td>
+<td>0.2B</td>
+<td>5.0B</td>
+<td>20.2B</td>
+<td>14.4B</td>
+</tr>
+<tr>
+<td>Verified source URLs</td>
+<td>yes</td>
+<td>no</td>
+<td>no</td>
+<td><strong>yes</strong></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>mBERT</th>
+<th>XLM-R</th>
+<th>MuRIL</th>
+<th><strong>IndicBERT</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td># Indic / # total langs</td>
+<td>11/104</td>
+<td>15/110</td>
+<td>16/17</td>
+<td><strong>23/24</strong></td>
+</tr>
+<tr>
+<td>Fertility (lower is better)</td>
+<td>2.8</td>
+<td>2.2</td>
+<td>1.7</td>
+<td><strong>1.7</strong></td>
+</tr>
+</tbody>
+</table>
+<p>mC4 has more Indic tokens than IndicCorp, but the paper's footnote 1 cites Kreutzer et al. (2022): mC4 contains substantial offensive and pornographic content and wrong-language text, because its URLs are unverified. The design choice is <strong>quality over quantity</strong>.</p>
+<h3>Languages</h3>
+<p>The paper targets the 22 8th-Schedule languages, which span 4 families and over 1B speakers. Eight of them are among the world's top-20 most spoken. IndicCorp covers 24 languages: 23 Indic plus English. Each language is tagged with its Joshi et al. (2020) resource class (Table 14). Class 5 ("Winners") are bn, hi, ur (and en). Class 1 ("Left-Behinds") are brx, doi, gom, kha, ks, mai, mni, sat, sd. The paper says IndicXTREME covers <strong>20</strong> languages, with nine Left-Behinds and three Winners (the language-wise tables give a slightly different count; see Errata E1). Scripts: 13 across the corpus (Brahmi-derived scripts, Perso-Arabic, Ol Chiki, Meitei, Latin).</p>
+<h3>The 9 tasks (Table 2) and how each test set was built</h3>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Category</th>
+<th>Dev</th>
+<th>Test/lang</th>
+<th>Method</th>
+<th>#Lang</th>
+<th>Metric</th>
+<th>Domain</th>
+<th>English fine-tuning data</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IndicSentiment</td>
+<td>Classif.</td>
+<td>156</td>
+<td>1000</td>
+<td>HA (new)</td>
+<td>13</td>
+<td>Acc</td>
+<td>Reviews</td>
+<td>Amazon Multilingual Reviews (en)</td>
+</tr>
+<tr>
+<td>IndicXNLI</td>
+<td>Classif.</td>
+<td>2490</td>
+<td>5010</td>
+<td>MT, partly human-verified</td>
+<td>12</td>
+<td>Acc</td>
+<td>Misc</td>
+<td>MultiNLI</td>
+</tr>
+<tr>
+<td>IndicCOPA</td>
+<td>Classif.</td>
+<td>-</td>
+<td>500</td>
+<td>HA (new)</td>
+<td>18</td>
+<td>Acc</td>
+<td>Misc</td>
+<td>Social IQA (COPA has no train split)</td>
+</tr>
+<tr>
+<td>IndicXParaphrase</td>
+<td>Classif.</td>
+<td>-</td>
+<td>2002</td>
+<td>HA (new)</td>
+<td>10</td>
+<td>Acc</td>
+<td>Misc</td>
+<td>PAWS-X English</td>
+</tr>
+<tr>
+<td>M-Intent (MASSIVE)</td>
+<td>Classif.</td>
+<td>2033</td>
+<td>2974</td>
+<td>HA</td>
+<td>7</td>
+<td>Acc</td>
+<td>Spoken</td>
+<td>MASSIVE en train/val</td>
+</tr>
+<tr>
+<td>Naamapadam</td>
+<td>Structure</td>
+<td>52-13460</td>
+<td>607-1080</td>
+<td>HA (projected + corrected)</td>
+<td>9</td>
+<td>F1</td>
+<td>News</td>
+<td>CoNLL-2003</td>
+</tr>
+<tr>
+<td>M-SlotFill (MASSIVE)</td>
+<td>Structure</td>
+<td>2033</td>
+<td>2974</td>
+<td>HA</td>
+<td>7</td>
+<td>F1</td>
+<td>Spoken</td>
+<td>MASSIVE en</td>
+</tr>
+<tr>
+<td>IndicQA</td>
+<td>QA</td>
+<td>-</td>
+<td>1517-2017</td>
+<td>HA (new)</td>
+<td>11</td>
+<td>F1</td>
+<td>Wiki</td>
+<td>SQuAD</td>
+</tr>
+<tr>
+<td>FLORES</td>
+<td>Retrieval</td>
+<td>-</td>
+<td>1012</td>
+<td>HA</td>
+<td>18</td>
+<td>Acc</td>
+<td>Wiki++</td>
+<td>none (no fine-tuning)</td>
+</tr>
+</tbody>
+</table>
+<p>The four new datasets are IndicCOPA, IndicQA, IndicXParaphrase and IndicSentiment. They account for 18+11+10+13 = 52 sets, which matches "52 new".</p>
+<p><strong>Construction details and quality controls.</strong>
+- <strong>IndicCOPA:</strong> the English COPA test set is manually translated into 18 languages. Premise and choices are randomized across translators and regrouped after translation.
+- <strong>IndicQA:</strong> topics on Indic history, monuments, authors, politicians and festivals are collected by hand and ranked by the number of Indic Wikipedias that have an article on them. Topics whose articles average fewer than 10 sentences are dropped. Paragraphs of 8 to 10 sentences serve as contexts, and smaller ones are merged. The two-phase protocol is described above (Google Translate for the intermediate English). There are 2 to 3 annotators per language, using the Haystack tool. Question guidelines: at least 2 questions per paragraph; answers of at most 5 continuous words; questions unambiguous without the context; minimal phrase overlap; answer within one sentence. Answer-marking guidelines: a continuous span of at most 5 words; never a whole sentence; never a pronoun; if the string repeats, mark the most relevant occurrence. The stated total is 18,579 questions, 13,283 answerable. Table 7 has 5,292 NA. (Table 7's row sums and totals differ slightly; see Errata E4.)
+- <strong>IndicXParaphrase:</strong> 1001 English sentences from Kumar et al. (2022), at least 10 words each with a mean of 17, are machine-translated with IndicTrans into 10 languages. Humans verify and correct the translations, then write one paraphrase and one non-paraphrase per sentence. This yields 1001 parallel triplets per language, i.e. test size 2002 pairs. 2 annotators per language, using Google Sheets.
+- <strong>IndicSentiment:</strong> products come from 15 popular categories (Amazon, Flipkart, Myntra). One annotator group lists the aspects that matter; a different group writes natural positive and negative reviews about those aspects, with no offensive language. Reviews are written in English, then manually translated into 13 languages. 2 annotators per language, using Google Sheets.
+- <strong>IndicXNLI (Aggarwal et al. 2022):</strong> XNLI machine-translated into 11 Indic languages (12 with the Urdu column in Table 16). Because XNLI includes transcribed speech, some translations are structurally wrong. The authors are re-verifying the translations. Status (Table 9, out of 5010 per language): as 3000 verified / 1918 corrected, bn 1510/835, hi 4000/1142, kn 1370/264, ml 3200/2427, mr 1648/944, or 2107/1820, te 872/527; gu, pa and ta not started. In total, 9,877 of 17,707 verified items needed correction (55.8%, computed). The correction rate varies from 19.3% (kn) to 86.4% (or). Table 10 compares scores on the original (Org.) vs the partly verified (HV<em>) set for IndicBERT+Samanantar. Both average </em><em>75.0</em><em>. Per-language changes are at most 1.2 points (ml 74.9 vs 73.7). The authors plan to finish within six months.
+- </em><em>Naamapadam (Mhaske et al. 2022):</em><em> the English side of parallel pairs is tagged with an off-the-shelf NER model, the tags are projected to the Indic side by word alignment, and annotators verify and correct them (IOB2).
+- </em><em>FLORES-101/200:</em><em> 1012 sentences human-translated into 18 Indic languages (n-way parallel). Used without fine-tuning.
+- </em><em>MASSIVE:</em>* Alexa queries with 60 intents and 55 slot types in 51 languages. The 7 Indic languages are taken as-is.</p>
+<p>The paper stresses: "ALL the evaluation sets included in IndicXTREME were created with human supervision", i.e. translated, post-edited, created or verified by humans.</p>
+<h3>IndicCorp v2 (section 4, Appendix J, Table 3)</h3>
+<p><strong>Pipeline.</strong>
+1. Sources are mostly news sites. Beyond the IndicCorp v1 sources, new ones are found through newspaper directories and automated web searches that use each language's most frequent words as queries.
+2. <strong>Human URL verification:</strong> annotators confirm that each URL is a genuine site with clean text in the target language. Between 1% and 33% of URLs are discarded per language.
+3. Crawling with the webcorpus toolkit.
+4. Paragraph-level <strong>LID</strong> with cld3 and langdetect in parallel (cld3 lacks Assamese and Oriya). Bodo and Dogri are unsupported, so they get no LID filtering.
+5. <strong>Script filter:</strong> drop a sentence if its native-script character ratio is below 0.75.
+6. <strong>Punctuation filter:</strong> drop a document if fewer than 10 words remain after stripping punctuation.
+7. <strong>Offensive filter:</strong> an in-house list for 17 languages (about 90 words or phrases per language, including context-dependent terms flagged by native speakers) merged with the NLLB list for 209 languages. A sentence is removed if it contains a listed word, or the full phrase for phrase entries. This reduces the corpus from 23.1B to 20.9B tokens, a 9.52% reduction (computed).
+8. Wikipedia and OSCAR are added, following v1.</p>
+<p><strong>Sizes (millions of tokens, Table 3).</strong></p>
+<table>
+<thead>
+<tr>
+<th>L</th>
+<th>v1</th>
+<th>v2</th>
+<th>L</th>
+<th>v1</th>
+<th>v2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>as</td>
+<td>32.6</td>
+<td>67</td>
+<td>ml</td>
+<td>721</td>
+<td>931</td>
+</tr>
+<tr>
+<td>brx</td>
+<td>-</td>
+<td>2.5</td>
+<td>mni</td>
+<td>-</td>
+<td>0.6</td>
+</tr>
+<tr>
+<td>bn</td>
+<td>836</td>
+<td>926</td>
+<td>mr</td>
+<td>551</td>
+<td>795</td>
+</tr>
+<tr>
+<td>doi</td>
+<td>-</td>
+<td>0.1</td>
+<td>ne</td>
+<td>-</td>
+<td>852</td>
+</tr>
+<tr>
+<td>en</td>
+<td>1220</td>
+<td>6501</td>
+<td>or</td>
+<td>107</td>
+<td>122</td>
+</tr>
+<tr>
+<td>gom</td>
+<td>-</td>
+<td>31.9</td>
+<td>pa</td>
+<td>773</td>
+<td>732</td>
+</tr>
+<tr>
+<td>gu</td>
+<td>719</td>
+<td>901</td>
+<td>sa</td>
+<td>-</td>
+<td>125</td>
+</tr>
+<tr>
+<td>hi</td>
+<td>1860</td>
+<td>6107</td>
+<td>sat</td>
+<td>-</td>
+<td>4</td>
+</tr>
+<tr>
+<td>kha</td>
+<td>-</td>
+<td>46</td>
+<td>sd</td>
+<td>-</td>
+<td>13.2</td>
+</tr>
+<tr>
+<td>kn</td>
+<td>713</td>
+<td>875</td>
+<td>ta</td>
+<td>582</td>
+<td>476</td>
+</tr>
+<tr>
+<td>ks</td>
+<td>-</td>
+<td>0.06</td>
+<td>te</td>
+<td>674</td>
+<td>731</td>
+</tr>
+<tr>
+<td>mai</td>
+<td>-</td>
+<td>13.7</td>
+<td>ur</td>
+<td>-</td>
+<td>667</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>8789</strong></td>
+<td><strong>20920</strong></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Computed checks: $20920/8789=2.38$ (the paper rounds to "2.3x"); Hindi $6107/1860=3.28$ ("3.3x"); Indic-only total 14,419M = 14.4B, and adding English's 6.5B gives 20.9B. Two oddities, Tamil and Punjabi shrinking from v1 to v2 and the "bottom 11 languages = 1.08B tokens" claim, are discussed in Errata E2. The corpus spans 4 Indic families plus English (section 5 says "5 language families"), 13 scripts, and 1.1B sentences.</p>
+<h3>IndicBERT v2 (section 5, Appendix C)</h3>
+<ul>
+<li><strong>Architecture:</strong> BERT-base, 12 layers, 12 heads, $d=768$, FFN 3072, max length 512, <strong>278M</strong> parameters. Covers all 24 IndicCorp languages.</li>
+<li><strong>Vocabulary:</strong> WordPiece, <strong>250K</strong>, learned from a uniformly sampled fraction of the upsampled data. <code>&lt;lang-id&gt;</code> tokens are prepended to each document.</li>
+<li><strong>Sampling:</strong> temperature upsampling with coefficient 0.3.</li>
+<li><strong>Optimisation:</strong> AdamW ($\beta_1=0.9,\beta_2=0.999$), peak learning rate 5e-4, 50K warm-up steps, linear decay to 1M steps, global batch 4096, TPU v3-128, <strong>11 days</strong> per model. Energy is estimated at 9,562.9 kWh (5.4 tCO2e) per model. Fine-tuning used about 72 kWh on A100s.</li>
+<li><strong>Variants (section 6.2):</strong>
+  1. <strong>IndicBERT v2</strong>: MLM on IndicCorp v2 (+ Wikipedia, OSCAR).
+  2. <strong>+Samanantar</strong>: MLM + TLM with mined high-quality parallel data for 11 languages (sentence-level, not document-level).
+  3. <strong>+Back-Trans</strong>: MLM + TLM with IndicCorp machine-translated to English by IndicTrans (which covers only 11 of the 24 languages; lower quality).
+  4. <strong>IndicBERT-SS</strong>: all Indic scripts transliterated to Devanagari (1-1 Brahmi mappings via the IndicNLP library) for more lexical sharing.
+  5. <strong>v1-data</strong>: the same recipe on the smaller IndicCorp v1, which isolates the effect of the corpus.</li>
+</ul>
+<p><strong>Baselines (Appendix D).</strong></p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Arch / objective</th>
+<th>Data</th>
+<th>Langs (Indic)</th>
+<th>Vocab</th>
+<th>Params</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>mBERT</td>
+<td>BERT, MLM</td>
+<td>Wikipedia</td>
+<td>104 (11)</td>
+<td>119K</td>
+<td>172M</td>
+</tr>
+<tr>
+<td>XLM-R</td>
+<td>RoBERTa-style, no NSP; paper says MLM+TLM (check: the original XLM-R uses MLM only)</td>
+<td>CC-100</td>
+<td>100 (15)</td>
+<td>250K</td>
+<td>278M</td>
+</tr>
+<tr>
+<td>IndicBERT v1</td>
+<td>ALBERT, MLM, seq 128, sentences</td>
+<td>IndicCorp v1</td>
+<td>11 Indic</td>
+<td>200K</td>
+<td>33M</td>
+</tr>
+<tr>
+<td>MuRIL</td>
+<td>BERT, MLM+TLM, plus translated and transliterated data</td>
+<td>Wikipedia, OSCAR, PMI, Dakshina</td>
+<td>16 Indic (17 total)</td>
+<td>197K</td>
+<td>237M</td>
+</tr>
+</tbody>
+</table>
+<h3>Fine-tuning protocol (section 6.1, Appendix N)</h3>
+<ul>
+<li>Each model is fine-tuned independently per task on English data. Model selection uses the English dev set. Evaluation is on all Indic test sets (zero-shot).</li>
+<li><strong>Task-specific</strong> grid search for <strong>every</strong> model (fairness): learning rate $\in\{1\text{e-}5, 3\text{e-}5, 5\text{e-}6\}$, weight decay $\in\{0, 0.01\}$. Batch 32, 10% warm-up, fp16 on A100. MASSIVE intent and slot share one setting: lr 1e-5, weight decay 0.1, batch 256. The paper notes most prior work used one hyperparameter set for all tasks.</li>
+<li>Retrieval: no fine-tuning; mean-pooled last layer.</li>
+</ul>
+<p><strong>Zero-shot vs translate-train (terms).</strong>
+- <em>Zero-shot (this paper's default):</em> train on English labels, test on language $\ell$.
+- <em>Translate-train:</em> machine-translate the English training set <strong>into the target language</strong> $\ell$ and fine-tune on it. The paper cites this (Aggarwal et al. 2022; Hu et al. 2020) but does <strong>not</strong> run it per target language. It leaves this for future work.
+- <em>Gold zero-shot via Hindi:</em> fine-tune on real Hindi training data (Naamapadam, MASSIVE), then test on the other languages.
+- <em>Silver zero-shot via Hindi:</em> translate the English training data into <strong>Hindi only</strong> (IndicTrans; for QA, the MLQA translations by Lewis et al.), then transfer from Hindi to all targets. This is translate-train into a related <strong>pivot</strong>, not into each target.
+- <em>Translate-test</em> (translate the test input into English) is not used.</p>
+<h3>Main results (Table 4, averaged over languages; F1 for NER/Slot/QA, accuracy elsewhere)</h3>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Sent</th>
+<th>XNLI</th>
+<th>COPA</th>
+<th>XPara</th>
+<th>Intent</th>
+<th>NER</th>
+<th>Slot</th>
+<th>QA</th>
+<th>FLORES</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IndicBERT v1</td>
+<td>61.8</td>
+<td>42.8</td>
+<td>51.0</td>
+<td>47.5</td>
+<td>-</td>
+<td>25.3</td>
+<td>-</td>
+<td>10.1</td>
+<td>1.1</td>
+</tr>
+<tr>
+<td>mBERT</td>
+<td>69.5</td>
+<td>54.7</td>
+<td>51.7</td>
+<td>55.2</td>
+<td>13.2</td>
+<td>63.0</td>
+<td>6.2</td>
+<td>32.9</td>
+<td>32.3</td>
+</tr>
+<tr>
+<td>XLM-R</td>
+<td>84.0</td>
+<td>69.7</td>
+<td>60.1</td>
+<td>56.7</td>
+<td>66.6</td>
+<td>71.7</td>
+<td>50.0</td>
+<td>44.8</td>
+<td>3.1</td>
+</tr>
+<tr>
+<td>MuRIL</td>
+<td>85.1</td>
+<td>72.4</td>
+<td>58.9</td>
+<td><strong>60.8</strong></td>
+<td>77.2</td>
+<td><strong>74.3</strong></td>
+<td>57.0</td>
+<td>48.3</td>
+<td>52.3</td>
+</tr>
+<tr>
+<td>v1-data</td>
+<td>85.7</td>
+<td>66.4</td>
+<td>52.4</td>
+<td>49.6</td>
+<td>25.8</td>
+<td>58.3</td>
+<td>34.4</td>
+<td>37.6</td>
+<td>54.9</td>
+</tr>
+<tr>
+<td>IndicBERT v2</td>
+<td><strong>88.3</strong></td>
+<td>73.0</td>
+<td>62.7</td>
+<td>56.9</td>
+<td>78.8</td>
+<td>73.2</td>
+<td>56.7</td>
+<td>47.7</td>
+<td>69.4</td>
+</tr>
+<tr>
+<td>+Samanantar</td>
+<td><strong>88.3</strong></td>
+<td><strong>74.3</strong></td>
+<td>63.0</td>
+<td>57.0</td>
+<td>78.8</td>
+<td>72.4</td>
+<td><strong>57.3</strong></td>
+<td>49.2</td>
+<td>64.7</td>
+</tr>
+<tr>
+<td>+Back-Trans</td>
+<td>87.5</td>
+<td>69.7</td>
+<td>53.8</td>
+<td>50.7</td>
+<td>77.4</td>
+<td>71.9</td>
+<td>54.6</td>
+<td>42.2</td>
+<td>68.6</td>
+</tr>
+<tr>
+<td>IndicBERT-SS</td>
+<td>88.1</td>
+<td>73.9</td>
+<td><strong>64.2</strong></td>
+<td>56.4</td>
+<td><strong>80.7</strong></td>
+<td>66.6</td>
+<td><strong>57.3</strong></td>
+<td><strong>49.7</strong></td>
+<td><strong>71.2</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Headline facts.</strong>
+- "No single best model". The IndicBERT v2 family is best on <strong>7/9</strong> tasks. MuRIL is best on paraphrase (60.8) and NER (74.3).
+- Language-wise (Table 24, averaged over tasks), the IndicBERT family is best on <strong>17/20</strong> languages. Computed: it loses only ks, mni and sd. Plain MLM IndicBERT v2 alone beats all baselines on 15/20.
+- Table 4 averages over the 9 tasks (computed): mBERT 42.08, XLM-R 56.30, MuRIL 65.14, v1-data 51.68, IndicBERT v2 67.41, +Samanantar 67.22, +Back-Trans 64.04, SS 67.57.
+- Table 24 overall averages (stated): mBERT 39.6, XLM-R 44.9, MuRIL 53.3, v1-data 46.4, IndicBERT 57.8, +Samanantar 57.0, +Back-Trans 54.9, SS <strong>60.3</strong>.</p>
+<p><strong>Consistency note (computed).</strong> The Sentiment column of Table 4 (IndicBERT v2 88.3, +Samanantar 88.3, mBERT 69.5) does not equal the "Avg" column of the language-wise Table 15 (90.2, 92.8, 66.0). Table 15's own Avg column matches the mean of its rows. Table 5 is consistent with Table 4 (92.5 - 4.2 = 88.3), so Table 15 may come from a different run or selection (see Errata E8). Recomputed COPA means from Table 17 are about 0.4 below the stated averages (e.g. IndicBERT 62.35 vs 62.7).</p>
+<h3>Ablations and what each one proves</h3>
+<table>
+<thead>
+<tr>
+<th>Ablation</th>
+<th>Evidence</th>
+<th>What it proves</th>
+<th>Examiner angle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Corpus size (v1-data vs v2)</strong></td>
+<td>v2 minus v1-data per task: +2.6, +6.6, +10.3, +7.3, +53.0, +14.9, +22.3, +10.1, +14.5 (computed)</td>
+<td>A bigger, broader, cleaner corpus helps everywhere. The huge Intent/Slot gains come partly from Urdu, which v1 lacks (Intent-ur 1.1).</td>
+<td>Is this a pure size effect? No: v2 also adds <em>languages</em>, so coverage and size are confounded.</td>
+</tr>
+<tr>
+<td><strong>TLM + clean parallel (Samanantar)</strong></td>
+<td>vs v2: 0.0, +1.3, +0.3, +0.1, 0.0, -0.8, +0.6, +1.5, -4.7</td>
+<td>Clean parallel data gives small gains on classification and QA (the paper: "increases performance across the board", which overstates it slightly). It hurts retrieval and NER.</td>
+<td>Why might TLM hurt mean-pooled retrieval? (Sentence-level pairs, only 11 languages, interaction with lang-id tokens; open question.)</td>
+</tr>
+<tr>
+<td><strong>TLM + noisy parallel (Back-Trans)</strong></td>
+<td>negative on all 9 tasks (up to -8.9 on COPA)</td>
+<td>Parallel-data <em>quality</em> matters more than quantity. Noisy MT hurts.</td>
+<td>Ties to translationese and the silver-zero-shot COPA collapse.</td>
+</tr>
+<tr>
+<td><strong>Script sharing (SS)</strong></td>
+<td>vs v2: -0.2, +0.9, +1.5, -0.5, +1.9, <strong>-6.6</strong>, +0.6, +2.0, +1.8. Helps low-resource Devanagari languages: Maithili FLORES 38.1 to 79.2, Konkani COPA 58.2 to 63.4, Bodo Sentiment 80.4 to 89.7</td>
+<td>Lexical sharing helps related low-resource languages. NER suffers (e.g. gu 72.5 to 64.0, kn 74.8 to 64.5). The paper only says SS is "largely comparable" and helps low-resource Devanagari languages.</td>
+<td>Why might NER suffer? Transliteration can merge distinct names across languages and lose script-specific cues (my hypothesis).</td>
+</tr>
+<tr>
+<td><strong>In-language / in-family dev (Table 5)</strong></td>
+<td>see table below</td>
+<td>Model selection with a related language's dev set recovers almost all of the in-language gain.</td>
+<td>A practical recipe when a target language has no dev set.</td>
+</tr>
+<tr>
+<td><strong>Transfer language Hindi vs English (Tables 6, 8)</strong></td>
+<td>NER +3.5, Intent +3.1, Slot +10.6 (Table 6). Table 8 per model: mBERT 63.0 to 69.4 (+6.4), XLM-R +2.7, MuRIL +1.9, IndicBERT +3.0, +Samanantar +3.5, +Back-Trans +3.9</td>
+<td>A related source language transfers better. The Hindi set was capped at 11k examples to match English, and en/hi test sets were excluded from the average, so this is a fair comparison.</td>
+<td>Why control size? Otherwise "more data" would be confounded with "closer language".</td>
+</tr>
+<tr>
+<td><strong>Silver zero-shot (Table 6)</strong></td>
+<td>Sent 90.3 (+2.0), XNLI 77.0 (+2.7), COPA 51.9 (-11.1), XPara 57.5 (+0.5), QA 46.4 (-2.8)</td>
+<td>Translation into a related pivot helps robust sentence-level tasks but hurts label-fragile (COPA) and span-based (QA) tasks.</td>
+<td>Note: the text says "results are shown in Table 4", but they are in Table 6.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Table 5 numbers</strong> ($X_{+Y}$: score with in-language (in-lg.) or in-family (in-fam.) dev selection, and gain over English dev):</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Sent in-lg</th>
+<th>Sent in-fam</th>
+<th>NER in-lg</th>
+<th>NER in-fam</th>
+<th>Intent in-lg</th>
+<th>Intent in-fam</th>
+<th>XNLI in-lg</th>
+<th>XNLI in-fam</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>mBERT</td>
+<td>72.9 (+3.4)</td>
+<td>72.9 (+3.4)</td>
+<td>65.8 (+2.8)</td>
+<td>65.2 (+2.3)</td>
+<td>15.1 (+1.9)</td>
+<td>14.7 (+1.5)</td>
+<td>58.4 (+3.7)</td>
+<td>58.4 (+3.7)</td>
+</tr>
+<tr>
+<td>XLM-R</td>
+<td>86.1 (+2.1)</td>
+<td>84.6 (+0.6)</td>
+<td>73.0 (+1.3)</td>
+<td>73.0 (+1.3)</td>
+<td>67.6 (+1.0)</td>
+<td>67.6 (+1.0)</td>
+<td>70.4 (+0.7)</td>
+<td>70.1 (+0.4)</td>
+</tr>
+<tr>
+<td>MuRIL</td>
+<td>89.3 (+4.2)</td>
+<td>89.2 (+4.1)</td>
+<td>74.3 (+0.0)</td>
+<td>74.1 (-0.2)</td>
+<td>77.3 (+0.1)</td>
+<td>77.5 (+0.3)</td>
+<td>74.0 (+1.6)</td>
+<td>74.0 (+1.6)</td>
+</tr>
+<tr>
+<td>IndicBERT</td>
+<td>92.5 (+4.2)</td>
+<td>92.5 (+4.2)</td>
+<td>73.2 (+0.0)</td>
+<td>73.2 (+0.0)</td>
+<td>79.1 (+0.3)</td>
+<td>79.1 (+0.3)</td>
+<td>73.0 (+0.0)</td>
+<td>72.6 (+0.4)</td>
+</tr>
+<tr>
+<td>+Samanantar</td>
+<td>92.4 (+4.1)</td>
+<td>92.4 (+4.1)</td>
+<td>72.9 (+0.5)</td>
+<td>72.9 (+0.5)</td>
+<td>79.2 (+0.4)</td>
+<td>78.9 (+0.1)</td>
+<td>74.3 (+0.0)</td>
+<td>74.3 (+0.0)</td>
+</tr>
+<tr>
+<td>+Back-Trans</td>
+<td>93.1 (+5.6)</td>
+<td>92.8 (+5.3)</td>
+<td>72.2 (+0.4)</td>
+<td>72.2 (+0.4)</td>
+<td>77.5 (+0.1)</td>
+<td>77.4 (+0.0)</td>
+<td>71.5 (+0.8)</td>
+<td>71.5 (+0.8)</td>
+</tr>
+</tbody>
+</table>
+<p>(Small oddities: some "+0.5" gains do not equal X minus the Table 4 value, e.g. +Samanantar NER $72.9-72.4=0.5$, which is fine, while IndicBERT XNLI in-fam "+0.4" gives 72.6 below 73.0. Read the subscripts as the paper reports them; see Errata E9.)</p>
+<h3>Language and script analysis</h3>
+<ul>
+<li><strong>Winners vs Left-Behinds (section 7, Table 24).</strong> Languages below the 10th percentile of corpus size show a "clear performance drop". The paper's reasons: (i) too little pretraining data, (ii) <strong>no shared script</strong> with other languages (Santali in Ol Chiki; Kashmiri and Sindhi in Perso-Arabic, shared only with Urdu), (iii) <strong>no linguistic cousin</strong> in the corpus to bridge transfer (Santali is Austroasiatic; its only family-mate in IndicCorp is Khasi, which is written in Latin script).</li>
+<li><strong>Kashmiri</strong> (0.06M tokens, Arabic script) gets FLORES retrieval of at most about 2 for every model. <strong>Manipuri</strong> gets about 0 because of the script mismatch between FLORES (Bengali) and IndicCorp (Meitei). This also shows up in fertility (Appendix K) and LID (Table 11: mni 0%, ks 93.5%, mr 97.1%, most others at least 99%).</li>
+<li><strong>Devanagari low-resource languages benefit from SS:</strong> Maithili's Table 24 average goes from 49.7 to 70.5, and Bodo's from 80.4 to 89.7.</li>
+<li><strong>Gujarati paraphrase anomaly (my observation):</strong> every model scores far higher on gu-XPara (MuRIL 86.1, mBERT 78.1) than on the other languages (MuRIL's other 9 languages average 58.0, computed). This suggests something specific to that test set, such as easier non-paraphrases. The paper does not comment (see Errata E10).</li>
+<li><strong>Data size vs performance (Appendix M, Figure 3):</strong> performance rises with pretraining data for all tasks except IndicXParaphrase, and only weakly (high variance) for NER. The paper's hypothesis is weak noun-phrase representations, which matter for both tasks.</li>
+</ul>
+<h3>Limitations the authors state</h3>
+<ol>
+<li>News-based crawling may carry public-channel <strong>biases</strong>, and no debiasing was done.</li>
+<li><strong>LID tools</strong> do not exist for Bodo, Dogri, Khasi and others. Cleaning relied on Unicode spans, so some noise may remain.</li>
+<li>Models benefit from <strong>in-language</strong> training and dev data, and the authors call on the community to create more.</li>
+<li>Hundreds of extremely low-resource languages are still not covered. IndicXTREME evaluates only 19 of the 24 IndicCorp languages, and the "left-behind" ones urgently need data.</li>
+<li>IndicXNLI human verification is incomplete (Appendix I).</li>
+</ol>
+<p><strong>Additional critiques an examiner may expect (my analysis, not claimed by the paper).</strong>
+- <strong>Translationese:</strong> IndicCOPA, IndicSentiment and FLORES are translations of English-origin content. They measure transfer on Western-origin scenarios rendered in Indic languages, not naturally occurring Indic text. Only IndicQA and Naamapadam start from Indic text.
+- <strong>Contamination risk:</strong> IndicQA contexts come from Indic Wikipedia, and Wikipedia is in the pretraining mix. The model may have seen the contexts (not the Q/A pairs). FLORES ("Wiki++") draws on Wikimedia sources too.
+- <strong>Single run, no error bars:</strong> Section 7 tables report single numbers. With 500 COPA items per language the standard error is about 2.2 points (see math problem 4), so many cross-model differences of under 1 point are not significant per language.
+- <strong>English-dev selection</strong> is the default, which Table 5 shows under-selects by up to 5.6 points.
+- <strong>Confounded comparisons:</strong> baselines differ in corpus, vocabulary and objective at once. Only the IndicBERT internal ablations change one factor at a time.</p>
+<hr />
+<h2>Examiner questions</h2>
+<h3>Reasoning questions</h3>
+<p><strong>Q1. Why does IndicXTREME release only test (and some dev) sets and no Indic training sets? What would go wrong if it did?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>The benchmark measures <strong>zero-shot cross-lingual transfer</strong>: how well a pretrained encoder carries task knowledge learned in English to Indic languages. If Indic training data were provided, a high score could come from in-language supervision. The score would then measure "can the model learn Odia sentiment from Odia labels", which is a different and easier property. Different submitters might also use different amounts of Indic data, so results would not be comparable. Releasing only test sets fixes the protocol for everyone (English train, English dev, Indic test), so differences in score are attributable to the <strong>pretrained representation</strong>. A practical reason too: building training sets for 18 languages is far more expensive, and the benchmark's goal is coverage of many low-resource languages. The trade-off, which the authors acknowledge in Tables 5 and 6 and the Limitations, is that in-language or in-family data does help. The benchmark therefore measures a <em>lower bound</em> on achievable performance.</p>
+</details>
+<p><strong>Q2. Compare the four creation paths (human translation, native creation, MT + verification, tag projection + correction). Which artifacts does each risk, and which tasks use which?</strong></p>
+<details>
+<summary>Solution</summary>
+<ul>
+<li><strong>Human translation (IndicCOPA, IndicSentiment, FLORES):</strong> fluent text and parallel across languages, which allows controlled cross-language comparison. Risks: translationese (simplified, source-shaped syntax) and Western or English-origin content. Translators can also leak labels; COPA's randomisation counters this.</li>
+<li><strong>Native creation (IndicQA):</strong> natural Indic text and culturally relevant topics (Indic history, festivals, etc.), and no translation artifacts in the context. Risks: annotators copying the context into questions (countered by the English-MT intermediate step), and annotation inconsistency across languages (countered by detailed guidelines: 5-word cap, no pronouns, single sentence). Not parallel, so cross-language scores are less directly comparable.</li>
+<li><strong>MT + human verification (IndicXParaphrase translations, IndicXNLI):</strong> cheap and scalable. Risk: MT errors survive incomplete verification. IndicXNLI is only partly verified, and 55.8% of verified items needed correction. Post-editing may also anchor the editor on the MT output.</li>
+<li><strong>Projection + correction (Naamapadam):</strong> reuses English NER tools. Risks: alignment errors and the English tagger's errors; annotators correct, but they start from automatic tags (anchoring).</li>
+</ul>
+<p>The paper says NER, QA and paraphrase were created "from scratch without any translation from English sources". For XPara this means the <em>paraphrase pairs</em> are created natively, although the seed sentences were machine-translated and then verified.</p>
+</details>
+<p><strong>Q3. MuRIL beats IndicBERT v2 on IndicXParaphrase and Naamapadam. Give two plausible reasons that use evidence in the paper.</strong></p>
+<details>
+<summary>Solution</summary>
+<ol>
+<li><strong>Noun-phrase and entity representations.</strong> Appendix M finds that more pretraining data does <em>not</em> improve IndicXParaphrase, and helps NER only with high variance. The authors hypothesise that the model learns poor representations for noun phrases, which matter both for resolving entities and for detecting entity-swapped non-paraphrases ("John drove Jane" vs "Jane drove John"). MuRIL's training includes <strong>transliterated</strong> data (Dakshina) and parallel data. Named entities are often transliterated, so these signals may help it represent names consistently across languages.</li>
+<li><strong>Near-chance regime.</strong> XPara scores are all close to 50% (chance-normalised: MuRIL 21.6%, IndicBERT 13.8%). Differences there are small in absolute terms and fragile. One test set (Gujarati) also contributes outsized values for all models (MuRIL 86.1). MuRIL's advantage on XPara comes partly from that one language (86.1 vs IndicBERT 74.9), so the gap is fragile.</li>
+</ol>
+<p>Also note that script sharing <em>hurts</em> NER (73.2 to 66.6). Script and entity form matter for NER, which is consistent with reason 1.</p>
+</details>
+<p><strong>Q4. "Hindi is a better transfer language than English." What exactly was tested, what controls were applied, and why does silver zero-shot not uniformly confirm the claim?</strong></p>
+<details>
+<summary>Solution</summary>
+<p><strong>Gold zero-shot:</strong> fine-tune on real Hindi training data (Naamapadam, MASSIVE) instead of English, then test on the other Indic languages. Controls: the Hindi NER training set is capped at 11k examples to match English (Table 8), and the English and Hindi test sets are excluded from the average, so the source language does not score itself. Results: NER +3.5, Intent +3.1, Slot +10.6, and all six models improve on NER (+1.9 to +6.4).</p>
+<p><strong>Silver zero-shot:</strong> translate the English training data to Hindi by MT and transfer from Hindi. Effects: Sentiment +2.0, XNLI +2.7, XPara +0.5, but COPA -11.1 and QA -2.8. Silver data mixes two factors: a <strong>closer source language</strong> (helps) and <strong>MT noise</strong> (hurts). For COPA a small perturbation can flip which alternative is more plausible. For QA, translation must preserve answer spans, which MT often breaks. So the claim holds for clean Hindi data. With translated data it holds only for tasks whose labels survive translation noise.</p>
+</details>
+<p><strong>Q5. Why is the abstract's "2-point improvement" claim sensitive to averaging choices? Give the numbers.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Averaging Table 4's nine task means (each already a macro-average over that task's languages) gives MuRIL 65.14 vs IndicBERT v2 67.41 (+2.27) or IndicBERT-SS 67.57 (+2.43). That is "about 2". Averaging Table 24 (per-language means over the available tasks, then over 20 languages) gives MuRIL 53.29 vs IndicBERT 57.75, i.e. <strong>+4.46</strong>. The two schemes weight things differently. Table 24 gives languages that appear in only one task (bd, gom, sd, ks, mni) the same weight as languages in nine tasks, and FLORES (where IndicBERT leads by 17 to 19 points) appears in 18 languages. FLORES therefore weighs heavily in Table 24. Excluding FLORES from the Table 4 average gives IndicBERT v2 67.16 vs MuRIL 66.75: only +0.41. <strong>Most of the average advantage comes from retrieval.</strong> Moral: always ask how a headline average is weighted.</p>
+</details>
+<p><strong>Q6. The Back-Trans variant is worse than plain IndicBERT v2 on every task, yet it uses strictly more data. Explain, and contrast with +Samanantar.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>More data helps only if it carries the right signal. The TLM objective makes the model predict masked tokens in $x$ from its paired $y$. With back-translated pairs, $y$ is IndicTrans output, and the paper says it is lower quality, especially for very low-resource languages like Assamese. IndicTrans also covers only 11 languages. The model therefore (i) learns alignments to wrong or awkward translations, (ii) spends capacity on translationese English, and (iii) gets imbalanced cross-lingual signal for the 11 covered languages only. Samanantar's parallel data is <em>mined</em> human-written translation of higher quality. It gives small gains (XNLI +1.3, QA +1.5) but still drops retrieval by 4.7, perhaps because its pairs are sentence-level while MLM data is document-level (the paper notes "sentence-level parallel and is not ideal"). Conclusion: parallel-data <strong>quality</strong> matters more than <strong>quantity</strong> (ablation finding (ii) in section 1).</p>
+</details>
+<p><strong>Q7. Critique: is IndicXTREME free of contamination and leakage? Identify at least three risks.</strong></p>
+<details>
+<summary>Solution</summary>
+<ol>
+<li><strong>Pretraining overlap:</strong> IndicBERT pretrains on IndicCorp plus Wikipedia plus OSCAR. IndicQA contexts come from Indic Wikipedia, and FLORES draws on Wikimedia text. The model may have seen test contexts during MLM, which could favour it over models with different data. Questions and answers were newly written, so direct answer leakage is unlikely.</li>
+<li><strong>Parallel test sets across languages:</strong> COPA, Sentiment, XPara and FLORES are n-way parallel. That is fine for zero-shot evaluation, but anyone who tunes on the English or Hindi version (e.g. in-family dev selection using a <em>test</em> language) indirectly sees the same items in other languages. The protocol must keep dev and test strictly separate.</li>
+<li><strong>Hyperparameter selection on in-family dev:</strong> Table 5 uses Hindi or Tamil dev sets for selection. If the selection language also appears in the evaluated average, there is mild leakage. Table 8's protocol of removing the en and hi test sets shows the authors are aware of this.</li>
+<li><strong>Annotation artifacts:</strong> COPA randomisation and entity-swap non-paraphrases are explicit countermeasures, but synthetic reviews written to a template may share stylistic cues with the label.</li>
+<li><strong>MT artifacts in IndicXNLI:</strong> partly unverified. Table 10 suggests the averages are stable (75.0 vs 75.0).</li>
+</ol>
+</details>
+<p><strong>Q8. What if you evaluated IndicBERT-SS on a Tamil test set without transliterating the input to Devanagari? And why does SS help Maithili so much?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>IndicBERT-SS was pretrained after converting every Indic script to Devanagari, so its vocabulary and embeddings are learned over Devanagari strings. Native Tamil-script input would be largely out of vocabulary. It would be split into rare pieces or <code>[UNK]</code> and produce near-random representations: the same failure as Manipuri (Bengali-script test vs Meitei-script pretraining, retrieval about 0). The pipeline must apply the same 1-1 Brahmi transliteration at test time.</p>
+<p>Maithili is a low-resource language (13.7M tokens) in Devanagari, closely related to Hindi (6.1B tokens). Under script sharing, the many Hindi-like subwords (and those of other Indic languages now also in Devanagari) share embeddings with Maithili words. Maithili therefore borrows the statistical strength of much larger related languages. FLORES-Maithili rises from 38.1 to 79.2 and its Table 24 average from 49.7 to 70.5. Languages already in Devanagari gain most because they now share subwords with <em>every</em> other transliterated language. A related language gives a "cousin bridge", which is one of the paper's two stated reasons for the Left-Behind drop.</p>
+</details>
+<h3>Math problems</h3>
+<p><strong>M1. QA metrics.</strong> The gold answer is "Rabindranath Tagore". Predictions for three questions: (a) "poet Rabindranath Tagore wrote", (b) "Rabindranath Tagore", (c) "in 1913" with gold "1913". Compute per-question F1 and EM, and the dataset F1 and EM.</p>
+<details>
+<summary>Solution</summary>
+<p>(a) $P=\{\text{poet, rabindranath, tagore, wrote}\}$, $G=\{\text{rabindranath, tagore}\}$, common $=2$. Prec $=2/4=0.5$, Rec $=2/2=1$, $\mathrm{F1}=2(0.5)(1)/1.5=0.667$, EM $=0$.
+(b) Identical: F1 $=1$, EM $=1$.
+(c) common $=1$ ("1913"), Prec $=1/2$, Rec $=1$, F1 $=0.667$, EM $=0$. (Under English SQuAD normalisation "in" is not removed; only articles are.)
+Dataset: $\mathrm{F1}=100\cdot(0.667+1+0.667)/3=77.8$; $\mathrm{EM}=100\cdot 1/3=33.3$ (computed). EM punishes the extra words in (a) and (c) completely, while F1 gives 2/3 credit for each.</p>
+</details>
+<p><strong>M2. Macro vs micro.</strong> IndicBERT v2's IndicQA F1 is as 44.5, hi 54.7, te 59.1, with question counts 1789, 1547 and 1734 (Tables 7, 22). Compute the macro and micro averages over these three languages. When would they differ a lot?</p>
+<details>
+<summary>Solution</summary>
+<p>Macro: $(44.5+54.7+59.1)/3=52.77$.
+Micro: $(44.5\cdot1789+54.7\cdot1547+59.1\cdot1734)/(1789+1547+1734)=52.61$ (computed).
+The difference is small (0.16) because the sizes are similar. In general, $\bar s^{\mu}-\bar s = \sum_\ell (w_\ell-\tfrac1n)s_\ell$ with $w_\ell=N_\ell/\sum N$. This is large when test sizes vary a lot <strong>and</strong> are correlated with score. Here Assamese, the weakest language, has the most questions, so micro is slightly lower. For Naamapadam (607 to 1080) the gap can be several points: two languages at 80 (N=1080) and 60 (N=607) give macro 70.0 vs micro 72.8.</p>
+</details>
+<p><strong>M3. Relative gap.</strong> Using Table 17 (COPA): the +Samanantar row has hi 63.7, sat 47.2, sd 52.4, and the plain IndicBERT v2 row has hi 62.4, sat 48.2, sd 59.2. Compute the relative drops vs Hindi for both rows. Which row did the paper's "25.9% and 17.7%" use? What does Santali's absolute score say relative to chance?</p>
+<details>
+<summary>Solution</summary>
+<p>+Samanantar: sat $(63.7-47.2)/63.7=25.9\%$; sd $(63.7-52.4)/63.7=17.7\%$, which matches the paper.
+IndicBERT v2: sat $(62.4-48.2)/62.4=22.8\%$; sd $(62.4-59.2)/62.4=5.1\%$ (computed).
+So the stated numbers come from +Samanantar. Santali at 47.2 is <strong>below</strong> the 50% chance level of a 2-way choice. Chance-normalised it is $(47.2-50)/50=-5.6\%$, i.e. no transfer at all. With 500 items the standard error is about 2.2 points, so 47.2 is statistically indistinguishable from chance. Sindhi drops much less in the plain model, so "Sindhi lags 17.7%" is a model-specific statement.</p>
+</details>
+<p><strong>M4. Is the difference significant?</strong> On IndicCOPA (500 items per language), IndicBERT v2 averages 62.7 and +Samanantar 63.0. (a) Compute the standard error of a single-language accuracy of about 0.63. (b) Roughly, could a 0.3-point difference on one language be significant? (c) How does averaging over 18 languages change this, and what caveat applies?</p>
+<details>
+<summary>Solution</summary>
+<p>(a) $\mathrm{SE}=\sqrt{p(1-p)/N}=\sqrt{0.627\cdot0.373/500}=0.0216$, i.e. <strong>2.16 points</strong>. The 95% half-width is about 4.2 points (computed).
+(b) For the difference of two models, assuming independent errors (conservative): $\sqrt{2\cdot0.63\cdot0.37/500}\approx3.1$ points, with a 95% half-width of about 6.0. A 0.3-point gap is far inside the noise. Paired errors on the same items (McNemar) reduce this, but not to 0.3.
+(c) Averaging 18 languages with independent errors divides the SE by $\sqrt{18}$: $\approx 2.2/4.24\approx0.52$ points (computed 0.52). Even then 0.3 is not significant. <strong>Caveat:</strong> IndicCOPA is 18-way <em>parallel</em> (the same 500 items translated), so per-language errors are positively correlated. The effective sample size is smaller than $18\times500$ and the true SE is larger. The paper reports single runs without error bars.</p>
+</details>
+<p><strong>M5. Temperature sampling.</strong> Three languages have 6107M (hi), 125M (sa) and 4M (sat) tokens. Compute the sampling probabilities for $\alpha=1, 0.3, 0$ and the upsampling factors at $\alpha=0.3$. Prove that the factor is monotonically decreasing in $p_i$ for $\alpha\lt 1$.</p>
+<details>
+<summary>Solution</summary>
+<p>$p=(0.97931, 0.02004, 0.00064)$.
+- $\alpha=1$: $q=p$.
+- $\alpha=0.3$: $q\propto p^{0.3}$, which normalises to $(0.7031, 0.2189, 0.0780)$. Factors $q/p$ are $0.72$, $10.9$ and $121.5$ (computed).
+- $\alpha=0$: $q=(1/3,1/3,1/3)$. Santali would be upsampled 520x.</p>
+<p>Proof: $q_i/p_i = p_i^{\alpha-1}/Z$ with $Z=\sum_j p_j^\alpha$ the same for all $i$. Then $\frac{d}{dp_i}p_i^{\alpha-1}=(\alpha-1)p_i^{\alpha-2}\lt 0$ for $\alpha\lt1$ and $p_i\gt0$. Hence smaller languages get larger factors. (Changing one $p_i$ also changes $Z$, but $Z$ is common to all languages, so the <em>ordering</em> of factors depends only on $p_i^{\alpha-1}$.) $\alpha=0.3$ is a compromise. Santali is seen about 122x more often than proportional, enough to learn it, while Hindi still gets about 70% of updates.</p>
+</details>
+<p><strong>M6. Where do 278M parameters go?</strong> For $V=250{,}000$, $d=768$, 12 layers, FFN 3072, max length 512: compute the embedding parameters, the per-layer parameters, the total, and the fraction in embeddings. What would the total be with mBERT's 119K vocabulary?</p>
+<details>
+<summary>Solution</summary>
+<ul>
+<li>Embeddings: $Vd=192{,}000{,}000$; position $512\cdot768=393{,}216$; segment $2\cdot768=1{,}536$; LayerNorm $2\cdot768=1{,}536$. Sum $=192{,}396{,}288$.</li>
+<li>Per layer: $Q,K,V,O$ give $4(768^2+768)=2{,}362{,}368$. The FFN gives $768\cdot3072+3072+3072\cdot768+768=4{,}722{,}432$. Two LayerNorms give $3{,}072$. Total per layer $7{,}087{,}872$, times 12 $=85{,}054{,}464$.</li>
+<li>Pooler: $768^2+768=590{,}592$.</li>
+<li><strong>Total $=278{,}041{,}344$</strong> (computed), matching the paper's 278M. Embedding share $=69.2\%$.</li>
+</ul>
+<p>With $V=119{,}000$: the embedding drops by $(250{,}000-119{,}000)\cdot768=100{,}608{,}000$, giving a total of about 177.4M. That is close to mBERT's reported 172M; the difference comes from mBERT's exact vocab size of 119,547 and its pooler/MLM-head bookkeeping (check). So the size gap between mBERT (172M) and IndicBERT/XLM-R (278M) is almost entirely <strong>vocabulary</strong>, not depth or width.</p>
+</details>
+<p><strong>M7. Back out English-dev scores.</strong> Table 5 reports IndicBERT Sentiment in-lg $92.5_{+4.2}$, MuRIL $89.3_{+4.2}$, XLM-R NER $73.0_{+1.3}$ and IndicBERT Intent $79.1_{+0.3}$. Recover the English-dev scores and check them against Table 4. What is the largest selection gain in Table 5, and what does it imply?</p>
+<details>
+<summary>Solution</summary>
+<p>$92.5-4.2=88.3$, $89.3-4.2=85.1$, $73.0-1.3=71.7$, $79.1-0.3=78.8$. All equal Table 4 (computed), which confirms Table 4 uses English-dev selection. The largest gain is +Back-Trans Sentiment in-lg, <strong>+5.6</strong> (93.1). Implication: under zero-shot with English-only selection, the reported scores can understate a model's achievable target-language performance by several points. Selection noise is task-dependent: up to about 5 points on sentiment, about 0 for NER on the Indic models. That alone can reorder models whose Table 4 scores differ by less than that.</p>
+</details>
+<hr />
+<h2>Cheat-sheet lines</h2>
+<p><strong>Formulas</strong>
+- $\mathrm{Acc}=\frac1N\sum\mathbf 1[\hat y=y]$; chance-normalised $\tilde s=(s-c)/(100-c)$; chance: COPA, XPara, Sent 50; XNLI 33.3; Intent about 1.7; FLORES about 0.1.
+- QA: $\mathrm{Prec}=\frac{|P\cap G|}{|P|}$, $\mathrm{Rec}=\frac{|P\cap G|}{|G|}$, $\mathrm{F1}=\frac{2PR}{P+R}$, $\mathrm{EM}=\mathbf 1[P=G]$; NA: 1 if both empty, else 0. IndicXTREME reports F1 only.
+- NER/Slot: entity-level F1 over (start, end, type) tuples, IOB2.
+- Retrieval: mean-pool last layer, cosine nearest neighbour, top-1 accuracy over 1012 sentences, no fine-tuning.
+- Macro $\bar s_t=\frac1{|\mathcal L_t|}\sum_\ell s_{t,\ell}$ (Table 4); micro weights by $N_{t,\ell}$; Table 24 averages over the tasks <em>available</em> per language (1 to 9).
+- Transfer gap $\Delta=s_{\text{en}}-\bar s_{\text{tgt}}$; relative drop vs Hindi $=(s_{hi}-s_\ell)/s_{hi}$ (sat 25.9%, sd 17.7% on COPA, +Samanantar).
+- Temperature sampling $q_i\propto p_i^{0.3}$; boost $q_i/p_i\propto p_i^{\alpha-1}$ decreases in $p_i$.
+- Fertility = subwords/word (mBERT 2.8, XLM-R 2.2, MuRIL 1.7, IndicBERT 1.7). Parameters: $250\text{K}\times768=192$M embeddings + $12\times7.09$M layers $\approx278$M (69% embeddings).
+- SE of accuracy $\sqrt{p(1-p)/N}$: COPA N=500 gives about 2.2 points.</p>
+<p><strong>Key numbers</strong>
+- IndicCorp v2: 20.9B tokens (14.4B Indic + 6.5B en), 24 languages, 2.38x v1 (8.79B), Hindi 3.28x; offensive filter 23.1B to 20.9B; 1 to 33% of URLs rejected; script ratio 0.75; at least 10 words.
+- IndicXTREME: 9 tasks (5 classification, 2 structure, 1 QA, 1 retrieval), 7 to 18 languages per task, 105 sets, 52 new (COPA 18, QA 11, XPara 10, Sentiment 13); about 20 languages.
+- IndicBERT v2: BERT-base, 278M, 250K WordPiece, lang-id tokens, MLM (+TLM), 1M steps, batch 4096, lr 5e-4, 11 days on v3-128.
+- Results: family wins 7/9 tasks (MuRIL wins XPara 60.8 and NER 74.3), 17/20 languages; FLORES 69.4 to 71.2 vs MuRIL 52.3 vs XLM-R 3.1; 9-task average 67.4 vs MuRIL 65.1 (about +2).
+- Hindi as transfer language: NER +3.5, Intent +3.1, Slot +10.6; silver: COPA -11.1, QA -2.8.</p>
+<p><strong>5 takeaways</strong>
+1. A benchmark is only as good as its construction. Every IndicXTREME set has a human step, and COPA randomisation, two-phase QA and entity-swap non-paraphrases each block a specific shortcut.
+2. Indic-only pretraining (no competition for capacity, low fertility) beats massively multilingual models, even with plain MLM.
+3. Parallel data helps only if clean: Samanantar is neutral to slightly positive; back-translation hurts every task.
+4. Related languages are the best bridge: Hindi transfer beats English, in-family dev sets match in-language ones, and script sharing rescues low-resource Devanagari languages.
+5. Read averages critically. Macro vs micro, Table 4 vs Table 24, and FLORES dominance change the headline. Left-Behind languages (Santali, Kashmiri, Manipuri) remain near chance because they lack data, a shared script and a related language in the corpus.</p>
+<hr />
+<h2>Errata and verification notes</h2>
+<p>All paper checks below are against the latest arXiv version, v3 (24 May 2023, the ACL 2023 camera-ready), which has the same numbers as the ACL Anthology version.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Where</th>
+<th>What the chapter/paper/slide says</th>
+<th>Verified value and source (URL)</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1</td>
+<td>What the paper did, languages</td>
+<td>The paper says IndicXTREME covers <strong>20</strong> languages. The union of the language-wise Tables 15-23 gives <strong>21</strong> Indic languages (as, bd, bn, gom, gu, hi, kn, ks, mai, ml, mni, mr, ne, or, pa, sa, sat, sd, ta, te, ur; 7 of them class 1; doi and kha have no test set). Sec. 7 says only "19 of the 24 languages present in IndicCorp" can be evaluated</td>
+<td>The ACL Anthology abstract, the arXiv v3 abstract and the official repo README all say "20 languages", and the README adds "105 evaluation sets". The 21-vs-20-vs-19 mismatch is still there in v3. No source online explains which language the "20" leaves out. The README's per-task language counts (COPA 18, QA 11, XPara 10, Sentiment 13, XNLI 11, NER 9, MASSIVE 7, FLORES 18) do not settle it either (https://aclanthology.org/2023.acl-long.693/, https://arxiv.org/abs/2212.05409, https://github.com/AI4Bharat/IndicBERT)</td>
+<td>Paper typo (paper-supported value 20 stated)</td>
+</tr>
+<tr>
+<td>E2</td>
+<td>IndicCorp v2, computed checks</td>
+<td>Tamil shrinks from 582M to 476M and Punjabi from 773M to 732M (v1 to v2). The text says the "bottom 11 low-resource languages" have 1.08B tokens, but the 11 smallest Table 3 entries sum to about 301M</td>
+<td>Both still appear exactly as stated in v3 (Table 3 and Sec. 4). The repo README gives no per-language token counts, so the reason for the shrinkage and the meaning of "bottom 11" cannot be checked (https://arxiv.org/pdf/2212.05409v3)</td>
+<td>Could not verify</td>
+</tr>
+<tr>
+<td>E3</td>
+<td>IndicBERT v2 size</td>
+<td>The paper says "~7.5x more parameters" than IndicBERT v1 (33M), but $278/33 = 8.4$</td>
+<td>The repo README confirms "The model has 278M parameters". The "~7.5x" wording is unchanged in v3 (https://github.com/AI4Bharat/IndicBERT)</td>
+<td>Paper typo (278M stated)</td>
+</tr>
+<tr>
+<td>E4</td>
+<td>IndicQA construction</td>
+<td>The text gives 18,579 questions, 13,283 answerable and 5,292 NA. Table 7's rows sum to 18,586 / 13,294 / 5,292, and $13{,}283 + 5{,}292 = 18{,}575$</td>
+<td>v3 Table 7's "Total" row prints 18579 / 13283 / 5292, so both inconsistencies are still in the camera-ready (https://arxiv.org/pdf/2212.05409v3)</td>
+<td>Paper typo (stated totals kept)</td>
+</tr>
+<tr>
+<td>E5</td>
+<td>Math, unanswerable questions</td>
+<td>The paper does not say how NA questions are scored</td>
+<td>The released <code>fine-tuning/qa/qa.py</code> defaults to the HF <code>squad</code> metric (v1-style F1/EM, not <code>squad_v2</code>). It only predicts an empty answer when no valid span survives, and has no null-score threshold. So the code does not clearly implement the SQuAD-2.0 NA convention (https://github.com/AI4Bharat/IndicBERT/blob/main/fine-tuning/qa/qa.py)</td>
+<td>Could not verify (code only partly answers)</td>
+</tr>
+<tr>
+<td>E6</td>
+<td>Math, NER F1</td>
+<td>The chapter assumes exact-match entity F1 (seqeval/CoNLL)</td>
+<td><code>fine-tuning/ner/ner.py</code> uses <code>load_metric("seqeval")</code>, which is entity-level exact-boundary-and-type F1 (https://github.com/AI4Bharat/IndicBERT/blob/main/fine-tuning/ner/ner.py)</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E7</td>
+<td>Math, FLORES retrieval</td>
+<td>The pairing direction is not stated in the paper</td>
+<td><code>fine-tuning/retrieval/retrieval.py</code> (defaults <code>src=hin_Deva</code>, <code>tgt=eng_Latn</code>) builds a FAISS index over the Indic source embeddings and queries it with the English sentences, cosine via L2-normalised vectors, on FLORES devtest (1,012 sentences). So the code retrieves the Indic sentence for each English query (https://github.com/AI4Bharat/IndicBERT/blob/main/fine-tuning/retrieval/retrieval.py)</td>
+<td>Confirmed online (code)</td>
+</tr>
+<tr>
+<td>E8</td>
+<td>Results, consistency note</td>
+<td>Table 4's Sentiment column (88.3 / 88.3 / 69.5) does not equal Table 15's Avg (90.2 / 92.8 / 66.0)</td>
+<td>Table 15 in v3 still prints 90.2 / 92.8 / 66.0. No erratum or repo note explains the gap (https://arxiv.org/pdf/2212.05409v3)</td>
+<td>Could not verify</td>
+</tr>
+<tr>
+<td>E9</td>
+<td>Results, Table 5 subscripts</td>
+<td>Some "+x" gains do not equal the Table 5 value minus the Table 4 value</td>
+<td>Unchanged in v3</td>
+<td>Could not verify</td>
+</tr>
+<tr>
+<td>E10</td>
+<td>Results, Gujarati XPara</td>
+<td>Every model scores far higher on gu-XPara</td>
+<td>Own observation. Neither the paper nor the repo comments on it</td>
+<td>Could not verify</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Links worth bookmarking</strong>
+- ACL Anthology page: https://aclanthology.org/2023.acl-long.693/ ; arXiv (v3 = camera-ready): https://arxiv.org/abs/2212.05409
+- Official repo (IndicBERT v2, IndicXTREME task list, fine-tuning and eval code): https://github.com/AI4Bharat/IndicBERT
+- The HF dataset <code>ai4bharat/IndicXTREME</code> returned HTTP 401 (gated) when fetched, so its card was not checked.</p><div class="pager"><a href="04-atlas-evals-and-rl.html">&larr; Walkthrough of Stage 2-3 readings (read first)</a><a href="21-indicgenbench.html">IndicGenBench &rarr;</a></div></main><script defer src="widgets.js"></script><script defer src="katex/katex.min.js"></script><script defer src="katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>

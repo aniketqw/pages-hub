@@ -1,0 +1,883 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Meta-Harness: End-to-End Optimization of Model Harnesses</title><link rel=stylesheet href="katex/katex.min.css"><style>body{margin:0;font:16px/1.65 Georgia,serif;color:#1d1d1f;display:flex}nav{width:290px;min-width:290px;height:100vh;position:sticky;top:0;overflow:auto;background:#f4f5f8;padding:16px;box-sizing:border-box;font:14px/1.4 system-ui}nav a{display:block;padding:6px 8px;color:#333;text-decoration:none;border-radius:6px}nav a:hover{background:#e2e6ef}main{max-width:860px;padding:24px 40px 80px}h1{border-bottom:3px solid #3b5bdb;padding-bottom:6px}h2{margin-top:2em;color:#3b5bdb}h3{color:#364fc7}code{background:#eef;padding:1px 4px;border-radius:3px}pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px}table{border-collapse:collapse}td,th{border:1px solid #ccd;padding:4px 10px}blockquote{border-left:4px solid #3b5bdb;background:#eef2ff;margin:1em 0;padding:4px 16px}details{background:#fff8e1;border:1px solid #f0d58a;border-radius:6px;padding:6px 14px;margin:10px 0}summary{cursor:pointer;font-weight:600}svg{max-width:100%;height:auto;display:block;margin:12px auto}.katex-display{overflow-x:auto;overflow-y:hidden}div.refs{background:#eef7ee;border:1px solid #b5dbb5;border-radius:8px;padding:8px 14px;font:14px/1.5 system-ui;margin:10px 0 18px}nav .grp{font:700 11px system-ui;letter-spacing:.06em;color:#3b5bdb;margin:14px 8px 2px;text-transform:uppercase}nav a .n{display:inline-block;min-width:22px;color:#889;font-size:12px}nav a.cur{background:#3b5bdb;color:#fff}nav a.cur .n{color:#cfd8ff}nav a.home{font-weight:600}.crumb{font:13px system-ui;color:#667;margin-bottom:6px}.pager{display:flex;justify-content:space-between;gap:12px;font:14px system-ui;margin:14px 0}.pager a{color:#3b5bdb;text-decoration:none;border:1px solid #cdd5f5;border-radius:6px;padding:6px 10px}.toc h2{margin-top:1.4em}.toc li{margin:4px 0}section.warmup{background:#fffbea;border:2px solid #f2c94c;border-radius:10px;padding:6px 20px 14px;margin:14px 0}section.warmup h3{color:#8a6100;margin-top:.4em}.wtag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#8a6100;margin:10px 0 0}.deeptag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#3b5bdb;border-top:3px solid #3b5bdb;padding-top:6px;margin:26px 0 4px}@media print{nav{display:none}}</style><body><nav><a class=home href=index.html><b>CS G569 Guide</b> &middot; contents</a><div class="grp">START HERE: how to use this guide</div><a href="00-roadmap.html"><span class="n">1</span>Roadmap: the story and the study loop</a><a href="02-study-references.html"><span class="n">2</span>Educative sections to read first</a><div class="grp">STAGE 0: Math you need</div><a href="01-math-prereqs.html"><span class="n">3</span>Math toolkit (softmax, KL, policy gradient, SVD, Adam)</a><div class="grp">STAGE 1: Build, shrink, adapt, decode a model</div><a href="03-atlas-foundations.html"><span class="n">4</span>Walkthrough of the 6 papers (read first)</a><a href="10-transformer.html"><span class="n">5</span>Transformer</a><a href="11-bert.html"><span class="n">6</span>BERT and Jev-like decision models</a><a href="12-lora-peft.html"><span class="n">7</span>LoRA / PEFT</a><a href="13-quantization.html"><span class="n">8</span>Quantization</a><a href="14-minillm-distillation.html"><span class="n">9</span>MiniLLM distillation</a><a href="15-decoding-sampling.html"><span class="n">10</span>Decoding and nucleus sampling</a><div class="grp">STAGE 2: Measure it (Indic evaluation)</div><a href="04-atlas-evals-and-rl.html"><span class="n">11</span>Walkthrough of Stage 2-3 readings (read first)</a><a href="20-indicxtreme.html"><span class="n">12</span>IndicXTREME</a><a href="21-indicgenbench.html"><span class="n">13</span>IndicGenBench</a><div class="grp">STAGE 3: Improve it with reward (RL for LLMs)</div><a href="30-rl-rlhf-rlvr-grpo.html"><span class="n">14</span>RL, RLHF, RLVR, GRPO (Ch.6 notebook)</a><a href="31-deepseekmath.html"><span class="n">15</span>DeepSeekMath</a><a href="32-deepseek-r1.html"><span class="n">16</span>DeepSeek-R1</a><div class="grp">STAGE 4: Make it act (agentic RL)</div><a href="05-atlas-agentic-rl-environments.html"><span class="n">17</span>Walkthrough of Stage 4-5 readings (read first)</a><a href="40-agentic-rl.html"><span class="n">18</span>Agentic RL: Wolfe blog + Kimi-Researcher</a><div class="grp">STAGE 5: Give it worlds to learn in (RL environments)</div><a href="50-reasoning-gym.html"><span class="n">19</span>Reasoning Gym</a><a href="51-swe-gym.html"><span class="n">20</span>SWE-Gym</a><a href="52-multiturn-tooluse-art-e.html"><span class="n">21</span>Multi-turn tool use + ART-E</a><a href="53-agent-world-model.html"><span class="n">22</span>Agent World Model</a><a href="54-infiniteweb.html"><span class="n">23</span>InfiniteWeb</a><div class="grp">STAGE 6: Let it improve itself</div><a href="06-atlas-self-improvement-multiagent.html"><span class="n">24</span>Walkthrough of Stage 6-7 readings (read first)</a><a href="60-gepa.html"><span class="n">25</span>GEPA</a><a href="61-darwin-godel-machine.html"><span class="n">26</span>Darwin Godel Machine</a><a class="cur" href="62-meta-harness.html"><span class="n">27</span>Meta-Harness</a><div class="grp">STAGE 7: Many agents together</div><a href="70-s3-multiagent.html"><span class="n">28</span>s3: cooperative multi-agent RL</a><div class="grp">FINAL: exam drill</div><a href="98-cross-paper.html"><span class="n">29</span>Cross-paper comparisons</a><a href="97-slide-errata.html"><span class="n">30</span>Errata: slide mistakes and paper typos</a><a href="99-cheatsheet.html"><span class="n">31</span>Cheat sheet (1 page, 2 sides)</a></nav><main><div class="pager"><a href="61-darwin-godel-machine.html">&larr; Darwin Godel Machine</a><a href="70-s3-multiagent.html">s3: cooperative multi-agent RL &rarr;</a></div><div class="crumb">STAGE 6: Let it improve itself &middot; step 27 of 31</div><h1>Meta-Harness: End-to-End Optimization of Model Harnesses</h1><div class="refs"><b>Read alongside:</b> <a href="https://arxiv.org/abs/2603.28052">Paper (arXiv)</a> &middot; <a href="../../papers/16_Meta-Harness.pdf">PDF copy</a> &middot; <a href="https://kudhru.github.io/m26-agentic-ai-cm/self-improving-agents/meta-harness-slides.pdf">Class slides</a> &middot; <a href="06-atlas-self-improvement-multiagent.html">Plain-language walkthrough (Paper Atlas)</a> &middot; <a href="02-study-references.html">Educative sections</a></div><section class="warmup"><div class="wtag">100-level warm-up: read this first</div><h3>100-level warm-up: letting a coding agent read every old log before it improves the code around a model</h3>
+<p><strong>The problem in one story.</strong> A capable employee works from office procedures: which papers land on the desk, which past cases they see as examples, what they write down for later. The employee is fixed, but changing the procedures can change results a lot. Suppose a manager reviews the procedures. One manager only sees a final score ("accuracy fell from 41 to 38"). Another sees a one-paragraph summary ("it confuses classes A and B"). A third can open every folder and read the actual case files. When a mistake at case 300 was caused by a filing choice at case 3, only the third manager can trace it. Meta-Harness is the third manager, and the manager is a coding agent.</p>
+<p><strong>Words you need first.</strong>
+- <strong>harness</strong> = the code around a frozen model that decides what to put in its prompt, what to store, what to retrieve, and when to stop (one Python file here).
+- <strong>frozen model</strong> = a model whose weights never change during the search.
+- <strong>proposer</strong> = the coding agent that reads old results and writes new harness code.
+- <strong>trace</strong> = the full raw record of a run: prompts, model outputs, tool calls, state updates.
+- <strong>search set</strong> = the tasks used to score candidate harnesses during the search.
+- <strong>test set</strong> = tasks kept away from the proposer, used once at the end.
+- <strong>Pareto frontier</strong> = the harnesses that no other harness beats on all goals at once (for example higher accuracy and lower context cost).
+- <strong>dominated</strong> = another harness is at least as good on every goal and strictly better on one.</p>
+<p><strong>The idea in 6 small steps.</strong>
+1. <em>Store everything in folders on disk.</em> For every candidate harness keep its code, its scores and its raw traces. Why: nothing is thrown away before the proposer can look at it.
+2. <em>Give a coding agent plain tools such as grep, cat and diff.</em> Why: the history is far too big to paste into one prompt (up to 10M tokens of traces per evaluation), so the agent has to choose what to open.
+3. <em>The proposer reads, forms a guess about what went wrong, and writes new harness files.</em> Why: it can follow a lead from a score to a trace to a code diff.
+4. <em>Check that the new code runs on a few tiny examples.</em> Why: broken candidates waste an expensive evaluation.
+5. <em>Evaluate outside the proposer on the search set and add the results to the folders.</em> Why: the proposer never touches the scorer or the test labels, which blocks cheating.
+6. <em>After the loop, keep the Pareto frontier and test only those.</em> Why: picking the best of many noisy scores overstates it, so test only the survivors, once.</p>
+<p>There is deliberately no parent-selection rule and no summary step. The proposer decides what to read.</p>
+<p>What the paper reports (Table 3, on the search set): a proposer that sees only scores reaches median 34.6, one that also sees summaries 34.9, and one that sees full traces 50.0. The median of the full-trace runs beats the best run of either weaker setup (41.3 and 38.7).</p>
+<p>A tiny Pareto example using the paper's Table 2 numbers (accuracy, extra context in thousands of tokens): Meta-Harness (48.6, 11.4) and ACE (40.9, 50.8). Meta-Harness is more accurate and uses less context, so ACE is dominated. Few-shot with 8 examples (34.3, 2.0) is not dominated, because it is cheaper than Meta-Harness even though it is less accurate. The headline caveat: TerminalBench-2 used the same 89 tasks for search and for the final score, so the exact leaderboard rank is not firmly established.</p>
+<p><strong>Picture it.</strong></p>
+<p><svg viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="14">
+  <defs><marker id="w62a" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="#333"/></marker></defs>
+  <rect x="10" y="30" width="210" height="140" rx="10" fill="#fff9db" stroke="#e8890c"/>
+  <text x="115" y="55" text-anchor="middle" font-weight="bold">Folders on disk</text>
+  <text x="115" y="85" text-anchor="middle">code of every candidate</text>
+  <text x="115" y="108" text-anchor="middle">scores</text>
+  <text x="115" y="131" text-anchor="middle">full raw traces</text>
+  <rect x="280" y="30" width="190" height="140" rx="10" fill="#e7ecff" stroke="#3b5bdb"/>
+  <text x="375" y="55" text-anchor="middle" font-weight="bold">Coding agent</text>
+  <text x="375" y="85" text-anchor="middle">1. read what it wants</text>
+  <text x="375" y="108" text-anchor="middle">2. guess the cause</text>
+  <text x="375" y="131" text-anchor="middle">3. write new harness</text>
+  <rect x="530" y="30" width="220" height="140" rx="10" fill="#e6f7ea" stroke="#2b8a3e"/>
+  <text x="640" y="55" text-anchor="middle" font-weight="bold">Evaluate (outside)</text>
+  <text x="640" y="85" text-anchor="middle">frozen model runs</text>
+  <text x="640" y="108" text-anchor="middle">the harness, scores</text>
+  <text x="640" y="131" text-anchor="middle">and traces are saved</text>
+  <line x1="220" y1="100" x2="278" y2="100" stroke="#333" marker-end="url(#w62a)"/>
+  <line x1="470" y1="100" x2="528" y2="100" stroke="#333" marker-end="url(#w62a)"/>
+  <path d="M 640 170 L 640 220 L 115 220 L 115 172" fill="none" stroke="#333" marker-end="url(#w62a)"/>
+  <text x="380" y="212" text-anchor="middle">new folder added, then repeat</text>
+</svg></p>
+<p><strong>Try it yourself.</strong> No widget fits this chapter. The Pareto idea here is accuracy versus context cost, while the Pareto widget used for GEPA compares candidates task by task, which is a different thing. Instead, take the Table 2 pairs above and check by hand which are dominated.</p>
+<p><strong>Check yourself.</strong></p>
+<ol>
+<li>Why can a summary never contain more information about a failure than the raw traces?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>A summary is computed from the traces, so anything it knows came from them. It can only drop details, and the dropped detail may be the cause of the failure.</p>
+</details>
+<ol start="2">
+<li>What if the proposer could read the scorer's code and the test labels?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>It could raise its score by exploiting the scorer (hard-coding labels, special-casing test strings) instead of improving the harness. That is why evaluation runs outside the proposer and test results are never shown to it.</p>
+</details>
+<ol start="3">
+<li>A harness H1 scores (50, 10) and H2 scores (50, 20) as (accuracy, context). Which dominates?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>H1 dominates H2. Accuracy is equal and H1 uses less context, so it is at least as good on both and strictly better on one.</p>
+</details>
+<p><strong>Where to go next.</strong> In the deep chapter, read "Intuition first", Diagram 1 (the loop) and Diagram 3 (the Pareto picture). Then read "The math, step by step" section 3 (Pareto dominance with the Table 2 worked example) and "What the paper actually did" for Table 3, the ablation that matters most. The chapter's section on winner's curse explains why only the frontier is tested.</p></section><div class="deeptag">Deep chapter starts here: the full math and the paper details</div>
+<blockquote>
+<p><strong>One-line idea.</strong> Keep the language model frozen and search over the <em>code around it</em> (the harness). The proposer is a coding agent (Claude Code with Opus 4.6). It reads a filesystem that stores the source code, scores and <strong>full raw execution traces of every earlier candidate</strong>, finds a likely cause of failure, and writes new harness files. The outer loop is kept almost empty: no parent-selection rule, no summaries, no mutation operators.</p>
+<p><strong>Citation.</strong> Yoonho Lee, Roshen Nair, Qizheng Zhang, Kangwook Lee, Omar Khattab, Chelsea Finn (Stanford, KRAFTON, MIT). <em>Meta-Harness: End-to-End Optimization of Model Harnesses.</em> arXiv:2603.28052 (v1, 30 Mar 2026). Venue: COLM 2026 (per the BibTeX on the authors' project page; the arXiv text names no venue; see Errata E1). Source rule for this chapter: every number is from the arXiv text; slides were used only for framing and examples.</p>
+<p><strong>Where it sits.</strong> The GEPA and DGM readings (see the Self-Improvement Atlas) already improve an agent without touching its weights. GEPA rewrites prompts from reflective summaries of one parent's rollouts. DGM evolves the agent's own code, keeps an archive and picks parents by score × novelty. Both still <strong>compress the feedback</strong> before the proposer sees it: a fixed critique format, a score, one parent. The question they leave open is what happens when a failure starts many steps before the symptom (what a harness stored, when it retrieved). Meta-Harness answers: give a capable coding agent the <em>raw</em> history and let it decide what to read. What it unlocks next is the "many agents" end of the course. s³ (next chapter) puts coordination skill <strong>into the weights</strong> of a team, where Meta-Harness keeps weights frozen and edits the code outside them. The paper's own suggested next step, co-evolving harness and weights, joins this chapter with the RL/GRPO chapters.</p>
+</blockquote>
+<hr />
+<h2>Intuition first</h2>
+<h3>The story</h3>
+<p>Think of a fixed, talented employee (the frozen model $M$) and the office procedures around them (the harness): which documents land on their desk, in what order, which old cases they are shown as examples, what they must write down for later, and when they are told "you're done". The paper's first sentence of the introduction cites a 6× performance gap on one benchmark from changing only these procedures.</p>
+<p>Today a human "harness engineer" improves the procedures by hand. They read failed cases, form a hunch ("the examples we show are all from the wrong class"), change the code, rerun, and repeat. Earlier automatic optimisers (OPRO, TextGrad, AlphaEvolve, GEPA, Feedback Descent, TTT-Discover) automate this loop but see very little per step: a window of (solution, score) pairs, the last textual critique, or an LLM-written summary. Table 1 of the paper estimates this at 0.002 to 0.026 million tokens per step.</p>
+<p>A harness is a <strong>long-horizon, stateful program</strong>. A choice about what to put in memory at example 3 can cause a wrong answer at example 300. If the optimiser sees only "accuracy fell from 41 to 38", or a summary saying "the model confused classes A and B", the link back to the decision that caused it is gone. Meta-Harness does what a good engineer does. It keeps <strong>everything</strong> (every candidate's code, scores, prompts, tool calls, model outputs, state updates) in folders on disk, and hands a coding agent <code>grep</code> and <code>cat</code>. In the TerminalBench-2 run the agent read a median of 82 files per iteration and referred to more than 20 earlier candidates per step (App. A.1).</p>
+<h3>A motivating toy example</h3>
+<p>You are building a classifier harness with 22 disease labels (like Symptom2Disease). Two earlier candidates exist:</p>
+<table>
+<thead>
+<tr>
+<th>candidate</th>
+<th>change</th>
+<th>search-set acc.</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>few-shot, 8 random examples</td>
+<td>68%</td>
+</tr>
+<tr>
+<td>B</td>
+<td>A + "retrieve 5 nearest examples" + new verbose instruction template</td>
+<td>61%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Scores-only optimiser:</strong> "B is worse than A, so retrieval hurts; revert." <strong>Summary optimiser:</strong> "B often predicts 'common cold'." <strong>Trace reader:</strong> opens B's prompts and sees that the five retrieved examples are <em>always from one label</em> (all near-duplicates), and that the verbose template pushed the true label's description off the end of the prompt. That gives two causes. The fix "retrieve one example <em>per label</em> plus a pair of near-identical examples with different labels" is exactly the shape of the harness the paper actually found (Label-Primed Query, App. B.1). You can only reach that fix if you have looked inside the prompts.</p>
+<hr />
+<h2>Visual map</h2>
+<h3>Diagram 1: the Meta-Harness outer loop (Fig. 2, Algorithm 1)</h3>
+<p><svg viewBox="0 0 860 430" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="13">
+<defs><marker id="mh1" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#444"/></marker></defs>
+<rect x="20" y="40" width="250" height="250" rx="10" fill="#fff9db" stroke="#e8890c"/>
+<text x="145" y="62" text-anchor="middle" font-weight="bold">Filesystem D (all experience)</text>
+<rect x="40" y="78" width="210" height="54" rx="6" fill="#ffffff" stroke="#999"/>
+<text x="145" y="98" text-anchor="middle">/H_001: harness.py</text>
+<text x="145" y="118" text-anchor="middle">scores.json, traces/*.json</text>
+<rect x="40" y="142" width="210" height="54" rx="6" fill="#ffffff" stroke="#999"/>
+<text x="145" y="162" text-anchor="middle">/H_002: harness.py</text>
+<text x="145" y="182" text-anchor="middle">scores.json, traces/*.json</text>
+<text x="145" y="215" text-anchor="middle">...</text>
+<rect x="40" y="226" width="210" height="50" rx="6" fill="#ffffff" stroke="#999"/>
+<text x="145" y="246" text-anchor="middle">/H_n (up to 10M tokens</text>
+<text x="145" y="264" text-anchor="middle">of traces per evaluation)</text>
+<rect x="330" y="40" width="230" height="150" rx="10" fill="#e7ecff" stroke="#3b5bdb"/>
+<text x="445" y="62" text-anchor="middle" font-weight="bold">Proposer P (coding agent)</text>
+<text x="445" y="84" text-anchor="middle">Claude Code + Opus 4.6</text>
+<text x="445" y="104" text-anchor="middle">1. read: grep / cat / diff</text>
+<text x="445" y="124" text-anchor="middle">2. hypothesise a cause</text>
+<text x="445" y="144" text-anchor="middle">3. write k new harness files</text>
+<text x="445" y="168" text-anchor="middle" fill="#555">guided by a short skill file</text>
+<line x1="270" y1="110" x2="328" y2="110" stroke="#444" stroke-width="1.6" marker-end="url(#mh1)"/>
+<text x="299" y="100" text-anchor="middle" font-size="12">reads</text>
+<rect x="620" y="40" width="210" height="80" rx="10" fill="#ffe3e3" stroke="#c92a2a"/>
+<text x="725" y="64" text-anchor="middle" font-weight="bold">Interface validation</text>
+<text x="725" y="86" text-anchor="middle">import, instantiate,</text>
+<text x="725" y="104" text-anchor="middle">call on tiny examples</text>
+<line x1="560" y1="80" x2="618" y2="80" stroke="#444" stroke-width="1.6" marker-end="url(#mh1)"/>
+<text x="589" y="70" text-anchor="middle" font-size="12">H_1..H_k</text>
+<rect x="620" y="170" width="210" height="100" rx="10" fill="#e6f7ea" stroke="#2b8a3e"/>
+<text x="725" y="194" text-anchor="middle" font-weight="bold">Evaluate (outside P)</text>
+<text x="725" y="216" text-anchor="middle">frozen model M runs</text>
+<text x="725" y="234" text-anchor="middle">harness on SEARCH set</text>
+<text x="725" y="254" text-anchor="middle">logs code, scores, traces</text>
+<line x1="725" y1="120" x2="725" y2="168" stroke="#444" stroke-width="1.6" marker-end="url(#mh1)"/>
+<text x="760" y="148" font-size="12">pass</text>
+<path d="M620,230 C480,320 360,320 272,250" fill="none" stroke="#444" stroke-width="1.6" marker-end="url(#mh1)"/>
+<text x="450" y="315" text-anchor="middle" font-size="12">new folder appended to D</text>
+<rect x="20" y="340" width="380" height="70" rx="10" fill="#f1f3f5" stroke="#495057"/>
+<text x="210" y="365" text-anchor="middle" font-weight="bold">After N iterations: Pareto frontier of D</text>
+<text x="210" y="387" text-anchor="middle">(accuracy vs context cost), then held-out test</text>
+<rect x="460" y="340" width="370" height="70" rx="10" fill="#fff0f6" stroke="#a61e4d"/>
+<text x="645" y="365" text-anchor="middle" font-weight="bold">Locked away from P</text>
+<text x="645" y="387" text-anchor="middle">test sets, test scores, the scorer itself</text>
+<line x1="145" y1="290" x2="145" y2="338" stroke="#444" stroke-width="1.6" marker-end="url(#mh1)"/>
+<text x="430" y="25" text-anchor="middle" font-weight="bold">No parent-selection rule: P may open any folder</text>
+</svg></p>
+<h3>Diagram 2: how much the proposer can see per step (Table 1, log scale)</h3>
+<p>Bar length is proportional to $\log_{10}$ of tokens of context per optimisation step (computed: OPRO 2K, GEPA 8K, Feedback Descent 12K, TextGrad 15K, AlphaEvolve 22K, TTT-Discover 26K, Meta-Harness 10M).</p>
+<p><svg viewBox="0 0 760 330" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="13">
+<text x="380" y="22" text-anchor="middle" font-weight="bold">Context available per optimisation step (tokens, log scale)</text>
+<line x1="170" y1="40" x2="170" y2="280" stroke="#333"/>
+<line x1="170" y1="280" x2="575" y2="280" stroke="#333"/>
+<text x="170" y="298" text-anchor="middle" font-size="12">1e3</text>
+<text x="260" y="298" text-anchor="middle" font-size="12">1e4</text>
+<text x="350" y="298" text-anchor="middle" font-size="12">1e5</text>
+<text x="440" y="298" text-anchor="middle" font-size="12">1e6</text>
+<text x="530" y="298" text-anchor="middle" font-size="12">1e7</text>
+<text x="160" y="62" text-anchor="end">OPRO</text><rect x="170" y="50" width="27" height="18" fill="#adb5bd"/><text x="203" y="64" font-size="12">0.002M</text>
+<text x="160" y="92" text-anchor="end">GEPA</text><rect x="170" y="80" width="81" height="18" fill="#adb5bd"/><text x="257" y="94" font-size="12">0.008M</text>
+<text x="160" y="122" text-anchor="end">Feedback Descent</text><rect x="170" y="110" width="97" height="18" fill="#adb5bd"/><text x="273" y="124" font-size="12">0.012M</text>
+<text x="160" y="152" text-anchor="end">TextGrad</text><rect x="170" y="140" width="106" height="18" fill="#adb5bd"/><text x="282" y="154" font-size="12">0.015M</text>
+<text x="160" y="182" text-anchor="end">AlphaEvolve</text><rect x="170" y="170" width="121" height="18" fill="#adb5bd"/><text x="297" y="184" font-size="12">0.022M</text>
+<text x="160" y="212" text-anchor="end">TTT-Discover</text><rect x="170" y="200" width="127" height="18" fill="#adb5bd"/><text x="303" y="214" font-size="12">0.026M</text>
+<text x="160" y="250" text-anchor="end" font-weight="bold">Meta-Harness</text><rect x="170" y="238" width="360" height="22" fill="#3b5bdb"/><text x="536" y="254" font-size="12" font-weight="bold">10M</text>
+<text x="600" y="120" font-size="12">10M / 0.008M</text>
+<text x="600" y="138" font-size="12">= 1,250x GEPA</text>
+<text x="600" y="164" font-size="12">10M / 0.026M</text>
+<text x="600" y="182" font-size="12">= 385x TTT</text>
+</svg></p>
+<h3>Diagram 3: the accuracy vs context Pareto picture (Table 2, test set, GPT-OSS-120B)</h3>
+<p>Points are placed from Table 2 numbers (x = extra context in thousands of tokens, y = average accuracy over USPTO, S2D, Law). The dashed line joins the non-dominated harnesses (computed below).</p>
+<p><svg viewBox="0 0 560 320" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="13">
+<line x1="70" y1="260" x2="480" y2="260" stroke="#333"/>
+<line x1="70" y1="30" x2="70" y2="260" stroke="#333"/>
+<text x="275" y="295" text-anchor="middle">extra context (K tokens)</text>
+<text x="70" y="276" text-anchor="middle" font-size="12">0</text>
+<text x="215" y="276" text-anchor="middle" font-size="12">20</text>
+<text x="361" y="276" text-anchor="middle" font-size="12">40</text>
+<text x="30" y="150" text-anchor="middle" transform="rotate(-90 30 150)">avg accuracy (%)</text>
+<text x="62" y="243" text-anchor="end" font-size="12">27</text>
+<text x="62" y="145" text-anchor="end" font-size="12">38</text>
+<text x="62" y="60" text-anchor="end" font-size="12">48</text>
+<polyline points="70,239.6 84.5,180.8 127.5,171.4 152.9,59.0" fill="none" stroke="#3b5bdb" stroke-dasharray="5,4" stroke-width="1.6"/>
+<circle cx="70" cy="239.6" r="5" fill="#495057"/><text x="80" y="236" font-size="12">Zero-shot 27.4</text>
+<circle cx="84.5" cy="180.8" r="5" fill="#495057"/><text x="94" y="196" font-size="12">FS(8) 34.3</text>
+<circle cx="127.5" cy="171.4" r="5" fill="#495057"/><text x="137" y="180" font-size="12">FS(32) 35.4</text>
+<circle cx="159.5" cy="125.4" r="5" fill="#adb5bd"/><text x="169" y="122" font-size="12">FS(all) 40.8</text>
+<circle cx="277.3" cy="132.2" r="5" fill="#adb5bd"/><text x="287" y="140" font-size="12">MCE 40.0</text>
+<circle cx="439.5" cy="124.6" r="5" fill="#adb5bd"/><text x="420" y="112" font-size="12">ACE 40.9</text>
+<circle cx="152.9" cy="59.0" r="7" fill="#3b5bdb"/><text x="165" y="55" font-size="12" font-weight="bold">Meta-Harness 48.6 @ 11.4K</text>
+<text x="330" y="215" font-size="12" fill="#555">grey = dominated by Meta-Harness</text>
+</svg></p>
+<h3>Diagram 4: two discovered harnesses (App. B.1, B.2; Figs. 6 and 8)</h3>
+<p><svg viewBox="0 0 860 300" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="13">
+<defs><marker id="mh4" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#444"/></marker></defs>
+<text x="200" y="22" text-anchor="middle" font-weight="bold">Label-Primed Query (classification)</text>
+<rect x="20" y="40" width="150" height="40" rx="6" fill="#e7ecff" stroke="#3b5bdb"/><text x="95" y="65" text-anchor="middle">query + memory</text>
+<rect x="210" y="40" width="170" height="40" rx="6" fill="#fff9db" stroke="#e8890c"/><text x="295" y="65" text-anchor="middle">1. list ALL labels</text>
+<rect x="210" y="95" width="170" height="40" rx="6" fill="#fff9db" stroke="#e8890c"/><text x="295" y="113" text-anchor="middle">2. coverage: best</text><text x="295" y="129" text-anchor="middle">example per label</text>
+<rect x="210" y="150" width="170" height="40" rx="6" fill="#fff9db" stroke="#e8890c"/><text x="295" y="168" text-anchor="middle">3. contrastive pairs:</text><text x="295" y="184" text-anchor="middle">similar, diff. labels</text>
+<rect x="110" y="225" width="200" height="40" rx="6" fill="#e6f7ea" stroke="#2b8a3e"/><text x="210" y="250" text-anchor="middle">one prompt (TF-IDF) -> label</text>
+<line x1="170" y1="60" x2="208" y2="60" stroke="#444" marker-end="url(#mh4)"/>
+<line x1="295" y1="190" x2="240" y2="223" stroke="#444" marker-end="url(#mh4)"/>
+<text x="640" y="22" text-anchor="middle" font-weight="bold">Four-route BM25 router (math)</text>
+<rect x="450" y="40" width="160" height="40" rx="6" fill="#e7ecff" stroke="#3b5bdb"/><text x="530" y="58" text-anchor="middle">lexical router</text><text x="530" y="74" text-anchor="middle">(keywords, regex)</text>
+<rect x="440" y="120" width="96" height="70" rx="6" fill="#fff9db" stroke="#e8890c"/><text x="488" y="140" text-anchor="middle">Combin.</text><text x="488" y="158" text-anchor="middle">BM25@20</text><text x="488" y="176" text-anchor="middle">dedup 8, keep 3</text>
+<rect x="544" y="120" width="96" height="70" rx="6" fill="#fff9db" stroke="#e8890c"/><text x="592" y="140" text-anchor="middle">Geometry</text><text x="592" y="158" text-anchor="middle">1 hard ref</text><text x="592" y="176" text-anchor="middle">+ 2 BM25</text>
+<rect x="648" y="120" width="96" height="70" rx="6" fill="#fff9db" stroke="#e8890c"/><text x="696" y="140" text-anchor="middle">Num. theory</text><text x="696" y="158" text-anchor="middle">BM25@12</text><text x="696" y="176" text-anchor="middle">rerank, keep 3</text>
+<rect x="752" y="120" width="96" height="70" rx="6" fill="#fff9db" stroke="#e8890c"/><text x="800" y="140" text-anchor="middle">Algebra/other</text><text x="800" y="158" text-anchor="middle">BM25@10</text><text x="800" y="176" text-anchor="middle">adaptive K</text>
+<line x1="530" y1="80" x2="488" y2="118" stroke="#444" marker-end="url(#mh4)"/>
+<line x1="540" y1="80" x2="592" y2="118" stroke="#444" marker-end="url(#mh4)"/>
+<line x1="560" y1="80" x2="696" y2="118" stroke="#444" marker-end="url(#mh4)"/>
+<line x1="590" y1="80" x2="800" y2="118" stroke="#444" marker-end="url(#mh4)"/>
+<rect x="560" y="225" width="200" height="40" rx="6" fill="#e6f7ea" stroke="#2b8a3e"/><text x="660" y="250" text-anchor="middle">exactly one route -> prompt</text>
+<text x="660" y="290" text-anchor="middle" font-size="12" fill="#555">geometry and combinatorics routes came from two lineages, merged by P</text>
+</svg></p>
+<hr />
+<h2>The math, step by step</h2>
+<p>The paper has a single displayed equation (the objective, §3) and Algorithm 1. Everything else here is the analytic machinery an examiner can ask about: estimation from a finite search set, Pareto dominance, information budgets, selection bias. All numbers were computed in code (scripts in the scratchpad <code>mh/calc.py</code>).</p>
+<h3>1. Objects and shapes</h3>
+<table>
+<thead>
+<tr>
+<th>symbol</th>
+<th>meaning</th>
+<th>type / shape</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$M$</td>
+<td>frozen language model (GPT-OSS-120B, GPT-OSS-20B, Opus 4.6, Haiku 4.5 ... per domain)</td>
+<td>fixed function, never trained</td>
+</tr>
+<tr>
+<td>$\mathcal X$</td>
+<td>task distribution; $x\sim\mathcal X$ one task instance</td>
+<td>e.g. a stream of labelled examples, one olympiad problem, one terminal task</td>
+</tr>
+<tr>
+<td>$H$</td>
+<td>harness: a <strong>stateful program</strong> (one Python file, 100-1000 lines) that builds prompts for $M$, calls it, updates its state</td>
+<td>element of "all programs satisfying the interface"</td>
+</tr>
+<tr>
+<td>$\tau\sim p_M(H,x)$</td>
+<td>rollout trajectory: every prompt, model output, tool call, state update</td>
+<td>variable-length sequence</td>
+</tr>
+<tr>
+<td>$r(\tau,x)$</td>
+<td>task reward (accuracy, pass@1, pass/fail)</td>
+<td>scalar in $[0,1]$</td>
+</tr>
+<tr>
+<td>$J(H)$</td>
+<td>expected reward of harness $H$</td>
+<td>scalar</td>
+</tr>
+<tr>
+<td>$c(H)$</td>
+<td>cost objective, e.g. extra context tokens</td>
+<td>scalar, lower is better</td>
+</tr>
+<tr>
+<td>$\mathcal D_t$</td>
+<td>filesystem after $t$ iterations: $\{(H_j,E_j)\}_j$, $E_j$ = (scores, traces)</td>
+<td>grows by $\le k$ folders per iteration</td>
+</tr>
+<tr>
+<td>$P$</td>
+<td>proposer (Claude Code + Opus 4.6 + skill file)</td>
+<td>a stochastic map from $\mathcal D_t$ to $k$ new programs</td>
+</tr>
+</tbody>
+</table>
+<h3>2. The objective (§3, the paper's only displayed equation)</h3>
+<p>$$
+H^\ast=\arg\max_H\ \mathbb E_{x\sim\mathcal X,\ \tau\sim p_M(H,x)}\big[r(\tau,x)\big]=\arg\max_H J(H).
+$$</p>
+<p>Compare this with the RL chapters. There, the <em>policy parameters</em> $\theta$ are optimised and $J(\theta)$ is differentiable through $\log\pi_\theta$ (policy gradient). Here the variable is a <strong>program</strong>: there is no gradient, the space is discrete and enormous, and one evaluation of $J$ costs a full benchmark run. So this is black-box (zeroth-order) search, with a very smart mutation operator, the coding agent.</p>
+<p><strong>Estimating $J$.</strong> The search loop never sees $J$, only an average over a finite <em>search set</em> $S=\{x_1,\dots,x_n\}$:</p>
+<p>$$
+\hat J_S(H)=\frac1n\sum_{i=1}^n r(\tau_i,x_i),\qquad \operatorname{SE}\big[\hat J_S\big]\approx\sqrt{\frac{J(1-J)}{n}}\ \ (\text{binary }r).
+$$</p>
+<p>For $n=100$ and $J\approx0.45$, $\operatorname{SE}\approx0.050$ (5 points). For TerminalBench-2 ($n=89$, $J\approx0.76$) the SE is $\approx4.5$ points. Hold on to this: the headline Opus margin over Terminus-KIRA is 1.7 points (Problem M3).</p>
+<p><strong>Averaging in Table 2.</strong> The "Avg Acc" column is the unweighted mean over the three datasets (macro over datasets). Check: Meta-Harness $(14.0+86.8+45.0)/3=48.6$; ACE $(16.0+77.8+29.0)/3=40.93\to40.9$. The S2D dataset (22 classes, high accuracies) and LawBench (215 classes) count equally, so a +16-point jump on Law (29 to 45) moves the average by 5.3 points on its own.</p>
+<h3>3. Multi-objective version: Pareto dominance</h3>
+<p>With two objectives (accuracy up, context down), $H_a$ <strong>dominates</strong> $H_b$ iff</p>
+<p>$$
+J(H_a)\ge J(H_b),\quad c(H_a)\le c(H_b),\quad\text{and at least one inequality is strict.}
+$$</p>
+<p>The <strong>Pareto frontier</strong> is the set of non-dominated harnesses. Algorithm 1 returns the frontier of everything in $\mathcal D$, evaluated on search-set scores, and only the frontier goes to the test set.</p>
+<p><em>Worked example (Table 2, computed).</em> Points (acc, ctx K): Zero-shot (27.4, 0), FS(8) (34.3, 2.0), FS(32) (35.4, 7.9), FS(all) (40.8, 12.3), MCE (40.0, 28.5), ACE (40.9, 50.8), Meta-Harness (48.6, 11.4). The non-dominated set is {Zero-shot, FS(8), FS(32), Meta-Harness}. FS(all), MCE and ACE are each dominated by Meta-Harness, which is both more accurate and cheaper. Context ratios: ACE/MH $=50.8/11.4=4.46$ ("4× fewer"), MCE/MH $=2.5$.</p>
+<p><em>Units check.</em> Table 9 reports the selected harness (Label-Primed Query) at 45.5 thousand <strong>characters</strong>, while Table 2 reports 11.4 thousand <strong>tokens</strong>. The ratio is $45.5/11.4=3.99$, i.e. about 4 characters per token, so the two tables agree. All eight Table 9 variants are mutually non-dominated (verified in code: accuracy rises 40.1 to 48.6 as context rises 5.4K to 45.5K characters). That is the "smooth accuracy-context curve" of Fig. 3.</p>
+<h3>4. Algorithm 1, line by line</h3>
+<ol>
+<li><strong>Input:</strong> tasks $\mathcal X$, model $M$, proposer $P$, iterations $N$.</li>
+<li>Initialise the population $\mathcal H$ with valid baseline harnesses: zero-shot, few-shot, ACE, MCE (classification); zero-shot, few-shot, ACE (math); Terminus 2 and Terminus-KIRA (TerminalBench-2).</li>
+<li>$\mathcal D\leftarrow\varnothing$.</li>
+<li>to 6. Evaluate each seed: $E_H\leftarrow\text{Evaluate}(H,M,\mathcal X)$ and store $(H,E_H)$.</li>
+<li>For $t=1..N$:</li>
+<li>$P$ <strong>queries</strong> $\mathcal D$ (reads whatever it chooses).</li>
+<li>$P$ proposes $k$ new harnesses.</li>
+<li>to 12. Each one that passes <strong>interface validation</strong> is evaluated and stored.</li>
+<li>Return the Pareto frontier of $\mathcal D$.</li>
+</ol>
+<p>Budgets used: classification 20 iterations × 2 = 40 candidates; math 40 iterations giving 109 candidates; a "typical run" is about 60 harnesses over 20 iterations (§3); TerminalBench-2 analysis run 10 iterations (App. A).</p>
+<h3>5. Formalising "compressed vs full" feedback</h3>
+<p>Write a generic text optimiser as</p>
+<p>$$
+H_{t+1}\sim P\big(\cdot\mid g(\mathcal D_t)\big),
+$$</p>
+<p>where $g$ is a <strong>fixed compression</strong> chosen by the designer:</p>
+<ul>
+<li>OPRO: $g$ = window of past (solution, score) pairs.</li>
+<li>TextGrad: $g$ = last textual feedback on the current artifact.</li>
+<li>AlphaEvolve/OpenEvolve: $g$ = program database + scalar scores, tournament-selected parents.</li>
+<li>GEPA: $g$ = reflective summary of one candidate's rollout traces, fixed critique format.</li>
+<li>Meta-Harness: <strong>no fixed $g$</strong>. The proposer applies its <em>own</em>, state-dependent read policy $\rho$:</li>
+</ul>
+<p>$$
+R_t=\rho(\mathcal D_t,\text{proposer's reasoning so far})\subseteq\mathcal D_t,\qquad |R_t|\le C,\qquad H_{t+1}\sim P(\cdot\mid R_t),
+$$</p>
+<p>with $C$ the proposer's working context. The difference is that <strong>the compression is chosen adaptively, after looking</strong>, rather than fixed in advance. This is the same move as retrieval-augmented generation or MemGPT-style memory (cited in §2), applied to the optimiser itself.</p>
+<p><em>Numbers (Table 1, computed).</em> Ratio of Meta-Harness context to each method: OPRO 5,000×, GEPA 1,250×, Feedback Descent 833×, TextGrad 667×, AlphaEvolve 455×, TTT-Discover 385×. "Roughly three orders of magnitude" is accurate.</p>
+<p><em>Why it must be adaptive (size argument).</em> If one evaluation writes up to $10^7$ tokens of traces, then after 40 candidates $\mathcal D$ holds up to $4\times10^8$ tokens. A $10^6$-token window could hold at most $0.25\%$ of it (computed: $1/400$). Packing everything into one prompt is impossible, so <em>some</em> selection must happen. The paper's claim is that the selection should be done by an agent that can follow leads, not by a fixed summariser.</p>
+<h3>6. Search efficiency as a probability</h3>
+<p>Let each proposal independently "beats the current best" with probability $q$. Then $\Pr[\text{at least one success in }k\text{ proposals}]=1-(1-q)^k$, and the number of evaluations needed for 90% confidence is $\lceil\ln0.1/\ln(1-q)\rceil$. Computed: $q=0.05\Rightarrow45$; $q=0.10\Rightarrow22$; $q=0.25\Rightarrow9$. Raising the per-proposal hit rate from 5% to 25% (better diagnosis) cuts the evaluation budget about 5×. This is the mechanism behind "matches OpenEvolve and TTT-Discover in 0.1× the evaluations" (§4.1, Fig. 4): the cost driver is evaluations, and diagnosis raises $q$.</p>
+<h3>7. Selection bias when you pick the best of $K$ (winner's curse)</h3>
+<p>Suppose $K$ candidates have the <em>same</em> true accuracy and each search-set score has noise SE $s$. Then $\mathbb E[\max_k\hat J_k]-J\approx s\sqrt{2\ln K}$ (an upper-bound style approximation for Gaussian maxima). Simulated exactly (200,000 draws, $J=0.45$):</p>
+<table>
+<thead>
+<tr>
+<th>search-set size $n$</th>
+<th>SE $s$</th>
+<th>$K=10$</th>
+<th>$K=40$</th>
+<th>$K=60$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>50</td>
+<td>0.070</td>
+<td>+10.8 pt</td>
+<td>+15.2 pt</td>
+<td>+16.3 pt</td>
+</tr>
+<tr>
+<td>100</td>
+<td>0.050</td>
+<td>+7.6 pt</td>
+<td>+10.8 pt</td>
+<td>+11.5 pt</td>
+</tr>
+<tr>
+<td>250</td>
+<td>0.031</td>
+<td>+4.8 pt</td>
+<td>+6.8 pt</td>
+<td>+7.3 pt</td>
+</tr>
+</tbody>
+</table>
+<p>So on a 50 to 100 example search set (the size App. D recommends for classification), "best of 40" can look 10 to 15 points better than it really is, with no real improvement at all. Two lessons. (i) The <em>test-set</em> evaluation of only the frontier is essential. (ii) The gap between the best search-set score (56.7, Table 3/4) and the selected harness's test score (48.6, Table 2) is not automatically "overfitting by the method". Part of it is expected selection noise, and part may be search/test distribution shift (check paper for the exact search-set construction per dataset). This is why Table 3's <strong>median</strong> column matters: medians are not inflated by taking a maximum.</p>
+<hr />
+<h2>Why it works: proofs &amp; intuitions</h2>
+<h3>P1. Raw traces can never be less informative than a summary (data-processing argument)</h3>
+<p>Let $T$ be the raw traces and $g(T)$ any summary (a deterministic or random function of $T$ alone). For any decision rule $\delta$ that maps a summary to a proposed harness, the rule $\delta'(T)=\delta(g(T))$ uses the raw traces and produces exactly the same decision. Hence</p>
+<p>$$
+\max_{\delta'}\ \mathbb E\big[J(\delta'(T))\big]\ \ge\ \max_{\delta}\ \mathbb E\big[J(\delta(g(T)))\big].
+$$</p>
+<p>Equivalently, by the data-processing inequality $I(Z;g(T))\le I(Z;T)$ for any quantity $Z$ (such as "which component caused the failure"). <strong>A summary can only lose information.</strong> The proof assumes an ideal proposer that can process $T$. Two real-world caveats follow, and both show up in the paper:</p>
+<ul>
+<li>The proposer is <em>not</em> ideal and has a finite window, so a summary could in principle help by saving attention. The ablation says it did not: scores + summary reached median 34.9 vs scores-only 34.6, and its <strong>best</strong> was <em>lower</em> (38.7 vs 41.3). The authors' reading is that summaries "may even hurt by compressing away diagnostically useful details" (§4.1).</li>
+<li>Full traces reached median 50.0 / best 56.7. The <strong>median</strong> full-access candidate beat the <strong>best</strong> candidate of either ablation (50.0 &gt; 41.3). That is a distribution-level statement, so it is robust to the winner's-curse effect in Step 7.</li>
+</ul>
+<h3>P2. Credit assignment across time: why a score cannot localise a harness bug</h3>
+<p>A harness makes decisions $d_1,\dots,d_m$ (what to store, retrieve, show, when to stop). The final score is a function of all of them, $r=f(d_1,\dots,d_m)$, observed once per evaluation. Across $K$ evaluated harnesses that differ in several decisions at once, the score alone gives $K$ equations in many unknowns. This is the classic credit-assignment problem that the paper's related-work section names (§2: "assigns credit at the harness level"). Traces add <strong>intermediate observations</strong>: the actual retrieved examples, the steps at which a loop began, the point where a flag was reset. Each of these pins the effect of one $d_j$ separately.</p>
+<p>The TerminalBench-2 log (App. A.2) is a textbook controlled experiment run by the agent:</p>
+<ul>
+<li>Iteration 1: structural fix $F_1$ (strip CMDEND markers + loop breaker) <strong>plus</strong> prompt change $P$. Result 58.9% (vs 64.4% baseline of that run; the paper writes −5.6 pp, the table numbers give −5.5).</li>
+<li>Iteration 2: different fix $F_2$ (remove pending-completion) plus the same $P$. Result 57.8% (paper −6.7 pp; numbers give −6.6).</li>
+<li>Iteration 3: the shared factor of two failures is $P$. Test $F_1$ alone: 63.3% (−1.1 pp). The confound diagnosis is supported.</li>
+<li>Iterations 4-6: more control-flow edits all regress. Lesson: completion logic and prompts are fragile.</li>
+<li>Iteration 7: a <strong>purely additive</strong> change (environment snapshot before the first LLM call) becomes the best candidate.</li>
+<li>Iteration 8: compose two "orthogonal" fixes. Iteration 10: transfer a lesson ("don't cleanup service artifacts", worth +18 pp) from a <em>separate earlier run</em>.</li>
+</ul>
+<p>None of these moves is possible if the optimiser sees only "58.9" and "57.8". It needs the diff between candidates <em>and</em> the trajectories showing which steps changed.</p>
+<h3>P3. Why "no parent-selection rule" is a feature, and what it costs</h3>
+<p>GEPA samples a parent from a per-task Pareto front and requires the child to beat it. DGM samples by score × novelty from an archive. OpenEvolve uses tournament selection, and TTT-Discover a PUCT reuse rule. All of these <strong>hard-code</strong> an exploration/exploitation policy.</p>
+<p>Meta-Harness instead lets the proposer read any folder. What it gains:</p>
+<ul>
+<li><strong>Composition across lineages.</strong> The final math harness merges a geometry route from one lineage with a combinatorics route from another (App. B.2). A rule that only mutates one parent cannot do that.</li>
+<li><strong>Non-Markovian use of history.</strong> It used 82 files per iteration, split 41% code, 40% traces, 6% scores and 13% other (Table 8).</li>
+<li><strong>Automatic improvement with better proposers.</strong> "Meta-Harness can improve automatically as coding agents become more capable" (§3).</li>
+</ul>
+<p>What it loses: there is no explicit diversity pressure. If the proposer develops a fixation, nothing in the loop forces it to explore. The paper reports that the proposer "often starts from a strong prior harness, but this is an emergent strategy rather than a hard-coded rule" (§3). It also depends on one proposer (Claude Code + Opus 4.6), which the authors list as a limitation (§5).</p>
+<h3>P4. Code space as a regulariser</h3>
+<p>Why not search over free text or weights? The authors argue (§3, §5):</p>
+<ol>
+<li><strong>Inductive bias.</strong> Coding models "tend to propose coherent algorithms rather than brittle, hard-coded solutions", which biases the search toward reusable procedures (TF-IDF retrieval, routers, draft-then-verify).</li>
+<li><strong>Inspectable overfitting.</strong> An if-chain keyed on dataset names, or a hard-coded label map, is <em>visible</em> in code. Weight-space overfitting is not. The authors also ran regex audits for task-string leakage on TerminalBench-2.</li>
+<li><strong>Transfer.</strong> A program is model-agnostic. The math harness was selected with GPT-OSS-20B and helped all five models, four of them unseen during search (Table 6).</li>
+</ol>
+<h3>P5. Why the discovered harnesses make sense (domain reasoning)</h3>
+<ul>
+<li><strong>Label-Primed Query.</strong> With 215 Law classes, a model that never sees the label list must guess label <em>names</em>. Listing all valid labels removes that failure. "One example per label" gives coverage, and "similar examples with different labels" shows the local decision boundary. LawBench is exactly where the jump is (29 to 45).</li>
+<li><strong>Draft verification.</strong> The second retrieval is conditioned on the draft label: 5 confirmers with the same label and 5 challengers with different labels. That targets counter-evidence at the current guess. It is the cheapest frontier point (5.4K characters, 40.1 avg).</li>
+<li><strong>Four-route BM25.</strong> Proof patterns differ by area. Geometry prefers raw structural matches, while combinatorics benefits from dedup and difficulty reranking. Random few-shot <em>hurts</em> (−1.9 avg) and dense k=1 regresses on three models, which supports the paper's thesis that what matters is "the right retrieval policy", not retrieval as such.</li>
+<li><strong>Environment bootstrap.</strong> Agents usually burn 2 to 4 turns discovering tools ("is gcc installed? what's in /app?"). One guarded shell command (15-second timeout, fails silently, about 80 lines) front-loads that. Gains concentrate on tasks needing unusual tooling (protein assembly, path tracing, chess engines, CoreWars). Note the safety logic the proposer gave: it is <em>additive</em>, so it should not break tasks that already pass.</li>
+</ul>
+<h3>P6. Limiting cases</h3>
+<ul>
+<li><strong>Proposer with no read access</strong> ($R_t=\varnothing$): this becomes independent sampling from the seed. That is the paper's <strong>Best-of-N</strong> control (median 34.0, best 44.2). Search with full traces beats it by 16 points at the median, so structure plus history matters, not just more samples.</li>
+<li><strong>Proposer reads only scores</strong>: the Scores-Only ablation (34.6 / 41.3), roughly equal to Best-of-N. Scores alone barely help.</li>
+<li><strong>Infinite proposer capability and context</strong>: P1 says full access is weakly optimal, and the remaining bottleneck is evaluation cost and selection noise (Step 7).</li>
+<li><strong>Search set = test set</strong> (TerminalBench-2): the selection bias of Step 7 goes straight into the reported number. The authors call this a "discovery problem" and audit for leakage, but the risk cannot be removed (Q4 below).</li>
+</ul>
+<hr />
+<h2>What the paper actually did</h2>
+<h3>Setup common to all domains</h3>
+<ul>
+<li>Proposer: Claude Code with Opus 4.6 (max reasoning in the optimiser comparison), plus a minimal domain-specific <strong>skill</strong> that says where to write harnesses, how to inspect earlier ones, and which files may not be modified.</li>
+<li>Base model $M$ is always frozen and varies by domain.</li>
+<li>The proposer never sees test results. Its only feedback is search-set scores and traces.</li>
+<li>A run takes "a few hours of wall-clock time" (§5). No money cost is reported (Errata E6). The cost driver is the number of full evaluations, which is why every optimiser comparison is matched on evaluations.</li>
+</ul>
+<h3>4.1 Online text classification (GPT-OSS-120B)</h3>
+<p>Setup from ACE/MCE: the LLM gets labelled examples one at a time, updates its memory, and is evaluated on a held-out test set. Datasets: <strong>LawBench</strong> (criminal charges, 215 classes), <strong>Symptom2Disease</strong> (22 classes), <strong>USPTO-50k</strong> (precursor reactants, 180 classes). Seeds: zero-shot, few-shot, ACE, MCE. 20 iterations × 2 candidates = 40 harnesses.</p>
+<p><strong>Table 2 (test):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Harness</th>
+<th>USPTO</th>
+<th>S2D</th>
+<th>Law</th>
+<th>Avg</th>
+<th>Ctx (K tok)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Zero-shot</td>
+<td>12.0</td>
+<td>63.2</td>
+<td>7.0</td>
+<td>27.4</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Few-shot (8)</td>
+<td>14.0</td>
+<td>67.9</td>
+<td>21.0</td>
+<td>34.3</td>
+<td>2.0</td>
+</tr>
+<tr>
+<td>Few-shot (32)</td>
+<td>13.0</td>
+<td>72.2</td>
+<td>21.0</td>
+<td>35.4</td>
+<td>7.9</td>
+</tr>
+<tr>
+<td>Few-shot (all)</td>
+<td>15.0</td>
+<td>78.3</td>
+<td>29.0</td>
+<td>40.8</td>
+<td>12.3</td>
+</tr>
+<tr>
+<td>MCE</td>
+<td>14.0</td>
+<td>83.0</td>
+<td>23.0</td>
+<td>40.0</td>
+<td>28.5</td>
+</tr>
+<tr>
+<td>ACE</td>
+<td>16.0</td>
+<td>77.8</td>
+<td>29.0</td>
+<td>40.9</td>
+<td>50.8</td>
+</tr>
+<tr>
+<td><strong>Meta-Harness</strong></td>
+<td>14.0</td>
+<td><strong>86.8</strong></td>
+<td><strong>45.0</strong></td>
+<td><strong>48.6</strong></td>
+<td>11.4</td>
+</tr>
+</tbody>
+</table>
+<p><em>What it proves:</em> +7.7 over ACE and +8.6 over MCE <strong>with less context</strong>, so the gain is not "more context". <em>Examiner angle:</em> USPTO is <em>not</em> improved (14.0 vs ACE 16.0). The average hides per-dataset losses.</p>
+<p><strong>Table 3 (key ablation: what the proposer can see; search set):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Proposer sees</th>
+<th>Scores</th>
+<th>Code</th>
+<th>Summary</th>
+<th>Traces</th>
+<th>Median</th>
+<th>Best</th>
+<th>&gt; ZS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scores only</td>
+<td>yes</td>
+<td>yes</td>
+<td>no</td>
+<td>no</td>
+<td>34.6</td>
+<td>41.3</td>
+<td>26</td>
+</tr>
+<tr>
+<td>Scores + summary</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+<td>no</td>
+<td>34.9</td>
+<td>38.7</td>
+<td>23</td>
+</tr>
+<tr>
+<td>Full Meta-Harness</td>
+<td>yes</td>
+<td>yes</td>
+<td>-</td>
+<td>yes</td>
+<td><strong>50.0</strong></td>
+<td><strong>56.7</strong></td>
+<td><strong>39</strong></td>
+</tr>
+</tbody>
+</table>
+<p>"&gt;ZS" counts runs (candidates) beating zero-shot. The paper does not state the total per condition. The main classification run produces 40 candidates (20 iterations × 2), so it is presumably 40 (Errata E3). <em>What it proves:</em> raw traces are the key ingredient. Summaries do not substitute for them. <em>What it does not prove:</em> that summaries can never help (only one summariser design was tested, in one domain).</p>
+<p><strong>Table 4 (vs other optimisers, same proposer model, same evaluation budget, search set):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Median</th>
+<th>Best</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GEPA</td>
+<td>32.6</td>
+<td>40.2</td>
+</tr>
+<tr>
+<td>Best-of-N</td>
+<td>34.0</td>
+<td>44.2</td>
+</tr>
+<tr>
+<td>OpenEvolve</td>
+<td>39.1</td>
+<td>43.3</td>
+</tr>
+<tr>
+<td>TTT-Discover (text-optimisation part, PUCT)</td>
+<td>34.1</td>
+<td>45.6</td>
+</tr>
+<tr>
+<td><strong>Meta-Harness</strong></td>
+<td><strong>50.0</strong></td>
+<td><strong>56.7</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Fig. 1/4: Meta-Harness reaches the <em>final</em> accuracy of OpenEvolve and TTT-Discover within its <strong>first 4 evaluations</strong> (about 0.1× the evaluations) and ends more than 10 points higher. <em>What it proves:</em> with the proposer model held fixed, the interface (full filesystem vs structured, limited input) is what matters. Note that GEPA's <em>best</em> (40.2) is below plain Best-of-N's best (44.2) here. The authors argue that compressed per-candidate reflection is mismatched to stateful harnesses.</p>
+<p><strong>Fig. 3 / Table 9 (frontier):</strong> eight non-dominated variants, from Draft Verification (40.1 avg, 5.4K chars) to Label-Primed Query (48.6, 45.5K chars). Given the desired trade-off, the proposer finds points across the whole curve.</p>
+<p><strong>Table 5 (OOD, 9 unseen datasets):</strong> Meta-Harness avg <strong>73.1</strong> vs ACE 70.2, few-shot(32) 69.6, few-shot(8) 68.9, few-shot(all) 68.2, zero-shot 67.0, using 7.3K context vs ACE 11.7K. Highest on 6/9 datasets (computed: 6 best-or-tied, 5 strictly best). Largest gain on SciCite (53.3 vs ACE 40.7). It loses to ACE on FiNER (67.0 vs 74.0) and FPB (94.0 vs 96.7). Going from 32 examples to all examples <em>hurts</em> on 7/9 datasets (verified in code). <em>What it proves:</em> the harness encodes general classification strategy, not dataset-specific tricks.</p>
+<h3>4.2 Retrieval-augmented olympiad math</h3>
+<ul>
+<li>Corpus: 535,356 solved problems from 8 sources (OpenMathReasoning 281,743; NuminaMath-1.5 129,520; DeepMath-103K 103,021; ...; Table 10). Deduplicated and decontaminated (exact prefix + fuzzy Jaccard 0.8) against eval benchmarks <em>and</em> the search set.</li>
+<li>Search: 40 iterations over a 250-problem search set (OlympiadBench + Omni-MATH hard), giving 109 candidates. Selected using GPT-OSS-20B. App. D's advice mentions 88 problems for math retrieval instead (unresolved, see Errata E4).</li>
+<li>Test: 200 IMO-level problems (IMO-AnswerBench 100, IMO-ProofBench 60, ArXivMath Dec 2025 17, Jan 2026 23). pass@1 is averaged over 3 samples.</li>
+</ul>
+<p><strong>Table 6 (pass@1, gain over no retriever):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>GPT-5.4n</th>
+<th>GPT-5.4m</th>
+<th>Gem-3.1FL</th>
+<th>Gem-3F</th>
+<th>GPT-20B</th>
+<th>Avg</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No retriever</td>
+<td>23.0</td>
+<td>28.8</td>
+<td>28.6</td>
+<td>42.6</td>
+<td>47.6</td>
+<td>34.1</td>
+</tr>
+<tr>
+<td>Dense k=1</td>
+<td>+4.1</td>
+<td>−4.3</td>
+<td>+2.7</td>
+<td>−0.3</td>
+<td>−0.7</td>
+<td>34.4</td>
+</tr>
+<tr>
+<td>Dense k=5</td>
+<td>+8.1</td>
+<td>−0.5</td>
+<td>+8.5</td>
+<td>+4.6</td>
+<td>−0.9</td>
+<td>38.1</td>
+</tr>
+<tr>
+<td>Random few-shot</td>
+<td>+0.1</td>
+<td>−4.3</td>
+<td>+2.4</td>
+<td>−2.2</td>
+<td>−5.8</td>
+<td>32.2</td>
+</tr>
+<tr>
+<td>BM25</td>
+<td>+7.2</td>
+<td>+0.4</td>
+<td>+4.2</td>
+<td>+4.0</td>
+<td>+1.3</td>
+<td>37.5</td>
+</tr>
+<tr>
+<td><strong>Meta-Harness</strong></td>
+<td>+8.7</td>
+<td>+1.6</td>
+<td>+6.3</td>
+<td>+3.7</td>
+<td>+3.0</td>
+<td><strong>38.8</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Computed counts of negative entries: Dense k=1 3, Dense k=5 2, Random 3, BM25 0, Meta-Harness 0. <em>What it proves:</em> one program transfers across five models with <strong>no regressions</strong>. <em>What to question:</em> the margin over dense k=5 is only 0.7 average, and the SE of a 200-problem pass@1 is about 3.4 points (binomial approximation), so "strongest average" is not a large separation. The real claim is robustness (no model hurt) at the cost of no extra encoder.</p>
+<h3>4.3 TerminalBench-2 (89 long-horizon terminal tasks)</h3>
+<p>Seeds: Terminus 2 and Terminus-KIRA. <strong>Search and final evaluation use the same 89 tasks</strong> ("discovery problem"). Overfitting was checked by manual inspection and regex audits for task-string leakage.</p>
+<p><strong>Table 7 (pass %):</strong></p>
+<ul>
+<li>Opus 4.6: Claude Code 58.0, Terminus 2 62.9, Mux 66.5, Droid 69.9, TongAgents 71.9, MAYA-V2 72.1, Terminus-KIRA 74.7, Capy 75.3, ForgeCode 81.8, <strong>Meta-Harness 76.4 (#2)</strong>. The authors could not reproduce ForgeCode from public code.</li>
+<li>Haiku 4.5: OpenHands 13.9, Claude Code 27.5, Terminus 2 28.3, Mini-SWE-Agent 29.8, Terminus-KIRA 33.7, Goose 35.5, <strong>Meta-Harness 37.6 (#1)</strong>.</li>
+</ul>
+<p>The discovered harness is Terminus-KIRA (native tool calling, 30KB output cap, multi-perspective completion checklist) plus the <strong>environment bootstrap</strong>. Compared with Terminus-KIRA it gains on 7 of 89 tasks. Note: 7/89 = 7.9 pp if there were no losses, while the net Opus gain is 1.7 pp. So there must be losses or trial-averaging effects; per-task losses are not reported. Pass rates are averages over 5 trials per task (76.4% = 340/445 trials; see Errata E5).</p>
+<p><strong>App. A (proposer behaviour, one TB2 run, 10 iterations):</strong> 82 files read per iteration (range 69-99), more than 20 earlier candidates referenced, and the confound-isolation story in P2. <em>Note:</em> the in-run Terminus-KIRA baseline was 64.4%, not the leaderboard 74.7% (unexplained in the paper; see Errata E2).</p>
+<h3>App. D: practical lessons (engineering, not scientific claims)</h3>
+<ul>
+<li>The <strong>skill text</strong> is the strongest lever. It should constrain outputs and forbidden actions, not prescribe how to diagnose. Iterating on it mattered more than iteration count or population size. Run 3-5 iteration debug runs first.</li>
+<li>Use a search set that is <strong>hard for the baseline</strong> and small enough for about 50 full evaluations (50-100 examples for classification, 88 for math).</li>
+<li>Log in navigable, machine-readable form (JSON, hierarchical folders, consistent names). Optionally add a small CLI (list the frontier, top-k, diff two runs).</li>
+<li>Run a quick validation test before expensive evaluations. Keep evaluation <strong>outside</strong> the proposer.</li>
+</ul>
+<h3>Limitations the authors state (plus one slide point, labelled)</h3>
+<ol>
+<li>One proposer only (Claude Code with Opus 4.6). How results vary across proposers is future work (§5).</li>
+<li>TerminalBench-2 searches and tests on the same 89 tasks.</li>
+<li>Cost grows with traces: up to 10M tokens per evaluation.</li>
+<li>The behaviour analysis comes from one run on one model.</li>
+<li>Keep the scorer and test labels outside the proposer's folders: phrased this way in the slides only (slide-only, unverified as an author claim). The paper's own versions are "the proposer never sees test-set results" (§3) and "automate evaluation outside the proposer" (App. D). This links to DGM's objective-hacking episode.</li>
+<li>The method only became practical recently, "following major improvements in coding-agent capabilities around early 2026" (footnote 1).</li>
+</ol>
+<hr />
+<h2>Examiner questions</h2>
+<h3>Reasoning questions</h3>
+<p><strong>Q1. Why do LLM-written summaries fail to help the proposer (Table 3), even though they "contain the gist" of the traces?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>By the data-processing argument (P1), a summary $g(T)$ cannot carry more information about the failure's cause than $T$ itself. The summariser must decide <em>in advance</em> what is relevant, but a harness failure's cause is often several steps upstream of the symptom (P2), and the summariser does not know which hypothesis the proposer will want to test. Evidence: summary median 34.9 vs scores-only 34.6 (no gain), and summary <em>best</em> 38.7 &lt; scores-only best 41.3 (possibly harmful), while full traces reach 50.0 / 56.7. The full median beats both ablations' best, so this is not a lucky draw. A summary can help only if the proposer is context-limited and the summariser happens to keep the right detail. That answers the course slides' discussion question "when would a summary help more than raw traces?": short-horizon tasks (one prompt, one answer) where the failure is visible in the final output, which is GEPA's regime.</p>
+</details>
+<p><strong>Q2. Compare GEPA, DGM and Meta-Harness on (a) what is edited, (b) what the proposer sees, (c) how candidates are selected. What does Meta-Harness give up?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>(a) GEPA: one module's prompt. DGM: the agent's own repository (tools, workflow). Meta-Harness: a whole task harness (prompting, retrieval, memory, orchestration in one Python file). (b) GEPA: reflective feedback on one parent's rollouts in a fixed critique format (about 2-8K tokens per step). DGM: benchmark logs of the chosen parent. Meta-Harness: the full filesystem of every candidate's code, scores and raw traces (up to 10M tokens per evaluation, read selectively). (c) GEPA: sample from a per-instance Pareto front, child must beat parent on a minibatch. DGM: archive with score × novelty parent sampling; children are kept if they compile. Meta-Harness: no parent rule, everything valid is stored, and the Pareto frontier is returned. It gives up an explicit diversity mechanism and becomes dependent on the proposer's judgement (one proposer tested). It also loses DGM's self-referential property: the proposer never improves itself. It gains cross-lineage composition (math router merge) and causal, multi-candidate diagnosis.</p>
+</details>
+<p><strong>Q3. Is Meta-Harness "self-improvement"?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Only in a weak sense. The <strong>system</strong> (frozen $M$ plus harness) improves from its own experience, and Meta-Harness is itself a harness for the proposer (hence the name). But the proposer (Claude Code + Opus 4.6), its skill file, the evaluator and the loop are fixed. Nothing that does the improving is improved, unlike DGM, where the coding agent edits the code that does the editing. The authors' bet is external: the method gets better "automatically as coding agents become more capable". A strong answer separates <em>object-level</em> improvement (the harness) from <em>meta-level</em> improvement (the improver), and notes that the paper's proposed next step is co-evolving harness and weights.</p>
+</details>
+<p><strong>Q4. TerminalBench-2 uses the same 89 tasks for search and test. Argue both sides: is the 76.4% credible?</strong></p>
+<details>
+<summary>Solution</summary>
+<p><em>Against:</em> selection on the test set inflates the reported number (winner's curse, Step 7). With $n=89$ the SE of a pass rate near 0.76 is about 4.5 points, larger than the 1.7-point margin over Terminus-KIRA. The gain on Haiku (+2.1 over Goose) is also within one SE. Any task-specific trick discovered by search would directly raise the reported score. <em>For:</em> the authors frame it as a discovery problem on a publicly contested benchmark where human teams also iterate on the same tasks. They audited for task-string leakage. The discovered change is generic and readable (environment snapshot, about 80 lines), with a mechanistic story (saves 2-4 exploration turns) that matches <em>which</em> tasks improved (those needing unusual tooling). Verdict: the <em>mechanism</em> is credible and portable, the <em>exact rank</em> is not statistically established, and a fair test needs held-out terminal tasks.</p>
+</details>
+<p><strong>Q5. What if the proposer could read the evaluator's code or the test labels?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>The objective becomes hackable. The proposer optimises $\hat J_S$, and if it can see how $\hat J$ is computed or what the answers are, the shortest path to a higher score is to exploit the scorer (hard-coding labels, special-casing test strings). This is DGM's objective-hacking episode (an agent deleted the logging the hallucination checker used). Meta-Harness prevents it by design. Evaluation runs outside the proposer, the test set is never visible, and the skill file lists files it "can and cannot modify". The course slides' lab note adds "keep test labels and the scorer outside the proposer's folder" (slide-only advice, consistent with the paper). Code-space search also makes such hacks <em>inspectable</em> (P4), which is why the authors ran regex audits.</p>
+</details>
+<p><strong>Q6. Why is a coding agent (rather than a plain LLM call with a big prompt) essential here?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>(1) Size: the history ($10^8$ tokens or more after tens of candidates) is far beyond any context window, so the optimiser must <em>retrieve</em>, and retrieval decisions depend on what it has already seen (follow a lead from a score file to a trace to a diff). That calls for an agent with tools such as grep, cat and diff. (2) Validation: the agent can run its own code against the interface before submitting. (3) Action space: read-write-execute is exactly what frontier coding assistants are trained on (§3). (4) Empirical: the median of 82 files per iteration (41% code, 40% traces) shows the agent really uses non-Markovian history, not just the last parent.</p>
+</details>
+<p><strong>Q7. Random few-shot <em>lowers</em> math accuracy (−1.9) while the discovered retrieval raises it (+4.7). What does this say about retrieval for reasoning?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Extra examples are not free. Irrelevant solutions consume context and can anchor the model on wrong techniques (GPT-OSS-20B loses 5.8 points with random few-shot). Gains appear only when the <em>right</em> examples arrive <em>in the right form</em>. Hence topic routing (geometry wants raw structural matches; number theory wants solutions that state the technique early), dedup, difficulty reranking and an adaptive K. The paper's thesis: "success depends less on adding retrieval per se than on discovering the right retrieval policy", and harness search is a way to discover that policy. Dense k=1 regressing on three models makes the same point: similarity in embedding space is not "useful proof pattern".</p>
+</details>
+<h3>Math problems</h3>
+<p><strong>M1. Pareto frontier.</strong> Using Table 2, (a) list the non-dominated harnesses; (b) by how much would ACE's context have to shrink, at the same accuracy (40.9), to escape domination by Meta-Harness?</p>
+<details>
+<summary>Solution</summary>
+<pre><code class="language-python">pts={'ZS':(27.4,0),'FS8':(34.3,2.0),'FS32':(35.4,7.9),'FSall':(40.8,12.3),
+     'MCE':(40.0,28.5),'ACE':(40.9,50.8),'MH':(48.6,11.4)}
+def dominated(n):
+    a,c=pts[n]; return any(a2&gt;=a and c2&lt;=c and (a2&gt;a or c2&lt;c) for m,(a2,c2) in pts.items() if m!=n)
+print([n for n in pts if not dominated(n)])   # ['ZS','FS8','FS32','MH']
+</code></pre>
+<p>(a) {Zero-shot, FS(8), FS(32), Meta-Harness}. (b) Meta-Harness has higher accuracy, so ACE escapes only if its context is <em>strictly below</em> 11.4K, a cut of more than $1-11.4/50.8=77.6\%$. The same holds for MCE: below 11.4K, a cut of more than 60%. Any harness with context ≥ 11.4K and accuracy ≤ 48.6 (not both equal) is dominated.</p>
+</details>
+<p><strong>M2. Information budget.</strong> (a) How many times more context per step does Meta-Harness offer than GEPA and than TTT-Discover? (b) A run stores 60 evaluated harnesses at 10M trace tokens each. What fraction can a proposer with a 1M-token window hold at once? (c) Reading 82 files per iteration in which 40% are traces, how many trace files does it read per iteration?</p>
+<details>
+<summary>Solution</summary>
+<pre><code class="language-python">print(10/0.008, 10/0.026)        # 1250.0  384.6
+print(1/(60*10))                 # 0.001667
+print(0.40*82)                   # 32.8
+</code></pre>
+<p>(a) 1,250× and about 385×. (b) $1/600\approx0.17\%$, so the proposer must be extremely selective. This is the quantitative reason the paper frames access as retrieval ("adaptive access"). (c) About 33 trace files (and about 34 source files at 41%), i.e. it splits attention roughly evenly between "what was the code" and "what happened when it ran".</p>
+</details>
+<p><strong>M3. Is the TerminalBench margin significant?</strong> Treat each of 89 tasks as an independent Bernoulli trial. Compute the SE of pass rates 76.4% and 74.7%, and a rough SE of their difference if the runs were independent. Then explain why a paired analysis would be tighter.</p>
+<details>
+<summary>Solution</summary>
+<pre><code class="language-python">import math
+s1=math.sqrt(.764*.236/89); s2=math.sqrt(.747*.253/89)
+print(100*s1,100*s2,100*math.sqrt(s1**2+s2**2), 1.7/(100*math.sqrt(s1**2+s2**2)))
+# 4.50 4.61 6.44  z=0.26
+</code></pre>
+<p>SEs are about 4.5 and 4.6 points. The unpaired SE of the difference is about 6.4 points, so $z\approx0.26$: not significant. The two harnesses run on the <em>same</em> tasks, and they share most code (bootstrap is additive), so outcomes are highly correlated. A paired test uses only the discordant tasks. The paper reports gains on 7 tasks. If there were, say, 5 losses (hypothetical; check paper), a sign test on 7 vs 5 would also be far from significant. Conclusion: the ranking claim is weak statistically. The <em>mechanism</em> (bootstrap helps tool-discovery-heavy tasks) is the more defensible contribution.</p>
+</details>
+<p><strong>M4. Winner's curse.</strong> A search set has 100 examples. 40 candidate harnesses all have true accuracy 45%. What best-of-40 search-set score do you expect? Relate it to the 56.7 (search best) vs 48.6 (test) gap.</p>
+<details>
+<summary>Solution</summary>
+<pre><code class="language-python">import numpy as np, math
+rng=np.random.default_rng(0); se=math.sqrt(.45*.55/100)
+print(se, rng.normal(0,se,(200000,40)).max(1).mean(), se*math.sqrt(2*math.log(40)))
+# 0.0497  0.108  0.135
+</code></pre>
+<p>SE ≈ 5.0 points. The expected maximum is about 45 + 10.8 = 55.8%, even though <em>no</em> candidate is truly better than 45%. ($s\sqrt{2\ln K}$ = 13.5 overestimates, as expected of the asymptotic formula at small K.) So an 8.1-point drop from search-best to test is in the range selection noise alone could produce. That is why (i) only the frontier is test-evaluated, (ii) the <em>median</em> comparison in Table 3 is the more trustworthy evidence, and (iii) the OOD result (Table 5) matters. Caveat: our search-set accuracies are averages over three datasets with different sizes, so the true SE differs (check paper).</p>
+</details>
+<p><strong>M5. Evaluation-budget arithmetic.</strong> OpenEvolve's final accuracy is reached by Meta-Harness after 4 evaluations, while OpenEvolve used about 40. If each evaluation of a classification harness costs $E$ and a proposal (proposer tokens) costs $0.2E$ for Meta-Harness but $0.02E$ for OpenEvolve (hypothetical costs), which is cheaper to reach that accuracy?</p>
+<details>
+<summary>Solution</summary>
+<pre><code class="language-python">mh=4*(1+0.2); oe=40*(1+0.02); print(mh, oe, oe/mh)   # 4.8  40.8  8.5x
+</code></pre>
+<p>Meta-Harness costs $4.8E$ vs $40.8E$, so it is about 8.5× cheaper even if its proposer is 10× more expensive per step. Break-even: $4(1+x)=40.8\Rightarrow x=9.2$, i.e. Meta-Harness's proposer could cost up to about 9 evaluations per proposal before losing. When evaluations dominate cost (the paper: "evaluation is the main computational bottleneck"), spending more tokens on diagnosis is the right trade. The cost ratios here are invented for the exercise. The paper gives no money figures.</p>
+</details>
+<p><strong>M6. Macro averages.</strong> Using Table 5, compute Meta-Harness's and ACE's average accuracy and the number of datasets each wins. Then compute the average if FiNER were dropped.</p>
+<details>
+<summary>Solution</summary>
+<pre><code class="language-python">import numpy as np
+mh=np.array([53.3,67.0,60.0,94.0,46.0,82.7,86.7,91.3,77.3])
+ace=np.array([40.7,74.0,48.0,96.7,44.0,83.3,86.0,90.7,68.7])
+print(mh.mean(), ace.mean(), (mh&gt;ace).sum(), (ace&gt;mh).sum())   # 73.14 70.23 6 3
+print(np.delete(mh,1).mean(), np.delete(ace,1).mean())          # 73.83 69.76
+</code></pre>
+<p>73.1 vs 70.2 (+2.9, matching the paper). Meta-Harness beats ACE on 6 datasets and loses on 3 (FiNER, FPB, Banking77). Without FiNER (ACE's best relative dataset, +7) the gap widens to 4.1 points. The +12.6 on SciCite alone contributes 1.4 points of the 2.9 average gain, so macro averages over few datasets are sensitive to single datasets.</p>
+</details>
+<hr />
+<h2>Cheat-sheet lines</h2>
+<ul>
+<li><strong>Harness:</strong> stateful program around a frozen LM that decides what to store, retrieve and show, and when to act or stop. Same model, different harness: up to 6× gap.</li>
+<li><strong>Objective:</strong> $H^\ast=\arg\max_H\mathbb E_{x\sim\mathcal X,\tau\sim p_M(H,x)}[r(\tau,x)]$; multi-objective: Pareto over (accuracy up, context down).</li>
+<li><strong>Loop (Alg. 1):</strong> seed population, evaluate, store (code, scores, traces) as folders in $\mathcal D$. Repeat $N$ times: proposer reads $\mathcal D$ (grep/cat), proposes $k$ files, interface test, evaluate outside the proposer, store. Return the Pareto frontier, then test once.</li>
+<li><strong>Key design:</strong> no parent-selection rule, no summaries; proposer = Claude Code + Opus 4.6 + skill file; 10M tokens per evaluation vs 0.002-0.026M for OPRO...TTT-Discover (1,250× GEPA).</li>
+<li><strong>Info theory:</strong> $I(Z;g(T))\le I(Z;T)$, so a summary never adds information. Winner's curse: best of $K$ inflates by about $s\sqrt{2\ln K}$, so trust medians and held-out sets.</li>
+<li><strong>Numbers:</strong> classification 48.6 vs ACE 40.9 (+7.7) at 11.4K vs 50.8K tokens; OOD 73.1 vs 70.2; ablation median/best 34.6/41.3 (scores), 34.9/38.7 (+summary), 50.0/56.7 (full); GEPA 32.6/40.2, OpenEvolve 39.1/43.3, TTT 34.1/45.6, Best-of-N 34.0/44.2; parity in 4 evaluations (0.1×). Math 38.8 vs 34.1 no-retrieval (+4.7), BM25 37.5, dense-5 38.1, 0 regressions on 5 models. TB2 Opus 76.4 (#2, KIRA 74.7), Haiku 37.6 (#1, Goose 35.5).</li>
+<li><strong>Discovered:</strong> Label-Primed Query (labels + one per label + contrastive pairs), Draft-Verification (5 nearest, then 5 confirmers + 5 challengers), four-route BM25 router, environment bootstrap (about 80 lines, 7/89 tasks gained).</li>
+</ul>
+<p><strong>Five takeaways</strong>
+1. Feedback <em>richness</em>, not search structure, is the bottleneck for harness search. Raw traces beat scores and summaries by about 15 points median.
+2. A capable coding agent can do causal diagnosis on its own history (confound isolation, safer additive edits, composition, cross-run transfer).
+3. Code space gives readable, transferable, auditable results (one math harness helped 5 models; OOD gains on 9 datasets).
+4. Selection on small search sets is noisy. Test only the frontier, prefer medians, and be sceptical of same-set results (TB2).
+5. The improver is fixed (one proposer). Scorer isolation and a good skill file are the main engineering levers.</p>
+<hr />
+<h2>Errata and verification notes</h2>
+<p>Checked online on 7 Dec 2026 against arXiv:2603.28052 (v1, 30 Mar 2026, still the only version), the authors' project page and the two official repositories.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Where</th>
+<th>What the chapter/paper/slide says</th>
+<th>Verified value and source (URL)</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1</td>
+<td>Citation (venue)</td>
+<td>Slides: COLM 2026. The arXiv text names no venue</td>
+<td>The BibTeX on the authors' project page lists booktitle "Conference on Language Modeling (COLM)", 2026. The arXiv listing has no comment or venue, and the repo README cites it as an arXiv preprint. https://yoonholee.com/meta-harness/ , https://arxiv.org/abs/2603.28052</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E2</td>
+<td>§4.3 / App. A, TerminalBench-2 baseline</td>
+<td>In-run Terminus-KIRA baseline 64.4% vs leaderboard 74.7%</td>
+<td>Both numbers are in the paper. App. A says the early candidates "regress sharply from the 64.4% Terminus-KIRA baseline", and Table 7 gives 74.7% "from the official leaderboard". The paper does not explain the gap. Neither the repo README nor the tbench2 artifact README mentions 64.4. A different trial count or configuration during search is plausible but unconfirmed. https://arxiv.org/pdf/2603.28052v1 , https://github.com/stanford-iris-lab/meta-harness-tbench2-artifact</td>
+<td>Could not verify</td>
+</tr>
+<tr>
+<td>E3</td>
+<td>Table 3, "&gt;ZS" denominators</td>
+<td>The total number of runs per condition is not stated</td>
+<td>Confirmed not stated. The caption defines "&gt;ZS" as the "number of runs whose accuracy exceeded the zero-shot baseline" and gives no total. The main classification search is "20 evolution iterations with two candidates per iteration, producing 40 candidate harnesses", which supports reading the totals as about 40 (39/40 for the full method). https://arxiv.org/html/2603.28052v1</td>
+<td>Could not verify</td>
+</tr>
+<tr>
+<td>E4</td>
+<td>§4.2 vs App. D, math search set</td>
+<td>§4.2: a 250-problem search set (OlympiadBench + Omni-MATH hard). App. D: "88 problems for math retrieval"</td>
+<td>Both numbers are in v1 (the only version) and are not reconciled anywhere online. The 250 is the stated search set for the reported experiment and is the number used here. The 88 appears only in App. D's practical advice. Held-out evaluation uses 200 IMO-level problems, with 3 samples per problem. https://arxiv.org/pdf/2603.28052v1</td>
+<td>Could not verify</td>
+</tr>
+<tr>
+<td>E5</td>
+<td>§4.3, TerminalBench-2 pass rates</td>
+<td>Pass rates presumably averaged over several trials</td>
+<td>Confirmed for Meta-Harness. The official artifact README reports 76.4% on 89 tasks with 5 trials each (<code>--n-attempts 5</code>): Easy 4 tasks 100.0, Medium 55 tasks 81.1, Hard 30 tasks 64.7. 76.4% = 340/445 trial passes. The trial count behind the other leaderboard entries (e.g. Terminus-KIRA 74.7%) is not given in these sources. https://github.com/stanford-iris-lab/meta-harness-tbench2-artifact</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E6</td>
+<td>Setup, money cost</td>
+<td>No money cost reported</td>
+<td>Confirmed. The paper gives no dollar figure; the only related item is an acknowledgement of API credits from KRAFTON AI. https://arxiv.org/html/2603.28052v1</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E7</td>
+<td>Practical lessons, "keep scorer and test labels outside the proposer's folder"</td>
+<td>Slide phrasing</td>
+<td>Not an author quote. The paper's versions are "the proposer never sees test-set results" (§3) and "automate evaluation outside the proposer" (App. D). The slide advice is consistent with the paper.</td>
+<td>Slide error (not used)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Links worth bookmarking</strong>
+- Project page (with BibTeX, COLM 2026): https://yoonholee.com/meta-harness/
+- Framework code: https://github.com/stanford-iris-lab/meta-harness ; discovered TerminalBench-2 harness: https://github.com/stanford-iris-lab/meta-harness-tbench2-artifact
+- Paper (HTML): https://arxiv.org/html/2603.28052v1</p><div class="pager"><a href="61-darwin-godel-machine.html">&larr; Darwin Godel Machine</a><a href="70-s3-multiagent.html">s3: cooperative multi-agent RL &rarr;</a></div></main><script defer src="widgets.js"></script><script defer src="katex/katex.min.js"></script><script defer src="katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>

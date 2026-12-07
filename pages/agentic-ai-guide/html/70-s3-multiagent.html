@@ -1,0 +1,839 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>s³: Simple Scaling of Swarms via Cooperative Multi-agent RL</title><link rel=stylesheet href="katex/katex.min.css"><style>body{margin:0;font:16px/1.65 Georgia,serif;color:#1d1d1f;display:flex}nav{width:290px;min-width:290px;height:100vh;position:sticky;top:0;overflow:auto;background:#f4f5f8;padding:16px;box-sizing:border-box;font:14px/1.4 system-ui}nav a{display:block;padding:6px 8px;color:#333;text-decoration:none;border-radius:6px}nav a:hover{background:#e2e6ef}main{max-width:860px;padding:24px 40px 80px}h1{border-bottom:3px solid #3b5bdb;padding-bottom:6px}h2{margin-top:2em;color:#3b5bdb}h3{color:#364fc7}code{background:#eef;padding:1px 4px;border-radius:3px}pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px}table{border-collapse:collapse}td,th{border:1px solid #ccd;padding:4px 10px}blockquote{border-left:4px solid #3b5bdb;background:#eef2ff;margin:1em 0;padding:4px 16px}details{background:#fff8e1;border:1px solid #f0d58a;border-radius:6px;padding:6px 14px;margin:10px 0}summary{cursor:pointer;font-weight:600}svg{max-width:100%;height:auto;display:block;margin:12px auto}.katex-display{overflow-x:auto;overflow-y:hidden}div.refs{background:#eef7ee;border:1px solid #b5dbb5;border-radius:8px;padding:8px 14px;font:14px/1.5 system-ui;margin:10px 0 18px}nav .grp{font:700 11px system-ui;letter-spacing:.06em;color:#3b5bdb;margin:14px 8px 2px;text-transform:uppercase}nav a .n{display:inline-block;min-width:22px;color:#889;font-size:12px}nav a.cur{background:#3b5bdb;color:#fff}nav a.cur .n{color:#cfd8ff}nav a.home{font-weight:600}.crumb{font:13px system-ui;color:#667;margin-bottom:6px}.pager{display:flex;justify-content:space-between;gap:12px;font:14px system-ui;margin:14px 0}.pager a{color:#3b5bdb;text-decoration:none;border:1px solid #cdd5f5;border-radius:6px;padding:6px 10px}.toc h2{margin-top:1.4em}.toc li{margin:4px 0}section.warmup{background:#fffbea;border:2px solid #f2c94c;border-radius:10px;padding:6px 20px 14px;margin:14px 0}section.warmup h3{color:#8a6100;margin-top:.4em}.wtag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#8a6100;margin:10px 0 0}.deeptag{font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#3b5bdb;border-top:3px solid #3b5bdb;padding-top:6px;margin:26px 0 4px}@media print{nav{display:none}}</style><body><nav><a class=home href=index.html><b>CS G569 Guide</b> &middot; contents</a><div class="grp">START HERE: how to use this guide</div><a href="00-roadmap.html"><span class="n">1</span>Roadmap: the story and the study loop</a><a href="02-study-references.html"><span class="n">2</span>Educative sections to read first</a><div class="grp">STAGE 0: Math you need</div><a href="01-math-prereqs.html"><span class="n">3</span>Math toolkit (softmax, KL, policy gradient, SVD, Adam)</a><div class="grp">STAGE 1: Build, shrink, adapt, decode a model</div><a href="03-atlas-foundations.html"><span class="n">4</span>Walkthrough of the 6 papers (read first)</a><a href="10-transformer.html"><span class="n">5</span>Transformer</a><a href="11-bert.html"><span class="n">6</span>BERT and Jev-like decision models</a><a href="12-lora-peft.html"><span class="n">7</span>LoRA / PEFT</a><a href="13-quantization.html"><span class="n">8</span>Quantization</a><a href="14-minillm-distillation.html"><span class="n">9</span>MiniLLM distillation</a><a href="15-decoding-sampling.html"><span class="n">10</span>Decoding and nucleus sampling</a><div class="grp">STAGE 2: Measure it (Indic evaluation)</div><a href="04-atlas-evals-and-rl.html"><span class="n">11</span>Walkthrough of Stage 2-3 readings (read first)</a><a href="20-indicxtreme.html"><span class="n">12</span>IndicXTREME</a><a href="21-indicgenbench.html"><span class="n">13</span>IndicGenBench</a><div class="grp">STAGE 3: Improve it with reward (RL for LLMs)</div><a href="30-rl-rlhf-rlvr-grpo.html"><span class="n">14</span>RL, RLHF, RLVR, GRPO (Ch.6 notebook)</a><a href="31-deepseekmath.html"><span class="n">15</span>DeepSeekMath</a><a href="32-deepseek-r1.html"><span class="n">16</span>DeepSeek-R1</a><div class="grp">STAGE 4: Make it act (agentic RL)</div><a href="05-atlas-agentic-rl-environments.html"><span class="n">17</span>Walkthrough of Stage 4-5 readings (read first)</a><a href="40-agentic-rl.html"><span class="n">18</span>Agentic RL: Wolfe blog + Kimi-Researcher</a><div class="grp">STAGE 5: Give it worlds to learn in (RL environments)</div><a href="50-reasoning-gym.html"><span class="n">19</span>Reasoning Gym</a><a href="51-swe-gym.html"><span class="n">20</span>SWE-Gym</a><a href="52-multiturn-tooluse-art-e.html"><span class="n">21</span>Multi-turn tool use + ART-E</a><a href="53-agent-world-model.html"><span class="n">22</span>Agent World Model</a><a href="54-infiniteweb.html"><span class="n">23</span>InfiniteWeb</a><div class="grp">STAGE 6: Let it improve itself</div><a href="06-atlas-self-improvement-multiagent.html"><span class="n">24</span>Walkthrough of Stage 6-7 readings (read first)</a><a href="60-gepa.html"><span class="n">25</span>GEPA</a><a href="61-darwin-godel-machine.html"><span class="n">26</span>Darwin Godel Machine</a><a href="62-meta-harness.html"><span class="n">27</span>Meta-Harness</a><div class="grp">STAGE 7: Many agents together</div><a class="cur" href="70-s3-multiagent.html"><span class="n">28</span>s3: cooperative multi-agent RL</a><div class="grp">FINAL: exam drill</div><a href="98-cross-paper.html"><span class="n">29</span>Cross-paper comparisons</a><a href="97-slide-errata.html"><span class="n">30</span>Errata: slide mistakes and paper typos</a><a href="99-cheatsheet.html"><span class="n">31</span>Cheat sheet (1 page, 2 sides)</a></nav><main><div class="pager"><a href="62-meta-harness.html">&larr; Meta-Harness</a><a href="98-cross-paper.html">Cross-paper comparisons &rarr;</a></div><div class="crumb">STAGE 7: Many agents together &middot; step 28 of 31</div><h1>s³: Simple Scaling of Swarms via Cooperative Multi-agent RL</h1><div class="refs"><b>Read alongside:</b> <a href="https://arxiv.org/abs/2611.08615">Paper (arXiv)</a> &middot; <a href="../../papers/17_s3_Swarms_Cooperative_MARL.pdf">PDF copy</a> &middot; <a href="https://kudhru.github.io/m26-agentic-ai-cm/multi-agent-systems/s3-slides.pdf">Class slides</a> &middot; <a href="06-atlas-self-improvement-multiagent.html">Plain-language walkthrough (Paper Atlas)</a> &middot; <a href="02-study-references.html">Educative sections</a></div><section class="warmup"><div class="wtag">100-level warm-up: read this first</div><h3>100-level warm-up: training a team of identical models to organise themselves</h3>
+<p><strong>The problem in one story.</strong> Four identical interns sit in four separate rooms. Each holds one secret number, and the task is to hand in all four numbers sorted. Nobody can finish alone, so everyone must tell the others their number and collect the others' numbers. Nobody is the boss and nobody assigns roles. Now decide the bonus. If each intern is paid only for their own correct answer, telling you my number helps only you, so each intern waits for others to talk first, and nobody talks. If the whole group is paid when anyone gets it right, talking pays off for everyone. The paper trains small models in exactly this way, and the group bonus works.</p>
+<p><strong>Words you need first.</strong>
+- <strong>swarm</strong> = $N$ copies of the same model working at once on their own copies of a task, able to message each other.
+- <strong>team reward</strong> = one score shared by the whole team (here: success if any member is correct, with a small cost on tokens).
+- <strong>individual reward</strong> = each agent is scored only on its own answer.
+- <strong>GRPO</strong> = a method that samples a group of attempts at one problem and rewards each by how it compares with the group average.
+- <strong>advantage</strong> = how much better than the group average an attempt was (positive means push up, negative means push down).
+- <strong>best-of-N</strong> = run $N$ independent attempts and count success if any works (the fair baseline).
+- <strong>public-goods dilemma</strong> = an action helps others but costs me, so each person prefers not to do it.
+- <strong>credit assignment</strong> = deciding which agent's actions deserve credit for the outcome.</p>
+<p><strong>The idea in 6 small steps.</strong>
+1. <em>Give every agent two tools: send a message and read messages.</em> No leader, no roles, no turn order. Why: any organisation must be learned, not designed by hand.
+2. <em>Score the whole team.</em> $R=S\times\big(1-0.25\times\text{fraction of token allowance used}\big)$, where $S=1$ if any member is correct and 0 otherwise. Why: any success beats any failure, and cheaper success beats expensive success. The cost is charged only on success so that quitting early never looks attractive. Example: using 3% of the allowance gives $R=0.9925$, and using 50% gives $0.875$.
+3. <em>Run 8 independent team attempts at the same problem.</em> Why: teams on the same problem form a fair comparison group.
+4. <em>Turn rewards into advantages.</em> $A=(R-\text{mean})/\text{std}$ across the 8 teams. Example: 1 team of 8 succeeds with rewards 1 and 0. Then $A=+2.65$ for the winner and $-0.38$ for each of the other 7. Why: a rare success gets a big push.
+5. <em>Give that team advantage to every token that every member of that team generated.</em> Why: there is no per-agent credit estimate. Comparing whole teams on the same problem is the baseline. Received messages are not trained on, because they were already counted when their sender produced them.
+6. <em>Repeat for 200 updates, training with teams of 4.</em> Then test teams of other sizes with no retraining.</p>
+<p>What the paper reports. On information aggregation at $N=4$, the team reward reaches 93.2% success, against 34.9% for online fine-tuning on successful teams and 12.5% for individual reward. The learned habit is simple: about 80% of teams end with each agent sending one broadcast before reading. On the maze exploration task, the team reaches 89.6% against 80.2% for solo-trained best-of-4. That 9.4 point gap is not significant after correction. At $N=6$ the gap is 7.3 points and is significant. Individual reward does fine on exploration (90.6%), because a teammate's report helps me directly. The chapter lists the limits: two synthetic tasks, small models, and one training run per condition.</p>
+<p>Why the baseline matters. If one solo agent succeeds with chance $p$, then $N$ independent agents succeed with $1-(1-p)^N$. Using $p=0.333$ (implied by the solo policy's 80.2% at $N=4$), 4 agents get about 0.80 with no talking at all.</p>
+<p><strong>Picture it.</strong></p>
+<p><svg viewBox="0 0 760 230" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="14">
+  <defs><marker id="w70a" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="#333"/></marker></defs>
+  <rect x="10" y="20" width="110" height="50" rx="8" fill="#e7ecff" stroke="#3b5bdb"/><text x="65" y="50" text-anchor="middle">agent 1</text>
+  <rect x="140" y="20" width="110" height="50" rx="8" fill="#e7ecff" stroke="#3b5bdb"/><text x="195" y="50" text-anchor="middle">agent 2</text>
+  <rect x="270" y="20" width="110" height="50" rx="8" fill="#e7ecff" stroke="#3b5bdb"/><text x="325" y="50" text-anchor="middle">agent 3</text>
+  <rect x="400" y="20" width="110" height="50" rx="8" fill="#e7ecff" stroke="#3b5bdb"/><text x="455" y="50" text-anchor="middle">agent 4</text>
+  <rect x="10" y="110" width="500" height="50" rx="8" fill="#fff9db" stroke="#e8890c"/>
+  <text x="260" y="141" text-anchor="middle">shared message board (send, read)</text>
+  <line x1="65" y1="70" x2="65" y2="108" stroke="#333" marker-end="url(#w70a)"/>
+  <line x1="325" y1="108" x2="325" y2="72" stroke="#333" marker-end="url(#w70a)"/>
+  <rect x="550" y="20" width="200" height="140" rx="8" fill="#e6f7ea" stroke="#2b8a3e"/>
+  <text x="650" y="50" text-anchor="middle">ONE team reward</text>
+  <text x="650" y="75" text-anchor="middle">compared with 7 other</text>
+  <text x="650" y="98" text-anchor="middle">teams on the same</text>
+  <text x="650" y="121" text-anchor="middle">problem, same advantage</text>
+  <text x="650" y="144" text-anchor="middle">for every member</text>
+  <line x1="510" y1="90" x2="548" y2="90" stroke="#333" marker-end="url(#w70a)"/>
+  <text x="380" y="205" text-anchor="middle">Nobody is the boss. The shared score teaches everyone to share.</text>
+</svg></p>
+<p><strong>Try it yourself.</strong></p>
+<div class="widget" data-w="grpo-adv"></div>
+
+<p>What to try: set one team's reward high and the rest to 0, and see how large its advantage becomes. Then make all rewards equal and see every advantage collapse to zero.</p>
+<div class="widget" data-w="team-credit"></div>
+
+<p>What to try: raise the team size and watch one agent's share of the credit shrink. This is why training happens at 4 and why bigger teams are harder.</p>
+<p><strong>Check yourself.</strong></p>
+<ol>
+<li>Why is individual reward a bad fit for the number-sharing task?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>Sending my number helps only the others, so waiting and reading first is better for me. Everyone waits, so nobody sends. This is the public-goods dilemma, and the paper saw success of 12.5% with individual reward.</p>
+</details>
+<ol start="2">
+<li>What if token cost were charged on failures too?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>A team likely to fail would get the best reward by stopping at once, so the policy would learn to give up early on hard problems. Charging only on success removes that incentive.</p>
+</details>
+<ol start="3">
+<li>Four teams get rewards 1, 0, 0, 0. What is the advantage of the winner?</li>
+</ol>
+<details>
+<summary>Answer</summary>
+<p>The mean is 0.25 and the standard deviation is $\sqrt{0.25\times0.75}\approx0.433$. So $A=(1-0.25)/0.433\approx+1.73$ (the others get about $-0.58$).</p>
+</details>
+<p><strong>Where to go next.</strong> In the deep chapter, read "Intuition first" (the intern story and why the baseline is the whole story), then "The math, step by step" sections 2 and 3 (team reward and team advantage, with the 8-team worked example). Section 7 covers credit assignment and section 6 explains why the two tasks scale in opposite directions. Finish with "What the paper actually did" for the three-way comparison and the stated limitations.</p></section><div class="deeptag">Deep chapter starts here: the full math and the paper details</div>
+<blockquote>
+<p><strong>One-line idea.</strong> Run $N$ copies of one small LM at the same time, each on its own copy of a task, with only two extra tools (<code>message</code>, <code>read_messages</code>), no leader, no roles and no turn order. Train the shared policy with GRPO in which <strong>the unit being compared is a whole team</strong>: one shared team reward (success of the best member, minus a small token cost charged only on success), normalised across 8 independent team attempts at the same problem, and copied to every token every member generated. Organisation (who shares what, when) emerges, and it beats compute-matched best-of-N.</p>
+<p><strong>Citation.</strong> Kunal Jha, Gonçalo Faria, Shuyue Stella Li, Scott Geng, Faeze Brahman, Noah A. Smith, Yulia Tsvetkov, Max Kleiman-Weiner, Natasha Jaques (University of Washington, Allen Institute for AI). <em>s3: Simple Scaling of Swarms via Cooperative Multi-agent RL.</em> arXiv:2611.08615 (v2, 2 Dec 2026), cs.MA.</p>
+<p><strong>Source rule.</strong> Every number here is from the arXiv text (main paper and appendices). The class slides were checked against it: their numbers (93/35/13%, 19 points, more than 25x at 8 agents, 4 s3 about 6 solo, 80% one-broadcast) all match the paper. The slides' RQ4 cell "Communication: essential" for aggregation was never tested as an ablation; the paper says no no-communication baseline exists because no agent can succeed alone.</p>
+<p><strong>Where it sits.</strong> The self-improvement readings (GEPA, DGM, Meta-Harness) all improve <strong>one</strong> agent by editing text or code <em>outside</em> frozen weights, and multi-agent systems in practice (orchestrators, debate, role-play) also fix the team's organisation by hand. Two questions are left open: can a <em>team</em> organise itself, and can that skill live in the <em>weights</em>? s³ answers both with cooperative multi-agent RL, built directly on the GRPO chapter's group-relative advantage. It also sets the bar any multi-agent claim must clear: beat <strong>best-of-N</strong> at matched training and token budgets. What it unlocks: "learned organisation" as a scaling axis at inference (train with 4, deploy with 6-12), and open problems in tracking teammates' knowledge and verifying reports.</p>
+</blockquote>
+<hr />
+<h2>Intuition first</h2>
+<h3>The story</h3>
+<p>Imagine four identical interns given the same puzzle in four separate rooms. Each has a walkie-talkie (they can broadcast or call one colleague) and a fixed amount of "talk-and-think" time. Nobody is put in charge. Management pays <strong>the whole group</strong> the same bonus if <em>anyone</em> hands in the right answer, slightly less if the group used a lot of time.</p>
+<ul>
+<li><strong>Puzzle 1 (information aggregation).</strong> Each intern holds one secret number. The answer is all four numbers sorted. Nobody can win alone. Every intern must <em>give</em> their number and <em>collect</em> the others.</li>
+<li><strong>Puzzle 2 (decentralized exploration).</strong> Each intern explores their own copy of the same maze (391 rooms, one exit). Anyone can win alone, but the maze is too big for one intern's time budget. If they split the branches and report dead ends, they waste less effort.</li>
+</ul>
+<p>Now pay them differently: each intern is paid only if <em>their own</em> answer is right. In Puzzle 2 that is fine, because hearing "branch A is empty" helps <em>me</em> find the exit. In Puzzle 1 it is a disaster. Telling you my number helps only <em>you</em>. Each intern does better by waiting for the others to talk first, so nobody talks. This is the <strong>public-goods dilemma</strong>, and the paper observes it directly: under individual reward the share of agents that read before sending rises to 48%, and success at $N=4$ is 12.5% vs 93.2% with the team reward.</p>
+<p>Training does the rest. Early on, about half of the teams contain an agent that never sends its number. By the end, about 80% of teams use one broadcast per agent, sent before reading. No one designed that protocol; RL found it because teams that did it got higher reward than other teams on the same problem.</p>
+<h3>Why the baseline is the whole story</h3>
+<p>Running more agents helps even if they never talk. If one agent solves a maze with probability $p$, then $N$ independent agents solve it with probability $1-(1-p)^N$. With the solo policy's implied $p\approx0.333$ (derived below from Table 7), four independent agents already reach 80%. So "our 4-agent team solves 89.6%" means nothing unless compared to <strong>4 independent solo-trained agents with the same per-agent token allowance and the same number of training trajectories</strong>. s³'s honest claim is +9.4 points at $N=4$ (significant before Bonferroni correction only) and +7.3 points at $N=6$ (significant after). For aggregation, where independent agents are useless, the gap is huge.</p>
+<hr />
+<h2>Visual map</h2>
+<h3>Diagram 1: one s³ swarm episode (§3.1, App. F)</h3>
+<p><svg viewBox="0 0 860 420" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="13">
+<defs><marker id="s1" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#444"/></marker></defs>
+<text x="430" y="22" text-anchor="middle" font-weight="bold">N copies of one policy pi_theta, asynchronous, no leader, no roles</text>
+<rect x="20" y="40" width="190" height="150" rx="10" fill="#e7ecff" stroke="#3b5bdb"/>
+<text x="115" y="62" text-anchor="middle" font-weight="bold">agent_17</text>
+<text x="115" y="84" text-anchor="middle">private history h_i</text>
+<text x="115" y="104" text-anchor="middle">own task copy + tools</text>
+<text x="115" y="124" text-anchor="middle">allowance L = 8,192</text>
+<text x="115" y="144" text-anchor="middle">private number / maze</text>
+<text x="115" y="170" text-anchor="middle" fill="#555">reasoning never shared</text>
+<rect x="230" y="40" width="190" height="150" rx="10" fill="#e7ecff" stroke="#3b5bdb"/>
+<text x="325" y="62" text-anchor="middle" font-weight="bold">agent_3</text>
+<text x="325" y="84" text-anchor="middle">private history</text>
+<text x="325" y="104" text-anchor="middle">own task copy</text>
+<rect x="440" y="40" width="190" height="150" rx="10" fill="#e7ecff" stroke="#3b5bdb"/>
+<text x="535" y="62" text-anchor="middle" font-weight="bold">agent_42</text>
+<text x="535" y="84" text-anchor="middle">may be idle: wakes</text>
+<text x="535" y="104" text-anchor="middle">on new message</text>
+<rect x="650" y="40" width="190" height="150" rx="10" fill="#e7ecff" stroke="#3b5bdb"/>
+<text x="745" y="62" text-anchor="middle" font-weight="bold">agent_9</text>
+<text x="745" y="84" text-anchor="middle">generation chunked</text>
+<text x="745" y="104" text-anchor="middle">in 1,024-token requests</text>
+<rect x="160" y="260" width="540" height="70" rx="10" fill="#fff9db" stroke="#e8890c"/>
+<text x="430" y="284" text-anchor="middle" font-weight="bold">Message board (one per team attempt)</text>
+<text x="430" y="306" text-anchor="middle">message(to = name or all, text) / read_messages() returns up to 16 unread</text>
+<line x1="115" y1="190" x2="250" y2="258" stroke="#2b8a3e" stroke-width="1.8" marker-end="url(#s1)"/>
+<text x="140" y="235" font-size="12" fill="#2b8a3e">broadcast</text>
+<line x1="600" y1="258" x2="745" y2="192" stroke="#c92a2a" stroke-width="1.8" marker-end="url(#s1)"/>
+<text x="690" y="240" font-size="12" fill="#c92a2a">notification:</text>
+<text x="690" y="255" font-size="12" fill="#c92a2a">unread counts only</text>
+<line x1="325" y1="258" x2="325" y2="192" stroke="#444" stroke-width="1.5" marker-end="url(#s1)"/>
+<text x="332" y="232" font-size="12">read</text>
+<line x1="500" y1="258" x2="535" y2="192" stroke="#444" stroke-width="1.5" marker-end="url(#s1)"/>
+<text x="520" y="232" font-size="12">wake</text>
+<rect x="20" y="350" width="820" height="56" rx="10" fill="#e6f7ea" stroke="#2b8a3e"/>
+<text x="430" y="372" text-anchor="middle" font-weight="bold">Team reward R = S (1 - 0.25 min(1, sum_i |tau_i| / NL)),  S = 1 if ANY agent is correct</text>
+<text x="430" y="394" text-anchor="middle">names sampled from agent_1..agent_64 and shuffled per episode: no name-based conventions</text>
+</svg></p>
+<h3>Diagram 2: team-relative advantage, GRPO with the team as the unit (§3.3, Alg. 1)</h3>
+<p><svg viewBox="0 0 860 330" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="13">
+<defs><marker id="s2" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#444"/></marker></defs>
+<rect x="20" y="130" width="120" height="60" rx="8" fill="#f1f3f5" stroke="#495057"/>
+<text x="80" y="155" text-anchor="middle" font-weight="bold">problem x</text>
+<text x="80" y="175" text-anchor="middle">G = 8 attempts</text>
+<rect x="190" y="30" width="170" height="40" rx="6" fill="#e7ecff" stroke="#3b5bdb"/><text x="275" y="55" text-anchor="middle">team 1 (4 agents)</text>
+<rect x="190" y="80" width="170" height="40" rx="6" fill="#e7ecff" stroke="#3b5bdb"/><text x="275" y="105" text-anchor="middle">team 2</text>
+<text x="275" y="150" text-anchor="middle">...</text>
+<rect x="190" y="230" width="170" height="40" rx="6" fill="#e7ecff" stroke="#3b5bdb"/><text x="275" y="255" text-anchor="middle">team 8</text>
+<line x1="140" y1="150" x2="188" y2="52" stroke="#444" marker-end="url(#s2)"/>
+<line x1="140" y1="155" x2="188" y2="100" stroke="#444" marker-end="url(#s2)"/>
+<line x1="140" y1="170" x2="188" y2="248" stroke="#444" marker-end="url(#s2)"/>
+<rect x="400" y="30" width="120" height="240" rx="8" fill="#fff9db" stroke="#e8890c"/>
+<text x="460" y="55" text-anchor="middle" font-weight="bold">R_g (Eq. 1)</text>
+<text x="460" y="85" text-anchor="middle">0.95</text><text x="460" y="108" text-anchor="middle">0.90</text>
+<text x="460" y="150" text-anchor="middle">...</text><text x="460" y="252" text-anchor="middle">0.00</text>
+<line x1="360" y1="50" x2="398" y2="80" stroke="#444" marker-end="url(#s2)"/>
+<rect x="560" y="30" width="130" height="240" rx="8" fill="#ffe3e3" stroke="#c92a2a"/>
+<text x="625" y="55" text-anchor="middle" font-weight="bold">A_g (Eq. 2)</text>
+<text x="625" y="80" text-anchor="middle">(R_g - mean)</text>
+<text x="625" y="98" text-anchor="middle">/ (std + eps)</text>
+<text x="625" y="130" text-anchor="middle">+1.02, +0.90,</text>
+<text x="625" y="150" text-anchor="middle">..., -1.28</text>
+<line x1="520" y1="150" x2="558" y2="150" stroke="#444" marker-end="url(#s2)"/>
+<rect x="720" y="30" width="125" height="240" rx="8" fill="#e6f7ea" stroke="#2b8a3e"/>
+<text x="782" y="55" text-anchor="middle" font-weight="bold">every token</text>
+<text x="782" y="75" text-anchor="middle">every member</text>
+<text x="782" y="95" text-anchor="middle">of team g gets A_g</text>
+<text x="782" y="130" text-anchor="middle">trained: own</text>
+<text x="782" y="148" text-anchor="middle">reasoning, tool calls,</text>
+<text x="782" y="166" text-anchor="middle">messages sent</text>
+<text x="782" y="200" text-anchor="middle" fill="#c92a2a">masked: prompts,</text>
+<text x="782" y="218" text-anchor="middle" fill="#c92a2a">tool results, msgs</text>
+<text x="782" y="236" text-anchor="middle" fill="#c92a2a">received</text>
+<line x1="690" y1="150" x2="718" y2="150" stroke="#444" marker-end="url(#s2)"/>
+<text x="430" y="310" text-anchor="middle">No per-agent credit estimate: comparing whole teams on the same problem IS the baseline</text>
+</svg></p>
+<h3>Diagram 3: two tasks scale in opposite directions (Eq. 4-5)</h3>
+<p>Curves computed in code. Rising curve: best-of-N search $1-(1-p)^N$ with $p=0.333$ (the per-agent rate implied by the solo policy's 80.2% at $N=4$). Falling curve: probability that a <em>designated</em> recipient gets all $N-1$ transfers, $q^{N-1}$ with $q=0.9$.</p>
+<p><svg viewBox="0 0 620 320" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="13">
+<line x1="60" y1="250" x2="470" y2="250" stroke="#333"/>
+<line x1="60" y1="30" x2="60" y2="250" stroke="#333"/>
+<text x="265" y="285" text-anchor="middle">team size N</text>
+<text x="60" y="267" text-anchor="middle" font-size="12">1</text><text x="140" y="267" text-anchor="middle" font-size="12">4</text><text x="246.7" y="267" text-anchor="middle" font-size="12">8</text><text x="353.3" y="267" text-anchor="middle" font-size="12">12</text><text x="460" y="267" text-anchor="middle" font-size="12">16</text>
+<text x="52" y="254" text-anchor="end" font-size="12">0</text><text x="52" y="145" text-anchor="end" font-size="12">0.5</text><text x="52" y="34" text-anchor="end" font-size="12">1</text>
+<polyline points="60,176.7 86.7,127.9 140,73.5 193.3,49.4 246.7,38.6 353.3,31.7 460,30.3" fill="none" stroke="#2b8a3e" stroke-width="2.2"/>
+<polyline points="60,30 86.7,52 140,89.6 193.3,120.1 246.7,144.8 353.3,181 460,204.7" fill="none" stroke="#c92a2a" stroke-width="2.2"/>
+<text x="480" y="40" font-size="12" fill="#2b8a3e">exploration:</text>
+<text x="480" y="56" font-size="12" fill="#2b8a3e">1-(1-p)^N, p=0.333</text>
+<text x="480" y="56" font-size="12" fill="#2b8a3e" dy="16">baseline gets STRONG</text>
+<text x="480" y="200" font-size="12" fill="#c92a2a">aggregation:</text>
+<text x="480" y="216" font-size="12" fill="#c92a2a">q^(N-1), q=0.9</text>
+<text x="480" y="232" font-size="12" fill="#c92a2a">coordination gets HARD</text>
+<line x1="140" y1="30" x2="140" y2="250" stroke="#868e96" stroke-dasharray="4,4"/>
+<text x="145" y="245" font-size="12" fill="#555">train N=4</text>
+</svg></p>
+<h3>Diagram 4: how the aggregation protocol emerges, and why individual reward kills it (§6, Fig. 6, App. K.2)</h3>
+<p><svg viewBox="0 0 860 300" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="13">
+<defs><marker id="s4" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#444"/></marker></defs>
+<text x="20" y="25" font-weight="bold">Team reward (s3)</text>
+<rect x="20" y="40" width="190" height="80" rx="8" fill="#ffe3e3" stroke="#c92a2a"/><text x="115" y="62" text-anchor="middle">updates 1-20</text><text x="115" y="82" text-anchor="middle">~half: an agent never</text><text x="115" y="100" text-anchor="middle">sends; rest DM chat</text>
+<rect x="240" y="40" width="190" height="80" rx="8" fill="#fff9db" stroke="#e8890c"/><text x="335" y="62" text-anchor="middle">around update 100</text><text x="335" y="82" text-anchor="middle">repeated broadcasts</text><text x="335" y="100" text-anchor="middle">10.6 turns per agent</text>
+<rect x="460" y="40" width="190" height="80" rx="8" fill="#e6f7ea" stroke="#2b8a3e"/><text x="555" y="62" text-anchor="middle">updates 181-200</text><text x="555" y="82" text-anchor="middle">~80%: ONE broadcast each,</text><text x="555" y="100" text-anchor="middle">sent before reading</text>
+<rect x="680" y="40" width="160" height="80" rx="8" fill="#e6f7ea" stroke="#2b8a3e"/><text x="760" y="62" text-anchor="middle">4.19 broadcasts,</text><text x="760" y="82" text-anchor="middle">0.03 DMs per team</text><text x="760" y="100" text-anchor="middle">Gini 0.30 to 0.04</text>
+<line x1="210" y1="80" x2="238" y2="80" stroke="#444" marker-end="url(#s4)"/>
+<line x1="430" y1="80" x2="458" y2="80" stroke="#444" marker-end="url(#s4)"/>
+<line x1="650" y1="80" x2="678" y2="80" stroke="#444" marker-end="url(#s4)"/>
+<text x="20" y="165" font-weight="bold">Individual reward</text>
+<rect x="20" y="180" width="250" height="90" rx="8" fill="#f1f3f5" stroke="#495057"/><text x="145" y="202" text-anchor="middle">my number only helps YOU</text><text x="145" y="222" text-anchor="middle">so I wait and read first</text><text x="145" y="242" text-anchor="middle">(silent agent correct 5.6%</text><text x="145" y="260" text-anchor="middle">vs 1.8% for senders)</text>
+<rect x="320" y="180" width="250" height="90" rx="8" fill="#ffe3e3" stroke="#c92a2a"/><text x="445" y="202" text-anchor="middle">read-before-send rises to 48%</text><text x="445" y="222" text-anchor="middle">Gini rises to 0.45</text><text x="445" y="242" text-anchor="middle">74% of failures: an agent</text><text x="445" y="260" text-anchor="middle">never messaged</text>
+<rect x="620" y="180" width="220" height="90" rx="8" fill="#ffe3e3" stroke="#c92a2a"/><text x="730" y="210" text-anchor="middle">success 12.5%</text><text x="730" y="232" text-anchor="middle">(s3: 93.2%)</text>
+<line x1="270" y1="225" x2="318" y2="225" stroke="#444" marker-end="url(#s4)"/>
+<line x1="570" y1="225" x2="618" y2="225" stroke="#444" marker-end="url(#s4)"/>
+</svg></p>
+<hr />
+<h2>The math, step by step</h2>
+<p>Prerequisites restated, not re-derived: the policy-gradient identity $\nabla_\theta\mathbb E_\pi[R]=\mathbb E_\pi[R\,\nabla_\theta\log\pi_\theta(\text{traj})]$, the fact that subtracting a baseline independent of the action leaves it unbiased (Stage 0 Math Toolkit), and GRPO's group-normalised advantage $A_i=(r_i-\bar r)/\sigma_r$ with its zero-signal property (RL/RLHF/RLVR/GRPO chapter). All numbers were computed in code (<code>s3/calc.py</code>, <code>calc2.py</code>, <code>snr.py</code> in the scratchpad).</p>
+<h3>1. The Dec-POMDP (§3.1)</h3>
+<p>The setting is a decentralized POMDP $\langle\mathcal I,\mathcal S,\{\mathcal A_i\},P,\{\Omega_i\},O,R,H\rangle$:</p>
+<table>
+<thead>
+<tr>
+<th>symbol</th>
+<th>meaning here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$\mathcal I=\{1,\dots,N\}$</td>
+<td>agents (all share one policy $\pi_\theta$)</td>
+</tr>
+<tr>
+<td>$s\in\mathcal S$</td>
+<td>everyone's private task state, histories, message queues, remaining budgets</td>
+</tr>
+<tr>
+<td>$\mathcal A_i$</td>
+<td>generated text, including tool calls and messages</td>
+</tr>
+<tr>
+<td>$P(s'\mid s,a)$</td>
+<td>updates histories and budgets as text is generated, task states when tools run, queues when messages are sent or read</td>
+</tr>
+<tr>
+<td>$\Omega_i$, $O(o\mid s',a)$</td>
+<td>agent $i$'s private input, tool results, notifications, and the messages <em>it chooses to read</em></td>
+</tr>
+<tr>
+<td>$R$</td>
+<td>the shared team reward (Eq. 1), received by every agent</td>
+</tr>
+<tr>
+<td>$H$</td>
+<td>finite horizon, because each agent generates at most $L$ tokens</td>
+</tr>
+</tbody>
+</table>
+<p>Each agent acts from its own history: $a_i\sim\pi_\theta(\cdot\mid h_i)$. It is <strong>decentralized</strong> (no one sees the global state), <strong>partially observable</strong> (no one sees others' reasoning), and <strong>cooperative</strong> (one reward).</p>
+<h3>2. Team reward (Eq. 1)</h3>
+<p>Let $S\in\{0,1\}$ be team success (1 if at least one agent's final answer is correct), $|\tau_i|$ the tokens agent $i$ generated, $L$ the per-agent allowance, $\lambda=0.25$:</p>
+<p>$$
+R=S\Big(1-\lambda\min\Big(1,\ \frac{\sum_{i=1}^N|\tau_i|}{NL}\Big)\Big).
+$$</p>
+<p>Properties, each with a one-line proof:</p>
+<ol>
+<li><strong>Range.</strong> For a success, $R\in[1-\lambda,1]=[0.75,1]$. For a failure, $R=0$. Since $\lambda\lt1$, <em>any success beats any failure</em>.</li>
+<li><strong>Size-invariant cost.</strong> The cost depends on the <em>fraction</em> $f=\sum|\tau_i|/(NL)$ of the team allowance. A 4-agent team and a 16-agent team that each spend half their allowance pay the same 0.125.</li>
+<li><strong>No incentive to quit.</strong> Cost is charged only when $S=1$. If failures paid $-\lambda f$, a team that is going to fail would maximise reward at $f=0$, i.e. quit immediately (P2 below).</li>
+</ol>
+<p><em>Examples (computed):</em> $f=0.03\Rightarrow R=0.9925$; $f=0.4\Rightarrow0.9$; $f=0.5\Rightarrow0.875$; $f\ge1\Rightarrow0.75$.</p>
+<p><em>Consistency check against Table 6 (aggregation, s³, end of training):</em> success 93.3%, token efficiency 29.61. Efficiency is $SR\cdot NL/\bar T$ (App. M), so the fraction of the allowance used is $f=0.933/29.61=0.0315$, about 1,030 tokens per team out of $4\times8{,}192$. Predicted mean reward $0.933\,(1-0.25\times0.0315)=0.9257$, and Table 6 reports $0.926$. Converged teams are extremely terse.</p>
+<h3>3. Team-relative advantage (Eq. 2)</h3>
+<p>For each problem, sample $G=8$ independent team attempts (fresh names, histories and message boards). With $\bar R$ and $\sigma_R$ the mean and standard deviation of the 8 team rewards and $\epsilon=10^{-8}$:</p>
+<p>$$
+A_g=\frac{R_g-\bar R}{\sigma_R+\epsilon},\qquad\text{assigned to every generated token of every member of team }g.
+$$</p>
+<p><em>Worked example (computed).</em> Five successful teams with $f=(0.2,0.4,0.6,0.9,1.0)$ and three failures:</p>
+<p>$R=(0.95,\,0.90,\,0.85,\,0.775,\,0.75,\,0,\,0,\,0)$, $\bar R=0.528$, $\sigma_R=0.413$,</p>
+<p>$A=(+1.021,\,+0.900,\,+0.779,\,+0.597,\,+0.537,\,-1.278,\,-1.278,\,-1.278)$.</p>
+<p>Without the token cost, all successes would get $+0.775$ and all failures $-1.291$. The cost term therefore <strong>ranks successes by efficiency</strong> without ever letting an expensive success fall below a failure.</p>
+<p><em>Rare-success amplification (computed).</em> With binary rewards and exactly $k$ successes out of 8, a success gets $A=+2.646$ ($k=1$), $+1.732$ ($k=2$), $+1.000$ ($k=4$), and a failure $-0.378$, $-0.577$, $-1.000$. Early in aggregation training only about 2-3% of teams succeed (Table 6 start: 3.0%). Then the rare successful team receives a large positive push, and its 7 failed siblings a small negative one.</p>
+<p><em>Zero-signal groups.</em> If all 8 teams get identical rewards, every $A_g=0$. For binary success with probability $p$ that has probability $p^8+(1-p)^8$: 0.879 at $p=0.016$, 0.784 at $p=0.03$, 0.0078 at $p=0.5$. Such groups "still count toward the collection budget" (App. C). Early aggregation training therefore wastes most groups until a few successes appear.</p>
+<h3>4. The loss (Eq. 3) and the off-policy mask</h3>
+<p>Let $T_g$ be the set of tokens that members of team $g$ <em>generated</em> (prompts, tool results, notifications and received messages are excluded), and $B$ the teams in a batch:</p>
+<p>$$
+\mathcal L_{PG}(\theta)=-\frac1{|B|}\sum_{g\in B}\frac1{|T_g|}\sum_{t\in T_g}m_t\,\rho_t\,A_g,\qquad
+\rho_t=\frac{\pi_\theta(a_t\mid c_t)}{\mu(a_t\mid c_t)},\qquad m_t=\mathbb 1[0.2\le\rho_t\le5.0].
+$$</p>
+<ul>
+<li>$\mu$ is the policy that <em>sampled</em> the token: rollouts may lag the trainer by up to 4 updates, and exploration inference uses FP8 weights/KV-cache vs BF16 training. So $\mu\ne\pi_\theta$.</li>
+<li>$m_t$ (IcePop) drops tokens whose ratio left $[0.2,5]$. It is held fixed (not differentiated). Example: ratios 0.1 and 6.0 are masked, while 0.2, 1, 3 and 5 are kept.</li>
+<li><strong>Double averaging.</strong> First over tokens within a team, then over teams. A team that talks or thinks more gets the same total weight as a terse team. Contrast a plain token sum, where a team with 4× the tokens would get 4× the gradient weight (App. D).</li>
+<li>Aggregation instead uses "probability mask and KL penalty" with BF16 inference and no score centering (Table 4 of the paper).</li>
+</ul>
+<h3>5. Score centering (App. A.1, Eqs. 6-8)</h3>
+<p>Masking breaks a basic identity. Let $s_\theta(a,c)=\nabla_\theta\log\pi_\theta(a\mid c)$ and $w_\theta=\mathbb 1[0.2\le\pi/\mu\le5]\cdot\pi/\mu$ (Eq. 6). Without the mask,</p>
+<p>$$
+\mathbb E_{u\sim\mu}\Big[\frac{\pi_\theta(u)}{\mu(u)}s_\theta(u)\Big]=\sum_u\pi_\theta(u)\nabla_\theta\log\pi_\theta(u)=\nabla_\theta\sum_u\pi_\theta(u)=\nabla_\theta1=0.
+$$</p>
+<p>With the mask, the sum runs only over the kept set $\mathcal M$:</p>
+<p>$$
+b_\theta(c)=\mathbb E_{u\sim\mu}[w_\theta s_\theta]=\nabla_\theta\sum_{u\in\mathcal M}\pi_\theta(u\mid c)=-\nabla_\theta\sum_{u\notin\mathcal M}\pi_\theta(u\mid c)\ne0.
+$$</p>
+<p>So each masked context adds a drift $A_g\,b_\theta(c)$ that pushes probability <em>toward the kept tokens and away from the masked ones</em>, whatever the token actually did. Over many updates this compounds. Score centering subtracts it (Eq. 7):</p>
+<p>$$
+g^{SC}_t=A_g\big[w_\theta(a_t,c_t)s_\theta(a_t,c_t)-b_\theta(c_t)\big],\qquad
+\hat b_\theta(c_t)=\frac1K\sum_{k=1}^K w_\theta(u_{t,k},c_t)s_\theta(u_{t,k},c_t),\ u_{t,k}\sim\mu(\cdot\mid c_t),
+$$</p>
+<p>with $K=32$ draws recorded at inference time (Eq. 8).</p>
+<p><em>Toy check (computed).</em> Three-token softmax with logits $(2,0.5,-1)$, so $\pi=(0.786,0.175,0.039)$, and sampler $\mu=(0.745,0.250,0.005)$. Ratios are $(1.054,0.701,7.823)$, so token 3 is masked. Unmasked $\mathbb E_\mu[\rho s]=(0,0,0)$. Masked $b=(+0.031,+0.007,-0.038)$, which equals $\nabla_z\sum_{u\in\mathcal M}\pi(u)$ exactly. That is a systematic push against the rare token regardless of reward.</p>
+<h3>6. Why the two tasks scale oppositely (Eqs. 4-5, App. E)</h3>
+<p><strong>Aggregation (Eq. 4).</strong> A recipient needs all $N-1$ other numbers. If each transfer (send, read, record correctly) succeeds independently with probability $q$, that recipient succeeds with probability $q^{N-1}$. By a union bound over the $N$ possible recipients,</p>
+<p>$$
+P_{coord}(N)\le\min\big(1,\ N\,q^{N-1}\big),
+$$</p>
+<p>which eventually decays exponentially in $N$ for fixed $q$. Computed values:</p>
+<table>
+<thead>
+<tr>
+<th>$q$</th>
+<th>N=2</th>
+<th>4</th>
+<th>6</th>
+<th>8</th>
+<th>12</th>
+<th>16</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>bound, $q=0.5$</td>
+<td>1</td>
+<td>0.50</td>
+<td>0.19</td>
+<td>0.06</td>
+<td>0.006</td>
+<td>0.0005</td>
+</tr>
+<tr>
+<td>bound, $q=0.7$</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>0.66</td>
+<td>0.24</td>
+<td>0.08</td>
+</tr>
+<tr>
+<td>single recipient $q^{N-1}$, $q=0.9$</td>
+<td>0.90</td>
+<td>0.73</td>
+<td>0.59</td>
+<td>0.48</td>
+<td>0.31</td>
+<td>0.21</td>
+</tr>
+<tr>
+<td>single recipient, $q=0.99$</td>
+<td>0.99</td>
+<td>0.97</td>
+<td>0.95</td>
+<td>0.93</td>
+<td>0.90</td>
+<td>0.86</td>
+</tr>
+</tbody>
+</table>
+<p>The bound is loose (it is 1 for moderate $q$ and small $N$), but the single-recipient column shows the pressure: sustaining success needs $q\to1$. App. E adds three effects that grow with $N$:</p>
+<ul>
+<li><strong>Context load:</strong> each agent receives $N-1$ messages, and all-broadcast gives $N(N-1)$ deliveries: 12, 56, 132, 240 for $N=4,8,12,16$.</li>
+<li><strong>State explosion:</strong> an inbox can be in $2^{N-1}$ "who has reported" states: 8, 128, 2,048, 32,768. A policy must learn a <em>rule</em> ("wait for $N-1$ distinct senders"), not a table.</li>
+<li><strong>Credit dilution:</strong> one agent's actions explain a smaller share of the shared outcome (Step 7).</li>
+</ul>
+<p><strong>Exploration (Eq. 5).</strong> If each independent attempt succeeds with probability $p$, then</p>
+<p>$$
+P_{search}(N)=1-(1-p)^N,
+$$</p>
+<p>which rises in $N$. From the solo policy's final $80.2\%$ at $N=4$ (Table 7): $p=1-(1-0.802)^{1/4}=0.333$. Predicted best-of-N: 0.333, 0.555, 0.802, 0.912, 0.961, 0.992, 0.998 for $N=1,2,4,6,8,12,16$. Solo agents needed to match s³'s 89.6% at $N=4$: $\ln(1-0.896)/\ln(1-0.333)=5.6$. That agrees with the paper's "four agents nearly match six solo-trained agents". (This uses the independence assumption. Real solo agents share door-order habits, so their attempts are positively correlated, which is exactly what communication fixes; see Fig. 6c.)</p>
+<p><strong>Exploration tree size (Table 3 of the paper).</strong> Branching $b=3$, corridor $c=10$, depth $d$. Junctions $=\sum_{k=0}^{d-1}b^k$, rooms $=1+bc\sum_{k=0}^{d-1}b^k$, dead ends $=b^d$, shortest path $=cd$, full DFS $=2(\text{rooms}-1)$. Computed: $d=2$: 121 rooms, 9 dead ends, 20, 240 moves. $d=3$: 391 rooms, 27 dead ends, 30, 780 moves. All match the paper. 780 moves cannot fit in an 8,192-token allowance of a thinking model, which is why one agent usually cannot search the whole tree.</p>
+<h3>7. Credit assignment: what the shared advantage estimates</h3>
+<p>Factor the joint trajectory probability. Given the problem, the joint episode $\xi$ is a sequence of tokens, each generated by some agent $i$ from its own context $c_t$ under $\pi_\theta$, interleaved with environment events (tool results, message delivery, scheduling) that do not depend on $\theta$ given the tokens (per-agent random streams make sampling order-independent, App. F):</p>
+<p>$$
+p_\theta(\xi)=\prod_{i=1}^N\prod_{t\in\text{gen}(i)}\pi_\theta(a_t\mid c_t)\cdot(\theta\text{-free terms}).
+$$</p>
+<p>Hence</p>
+<p>$$
+\nabla_\theta\,\mathbb E[R]=\mathbb E\Big[R\sum_{i=1}^N\sum_{t\in\text{gen}(i)}\nabla_\theta\log\pi_\theta(a_t\mid c_t)\Big].
+$$</p>
+<p>Three consequences:</p>
+<ol>
+<li><strong>Same scalar for every token is correct.</strong> The unbiased estimator multiplies <em>every generated token's</em> score by the same team return, so giving every token the team advantage is the textbook estimator plus a group baseline (GRPO). No per-agent value function is needed.</li>
+<li><strong>Masking received messages is required, not optional.</strong> A teammate's message already appears once, as <em>generated</em> tokens in the sender's sum. Training the recipient to reproduce it would count it twice and teach the recipient to imitate others' text (App. D).</li>
+<li><strong>The price is variance.</strong> Agent $i$'s <em>marginal</em> influence on $R$ shrinks with $N$. In an OR task (success if anyone succeeds), $\Pr[R=1\mid i\text{ succeeds}]-\Pr[R=1\mid i\text{ fails}]=(1-p)^{N-1}$: 1, 0.667, 0.297, 0.059, 0.002 for $N=1,2,4,8,16$ at $p=0.333$. In an AND-like task, the gain from $i$ sending its number is proportional to $q^{N-1}$: 1, 0.95, 0.857, 0.698, 0.463 at $q=0.95$. Either way, more of the reward's variance comes from teammates, so the learning signal for one agent's actions becomes noisier (App. E's third effect). Counterfactual baselines (COMA) or difference rewards would reduce this. The paper deliberately does not use them; "comparing independent teams on the same problem serves as the baseline instead" (App. D).</li>
+</ol>
+<h3>8. The controls as estimators</h3>
+<ul>
+<li><strong>Individual reward:</strong> agent $i$ gets $s_i\cdot(1-\lambda\min(1,f))$, normalised over all $GN=32$ agents attempting the problem, with batching and team weighting unchanged. In exploration at most one agent per team can be rewarded (the episode ends at the first exit). <em>Check (computed):</em> expected per-agent reward $\approx0.893/4\times(1-0.25\times0.5)=0.195$ vs Table 6's 0.198.</li>
+<li><strong>Online SFT (Eq. 9):</strong></li>
+</ul>
+<p>$$
+\mathcal L_{SFT}=-\frac1{|B|}\sum_{g\in B}\mathbb 1[\text{team }g\text{ succeeds}]\cdot\frac1{|T_g|}\sum_{t\in T_g}\log\pi_\theta(a_t\mid c_t),
+$$</p>
+<p>which is REINFORCE with weight $\mathbb 1[S]$, <strong>no baseline</strong>, no ratio, no trust region, no KL, and no token cost. In expectation $\mathbb E[\mathbb 1[S]\nabla\log p_\theta]=\nabla\Pr[S]$, so it points the same way as s³'s success term. The differences are variance, scale (no division by $\sigma_R$, so a lone success gets weight 1, not 2.65) and no efficiency pressure. It also "imitates all generated actions in successful teams, including redundant messages".</p>
+<p><em>Toy variance check (computed, 200,000 simulated groups of 8).</em> A binary behaviour (say "broadcast first") is taken with probability 0.3 and raises team success from 0.2 to 0.5. The true gradient w.r.t. its logit is 0.063. No-baseline estimator: mean 0.063, sd 0.101, SNR 0.62. Group-mean baseline: mean 0.055 (shrunk by the factor $(G-1)/G=0.875$, the "biased but harmless" group-mean effect from the GRPO chapter), sd 0.074, SNR 0.75. GRPO-normalised: SNR 0.75 with a larger step. For a behaviour that does <em>not</em> affect success, the no-baseline estimator still has sd 0.096 vs 0.072 with a baseline. That is random drift that imitation cannot cancel. This explains part of the gap. The rest (34.9% vs 93.2%) is empirical: online SFT keeps the starting mix of conversational structures (App. K.2).</p>
+<ul>
+<li><strong>No communication:</strong> same team reward and shared advantage, messaging removed. This isolates "talking" from "shared objective".</li>
+<li><strong>Solo learner:</strong> 32 single-agent episodes per problem, 16 problems, so <strong>512 agent trajectories per update, the same as 128 teams × 4</strong> (Table 5). Advantages are normalised over 32 agents. At test, $N$ independent copies count as best-of-N.</li>
+</ul>
+<h3>9. Evaluation metrics (App. M)</h3>
+<ul>
+<li><strong>Token efficiency:</strong> $\text{eff}=SR\cdot NL/\bar T$. It equals 1 for a team that always solves while spending its whole allowance, and 2 if it spends half.</li>
+<li><strong>Centralisation</strong> of the message graph: with in-degrees $k_j$ and $k^\ast=\max_j k_j$, $\sum_j(k^\ast-k_j)/(N-1)^2$. Everyone broadcasting once gives 0. A star where only one agent receives from all others gives 1 (computed for $N=4$).</li>
+<li><strong>Reciprocity:</strong> fraction of edges whose reverse edge exists.</li>
+<li><strong>Room overlap:</strong> $(V-U)/V$ with $V=\sum_i(|R_i|-1)$ and $U=|\bigcup_iR_i|-1$. Computed for 4 agents on 10-room paths: identical paths give 0.75, disjoint paths 0, and a shared 5-room corridor before disjoint branches 0.25. Shared corridors are unavoidable, so overlap is "not a pure measure of wasted effort".</li>
+<li><strong>Gini</strong> over messages sent per agent (computed examples): $(1,1,1,1)\to0$; $(1.2,1,1,1)\to0.036$; $(2,1,1,0)\to0.375$; $(4,0,0,0)\to0.75$ (maximum for $N=4$ is $(N-1)/N$). s³ goes 0.30 to 0.04, individual reward to 0.45.</li>
+</ul>
+<hr />
+<h2>Why it works: proofs &amp; intuitions</h2>
+<h3>P1. Why "best outcome of the team", not sum or average</h3>
+<p>Let $s_i\in\{0,1\}$ be agent $i$'s own correctness.</p>
+<ul>
+<li><strong>Sum</strong> $R=\sum_is_i$: with $N$ independent agents, $\mathbb E[R]=Np$ grows linearly in $N$ even with zero cooperation. A bigger team is "worth more" just for being bigger, and Eq. 3 would weight teams by size. It also rewards duplicating the same correct answer $N$ times.</li>
+<li><strong>Average</strong> $R=\frac1N\sum_is_i$: each agent's contribution is its own correctness, so the gradient favours every agent solving independently and then converging on a consensus ("solve separately and then argue"). In aggregation it fails for the same reason as individual reward, because helping others raises only their terms.</li>
+<li><strong>Max</strong> $R=\max_is_i$: adding agents raises $R$ only if they change <em>whether</em> the team succeeds. Any contribution that turns failure into success (sending a number, reporting a dead end) is rewarded. Duplicated success earns nothing extra, and the token term even penalises redundant work.</li>
+</ul>
+<h3>P2. Why the token cost is charged only on success</h3>
+<p>Suppose instead $R=S-\lambda f$ for every team. A team that will fail regardless gets $-\lambda f$, maximised at $f=0$: stop immediately, which destroys exploration on hard problems (they never get a chance to succeed). With $R=S(1-\lambda f)$, a failing team's reward is 0 for every $f$, so no "give up early" gradient exists. Among successes, cheaper is better. Since $1-\lambda\ge0.75>0$, the ordering success &gt; failure is never reversed. The prompt even states this to the agents ("a correct answer always earns more than a failure").</p>
+<h3>P3. The public-goods dilemma, as a game</h3>
+<p>Aggregation with $N=4$. Agent $i$ is correct iff all 3 others sent their numbers (and it reads them). Let others each send with probability $s$, and let sending cost the sender a small $c$. In reality, sending spends time and tokens, and an agent interrupted by notifications tends to drift into inbox-handling; a never-sending agent is correct 5.6% vs 1.8% for senders (App. K.2). Take $c=0.02$ for illustration.</p>
+<ul>
+<li><strong>Individual reward:</strong> $u_i(\text{send})=s^3-c$ and $u_i(\text{silent})=s^3$. Silence <strong>weakly dominates</strong> for every $s$. Computed: $s=1$: 0.98 vs 1.00; $s=0.5$: 0.105 vs 0.125. The unique equilibrium in dominant strategies is "nobody sends", giving team success 0, even though "all send" is better for everyone (Pareto-superior). That is the public-goods game.</li>
+<li><strong>Team reward:</strong> $u_i=\Pr[\text{team succeeds}]$, which needs <em>all</em> numbers to reach <em>some</em> agent, $\propto s_i\cdot s^3$. Sending is now strictly better whenever $s>0$ (computed: $s=0.5$: 0.125 vs 0). The dilemma disappears because "an agent gains whenever any teammate answers correctly".</li>
+</ul>
+<p><strong>Why exploration has no dilemma.</strong> A teammate's "branch A is exhausted" raises <em>my own</em> chance of reaching the exit, and sharing my claim costs little and prevents others from wasting my branch. Individual reward performs as well as the shared reward there: 90.6% vs 89.6% at $N=4$, difference $-1.04\pm1.55$, not significant.</p>
+<h3>P4. Why comparing whole teams solves credit assignment "well enough"</h3>
+<p>Within a group of 8 teams on the same problem, behaviours present in both successful and failed teams contribute $\approx0$ in expectation (their advantages average to zero), while behaviours that <em>separate</em> successful from failed teams receive net positive weight (§3.3). Table 10 shows the separation that drives learning. In updates 1-100, teams with "one broadcast each" succeed <strong>30.0 points</strong> more often than conversational teams on the same problem and same policy, and repeated-broadcast teams +24.7. So the gradient reliably favours broadcasting. Once nearly all teams broadcast, the within-group edge shrinks (+6.9 points in updates 101-200), as it should: the signal is relative.</p>
+<h3>P5. Why the learned protocol transfers to other team sizes</h3>
+<p>Two design choices remove size- and identity-specific shortcuts. (i) Names are sampled from agent_1..agent_64 and teammates are listed in shuffled order, so the policy cannot learn "agent_2 always collects". (ii) The converged protocol ("broadcast my number once on my first turn, then wait until I have heard from all listed teammates") is a <strong>rule parameterised by the teammate list</strong>, so it applies unchanged at $N=6,8,12$. What does not transfer is reliability. Every extra transfer multiplies in another factor $q$ (Eq. 4), contexts grow by $N-1$ messages, and the inbox state space doubles per added agent. Hence success degrades with $N$ and "all methods struggle at sixteen".</p>
+<h3>P6. Why asynchrony and chunking matter</h3>
+<p>If agents moved in synchronous rounds, the swarm would advance at the pace of its slowest member, and a discovery made at time $t$ could only be used after the round ends. In exploration, an agent may finish most of its search before a teammate's report arrives. The harness therefore (a) lets each agent resume as soon as its own tool returns, (b) wakes idle agents on arrival, and (c) splits generation into requests of at most 1,024 tokens. That bounds how long one long reasoning burst can monopolise server slots and KV-cache, and it gives points where notifications can be inserted. Notifications carry only unread counts, never content, so <em>reading</em> stays a learned choice. It is a training-signal argument: RL can reinforce useful communication only if messages can change outcomes while they are still useful.</p>
+<h3>P7. Why SFT is needed for exploration but not for aggregation</h3>
+<p>RL can only reinforce behaviours that occur. Starting from the base 1.7B model, teams take the first door on 99.9% of first moves, solve 28% of first-door trees vs 0.3% of third-door trees, and early messages are often fabricated ("The exit is in R.... All doors have been checked"). Swarm success goes only 2.6% to 13.5% (Table 7), and the swarm has <strong>no</strong> advantage over solo best-of-4 (−1.56, $d_z=-0.48$). With 50 SFT updates on scripted depth-2 demonstrations (claim a branch, report exhausted branches, back out of reported branches), success starts at 84.9% and RL refines it to 89.6%. In aggregation the task is simple enough (the prompt shows an example broadcast) that the 0.6B base model occasionally succeeds (1.6-3%), which, with the rare-success amplification of Step 3, is enough to bootstrap.</p>
+<h3>P8. Limiting cases</h3>
+<ul>
+<li>$N=1$: no one to talk to, so s³ reduces to solo RL with the team reward. In exploration s³ at $N=1$ is <em>worse</em> than the solo learner by 8.3 points (Table 8). A policy trained to divide work underperforms when alone. Specialisation has a cost.</li>
+<li>$N\to\infty$ in exploration: $1-(1-p)^N\to1$, so communication's only benefit is reaching the ceiling with fewer agents (gain 0.0 at $N=16$; efficiency −0.78).</li>
+<li>$\lambda=0$: successes are not ranked by cost, and nothing discourages the repeated-broadcast phase (10.6 turns per agent) from persisting. Predicted, not tested: all reported runs use the token cost (Errata E4).</li>
+<li>$\lambda\ge1$: an expensive success could score at or below a failure, which breaks the ordering in P2.</li>
+</ul>
+<hr />
+<h2>What the paper actually did</h2>
+<h3>Setup (§3.4, App. A, I; Tables 4-5)</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Information aggregation</th>
+<th>Decentralized exploration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model</td>
+<td>Qwen3-0.6B, thinking on</td>
+<td>Qwen3-1.7B, thinking on, all reasoning retained</td>
+</tr>
+<tr>
+<td>Start</td>
+<td>base model</td>
+<td>50 SFT updates on scripted demos (depth-2 trees, 512 episodes, LR 1e-5)</td>
+</tr>
+<tr>
+<td>RL updates</td>
+<td>200</td>
+<td>200</td>
+</tr>
+<tr>
+<td>Teams per update</td>
+<td>256 (32 problems × 8)</td>
+<td>128 (16 problems × 8)</td>
+</tr>
+<tr>
+<td>Training team size</td>
+<td>4</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Allowance per agent</td>
+<td>8,192 work + 1,024 final</td>
+<td>8,192 (+1 final token)</td>
+</tr>
+<tr>
+<td>Context</td>
+<td>40,960</td>
+<td>32,768</td>
+</tr>
+<tr>
+<td>LR</td>
+<td>5e-7 constant</td>
+<td>2.5e-7 constant</td>
+</tr>
+<tr>
+<td>PG correction</td>
+<td>probability mask + KL penalty</td>
+<td>IcePop + score centering, K = 32</td>
+</tr>
+<tr>
+<td>Precision</td>
+<td>BF16 inference</td>
+<td>FP8 weights and KV-cache, BF16 activations</td>
+</tr>
+<tr>
+<td>GPUs</td>
+<td>2 trainer + 2 inference</td>
+<td>2 trainer + 6 inference (H200)</td>
+</tr>
+<tr>
+<td>Policy lag</td>
+<td>up to 4 updates</td>
+<td>up to 4 updates</td>
+</tr>
+<tr>
+<td>Sampling temperature (train / eval)</td>
+<td>1.0 / 1.0</td>
+<td>1.0 / 0.7</td>
+</tr>
+</tbody>
+</table>
+<p>Common: $\lambda=0.25$, AdamW (0.9, 0.999), no weight decay, gradient clip 1.0, 1,024-token generation requests. Evaluation: 32 held-out problems, 6 seeds, one attempt per problem per seed, $N\in\{1,2,4,6,8,12,16\}$, <strong>no retraining</strong>. Statistics: paired two-sided t-tests on 6 seed means (df = 5), Bonferroni within pre-specified families, effect size $d_z$.</p>
+<p>Aggregation problems: integers 1-99 shown as English words. Training uses 4 numbers. Evaluation problems have 16 numbers and use the first $N$, so the same problem works at every size. Exact-match grading of the sorted list, duplicates kept.</p>
+<h3>RQ1: aggregation at $N=4$ (Fig. 2, Table 7)</h3>
+<table>
+<thead>
+<tr>
+<th>Learner</th>
+<th>Start</th>
+<th>Final</th>
+<th>Gain</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>s³</strong></td>
+<td>1.6</td>
+<td><strong>93.2</strong></td>
+<td>+91.7</td>
+</tr>
+<tr>
+<td>online SFT</td>
+<td>1.6</td>
+<td>34.9</td>
+<td>+33.3</td>
+</tr>
+<tr>
+<td>individual reward</td>
+<td>1.6</td>
+<td>12.5</td>
+<td>+10.9</td>
+</tr>
+</tbody>
+</table>
+<p>s³ vs individual reward +80.73 ($d_z=11.15$); vs online SFT +58.33 ($d_z=5.72$); efficiency gaps +41.4 and +40.5; all corrected $p\lt0.001$. <em>What it proves:</em> the shared objective (not just the ability to talk, which both controls have) and RL with a baseline (not imitation of successes) cause the gain. Both controls had the same collection budget. s³ agents also send <em>fewer</em> messages, about one broadcast each, all sending about equally.</p>
+<h3>RQ2: exploration at $N=4$ (Fig. 4, Tables 7-9)</h3>
+<table>
+<thead>
+<tr>
+<th>Learner</th>
+<th>Start</th>
+<th>Final</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>s³</strong></td>
+<td>84.9</td>
+<td>89.6</td>
+</tr>
+<tr>
+<td>s³: individual reward</td>
+<td>84.9</td>
+<td>90.6</td>
+</tr>
+<tr>
+<td>Solo (SFT+RL), best-of-4</td>
+<td>81.8</td>
+<td>80.2</td>
+</tr>
+<tr>
+<td>s³: no communication</td>
+<td>69.8</td>
+<td>70.3</td>
+</tr>
+<tr>
+<td>s³: no SFT</td>
+<td>2.6</td>
+<td>13.5</td>
+</tr>
+<tr>
+<td>Solo RL (no SFT), best-of-4</td>
+<td>12.0</td>
+<td>15.1</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Turning messages off: −19.27 ± 3.56 points ($d_z=2.21$, significant after correction). Room overlap falls by 0.19 ($d_z=-10.01$), "nearly half" of the no-communication control's overlap.</li>
+<li>s³ vs solo best-of-4: +9.38 ± 3.13 ($d_z=1.22$), significant before correction, <strong>not after</strong>.</li>
+<li>Individual reward vs solo best-of-4: +10.42 ($d_z=2.21$, significant after correction).</li>
+<li><em>What it proves:</em> communication is used to <strong>divide the search</strong> (overlap halves, and success no longer depends on which door hides the exit, Fig. 6c), not merely to add attempts.</li>
+</ul>
+<h3>RQ3: other team sizes (Fig. 5, Tables 8-9)</h3>
+<ul>
+<li><strong>Aggregation:</strong> at $N=6$, s³ beats individual reward by 84.90 and online SFT by 79.69 points. At $N=8$, by 54.69 and 52.60 ("more than twenty times as often as online SFT"; the abstract: "over 25× more ... than the strongest baseline"). At $N=12$, both by 17.71 ($d_z=3.24$). All corrected $p\lt0.01$. All methods struggle at 16.</li>
+<li><strong>Exploration</strong> (paired gains vs solo best-of-N, Table 8): $N=1$: −8.3; 2: +4.7; <strong>4: +9.4</strong>; <strong>6: +7.3</strong> (significant after correction, $d_z=1.71$); 8: +0.5; 12: −1.6; 16: 0.0. Efficiency differences are not significant after correction at any size. Without SFT, the team is never better (−1.0 to −3.1).</li>
+<li><em>What it proves:</em> coordination learned at $N=4$ generalises <em>upward</em> without retraining. In exploration, the benefit is "reaching high success with fewer agents" before independent search saturates.</li>
+</ul>
+<h3>RQ4: ingredients (§5.4)</h3>
+<table>
+<thead>
+<tr>
+<th>Ingredient</th>
+<th>Aggregation</th>
+<th>Exploration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shared reward</td>
+<td>essential (93.2 vs 12.5)</td>
+<td>not needed (89.6 vs 90.6, n.s.)</td>
+</tr>
+<tr>
+<td>Communication</td>
+<td>essential (task impossible without it)</td>
+<td>+19.3 points</td>
+</tr>
+<tr>
+<td>SFT warm start</td>
+<td>not used</td>
+<td>necessary (no SFT: no gain over best-of-4)</td>
+</tr>
+</tbody>
+</table>
+<h3>§6 and App. K: how organisation emerges (what each analysis shows)</h3>
+<ul>
+<li><strong>Aggregation protocol</strong> (Fig. 6a, Table 10): the share of teams in which an agent never messages falls. Structures go through repeated broadcasts to about 80% "one broadcast each". Final rates over updates 181-200: 4.19 broadcasts and 0.03 DMs per team. Messages sent on the sender's first turn reach 95%. Agents reading before their first send fall from 20% to 0.4%. Median send-to-read latency drops from 17 s to 5 s. Turns per agent peak at 10.6, then settle at 3.3. Message length goes 56, then 74, then 41 characters. The five most common templates cover 29% of messages at the start and 95% at the end. Prompt imprinting: "forty-two" (the prompt's example) is 25% of misstated numbers.</li>
+<li><strong>Failure causes shift</strong> (Table 11): early failures are mostly "an agent never messaged" (53%). For late s³, 71% of failures are "had all numbers, answer contains a wrong number", i.e. <em>transcription</em> errors, not communication errors. Under individual reward, 74% of failures still have a silent agent.</li>
+<li><strong>Individual reward drifts toward silence:</strong> read-first rises to 48%, the median send-to-read latency peaks at 69 s ("messages wait for agents that are themselves waiting"), and the most active agent sends 3.3 DMs per team while the two least active are silent in 39% and 85% of teams. Interrupted agents rarely send: at update 195, 54% of agents whose first turn was cut off by a notification never message, vs 16% of the others.</li>
+<li><strong>Exploration</strong> (App. K.3): every agent's first action is a claim, 99.9% of messages are broadcasts, and 98% are read. Because all four claim before reading, 40% of the first four claims duplicate a teammate's (14% later). After reading a teammate's claim at the same fork, agents choose a different door 58% of the time. Reports after a full branch visit are never false, but when a sender saw at most half the branch, the "exhausted" branch contains the exit 13% of the time. Teams that read such a false report succeed 61% vs 89% otherwise. Gain from messages rises from −6 to +34 points across difficulty quintiles and correlates 0.67 with the exit's door position at the first fork.</li>
+</ul>
+<h3>Consistency checks you can do yourself (computed)</h3>
+<ul>
+<li>$d_z=t/\sqrt6$ reproduces the table: $9.38/3.13=3.00\Rightarrow d_z=1.22$, $p=0.030$, Bonferroni ×2 = 0.060 (not significant: matches "Yes / No"). $7.29/1.74=4.19\Rightarrow d_z=1.71$, $p=0.0086$, ×2 = 0.017 (significant). No-comm: $t=5.41$, $d_z=2.21$, $p=0.0029$, ×3 = 0.0087.</li>
+<li>"Over 25× at $N=8$" with a difference of 52.6 points over online SFT requires the baseline's success to be below $52.6/24=2.19\%$. Each rate is a mean over $6\times32=192$ team attempts, so it moves in steps of 0.52 points. The two differences in Table 9 (54.69 and 52.60) then pin down s³ = 105/192 = 54.69%, individual reward = 0% and online SFT = 4/192 = 2.08%, a ratio of 26× (derived; Errata E2).</li>
+<li>Maze reward vs efficiency (Table 6): s³ success 89.4%, efficiency 1.78, so the average fraction of allowance used is $0.894/1.78=0.50$. The reward 0.793 then implies successful teams use about $(1-0.793/0.894)/0.25=0.45$ of the allowance (failures run longer).</li>
+</ul>
+<h3>Limitations (§7; the slides list the same four, nothing slide-only is used)</h3>
+<ol>
+<li>Two synthetic tasks only.</li>
+<li>Small models (0.6B, 1.7B).</li>
+<li><strong>One training run per condition</strong>; the six seeds are evaluation seeds, so training variance is unmeasured. "Additional runs may change some of our findings."</li>
+<li>Remaining failure modes: wrong answers despite having all information, repeating a teammate's search, trusting unverified reports. Suggested fix: train agents to track what partners know and whether reports are justified.</li>
+<li>Exploration needs scripted demonstrations to start.</li>
+<li>The exploration advantage over best-of-N is modest and size-dependent (significant after correction only at $N=6$).</li>
+<li>Door order is identical for all agents by design. Randomising it would "give the team diverse exploration for free", which also means the advantage partly depends on this correlated-baseline design.</li>
+</ol>
+<hr />
+<h2>Examiner questions</h2>
+<h3>Reasoning questions</h3>
+<p><strong>Q1. Why must s³ be compared with solo-trained best-of-N at matched budgets? What exactly is matched?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Because $1-(1-p)^N$ rises with $N$ for free: more agents means more independent attempts and more total compute. Without matching, "our 4-agent swarm beats one agent" proves nothing about cooperation. Matched: the same problems, the same <strong>number of agent trajectories per update</strong> (512 = 128 teams × 4 = 16 problems × 32 solo episodes), the same per-agent token allowance $L$ and optimiser, and at test time the same $N$ and per-agent allowance, with "success if any copy succeeds". Then any remaining gain must come from agents <em>using each other's information</em>. The paper adds ablations (no communication, individual reward, no SFT) that pinpoint which ingredient makes the difference.</p>
+</details>
+<p><strong>Q2. Individual reward works for exploration but fails for aggregation. Explain with game theory, and say what this implies for deploying swarms on unknown tasks.</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Aggregation is a public-goods game: my number only helps others, sending costs me (time, tokens, getting pulled into inbox handling), so silence weakly dominates and the equilibrium is nobody sends (P3). Evidence: read-first agents 48%, silent agents correct 5.6% vs 1.8%, success 12.5%. In exploration a teammate's report raises my <em>own</em> chance of reaching the exit, so private and team incentives align, and individual reward reaches 90.6% vs 89.6%. Implication: if you do not know in advance whether a task has public-goods structure, use the <strong>shared</strong> reward. It works in both cases, while individual reward works only when incentives happen to align (§5.4's conclusion).</p>
+</details>
+<p><strong>Q3. Why does online SFT on successful teams reach only 35% when s³ reaches 93%, given that both "reinforce what successful teams did"?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Online SFT is REINFORCE with weight $\mathbb 1[S]$ and no baseline (Eq. 9). (1) It imitates <em>every</em> action in successful teams, including redundant messages and accidental behaviours common to failures too. Without a baseline nothing cancels them, and they add variance (toy: sd 0.10 vs 0.07 with a baseline; for an irrelevant behaviour the drift does not cancel). (2) Failed teams get zero weight, so there is no push <em>away</em> from failure modes such as the silent agent. In s³, failing siblings get negative advantage. (3) No $\sigma$-normalisation: a lone success in a group gets weight 1 rather than +2.65. (4) No efficiency term. Empirically it stays near the starting mix of mostly direct-message conversations (Fig. 16; broadcasts only reach 47% of messages), while broadcast structures succeed far more often. Imitation copies the surface of success; group-relative RL copies what <em>distinguishes</em> success.</p>
+</details>
+<p><strong>Q4. The team advantage gives every token of every agent the same credit, including a lazy agent's tokens in a successful team. Why is that acceptable, and when would it break?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>It is the unbiased policy-gradient estimator for the shared objective: the joint trajectory log-probability is the sum over all agents' generated tokens, so $R\sum\nabla\log\pi$ is exactly what the policy-gradient theorem gives. The group mean is a valid baseline, and over many groups a lazy behaviour that appears in both good and bad teams averages to zero (P4). It also uses one shared policy, so "the lazy agent" and "the helpful agent" are the same weights in different contexts. It breaks when the per-agent signal-to-noise collapses: as $N$ grows, one agent's marginal influence $(1-p)^{N-1}$ or $\propto q^{N-1}$ shrinks (0.059 at $N=8$, $p=0.333$), so the gradient for any individual behaviour is dominated by teammates' randomness. Then difference rewards or counterfactual baselines become attractive. The paper names this as a growing difficulty (App. E) and trains at $N=4$.</p>
+</details>
+<p><strong>Q5. What if the token cost were charged on failures too? What if $\lambda=1.2$?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>Charging failures makes a doomed team's reward $-\lambda f$, maximised by stopping instantly. The policy learns to give up early on hard problems, which prevents it from ever discovering solutions there, and it even pushes short, silent behaviour in aggregation (P2). With $\lambda=1.2$, a success using its whole allowance gets $1-1.2=-0.2\lt0$, below a failure. The policy could then prefer failing cheaply to succeeding expensively, inverting the main objective. $\lambda=0.25$ keeps every success in $[0.75,1]$, strictly above failure.</p>
+</details>
+<p><strong>Q6. Why mask received messages and tool results from the loss? What would go wrong without the mask?</strong></p>
+<details>
+<summary>Solution</summary>
+<p>(1) Correctness: those tokens were generated by a teammate (already counted in the sender's term) or by the environment (not a policy action), so including them double-counts or adds terms that are not $\nabla\log\pi$ of any action taken. (2) Behaviour: the recipient would be trained to <em>reproduce</em> teammates' text and tool outputs. That teaches hallucinating observations ("The exit is in R...", the fabricated messages seen early in base-model runs) and copying instead of acting. (3) Importance ratios need the exact sampling log-probs of tokens this agent sampled. Those are recorded only for its own tokens (App. D).</p>
+</details>
+<p><strong>Q7. Critique: does s³ show that "organisation can be learned" in a way that matters for real systems?</strong></p>
+<details>
+<summary>Solution</summary>
+<p><em>Strong:</em> careful baselines (matched budgets, solo learner, three ablations), significance testing with correction, behaviour analysis that connects mechanism (broadcast-once, branch claims) to outcome, and generalisation to unseen team sizes. <em>Weak:</em> two synthetic tasks with very simple optimal protocols (broadcast once; claim and report). Tiny models. One training run per condition. Exploration gains are small and significant after correction only at $N=6$. The exploration setup deliberately makes independent agents correlated (fixed door order). Exploration needs scripted demos that already contain the claim/report protocol, so RL refines a protocol it was shown rather than inventing it (in aggregation, by contrast, it emerges from RL). Real tasks have unverifiable claims (13% of partial "exhausted" reports were false), heterogeneous expertise, and long-horizon credit. The authors flag verifying partners' reports as the next step.</p>
+</details>
+<h3>Math problems</h3>
+<p><strong>M1. Team advantages.</strong> A group of $G=8$ teams on one problem: successes using $f=0.2,0.4,0.6,0.9,1.0$ of the allowance, and 3 failures. Compute $R_g$ and $A_g$ with $\lambda=0.25$. What advantage would the failures get without the token cost?</p>
+<details>
+<summary>Solution</summary>
+<pre><code class="language-python">import numpy as np
+R=lambda S,f: S*(1-0.25*min(1,f))
+S=[1,1,1,1,1,0,0,0]; f=[0.2,0.4,0.6,0.9,1.0,0.3,0.8,1.0]
+r=np.array([R(s,x) for s,x in zip(S,f)]); A=(r-r.mean())/(r.std()+1e-8)
+print(r, r.mean(), r.std(), A.round(3))
+# [0.95 0.9 0.85 0.775 0.75 0 0 0] 0.528 0.413 [1.021 0.9 0.779 0.597 0.537 -1.278 -1.278 -1.278]
+b=np.array(S,float); print(((b-b.mean())/b.std()).round(3))   # +0.775 x5, -1.291 x3
+</code></pre>
+<p>Successes get +1.02 down to +0.54 (cheaper is better). Failures get −1.278 with the cost, −1.291 without. The cost spreads the successes apart and leaves the failures almost unchanged. Every member of team 1, including its silent member if there was one, gets +1.021 on every generated token.</p>
+</details>
+<p><strong>M2. Reading Table 6.</strong> For aggregation at the end of training: s³ success 93.3%, efficiency 29.61, reward 0.926. (a) What fraction of the team allowance did s³ use on average, and how many tokens per 4-agent team (work allowance 8,192 each)? (b) Is the reported reward consistent with Eq. 1? (c) Do the same for online SFT (success 28.7%, efficiency 0.82).</p>
+<details>
+<summary>Solution</summary>
+<pre><code class="language-python">fr=0.933/29.61; print(fr, fr*4*8192, 0.933*(1-0.25*fr))   # 0.0315  1032  0.9257
+print(0.287/0.82)                                         # 0.35
+</code></pre>
+<p>(a) $f=0.0315$, about 1,030 tokens per team (counting only the 8,192 work allowance; about 1,160 if the 1,024 final tokens are included in $L$; the paper does not say which, see Errata E3). (b) $0.933\times(1-0.25\times0.0315)=0.926$: exact match. Nearly all reward is success, and the cost term is tiny. (c) Online SFT uses about 35% of its allowance, 11× more than s³, while succeeding a third as often. That is the "redundant messages" it imitates.</p>
+</details>
+<p><strong>M3. Best-of-N arithmetic.</strong> The solo learner reaches 80.2% as best-of-4. (a) Infer the per-agent success $p$ under independence. (b) Predict solo best-of-6 and best-of-8. (c) How many independent solo agents would match s³'s 89.6% at $N=4$? (d) Name one reason the independence assumption is wrong here.</p>
+<details>
+<summary>Solution</summary>
+<pre><code class="language-python">import math
+p=1-(1-0.802)**0.25; print(p)                          # 0.333
+print(1-(1-p)**6, 1-(1-p)**8)                          # 0.912 0.961
+print(math.log(1-0.896)/math.log(1-p))                 # 5.59
+</code></pre>
+<p>(a) $p\approx0.333$. (b) 91.2% and 96.1%. (c) About 5.6 agents, consistent with "four s³ agents nearly match six solo-trained agents". (d) Door order is fixed and shared, so agents with similar habits take the same first door. Attempts are positively correlated, so real best-of-N is <em>below</em> the independent prediction on third-door trees. Fig. 6c / App. K.3 show no-communication success falls when the exit is behind the second or third door. (Solo-trained agents do spread their first moves 36/32/32% by sampling, which reduces but need not remove the correlation.)</p>
+</details>
+<p><strong>M4. Coordination bound.</strong> (a) Evaluate $\min(1,Nq^{N-1})$ for $q=0.5$ and $q=0.7$ at $N=4,8,12,16$. (b) For a single designated collector, what per-transfer reliability $q$ is needed to keep $q^{N-1}\ge0.9$ at $N=4$ and at $N=16$? (c) How many deliveries does all-broadcast generate at $N=16$, and how many inbox states?</p>
+<details>
+<summary>Solution</summary>
+<pre><code class="language-python">for q in (0.5,0.7): print(q,[round(min(1,N*q**(N-1)),4) for N in (4,8,12,16)])
+# 0.5 [0.5, 0.0625, 0.0059, 0.0005]   0.7 [1, 0.6588, 0.2373, 0.0760]
+print(0.9**(1/3), 0.9**(1/15))       # 0.9655  0.9930
+print(16*15, 2**15)                  # 240  32768
+</code></pre>
+<p>(a) As tabulated: exponential decay once $N$ is large enough. (b) $q\ge0.9655$ at $N=4$ but $q\ge0.9930$ at $N=16$, i.e. the per-transfer error must fall from 3.4% to 0.7%. (c) 240 deliveries (15 per agent filling its context) and $2^{15}=32{,}768$ inbox states, so the policy must apply a counting rule rather than memorise states. This is why everything struggles at 16, and why s³'s late failures are mostly transcription errors (71%), i.e. imperfect $q$, not missing messages.</p>
+</details>
+<p><strong>M5. Significance with six seeds.</strong> Table 9: s³ vs solo best-of-4, effect 9.38 ± 3.13 (family size 2); at $N=6$, 7.29 ± 1.74 (family size 2). Compute $t$, $d_z$, two-sided $p$ (df = 5) and the Bonferroni-corrected $p$. Which survives?</p>
+<details>
+<summary>Solution</summary>
+<p>$t=\text{effect}/\text{SE}$, $d_z=\bar d/s_d=t/\sqrt n$ with $n=6$.</p>
+<pre><code class="language-python">import numpy as np, math
+def p2(t,df=5):
+    c=math.gamma((df+1)/2)/(math.sqrt(df*math.pi)*math.gamma(df/2))
+    x=np.linspace(abs(t),abs(t)+2000,4000001); return 2*np.trapz(c*(1+x**2/df)**(-(df+1)/2),x)
+for e,se in ((9.38,3.13),(7.29,1.74)):
+    t=e/se; p=p2(t); print(round(t,2), round(t/math.sqrt(6),2), round(p,4), round(min(1,2*p),4))
+# 3.0 1.22 0.0302 0.0604 | 4.19 1.71 0.0086 0.0171
+</code></pre>
+<p>$N=4$: $t=3.00$, $d_z=1.22$, $p=0.030$, corrected 0.060, <strong>not significant</strong> after correction. $N=6$: $t=4.19$, $d_z=1.71$, $p=0.0086$, corrected 0.017, <strong>significant</strong>. Both $d_z$ values match the paper. The larger raw effect at $N=4$ fails because its seed-to-seed variability is higher. With only 6 seeds and df = 5, even a 9-point mean gain needs a small SE to clear correction.</p>
+</details>
+<p><strong>M6. Credit dilution.</strong> In an OR task with per-agent success $p=0.333$, compute agent $i$'s marginal influence $\Pr[R=1\mid i\text{ succ}]-\Pr[R=1\mid i\text{ fail}]$ for $N=1,2,4,8,16$. Interpret for learning with a shared reward.</p>
+<details>
+<summary>Solution</summary>
+<p>$\Pr[R=1\mid i\text{ succ}]=1$ and $\Pr[R=1\mid i\text{ fail}]=1-(1-p)^{N-1}$, so the influence is $(1-p)^{N-1}$.</p>
+<pre><code class="language-python">print([round((1-0.333)**(N-1),3) for N in (1,2,4,8,16)])   # [1.0, 0.667, 0.297, 0.059, 0.002]
+</code></pre>
+<p>At $N=8$ only 6% of the time does agent $i$'s own success change the team reward. The covariance between its behaviour and $R$ (which is what the policy gradient estimates) shrinks proportionally, while the noise from teammates does not. So the number of episodes needed to learn a per-agent behaviour grows sharply with team size. That is one reason to train at $N=4$ and rely on a size-agnostic rule to generalise (P5).</p>
+</details>
+<p><strong>M7. Public goods payoff.</strong> Four agents, individual reward. Each other agent sends with probability $s$. You are correct iff all three others send. Sending costs you $c=0.02$. Compute your payoff for send vs silent at $s=1,0.5$, then repeat with the team reward ($\Pr[\text{team succ}]=s_i s^3$, no cost). What are the equilibria?</p>
+<details>
+<summary>Solution</summary>
+<pre><code class="language-python">for s in (1.0,0.5):
+    print(s, 'ind', s**3-0.02, s**3, 'team', 1*s**3, 0*s**3)
+# 1.0 ind 0.98 1.0 team 1.0 0.0 | 0.5 ind 0.105 0.125 team 0.125 0.0
+</code></pre>
+<p>Individual reward: silence beats sending for every $s$ (weak dominance, by exactly $c$), so the equilibrium is all-silent with team success 0, even though all-send gives each agent 0.98 &gt; 0. That is a social dilemma. Team reward: sending strictly dominates whenever $s>0$, and all-send (success 1) is the equilibrium. The data match: under individual reward, read-first behaviour climbs to 48% and success is 12.5%. Under the team reward, read-first falls to 0.4% and success is 93%.</p>
+</details>
+<hr />
+<h2>Cheat-sheet lines</h2>
+<ul>
+<li><strong>Setting:</strong> Dec-POMDP; $N$ copies of one $\pi_\theta$; private histories; tools <code>message(to,text)</code>, <code>read_messages()</code>; asynchronous; notifications show counts only; 1,024-token generation chunks; random shuffled names agent_1..64.</li>
+<li><strong>Team reward (Eq. 1):</strong> $R=S\,(1-\lambda\min(1,\sum_i|\tau_i|/NL))$, $S=\max_is_i$, $\lambda=0.25$; cost only on success; success $\in[0.75,1]$ &gt; failure $=0$.</li>
+<li><strong>Advantage (Eq. 2):</strong> $A_g=(R_g-\bar R)/(\sigma_R+\epsilon)$ over $G=8$ team attempts, given to every generated token of every member; received text masked.</li>
+<li><strong>Loss (Eq. 3):</strong> $-\frac1{|B|}\sum_g\frac1{|T_g|}\sum_tm_t\rho_tA_g$, $m_t=\mathbb 1[0.2\le\rho_t\le5]$ (IcePop); score centering subtracts $b=\mathbb E_\mu[ws]=\nabla\sum_{u\in\mathcal M}\pi\neq0$ (Eqs. 6-8, $K=32$).</li>
+<li><strong>Scaling:</strong> $P_{coord}\le\min(1,Nq^{N-1})$; $P_{search}=1-(1-p)^N$; deliveries $N(N-1)$; inbox states $2^{N-1}$; marginal influence $(1-p)^{N-1}$.</li>
+<li><strong>Metrics:</strong> eff $=SR\cdot NL/\bar T$; overlap $(V-U)/V$; centralisation $\sum_j(k^\ast-k_j)/(N-1)^2$; $d_z=t/\sqrt6$.</li>
+<li><strong>Numbers:</strong> aggregation $N=4$: 93.2 vs online SFT 34.9 vs individual 12.5; $N=8$: more than 20× online SFT, more than 25× strongest baseline. Exploration $N=4$: 89.6 vs solo best-of-4 80.2 (+9.4, n.s. after correction), $N=6$ +7.3 (significant); no-comm −19.3; overlap about halved; no SFT: no gain. Protocol: about 80% one broadcast each; Gini 0.30 to 0.04; read-first 0.4% (s³) vs 48% (individual).</li>
+<li><strong>Setup:</strong> Qwen3-0.6B (agg., from base), Qwen3-1.7B (expl., 50 SFT updates); train $N=4$, 200 updates; eval $N=1..16$, 32 problems, 6 seeds; 512 agent trajectories per update matched with solo.</li>
+</ul>
+<p><strong>Five takeaways</strong>
+1. Organisation can be <strong>learned in the weights</strong> from one shared goal. No designed roles, leader or turn order are needed, and a symmetric "broadcast once, early" protocol emerges.
+2. A <strong>shared max-style team reward</strong> removes the public-goods dilemma that individual rewards create. Use it when task structure is unknown.
+3. <strong>Team-relative GRPO</strong> replaces per-agent credit assignment: compare whole teams on the same problem and give everyone the team's advantage. The cost is noisier per-agent signal as $N$ grows.
+4. The honest baseline is <strong>matched best-of-N</strong>. Gains are huge when coordination is necessary (aggregation) and modest, size-dependent when independent search already scales (exploration).
+5. Limits: synthetic tasks, small models, one run per condition, demos needed for exploration, and residual errors of trust and verification (false "exhausted" reports, transcription mistakes).</p>
+<hr />
+<h2>Errata and verification notes</h2>
+<p>Checked online on 7 Dec 2026 against arXiv:2611.08615 v2 (the latest version, 2 Dec 2026; v1 was 5 Nov 2026). No author GitHub repository or project page could be found.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Where</th>
+<th>What the chapter/paper/slide says</th>
+<th>Verified value and source (URL)</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1</td>
+<td>Citation</td>
+<td>v2, 2 Dec 2026, cs.MA; no venue</td>
+<td>Confirmed. v2 is the latest version. The arXiv listing has no comment, venue or code link, and the PDF has no code-availability statement. A web search found no official repository. https://arxiv.org/abs/2611.08615</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E2</td>
+<td>RQ3 / consistency checks, aggregation at $N=8$</td>
+<td>Exact success values not printed (Fig. 5 only); previously "around 55% vs near 2%"</td>
+<td>Table 9 gives s³ minus individual reward = 54.69 ± 3.59 and s³ minus online SFT = 52.60 ± 3.37 ($d_z$ 6.23 / 6.38). Each rate is over 6 seeds × 32 problems = 192 attempts. Together with "over 25×", this forces s³ = 105/192 = 54.69%, individual reward = 0/192 = 0% and online SFT = 4/192 = 2.08% (ratio 26.25×, consistent with both "more than twenty times" in §5.3 and "over 25×" in the abstract). The same 1/192 grid reproduces the $N=4$ values: 93.2 = 179/192 and 34.9 = 67/192. This is derived from the paper's own numbers; no plotted value was read. https://arxiv.org/pdf/2611.08615v2</td>
+<td>Corrected</td>
+</tr>
+<tr>
+<td>E3</td>
+<td>Reward (Eq. 1) and efficiency, which $L$</td>
+<td>It is unclear whether the 1,024 final-answer tokens count in $L$</td>
+<td>Could not be resolved. App. A gives the per-agent allowance as "8,192 work tokens plus 1,024 for the final answer" (aggregation) and "8,192 (+1 unused final token)" (exploration). Eq. 1 and App. M define the cost and efficiency only via "the team's total allowance $NL$", and the agent prompt says "Your generation allowance is 8192 tokens". This leans towards $L=8{,}192$, but it is not stated outright. https://arxiv.org/pdf/2611.08615v2</td>
+<td>Could not verify</td>
+</tr>
+<tr>
+<td>E4</td>
+<td>P8 limiting cases, $\lambda=0$</td>
+<td>Predicted, not tested</td>
+<td>Confirmed untested. App. I says the token-cost sentences of the prompt "appear only when the token cost is on, as in all runs reported here". No $\lambda=0$ ablation is reported. https://arxiv.org/pdf/2611.08615v2</td>
+<td>Confirmed online</td>
+</tr>
+<tr>
+<td>E5</td>
+<td>Setup table, allowances and $N=4$/$N=6$ statistics</td>
+<td>8,192 + 1,024 / 8,192 + 1; +9.38 ± 3.13 ($d_z$ 1.22, not significant after correction), +7.29 ± 1.74 ($d_z$ 1.71, significant), no-comm 19.27 ± 3.56</td>
+<td>All confirmed against App. A (Table 5) and Table 9 of v2. https://arxiv.org/pdf/2611.08615v2</td>
+<td>Confirmed online</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Links worth bookmarking</strong>
+- Paper listing (v2): https://arxiv.org/abs/2611.08615 ; PDF: https://arxiv.org/pdf/2611.08615v2
+- No official code repository or project page was found online as of 7 Dec 2026.</p><div class="pager"><a href="62-meta-harness.html">&larr; Meta-Harness</a><a href="98-cross-paper.html">Cross-paper comparisons &rarr;</a></div></main><script defer src="widgets.js"></script><script defer src="katex/katex.min.js"></script><script defer src="katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>
