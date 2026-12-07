@@ -486,6 +486,24 @@
       "visibility": "public",
       "status": "live",
       "managed": true
+    },
+    {
+      "id": "dscn",
+      "title": "DSCN · Networking and Storage Study Guide",
+      "url": "/pages-hub/pages/dscn/",
+      "repo": "pages-hub",
+      "group": "Coursework",
+      "description": "Step-by-step lessons in networking, storage, Fibre Channel, SANs, and backup, with worked solutions and interactive labs.",
+      "tags": [
+        "DSCN",
+        "networking",
+        "storage",
+        "Fibre Channel",
+        "SAN"
+      ],
+      "visibility": "public",
+      "status": "live",
+      "managed": true
     }
   ]
 }
