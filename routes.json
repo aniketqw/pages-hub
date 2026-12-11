@@ -521,6 +521,22 @@
       "visibility": "public",
       "status": "live",
       "managed": true
+    },
+    {
+      "id": "agentic-ai-deck-notes",
+      "title": "CS G569 Agentic AI: Slide-Deck Lessons",
+      "url": "/pages-hub/pages/agentic-ai-deck-notes/",
+      "repo": "pages-hub",
+      "group": "Course notes",
+      "description": "23 question-driven lessons built from papers, code and checked numbers, one per slide deck, with interactive widgets.",
+      "tags": [
+        "agentic AI",
+        "exam",
+        "lessons"
+      ],
+      "visibility": "public",
+      "status": "live",
+      "managed": true
     }
   ]
 }
